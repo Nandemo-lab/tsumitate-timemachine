@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import PlannerSteps from "../PlannerSteps";
 import { projectGoal, type GoalInputs } from "@/lib/goal-fee-simulation";
+import { NISA_LIMITS, NISA_SYSTEM_DISCLAIMER, formatManEn } from "@/lib/nisa";
 
 const defaults: GoalInputs = {
   targetToday: 30_000_000, years: 20, grossAnnualPercent: 4,
@@ -11,6 +12,10 @@ const defaults: GoalInputs = {
 };
 const keys = Object.keys(defaults) as (keyof GoalInputs)[];
 const yen = (value: number) => `${value.toLocaleString("ja-JP")}円`;
+const scenarios = [
+  { label: "教育資金の例", targetToday: 8_000_000, years: 15 },
+  { label: "老後資金の例", targetToday: 30_000_000, years: 25 },
+] as const;
 
 export default function GoalCostClient() {
   const [fields, setFields] = useState<Record<keyof GoalInputs, string>>(
@@ -66,6 +71,13 @@ export default function GoalCostClient() {
       <header className="space-y-3"><p className="text-xs text-slate-600">実績データを使わない試算</p>
         <h1 className="text-2xl font-semibold leading-snug sm:text-3xl">目標額から必要な積立額を計算</h1>
         <p className="text-sm leading-7 text-slate-700">将来の目標額を今の購買力で指定し、物価上昇と運用費用の仮定を変えて必要な月額を比較します。実在商品の過去実績や将来予測ではありません。</p></header>
+      <div className="flex flex-wrap items-center gap-2" aria-label="入力例">
+        <span className="mr-1 text-sm text-slate-600">入力例</span>
+        {scenarios.map(scenario => <button type="button" key={scenario.label} className="min-h-11 rounded-md border border-slate-400 bg-white px-3 text-sm text-[#263A53]" onClick={() => {
+          setFields(previous => ({ ...previous, targetToday: String(scenario.targetToday), years: String(scenario.years) }));
+          setResult(null); setError(""); setShareStatus("");
+        }}>{scenario.label}</button>)}
+      </div>
       <form onSubmit={calculate} className="grid grid-cols-1 gap-4 border-y border-slate-300 py-5 sm:grid-cols-2">
         {inputs.map(({ key, label, min, max, step, suffix }) => <label key={key} className="block text-sm font-medium">{label}
           <span className="mt-2 flex items-center gap-2"><input type="number" inputMode="decimal" min={min} max={max} step={step} required value={fields[key]} onChange={e => setFields({ ...fields, [key]: e.target.value })} className="min-h-11 min-w-0 w-full rounded-md border border-slate-400 bg-white px-3 font-normal" /><span>{suffix}</span></span></label>)}
@@ -85,6 +97,12 @@ export default function GoalCostClient() {
             <div key={label} className="grid grid-cols-[4rem_1fr] items-center gap-2"><span>{label}</span><div className="h-5 rounded-sm bg-slate-100"><div className="h-5 rounded-sm bg-[#526D82]" style={{ width: `${Math.max(2, amount / Math.max(result.monthlyA, result.monthlyB) * 100)}%` }} /></div><span className="col-start-2 text-xs">月{yen(amount)}</span></div>)}
         </div>
         <p className="text-sm leading-7">この目標額を開始資産として、次の取り崩し試算に渡せます。取り崩し時の年率・期間・月額は別途設定してください。</p>
+        <aside className="border-t border-slate-200 pt-4 text-sm leading-7" aria-label="NISA枠との照合">
+          <h3 className="font-medium">NISA枠と積立元本を照合</h3>
+          <p>費用Aの積立元本は年間約{yen(result.monthlyA * 12)}、期間合計{yen(result.contributionA)}です。つみたて投資枠は年間{formatManEn(NISA_LIMITS.tsumitateAnnual)}、両枠合計の非課税保有限度額は{formatManEn(NISA_LIMITS.lifetimeTotal)}です。</p>
+          <p>{result.monthlyA * 12 > NISA_LIMITS.tsumitateAnnual || result.contributionA > NISA_LIMITS.lifetimeTotal ? "入力条件のままでは、つみたて投資枠だけに全額を入れる前提は成り立ちません。課税口座等との配分を別途検討してください。" : "元本額だけなら両上限以内です。既に使っている枠、対象商品、枠の再利用は含めていません。"}</p>
+          <p>{NISA_SYSTEM_DISCLAIMER} <a className="underline" href="https://www.fsa.go.jp/policy/nisa2/know/index.html">金融庁の制度案内</a></p>
+        </aside>
         <Link href={`/tools/withdrawal?initialYen=${result.nominalTarget}&annualInflationPercent=${fields.inflationAnnualPercent}`} className="inline-flex min-h-11 items-center rounded-md bg-[#263A53] px-4 py-2 text-sm font-semibold text-white">この目標額で取り崩しを試す →</Link>
         <button type="button" onClick={share} className="min-h-11 rounded-lg border border-indigo-700 px-4 py-2 text-sm font-bold text-indigo-800">この条件のURLをコピー</button>
         <p role="status" className="text-sm">{shareStatus}</p>
