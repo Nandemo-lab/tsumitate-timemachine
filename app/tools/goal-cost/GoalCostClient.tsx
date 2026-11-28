@@ -63,21 +63,21 @@ export default function GoalCostClient() {
     <div className="mx-auto max-w-3xl space-y-6">
       <Link href="/" className="text-sm underline underline-offset-4">トップへ戻る</Link>
       <PlannerSteps current="goal" />
-      <header className="space-y-3"><p className="text-xs font-bold tracking-wide text-indigo-700">条件を自分で置く・実績データ不使用</p>
-        <h1 className="text-2xl font-black leading-tight sm:text-3xl">目標額から逆算する積立額と費用の差</h1>
+      <header className="space-y-3"><p className="text-xs text-slate-600">実績データを使わない試算</p>
+        <h1 className="text-2xl font-semibold leading-snug sm:text-3xl">目標額から必要な積立額を計算</h1>
         <p className="text-sm leading-7 text-slate-700">将来の目標額を今の購買力で指定し、物価上昇と運用費用の仮定を変えて必要な月額を比較します。実在商品の過去実績や将来予測ではありません。</p></header>
-      <form onSubmit={calculate} className="grid grid-cols-1 gap-4 rounded-2xl border border-slate-200 bg-white p-5 sm:grid-cols-2">
-        {inputs.map(({ key, label, min, max, step, suffix }) => <label key={key} className="block text-sm font-bold">{label}
-          <span className="mt-2 flex items-center gap-2"><input type="number" inputMode="decimal" min={min} max={max} step={step} required value={fields[key]} onChange={e => setFields({ ...fields, [key]: e.target.value })} className="min-h-11 min-w-0 w-full rounded-lg border border-slate-400 px-3 font-normal" /><span>{suffix}</span></span></label>)}
-        <button type="submit" className="min-h-12 rounded-xl bg-indigo-700 px-4 py-3 font-bold text-white sm:col-span-2">必要な月額を比較する</button>
+      <form onSubmit={calculate} className="grid grid-cols-1 gap-4 border-y border-slate-300 py-5 sm:grid-cols-2">
+        {inputs.map(({ key, label, min, max, step, suffix }) => <label key={key} className="block text-sm font-medium">{label}
+          <span className="mt-2 flex items-center gap-2"><input type="number" inputMode="decimal" min={min} max={max} step={step} required value={fields[key]} onChange={e => setFields({ ...fields, [key]: e.target.value })} className="min-h-11 min-w-0 w-full rounded-md border border-slate-400 bg-white px-3 font-normal" /><span>{suffix}</span></span></label>)}
+        <button type="submit" className="min-h-12 rounded-md bg-[#263A53] px-4 py-3 font-semibold text-white sm:col-span-2">必要な月額を比較する</button>
       </form>
       {error && <p role="alert" className="rounded-xl bg-red-50 p-4 text-sm text-red-800">{error}</p>}
-      {result && <section aria-live="polite" className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5">
-        <h2 className="text-xl font-bold">同じ目標額まで積み立てる場合</h2>
+      {result && <section aria-live="polite" className="space-y-4 border-b border-slate-300 pb-6">
+        <h2 className="text-xl font-semibold">同じ目標額まで積み立てる場合</h2>
         <p className="text-sm">現在の{yen(Number(fields.targetToday))}に相当する将来の目標額：<strong>{yen(result.nominalTarget)}</strong></p>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <div className="rounded-xl bg-indigo-50 p-4"><h3 className="font-bold">費用A：年{fields.annualFeeLowPercent}%</h3><p className="mt-2 text-2xl font-black">月{yen(result.monthlyA)}</p><p className="text-xs">積立元本 {yen(result.contributionA)}</p></div>
-          <div className="rounded-xl bg-slate-100 p-4"><h3 className="font-bold">費用B：年{fields.annualFeeHighPercent}%</h3><p className="mt-2 text-2xl font-black">月{yen(result.monthlyB)}</p><p className="text-xs">積立元本 {yen(result.contributionB)}</p></div>
+          <div className="border-l-2 border-[#526D82] pl-4"><h3 className="font-medium">費用A：年{fields.annualFeeLowPercent}%</h3><p className="mt-2 text-2xl font-semibold tabular-nums">月{yen(result.monthlyA)}</p><p className="text-xs">積立元本 {yen(result.contributionA)}</p></div>
+          <div className="border-l-2 border-slate-400 pl-4"><h3 className="font-medium">費用B：年{fields.annualFeeHighPercent}%</h3><p className="mt-2 text-2xl font-semibold tabular-nums">月{yen(result.monthlyB)}</p><p className="text-xs">積立元本 {yen(result.contributionB)}</p></div>
         </div>
         <p className="text-sm font-bold">BとAの必要月額の差：{yen(result.monthlyDifference)}（符号付き。費用率の大小で逆転します）</p>
         <div className="space-y-3 border-t border-slate-200 pt-4 text-sm" aria-label="必要積立額の比較">
