@@ -65,20 +65,20 @@ export default function WithdrawalClient() {
   return <main className="min-h-dvh bg-[#FAFAF7] px-4 py-8 text-[#263A53]"><div className="mx-auto max-w-3xl space-y-6">
     <Link href="/" className="text-sm underline underline-offset-4">トップへ戻る</Link>
     <PlannerSteps current="withdrawal" />
-    <header className="space-y-3"><p className="text-xs font-bold tracking-wide text-indigo-700">想定条件を自分で入力・実績データ不使用</p>
-      <h1 className="text-2xl font-black leading-tight sm:text-3xl">資産取り崩しシミュレーション</h1>
+    <header className="space-y-3"><p className="text-xs text-slate-600">実績データを使わない試算</p>
+      <h1 className="text-2xl font-semibold leading-snug sm:text-3xl">資産取り崩しシミュレーション</h1>
       <p className="text-sm leading-7 text-slate-700">最初の月額を物価上昇率に合わせて毎月調整し、何年持つかを確認します。老後資金の計画など、条件を変えて比較するための概算です。</p></header>
-    <form onSubmit={calculate} className="grid grid-cols-1 gap-4 rounded-2xl border border-slate-200 bg-white p-5 sm:grid-cols-2">
-      {inputs.map(({ key, label, min, max, step, unit }) => <label key={key} className="block text-sm font-bold">{label}
-        <span className="mt-2 flex items-center gap-2"><input type="number" inputMode="decimal" min={min} max={max} step={step} required value={fields[key]} onChange={event => setFields({ ...fields, [key]: event.target.value })} className="min-h-11 min-w-0 w-full rounded-lg border border-slate-400 px-3 font-normal" /><span>{unit}</span></span></label>)}
-      <button type="submit" className="min-h-12 rounded-xl bg-indigo-700 px-4 py-3 font-bold text-white sm:col-span-2">取り崩しを試算する</button>
+    <form onSubmit={calculate} className="grid grid-cols-1 gap-4 border-y border-slate-300 py-5 sm:grid-cols-2">
+      {inputs.map(({ key, label, min, max, step, unit }) => <label key={key} className="block text-sm font-medium">{label}
+        <span className="mt-2 flex items-center gap-2"><input type="number" inputMode="decimal" min={min} max={max} step={step} required value={fields[key]} onChange={event => setFields({ ...fields, [key]: event.target.value })} className="min-h-11 min-w-0 w-full rounded-md border border-slate-400 bg-white px-3 font-normal" /><span>{unit}</span></span></label>)}
+      <button type="submit" className="min-h-12 rounded-md bg-[#263A53] px-4 py-3 font-semibold text-white sm:col-span-2">取り崩しを試算する</button>
     </form>
     {error && <p role="alert" className="rounded-xl bg-red-50 p-4 text-sm text-red-800">{error}</p>}
-    {result && <section aria-live="polite" className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5">
-      <h2 className="text-xl font-bold">試算結果</h2>
+    {result && <section aria-live="polite" className="space-y-4 border-b border-slate-300 pb-6">
+      <h2 className="text-xl font-semibold">試算結果</h2>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <div className="rounded-xl bg-indigo-50 p-4"><h3 className="font-bold">期間末の資産残高</h3><p className="mt-2 text-2xl font-black">{yen(result.endingBalance)}</p></div>
-        <div className="rounded-xl bg-slate-100 p-4"><h3 className="font-bold">期間中に取り崩した総額</h3><p className="mt-2 text-2xl font-black">{yen(result.totalWithdrawn)}</p></div>
+        <div className="border-l-2 border-[#526D82] pl-4"><h3 className="font-medium">期間末の資産残高</h3><p className="mt-2 text-2xl font-semibold tabular-nums">{yen(result.endingBalance)}</p></div>
+        <div className="border-l-2 border-slate-400 pl-4"><h3 className="font-medium">期間中に取り崩した総額</h3><p className="mt-2 text-2xl font-semibold tabular-nums">{yen(result.totalWithdrawn)}</p></div>
       </div>
       <p className="text-sm font-bold">資金不足：{result.shortfallMonth === null ? "指定期間中は発生しない計算" : `${Math.ceil(result.shortfallMonth / 12)}年目の${(result.shortfallMonth - 1) % 12 + 1}か月目`}</p>
       <p className="text-sm">同じ条件で期間中に不足しない最初の月額の上限（1円単位）：<strong>{sustainable === null ? "計算中" : yen(sustainable)}</strong></p>
