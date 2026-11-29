@@ -52,6 +52,7 @@ try {
         await page.getByRole('button', { name: '端末内で計算' }).click()
       }
       if (path === '/tools/goal-cost') await page.getByRole('button', { name: '必要な月額を比較する' }).click()
+      if (path === '/tools/withdrawal') await page.getByRole('button', { name: '取り崩しを試算する' }).click()
       const layout = await page.evaluate(async () => ({
         viewport: innerWidth,
         documentWidth: document.documentElement.scrollWidth,
