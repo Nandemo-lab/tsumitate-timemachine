@@ -16,8 +16,8 @@ export const metadata: Metadata = {
 };
 
 const examples = [
-  { label: "教育資金を考える", detail: "15年後に今の価値で800万円を目標にする例", href: "/tools/goal-cost?targetToday=8000000&years=15" },
-  { label: "老後資金を考える", detail: "25年後に今の価値で3,000万円を目標にする例", href: "/tools/goal-cost?targetToday=30000000&years=25" },
+  { label: "教育資金を考える", detail: "15年後に今の価値で800万円を目標にする例", href: `/tools/goal-cost${process.env.RIGHTS_SAFE_CANDIDATE === "1" ? "/" : ""}?targetToday=8000000&years=15` },
+  { label: "老後資金を考える", detail: "25年後に今の価値で3,000万円を目標にする例", href: `/tools/goal-cost${process.env.RIGHTS_SAFE_CANDIDATE === "1" ? "/" : ""}?targetToday=30000000&years=25` },
 ];
 
 export default function PlanPage() {
