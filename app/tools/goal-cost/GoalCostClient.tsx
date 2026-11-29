@@ -24,6 +24,10 @@ export default function GoalCostClient() {
   const [result, setResult] = useState<ReturnType<typeof projectGoal> | null>(null);
   const [error, setError] = useState("");
   const [shareStatus, setShareStatus] = useState("");
+  const updateField = (key: keyof GoalInputs, value: string) => {
+    setFields(previous => ({ ...previous, [key]: value }));
+    setResult(null); setError(""); setShareStatus("");
+  };
 
   useEffect(() => {
     const readSharedURL = () => {
@@ -80,7 +84,7 @@ export default function GoalCostClient() {
       </div>
       <form onSubmit={calculate} className="grid grid-cols-1 gap-4 border-y border-slate-300 py-5 sm:grid-cols-2">
         {inputs.map(({ key, label, min, max, step, suffix }) => <label key={key} className="block text-sm font-medium">{label}
-          <span className="mt-2 flex items-center gap-2"><input type="number" inputMode="decimal" min={min} max={max} step={step} required value={fields[key]} onChange={e => setFields({ ...fields, [key]: e.target.value })} className="min-h-11 min-w-0 w-full rounded-md border border-slate-400 bg-white px-3 font-normal" /><span>{suffix}</span></span></label>)}
+          <span className="mt-2 flex items-center gap-2"><input type="number" inputMode="decimal" min={min} max={max} step={step} required value={fields[key]} onChange={e => updateField(key, e.target.value)} className="min-h-11 min-w-0 w-full rounded-md border border-slate-400 bg-white px-3 font-normal" /><span>{suffix}</span></span></label>)}
         <button type="submit" className="min-h-12 rounded-md bg-[#263A53] px-4 py-3 font-semibold text-white sm:col-span-2">必要な月額を比較する</button>
       </form>
       {error && <p role="alert" className="rounded-xl bg-red-50 p-4 text-sm text-red-800">{error}</p>}

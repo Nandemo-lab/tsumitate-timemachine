@@ -8,6 +8,10 @@ import { projectWithdrawal, sustainableMonthlyWithdrawal, type WithdrawalInputs 
 const defaults: WithdrawalInputs = { initialYen: 30_000_000, monthlyYen: 100_000, years: 30, annualReturnPercent: 2, annualInflationPercent: 2 };
 const keys = Object.keys(defaults) as (keyof WithdrawalInputs)[];
 const yen = (n: number) => `${n.toLocaleString("ja-JP")}円`;
+const examples = [
+  { label: "毎月5万円・20年", initialYen: 20_000_000, monthlyYen: 50_000, years: 20 },
+  { label: "毎月10万円・30年", initialYen: 30_000_000, monthlyYen: 100_000, years: 30 },
+] as const;
 const inputs: { key: keyof WithdrawalInputs; label: string; max: number; min: number; step: string; unit: string }[] = [
   { key: "initialYen", label: "開始時の資産", min: 0, max: 1_000_000_000, step: "1", unit: "円" },
   { key: "monthlyYen", label: "最初の月の取崩額", min: 0, max: 10_000_000, step: "1", unit: "円" },
@@ -24,6 +28,10 @@ export default function WithdrawalClient() {
   const [sustainable, setSustainable] = useState<number | null>(null);
   const [error, setError] = useState("");
   const [shareStatus, setShareStatus] = useState("");
+  const updateFields = (values: Partial<Record<keyof WithdrawalInputs, string>>) => {
+    setFields(previous => ({ ...previous, ...values }));
+    setResult(null); setSustainable(null); setError(""); setShareStatus("");
+  };
 
   useEffect(() => {
     const read = () => {
@@ -68,9 +76,12 @@ export default function WithdrawalClient() {
     <header className="space-y-3"><p className="text-xs text-slate-600">実績データを使わない試算</p>
       <h1 className="text-2xl font-semibold leading-snug sm:text-3xl">資産取り崩しシミュレーション</h1>
       <p className="text-sm leading-7 text-slate-700">最初の月額を物価上昇率に合わせて毎月調整し、何年持つかを確認します。老後資金の計画など、条件を変えて比較するための概算です。</p></header>
+    <div className="flex flex-wrap items-center gap-2" aria-label="入力例"><span className="mr-1 text-sm text-slate-600">入力例</span>
+      {examples.map(example => <button key={example.label} type="button" className="min-h-11 rounded-md border border-slate-400 bg-white px-3 text-sm" onClick={() => updateFields({ initialYen: String(example.initialYen), monthlyYen: String(example.monthlyYen), years: String(example.years) })}>{example.label}</button>)}
+    </div>
     <form onSubmit={calculate} className="grid grid-cols-1 gap-4 border-y border-slate-300 py-5 sm:grid-cols-2">
       {inputs.map(({ key, label, min, max, step, unit }) => <label key={key} className="block text-sm font-medium">{label}
-        <span className="mt-2 flex items-center gap-2"><input type="number" inputMode="decimal" min={min} max={max} step={step} required value={fields[key]} onChange={event => setFields({ ...fields, [key]: event.target.value })} className="min-h-11 min-w-0 w-full rounded-md border border-slate-400 bg-white px-3 font-normal" /><span>{unit}</span></span></label>)}
+        <span className="mt-2 flex items-center gap-2"><input type="number" inputMode="decimal" min={min} max={max} step={step} required value={fields[key]} onChange={event => updateFields({ [key]: event.target.value })} className="min-h-11 min-w-0 w-full rounded-md border border-slate-400 bg-white px-3 font-normal" /><span>{unit}</span></span></label>)}
       <button type="submit" className="min-h-12 rounded-md bg-[#263A53] px-4 py-3 font-semibold text-white sm:col-span-2">取り崩しを試算する</button>
     </form>
     {error && <p role="alert" className="rounded-xl bg-red-50 p-4 text-sm text-red-800">{error}</p>}
