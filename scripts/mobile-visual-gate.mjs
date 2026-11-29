@@ -15,6 +15,7 @@ const pages = [
   '/guide/orukan-ippon-de-ii',
   '/tools/own-data',
   '/tools/goal-cost',
+  '/tools/plan',
 ]
 const widths = [375, 390, 430]
 const results = []
@@ -25,6 +26,8 @@ try {
     const context = await browser.newContext({ viewport: { width, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true })
     for (const path of pages) {
       const page = await context.newPage()
+      // Keep the layout gate deterministic; third-party AdSense is not part of this visual test.
+      await page.route('https://pagead2.googlesyndication.com/**', route => route.fulfill({ status: 200, contentType: 'application/javascript', body: '' }))
       await page.addInitScript(() => {
         window.__mobileVitals = { lcpMs: null, cls: 0 }
         new PerformanceObserver(list => { for (const entry of list.getEntries()) window.__mobileVitals.lcpMs = Math.round(entry.startTime) }).observe({ type: 'largest-contentful-paint', buffered: true })
@@ -75,6 +78,8 @@ try {
       const shareAmount = path.startsWith('/share') && amountChecks.get(new URLSearchParams(path.split('?')[1]).get('a'))
       const resultVisible = path === '/tools/own-data'
         ? layout.text.includes('60,000円') && layout.text.includes('56,700円') && layout.text.includes('元本割れ月数')
+        : path === '/tools/plan'
+        ? layout.text.includes('目標額から積立額を逆算') && layout.text.includes('取り崩しと資金不足の時期を確認')
         : path === '/tools/goal-cost'
         ? layout.text.includes('同じ目標額まで積み立てる場合') && layout.text.includes('BとAの必要月額の差')
         : path.includes('amount=50000')
