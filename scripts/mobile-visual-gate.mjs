@@ -13,6 +13,7 @@ const pages = [
   '/share?f=orcan&fb=sp500&y=2024&m=1&ey=2026&em=9&a=50000',
   '/share?f=orcan&y=2024&m=1&ey=2026&em=9&a=0',
   '/guide/orukan-ippon-de-ii',
+  '/orukan', '/sp500', '/nasdaq100', '/vti', '/fund/fangplus',
   '/tools/own-data',
   '/tools/goal-cost',
   '/tools/plan',
@@ -83,7 +84,9 @@ try {
         : path === '/tools/plan'
         ? layout.text.includes('目標額から積立額を逆算') && layout.text.includes('取り崩しと資金不足の時期を確認')
         : path === '/tools/goal-cost'
-        ? layout.text.includes('同じ目標額まで積み立てる場合') && layout.text.includes('BとAの必要月額の差')
+        ? layout.text.includes('同じ目標額まで積み立てる場合') &&
+          (layout.text.includes('必要月額が、費用') || layout.text.includes('AとBの必要月額は同じです')) &&
+          layout.text.includes('1円単位で切り上げ')
         : path === '/tools/withdrawal'
         ? layout.text.includes('資金不足：') && layout.text.includes('年末残高の推移') && layout.text.includes('年末残高と累計取崩額')
         : path.includes('amount=50000')
