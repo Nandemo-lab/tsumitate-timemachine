@@ -16,6 +16,10 @@
 
 段階1の公開用に、隔離抽出物の `robots.txt` のDisallowと `_headers` のX-Robots-Tag、3経路のnoindexを**新しい公開用ビルドだけ**で解除し、自己canonicalを公開サブドメインの実URLへ変更する。隔離入口のcanonicalを流用しない。サイトマップは3経路だけを列挙し、元サイトの243経路を混ぜない。既存の `/orukan` などへ機械的リダイレクトしない。OG・manifestのURLと共有リンクのドメインを本番で検査する。公開後にURLごとのHTTP、canonical、sitemap、画面操作とSearch Consoleの登録申請／登録結果を分けて確認する。
 
+公開用パッケージの生成手順を `scripts/prepare-rights-safe-public.mjs` に実装した。既存の隔離パッケージを入力に、`RIGHTS_SAFE_PUBLIC_ORIGIN=https://plan.tsumitate-timemachine.com node scripts/prepare-rights-safe-public.mjs` で別ディレクトリを作る。2026年11月29日の隔離生成後に実行し、公開候補は22ファイル・854,642バイト。3経路の `index,follow`、公開ホストへの自己canonical・OG URL、3件だけのサイトマップ、`Allow: /` を確認した。隔離版のnoindexは維持し、既存9系列と広告の既知マーカーは公開候補に検出しなかった。これは公開済みの証拠ではない。ビルドのソースが変更された場合は再生成と差分QAが必要。
+
+公開候補の `/` は簡単な案内入口で、引き続きnoindex。検索対象は3ツールだけ。既存サイトのホームからの案内リンクは、現行ホームの権利・運営方針と分けて承認時に追加する。サブドメインの無料枠・実際のDNS・Worker権限は未確認であり、設定が合わなければ公開しない。
+
 ## データと収益の境界
 
 既存の9商品系列（VT、VTI、VYM、EEM、INDA、オルカン、eMAXIS Slim S&P500、iFreeNEXT NASDAQ100、iFreeNEXT FANG+）は商用再配布の許諾済み完全系列が0件。個別条件は `COMMERCIAL_DATA_LICENSE_GATE.md` に記録。許諾未確認と違法との断定は区別する。既存の `/orukan`、`/sp500`、`/nasdaq100`、`/vti`、`/fang`、`/nikkei225`、`/gold`、`/daiwa-slim`、`/sbi-v-sp500` 等の公開と権利判断は別途必要。今回の独立3ツールは第三者の価格・月次リターンを使わない。公開用アセットに過去データが混入しないことを新ビルド時に確認する。
