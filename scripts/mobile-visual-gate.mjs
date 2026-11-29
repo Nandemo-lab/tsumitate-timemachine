@@ -16,6 +16,7 @@ const pages = [
   '/tools/own-data',
   '/tools/goal-cost',
   '/tools/plan',
+  '/tools/withdrawal',
 ]
 const widths = [375, 390, 430]
 const results = []
@@ -51,6 +52,7 @@ try {
         await page.getByRole('button', { name: '端末内で計算' }).click()
       }
       if (path === '/tools/goal-cost') await page.getByRole('button', { name: '必要な月額を比較する' }).click()
+      if (path === '/tools/withdrawal') await page.getByRole('button', { name: '取り崩しを試算する' }).click()
       const layout = await page.evaluate(async () => ({
         viewport: innerWidth,
         documentWidth: document.documentElement.scrollWidth,
@@ -82,6 +84,8 @@ try {
         ? layout.text.includes('目標額から積立額を逆算') && layout.text.includes('取り崩しと資金不足の時期を確認')
         : path === '/tools/goal-cost'
         ? layout.text.includes('同じ目標額まで積み立てる場合') && layout.text.includes('BとAの必要月額の差')
+        : path === '/tools/withdrawal'
+        ? layout.text.includes('資金不足：') && layout.text.includes('年末残高の推移') && layout.text.includes('年末残高と累計取崩額')
         : path.includes('amount=50000')
         ? layout.text.includes('毎月5万円') && layout.text.includes('165万円') && layout.text.includes('221万円')
         : path.includes('a=0') ? layout.text.includes('共有条件を確認できません')
