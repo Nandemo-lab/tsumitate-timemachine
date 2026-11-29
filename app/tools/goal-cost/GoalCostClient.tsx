@@ -66,7 +66,7 @@ export default function GoalCostClient() {
 
   return <main className="min-h-dvh bg-[#FAFAF7] px-4 py-8 text-[#263A53]">
     <div className="mx-auto max-w-3xl space-y-6">
-      <Link href="/" className="text-sm underline underline-offset-4">トップへ戻る</Link>
+      <Link href="/tools/plan" className="text-sm underline underline-offset-4">資産計画の入口へ戻る</Link>
       <PlannerSteps current="goal" />
       <header className="space-y-3"><p className="text-xs text-slate-600">実績データを使わない試算</p>
         <h1 className="text-2xl font-semibold leading-snug sm:text-3xl">目標額から必要な積立額を計算</h1>
