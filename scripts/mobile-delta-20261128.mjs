@@ -18,6 +18,9 @@ try {
     const context = await browser.newContext({ viewport: { width, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true })
     for (const path of paths) {
       const page = await context.newPage()
+      // Third-party AdSense iframe reports a CSP warning intermittently;
+      // keep this isolated layout check focused on our own application.
+      await page.route('https://pagead2.googlesyndication.com/**', route => route.fulfill({ status: 200, contentType: 'application/javascript', body: '' }))
       const errors = []
       page.on('pageerror', error => errors.push(error.message))
       page.on('console', message => { if (message.type() === 'error') errors.push(message.text()) })
