@@ -35,9 +35,22 @@ for (const asset of assetNames) {
 }
 // Next emits metadata assets as route bodies, not as files under static/. The
 // generated tool pages link to all four; omitting them creates avoidable 404s.
-for (const name of ["apple-icon.png", "favicon.ico", "icon.png", "manifest.webmanifest"]) {
+for (const name of ["apple-icon.png", "favicon.ico", "icon.png"]) {
   await copyFile(join(root, ".next/server/app", `${name}.body`), join(output, name));
 }
+// The main site's web manifest describes historical return data and references
+// icons outside this isolated bundle. Give this candidate its own truthful
+// metadata and reuse the icon that is actually packaged.
+await writeFile(join(output, "manifest.webmanifest"), JSON.stringify({
+  name: "資産形成・取り崩し試算 | 積立タイムマシン",
+  short_name: "資産計画",
+  description: "目標額からの積立額と取り崩しを、入力した想定条件で比較します。",
+  start_url: "/",
+  display: "standalone",
+  background_color: "#FAFAF7",
+  theme_color: "#FAFAF7",
+  icons: [{ src: "/icon.png", sizes: "any", type: "image/png" }],
+}));
 await writeFile(join(output, "index.html"), `<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>資産計画 | 積立タイムマシン</title><style>body{margin:0;background:#fafaf7;color:#263a53;font:16px/1.7 system-ui,-apple-system,"Noto Sans JP",sans-serif}main{max-width:720px;margin:auto;padding:40px 20px}h1{font-size:clamp(24px,5vw,32px);line-height:1.4}nav{display:grid;gap:0;margin:28px 0;border-top:1px solid #cbd5e1}nav a{display:block;padding:18px 2px;border-bottom:1px solid #cbd5e1;color:inherit;text-decoration:none}nav a:hover,nav a:focus-visible{text-decoration:underline}small{color:#475569}</style><main><h1>資産形成から取り崩しまで</h1><p>目標額を決め、毎月の必要積立額と費用差を比較。その結果を取り崩し試算に渡して、資金不足の時期を確認できます。</p><nav aria-label="資産計画の手順"><a href="/tools/plan/">1. 計画の流れを見る</a><a href="/tools/goal-cost/">2. 目標額から積立額を逆算</a><a href="/tools/withdrawal/">3. 取り崩しを試算</a></nav><small>想定利回りを使う条件付きの計算です。実際の運用成果を予測・保証するものではありません。</small></main></html>`);
 await writeFile(join(output, "robots.txt"), "User-agent: *\nDisallow: /\n");
 await writeFile(join(output, "_headers"), "/*\n  X-Robots-Tag: noindex, nofollow\n");
