@@ -1,0 +1,40 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { NISA_LIMITS, NISA_SYSTEM_DISCLAIMER, formatManEn } from "@/lib/nisa";
+
+export const metadata: Metadata = {
+  title: "資産形成から取り崩しまでの計画",
+  description: "目標額、物価、費用率を変えて必要積立額を試算し、その結果を取り崩し計算へ渡す。実績系列を使わず、自分の条件で比較します。",
+  alternates: { canonical: "https://tsumitate-timemachine.com/tools/plan" },
+  robots: { index: false, follow: false },
+  openGraph: {
+    title: "資産形成から取り崩しまでの計画",
+    description: "目標額から積立を逆算し、取り崩しの資金不足時期まで試算します。",
+    url: "https://tsumitate-timemachine.com/tools/plan",
+    images: [],
+  },
+};
+
+const examples = [
+  { label: "教育資金を考える", detail: "15年後に今の価値で800万円を目標にする例", href: "/tools/goal-cost?targetToday=8000000&years=15" },
+  { label: "老後資金を考える", detail: "25年後に今の価値で3,000万円を目標にする例", href: "/tools/goal-cost?targetToday=30000000&years=25" },
+];
+
+export default function PlanPage() {
+  return <main className="min-h-dvh bg-[#FAFAF7] px-4 py-8 text-[#263A53]">
+    <div className="mx-auto max-w-3xl">
+      <header className="border-b border-slate-300 pb-6">
+        <p className="text-sm text-slate-600">積立タイムマシンの資産計画</p>
+        <h1 className="mt-2 text-2xl font-semibold leading-snug sm:text-3xl">積み立てる額から、使う時期まで</h1>
+        <p className="mt-3 max-w-2xl text-sm leading-7 text-slate-700">目標を今の金額で決め、必要な積立額を比較します。計算した将来の目標額を取り崩し試算へ引き継げます。実在する商品の過去実績は読み込みません。</p>
+      </header>
+      <ol className="divide-y divide-slate-300">
+        <li className="py-6"><div className="flex gap-4"><span aria-hidden="true" className="text-lg tabular-nums text-slate-500">01</span><div><h2 className="text-lg font-medium">目標額から積立額を逆算</h2><p className="mt-2 text-sm leading-7 text-slate-700">年数、想定利回り、物価上昇、年率費用を入力。費用率が違う2条件で月額と元本を並べます。</p><Link href="/tools/goal-cost" className="mt-3 inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4">積立額を計算する →</Link></div></div></li>
+        <li className="py-6"><div className="flex gap-4"><span aria-hidden="true" className="text-lg tabular-nums text-slate-500">02</span><div><h2 className="text-lg font-medium">取り崩しと資金不足の時期を確認</h2><p className="mt-2 text-sm leading-7 text-slate-700">逆算結果を渡して月額、期間、物価上昇を設定。年末残高の線と資金不足月を確認します。運用中の値動きや税金は含みません。</p><Link href="/tools/withdrawal" className="mt-3 inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4">取り崩しを試算する →</Link></div></div></li>
+      </ol>
+      <section aria-labelledby="examples" className="border-t border-slate-300 py-6"><h2 id="examples" className="text-lg font-medium">入力例から始める</h2><p className="mt-2 text-sm text-slate-700">金額と期間は例です。家族構成や必要額に合わせて変更してください。</p><div className="mt-4 grid gap-3 sm:grid-cols-2">{examples.map(example => <Link key={example.href} href={example.href} className="min-h-20 rounded-md border border-slate-300 bg-white p-4 hover:border-slate-500"><span className="block font-medium">{example.label}</span><span className="mt-1 block text-sm text-slate-600">{example.detail}</span></Link>)}</div></section>
+      <section aria-labelledby="nisa" className="border-t border-slate-300 py-6 text-sm leading-7 text-slate-700"><h2 id="nisa" className="text-lg font-medium text-[#263A53]">NISA枠は元本と照合</h2><p className="mt-2">逆算結果では年間積立額と合計元本を表示します。現行のつみたて投資枠は年間{formatManEn(NISA_LIMITS.tsumitateAnnual)}、両枠合計の非課税保有限度額は{formatManEn(NISA_LIMITS.lifetimeTotal)}です。既に使っている枠や対象商品は、計算結果からは分かりません。</p><p className="mt-2">{NISA_SYSTEM_DISCLAIMER} <a className="underline underline-offset-4" href="https://www.fsa.go.jp/policy/nisa2/know/index.html">金融庁の制度案内</a></p></section>
+      <p className="border-t border-slate-300 pt-6 text-xs leading-6 text-slate-600">この試算は一定利回りが続くという仮定です。実際の投資成果を予測・保証せず、元本割れや税金、手数料の個別差は計算外です。</p>
+    </div>
+  </main>;
+}
