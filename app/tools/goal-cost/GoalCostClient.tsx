@@ -36,9 +36,16 @@ export default function GoalCostClient() {
       const params = new URLSearchParams(location.search);
       if (!keys.some(key => params.has(key))) return;
       const next = Object.fromEntries(keys.map(key => [key, params.get(key) ?? String(defaults[key])])) as Record<keyof GoalInputs, string>;
+      // A malformed shared link must not leave an earlier valid result attached
+      // to invalid input; the result panel also calculates the delayed start.
+      setResult(null);
+      setError("");
       setFields(next);
       setMonthlyBudget(params.get("monthlyBudget") ?? "50000");
-      try { setResult(projectGoal(Object.fromEntries(keys.map(key => [key, Number(next[key])])) as GoalInputs)); }
+      try {
+        if (keys.some(key => next[key].trim() === "")) throw new RangeError("空欄があります");
+        setResult(projectGoal(Object.fromEntries(keys.map(key => [key, Number(next[key])])) as GoalInputs));
+      }
       catch { setError("共有URLの条件が不正です。数値を確認してください。"); }
     };
     // The queued callback runs after mount, and popstate keeps shared URLs usable.
