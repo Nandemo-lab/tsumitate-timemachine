@@ -7,7 +7,7 @@ const source = await readFile(new URL("../lib/goal-fee-simulation.ts", import.me
 const { code } = await transform(source, { loader: "ts", format: "cjs" });
 const context = { exports: {}, module: { exports: {} }, RangeError, Math, Number };
 vm.runInNewContext(code, context);
-const { projectGoal, compareStartDelay } = context.module.exports;
+const { projectGoal, compareStartDelay, evaluateMonthlyBudget } = context.module.exports;
 const base = { targetToday: 120000, years: 1, grossAnnualPercent: 0, inflationAnnualPercent: 0, annualFeeLowPercent: 0, annualFeeHighPercent: 0 };
 assert.deepEqual(JSON.parse(JSON.stringify(projectGoal(base))), { nominalTarget: 120000, monthlyA: 10000, monthlyB: 10000, monthlyDifference: 0, months: 12, contributionA: 120000, contributionB: 120000 });
 const higherFee = projectGoal({ ...base, years: 20, annualFeeHighPercent: 1 });
@@ -20,6 +20,12 @@ assert.equal(delayed.monthlyDelayed, 20_000);
 assert.equal(delayed.increasePerMonth, 10_000);
 assert.equal(compareStartDelay(base), null);
 assert.throws(() => compareStartDelay(base, 0));
+const budget = evaluateMonthlyBudget({ ...base, years: 10, targetToday: 1_200_000 }, 9_000);
+assert.equal(budget.projectedA, 1_080_000);
+assert.equal(budget.shortfallA, 120_000);
+assert.equal(budget.projectedB, 1_080_000);
+assert.equal(evaluateMonthlyBudget(base, 10_000).shortfallA, 0);
+assert.throws(() => evaluateMonthlyBudget(base, -1));
 for (const bad of [{ ...base, years: 0 }, { ...base, grossAnnualPercent: Number.NaN }, { ...base, annualFeeLowPercent: -1 }]) {
   assert.throws(() => projectGoal(bad));
 }

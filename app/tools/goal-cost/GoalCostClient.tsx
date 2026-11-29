@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import PlannerSteps from "../PlannerSteps";
-import { compareStartDelay, projectGoal, type GoalInputs } from "@/lib/goal-fee-simulation";
+import { compareStartDelay, evaluateMonthlyBudget, projectGoal, type GoalInputs } from "@/lib/goal-fee-simulation";
 import { NISA_LIMITS, NISA_SYSTEM_DISCLAIMER, formatManEn } from "@/lib/nisa";
 
 const defaults: GoalInputs = {
@@ -22,6 +22,7 @@ export default function GoalCostClient() {
     Object.fromEntries(keys.map(key => [key, String(defaults[key])])) as Record<keyof GoalInputs, string>,
   );
   const [result, setResult] = useState<ReturnType<typeof projectGoal> | null>(null);
+  const [monthlyBudget, setMonthlyBudget] = useState("50000");
   const delayedStart = result ? compareStartDelay(Object.fromEntries(keys.map(key => [key, Number(fields[key])])) as GoalInputs) : null;
   const [error, setError] = useState("");
   const [shareStatus, setShareStatus] = useState("");
@@ -36,6 +37,7 @@ export default function GoalCostClient() {
       if (!keys.some(key => params.has(key))) return;
       const next = Object.fromEntries(keys.map(key => [key, params.get(key) ?? String(defaults[key])])) as Record<keyof GoalInputs, string>;
       setFields(next);
+      setMonthlyBudget(params.get("monthlyBudget") ?? "50000");
       try { setResult(projectGoal(Object.fromEntries(keys.map(key => [key, Number(next[key])])) as GoalInputs)); }
       catch { setError("共有URLの条件が不正です。数値を確認してください。"); }
     };
@@ -56,6 +58,7 @@ export default function GoalCostClient() {
     if (!result) return;
     const url = new URL(location.pathname, location.origin);
     for (const key of keys) url.searchParams.set(key, fields[key]);
+    url.searchParams.set("monthlyBudget", monthlyBudget);
     try { await navigator.clipboard.writeText(url.toString()); setShareStatus("条件付きの共有URLをコピーしました"); }
     catch { setShareStatus("コピーできませんでした。ブラウザの共有機能をご利用ください"); }
   }
@@ -97,6 +100,15 @@ export default function GoalCostClient() {
           <div className="border-l-2 border-slate-400 pl-4"><h3 className="font-medium">費用B：年{fields.annualFeeHighPercent}%</h3><p className="mt-2 text-2xl font-semibold tabular-nums">月{yen(result.monthlyB)}</p><p className="text-xs">積立元本 {yen(result.contributionB)}</p></div>
         </div>
         <p className="text-sm font-bold">{result.monthlyDifference === 0 ? "AとBの必要月額は同じです" : `費用${result.monthlyDifference > 0 ? "B" : "A"}の必要月額が、費用${result.monthlyDifference > 0 ? "A" : "B"}より${yen(Math.abs(result.monthlyDifference))}多い計算です`}</p>
+        <div className="space-y-3 border-l-2 border-[#236B8E] bg-white px-4 py-4 text-sm leading-7">
+          <label className="block font-medium" htmlFor="monthly-budget">実際に毎月出せる額を入力</label>
+          <div className="flex items-center gap-2"><input id="monthly-budget" type="number" inputMode="numeric" min="0" max="10000000" step="1" value={monthlyBudget} onChange={event => setMonthlyBudget(event.target.value)} className="min-h-11 min-w-0 w-full max-w-48 rounded-md border border-slate-400 bg-white px-3 text-base" /><span>円／月</span></div>
+          {monthlyBudget !== "" && Number.isSafeInteger(Number(monthlyBudget)) && Number(monthlyBudget) >= 0 && Number(monthlyBudget) <= 10_000_000 ? (() => {
+            const budget = evaluateMonthlyBudget(Object.fromEntries(keys.map(key => [key, Number(fields[key])])) as GoalInputs, Number(monthlyBudget));
+            return <p role="status">この額を同じ期間積み立てる仮定では、費用Aの到達額は<strong>{yen(budget.projectedA)}</strong>（{budget.shortfallA ? `目標まで不足 ${yen(budget.shortfallA)}` : "目標以上"}）、費用Bは<strong>{yen(budget.projectedB)}</strong>（{budget.shortfallB ? `目標まで不足 ${yen(budget.shortfallB)}` : "目標以上"}）です。</p>;
+          })() : <p role="alert">毎月の予算は0〜1,000万円の整数で入力してください。</p>}
+          <p className="text-xs text-slate-600">収入や生活費の適正額は判定しません。毎月初めの拠出、一定年率・一定費用・一定物価上昇率を仮定した概算です。</p>
+        </div>
         <p className="text-xs leading-6 text-slate-600">月額は1円単位で切り上げています。費用以外の想定年率と積立期間は両条件で同じです。</p>
         {delayedStart && <aside className="space-y-2 border-l-2 border-[#236B8E] bg-white px-4 py-4 text-sm leading-7" aria-label="開始時期による必要月額">
           <h3 className="font-bold">開始を5年遅らせると</h3>

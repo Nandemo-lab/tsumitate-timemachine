@@ -67,3 +67,25 @@ export function compareStartDelay(inputs: GoalInputs, delayYears = 5) {
     contributionDifference: monthlyDelayed * remainingMonths - baseline.contributionA,
   };
 }
+
+/** Compare an affordable contribution with the same target and fee assumptions. */
+export function evaluateMonthlyBudget(inputs: GoalInputs, monthlyBudgetYen: number) {
+  const goal = projectGoal(inputs);
+  if (!integer(monthlyBudgetYen) || monthlyBudgetYen < 0 || monthlyBudgetYen > 10_000_000) {
+    throw new RangeError("毎月の予算は0〜1,000万円の整数で入力してください");
+  }
+  const futureValue = (feePercent: number) => {
+    const multiplier = Math.pow((1 + inputs.grossAnnualPercent / 100) * (1 - feePercent / 100), 1 / 12);
+    let balance = 0;
+    for (let month = 0; month < goal.months; month++) balance = (balance + monthlyBudgetYen) * multiplier;
+    return Math.round(balance);
+  };
+  const projectedA = futureValue(inputs.annualFeeLowPercent);
+  const projectedB = futureValue(inputs.annualFeeHighPercent);
+  return {
+    projectedA, projectedB,
+    shortfallA: Math.max(0, goal.nominalTarget - projectedA),
+    shortfallB: Math.max(0, goal.nominalTarget - projectedB),
+    target: goal.nominalTarget,
+  };
+}
