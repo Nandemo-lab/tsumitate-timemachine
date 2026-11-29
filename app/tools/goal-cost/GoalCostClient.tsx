@@ -95,7 +95,8 @@ export default function GoalCostClient() {
           <div className="border-l-2 border-[#526D82] pl-4"><h3 className="font-medium">費用A：年{fields.annualFeeLowPercent}%</h3><p className="mt-2 text-2xl font-semibold tabular-nums">月{yen(result.monthlyA)}</p><p className="text-xs">積立元本 {yen(result.contributionA)}</p></div>
           <div className="border-l-2 border-slate-400 pl-4"><h3 className="font-medium">費用B：年{fields.annualFeeHighPercent}%</h3><p className="mt-2 text-2xl font-semibold tabular-nums">月{yen(result.monthlyB)}</p><p className="text-xs">積立元本 {yen(result.contributionB)}</p></div>
         </div>
-        <p className="text-sm font-bold">BとAの必要月額の差：{yen(result.monthlyDifference)}（符号付き。費用率の大小で逆転します）</p>
+        <p className="text-sm font-bold">{result.monthlyDifference === 0 ? "AとBの必要月額は同じです" : `費用${result.monthlyDifference > 0 ? "B" : "A"}の必要月額が、費用${result.monthlyDifference > 0 ? "A" : "B"}より${yen(Math.abs(result.monthlyDifference))}多い計算です`}</p>
+        <p className="text-xs leading-6 text-slate-600">月額は1円単位で切り上げています。費用以外の想定年率と積立期間は両条件で同じです。</p>
         <div className="space-y-3 border-t border-slate-200 pt-4 text-sm" aria-label="必要積立額の比較">
           {([ ["費用A", result.monthlyA], ["費用B", result.monthlyB] ] as const).map(([label, amount]) =>
             <div key={label} className="grid grid-cols-[4rem_1fr] items-center gap-2"><span>{label}</span><div className="h-5 rounded-sm bg-slate-100"><div className="h-5 rounded-sm bg-[#526D82]" style={{ width: `${Math.max(2, amount / Math.max(result.monthlyA, result.monthlyB) * 100)}%` }} /></div><span className="col-start-2 text-xs">月{yen(amount)}</span></div>)}

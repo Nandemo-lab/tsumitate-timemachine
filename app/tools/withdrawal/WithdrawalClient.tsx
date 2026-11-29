@@ -93,6 +93,8 @@ export default function WithdrawalClient() {
       </div>
       <p className="text-sm font-bold">資金不足：{result.shortfallMonth === null ? "指定期間中は発生しない計算" : `${Math.ceil(result.shortfallMonth / 12)}年目の${(result.shortfallMonth - 1) % 12 + 1}か月目`}</p>
       <p className="text-sm">同じ条件で期間中に不足しない最初の月額の上限（1円単位）：<strong>{sustainable === null ? "計算中" : yen(sustainable)}</strong></p>
+      {sustainable !== null && <button type="button" onClick={() => updateFields({ monthlyYen: String(sustainable) })} className="min-h-11 rounded-md border border-[#526D82] bg-white px-4 py-2 text-sm font-semibold text-[#263A53]">この月額を入力して再計算</button>}
+      <p className="text-xs leading-6 text-slate-600">この上限は入力した一定年率・物価上昇率の下だけで成立します。月額を変えたら再計算して結果を確認してください。</p>
       <figure className="border-t border-slate-200 pt-4">
         <figcaption className="mb-2 text-sm font-semibold">年末残高の推移（一定年率の仮定）</figcaption>
         <svg role="img" aria-label={`開始時${yen(Number(fields.initialYen))}、${result.yearly.length}年目の年末残高${yen(result.endingBalance)}。${result.shortfallMonth === null ? "期間中の資金不足なし" : `${Math.ceil(result.shortfallMonth / 12)}年目に資金不足`}`} viewBox="0 0 600 180" preserveAspectRatio="none" className="h-44 w-full rounded-sm bg-[#F3F5F4]">
