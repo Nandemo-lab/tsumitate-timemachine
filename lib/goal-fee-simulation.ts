@@ -45,3 +45,25 @@ export function projectGoal(inputs: GoalInputs) {
     contributionB: Math.ceil(requiredB) * months,
   };
 }
+
+/** Keep the same end date and future nominal target when delaying the start. */
+export function compareStartDelay(inputs: GoalInputs, delayYears = 5) {
+  const baseline = projectGoal(inputs);
+  if (!integer(delayYears) || delayYears < 1) throw new RangeError("開始を遅らせる年数は1年以上の整数にしてください");
+  if (inputs.years <= delayYears) return null;
+  const remainingMonths = (inputs.years - delayYears) * 12;
+  const annualMultiplier = (1 + inputs.grossAnnualPercent / 100) * (1 - inputs.annualFeeLowPercent / 100);
+  const monthMultiplier = Math.pow(annualMultiplier, 1 / 12);
+  let factor = 0;
+  for (let month = 0; month < remainingMonths; month++) factor = (factor + 1) * monthMultiplier;
+  const monthlyDelayed = Math.ceil(baseline.nominalTarget / factor);
+  if (!Number.isFinite(monthlyDelayed) || monthlyDelayed > 10_000_000) return null;
+  return {
+    delayYears,
+    monthlyNow: baseline.monthlyA,
+    monthlyDelayed,
+    increasePerMonth: monthlyDelayed - baseline.monthlyA,
+    contributionDelayed: monthlyDelayed * remainingMonths,
+    contributionDifference: monthlyDelayed * remainingMonths - baseline.contributionA,
+  };
+}

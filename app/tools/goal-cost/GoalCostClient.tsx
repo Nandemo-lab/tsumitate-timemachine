@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import PlannerSteps from "../PlannerSteps";
-import { projectGoal, type GoalInputs } from "@/lib/goal-fee-simulation";
+import { compareStartDelay, projectGoal, type GoalInputs } from "@/lib/goal-fee-simulation";
 import { NISA_LIMITS, NISA_SYSTEM_DISCLAIMER, formatManEn } from "@/lib/nisa";
 
 const defaults: GoalInputs = {
@@ -22,6 +22,7 @@ export default function GoalCostClient() {
     Object.fromEntries(keys.map(key => [key, String(defaults[key])])) as Record<keyof GoalInputs, string>,
   );
   const [result, setResult] = useState<ReturnType<typeof projectGoal> | null>(null);
+  const delayedStart = result ? compareStartDelay(Object.fromEntries(keys.map(key => [key, Number(fields[key])])) as GoalInputs) : null;
   const [error, setError] = useState("");
   const [shareStatus, setShareStatus] = useState("");
   const updateField = (key: keyof GoalInputs, value: string) => {
@@ -97,6 +98,11 @@ export default function GoalCostClient() {
         </div>
         <p className="text-sm font-bold">{result.monthlyDifference === 0 ? "AとBの必要月額は同じです" : `費用${result.monthlyDifference > 0 ? "B" : "A"}の必要月額が、費用${result.monthlyDifference > 0 ? "A" : "B"}より${yen(Math.abs(result.monthlyDifference))}多い計算です`}</p>
         <p className="text-xs leading-6 text-slate-600">月額は1円単位で切り上げています。費用以外の想定年率と積立期間は両条件で同じです。</p>
+        {delayedStart && <aside className="space-y-2 border-l-2 border-[#236B8E] bg-white px-4 py-4 text-sm leading-7" aria-label="開始時期による必要月額">
+          <h3 className="font-bold">開始を5年遅らせると</h3>
+          <p>同じ到達年・同じ将来目標額・費用Aの条件で、今始めるなら月{yen(delayedStart.monthlyNow)}、5年後からなら月{yen(delayedStart.monthlyDelayed)}。必要月額は{yen(delayedStart.increasePerMonth)}増えます。</p>
+          <p className="text-xs text-slate-600">待つ5年間に積立や運用をしない仮定です。到達時期を5年後ろにずらした比較ではありません。値動きや待機資金の利息は含みません。</p>
+        </aside>}
         <div className="space-y-3 border-t border-slate-200 pt-4 text-sm" aria-label="必要積立額の比較">
           {([ ["費用A", result.monthlyA], ["費用B", result.monthlyB] ] as const).map(([label, amount]) =>
             <div key={label} className="grid grid-cols-[4rem_1fr] items-center gap-2"><span>{label}</span><div className="h-5 rounded-sm bg-slate-100"><div className="h-5 rounded-sm bg-[#526D82]" style={{ width: `${Math.max(2, amount / Math.max(result.monthlyA, result.monthlyB) * 100)}%` }} /></div><span className="col-start-2 text-xs">月{yen(amount)}</span></div>)}
