@@ -1,11 +1,11 @@
+import { rightsSafeRoutes as routes } from "./rights-safe-routes.mjs";
 import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 
-// Transform only the isolated three-tool bundle. This script prepares a
+// Transform only the reviewed isolated route bundle. This script prepares a
 // reviewable artifact; it never deploys, changes DNS, or touches the main site.
 const source = resolve("rights-safe-candidate");
 const output = resolve("rights-safe-public-candidate");
-const routes = ["plan", "goal-cost", "withdrawal", "education", "retirement", "inflation", "lump-sum-vs-monthly", "fee-impact", "contribution-changes", "education-two-deadlines", "nisa-budget", "annual-bonus", "target-arrival", "budget-shortfall", "start-five-years", "monthly-budget-options"];
 const oldOrigin = "https://tsumitate-timemachine.com";
 const publicOrigin = process.env.RIGHTS_SAFE_PUBLIC_ORIGIN;
 if (!publicOrigin || new URL(publicOrigin).origin !== publicOrigin || !publicOrigin.startsWith("https://")) {
