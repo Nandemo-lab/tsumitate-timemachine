@@ -35,7 +35,7 @@ jobs:
         run: node scripts/advanced-simulation-audit.mjs
       - name: Verify funding timing assumptions
         run: node scripts/funding-timing.test.mjs
-      - name: Extract three calculators and four guides
+      - name: Extract three calculators and five guides
         run: node scripts/package-rights-safe-candidate.mjs
       - name: Prepare unpublished candidate
         env:

@@ -145,10 +145,8 @@ export default function GoalCostClient() {
         <p role="status" className="text-sm">{shareStatus}</p>
       </section>}
       <p className="text-sm leading-7">積立後の資産を取り崩す期間も試したい場合は、<Link href="/tools/withdrawal" className="font-bold text-indigo-800 underline underline-offset-4">資産取り崩しシミュレーション</Link>へ。両方とも過去の運用実績は読み込みません。</p>
-      <section className="space-y-3 text-sm leading-7"><h2 className="text-lg font-semibold">信託報酬の差を10年・20年・30年で比べるには</h2>
-        <p>上の「毎月出せる額」に同じ積立額を入れ、年率費用AとBだけを変えます。計算後の表は、積立期間を10年・20年・30年に固定した各時点の資産額を表示します。例えば費用率が0.1%と1%でも、結果は運用利回りと期間に依存します。商品の実績利回りや将来の収益を示す値ではありません。</p>
-        <p>累積費用は毎月の残高に応じて差し引いた費用の単純な合計です。費用ゼロで積み立てた仮定の最終額との差は、費用そのものに加えて、差し引かれた額が後の運用に回らなかった効果を含みます。同じ投資対象・同じ税制・同じ運用利回りで費用だけが違うという比較条件を崩すと、差額を実際の商品選びの優劣と読み替えられません。</p>
-        <p>「今の購買力」は入力した一定の物価上昇率で名目額を割り戻した値です。物価上昇を別途運用年率から引いて二重に控除しません。実際の信託報酬は日々の純資産から差し引かれ、その他の費用や税金、分配金、価格変動を含む実際の結果とは異なります。</p>
+      <section className="space-y-2 text-sm leading-7"><h2 className="text-lg font-semibold">費用の差を10年・20年・30年で確認する</h2>
+        <p>上の表は同じ月額と運用年率で費用率だけを変えた仮定です。<Link href="/tools/fee-impact" className="underline underline-offset-4">信託報酬0.1%と1%の比較例</Link>で、累積費用と複利の差、物価を考慮した見方を確認できます。</p>
       </section>
       <section className="space-y-2 text-xs leading-6 text-slate-700"><h2 className="text-base font-bold">計算条件と限界</h2>
         <p>毎月初めに同額を拠出し、その月に想定年率を複利換算して適用したあと、年率費用を月率換算して差し引きます。端数は必要月額を1円単位で切り上げ、積立元本はその月額×月数です。毎年同じ利回り・物価上昇率が続くという仮定で、値動き、税金、売買手数料、分配金、為替は扱いません。実際の信託報酬の計上方法や総費用とも異なる概算です。</p>
