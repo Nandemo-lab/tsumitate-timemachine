@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import PlannerSteps from "../PlannerSteps";
-import { compareStartDelay, evaluateMonthlyBudget, projectGoal, type GoalInputs } from "@/lib/goal-fee-simulation";
+import { compareReturnScenarios, compareStartDelay, evaluateMonthlyBudget, projectGoal, type GoalInputs } from "@/lib/goal-fee-simulation";
 import { NISA_LIMITS, NISA_SYSTEM_DISCLAIMER, formatManEn } from "@/lib/nisa";
 
 const defaults: GoalInputs = {
@@ -112,8 +112,11 @@ export default function GoalCostClient() {
           <div className="flex items-center gap-2"><input id="monthly-budget" type="number" inputMode="numeric" min="0" max="10000000" step="1" value={monthlyBudget} onChange={event => setMonthlyBudget(event.target.value)} className="min-h-11 min-w-0 w-full max-w-48 rounded-md border border-slate-400 bg-white px-3 text-base" /><span>円／月</span></div>
           <div className="flex flex-wrap gap-2" aria-label="月額予算の入力例">{[10_000, 30_000, 50_000, 100_000].map(amount => <button key={amount} type="button" aria-pressed={monthlyBudget === String(amount)} onClick={() => { setMonthlyBudget(String(amount)); setShareStatus(""); }} className={`min-h-11 rounded-md border px-3 text-sm ${monthlyBudget === String(amount) ? "border-[#263A53] bg-[#263A53] text-white" : "border-slate-400 bg-white text-[#263A53]"}`}>月{(amount / 10_000).toLocaleString("ja-JP")}万円</button>)}</div>
           {monthlyBudget !== "" && Number.isSafeInteger(Number(monthlyBudget)) && Number(monthlyBudget) >= 0 && Number(monthlyBudget) <= 10_000_000 ? (() => {
-            const budget = evaluateMonthlyBudget(Object.fromEntries(keys.map(key => [key, Number(fields[key])])) as GoalInputs, Number(monthlyBudget));
+            const assumptions = Object.fromEntries(keys.map(key => [key, Number(fields[key])])) as GoalInputs;
+            const budget = evaluateMonthlyBudget(assumptions, Number(monthlyBudget));
+            const rates = compareReturnScenarios(assumptions, Number(monthlyBudget));
             return <div role="status" className="space-y-3"><p>この額を同じ期間積み立てる仮定では、費用Aの到達額は<strong>{yen(budget.projectedA)}</strong>（{budget.shortfallA ? `目標まで不足 ${yen(budget.shortfallA)}` : "目標以上"}）、費用Bは<strong>{yen(budget.projectedB)}</strong>（{budget.shortfallB ? `目標まで不足 ${yen(budget.shortfallB)}` : "目標以上"}）です。</p>
+              <div className="overflow-x-auto"><table className="w-full min-w-[320px] border-collapse text-left text-xs"><caption className="py-2 text-left font-medium">同じ月額・費用A・期間で利回りだけ変える仮定</caption><thead><tr><th scope="col" className="py-2">想定年率</th><th scope="col">将来の名目額</th><th scope="col">今の購買力</th></tr></thead><tbody>{rates.map(rate => <tr key={rate.grossAnnualPercent} className="border-t border-slate-200"><th scope="row" className="py-2 font-medium">{rate.grossAnnualPercent}%</th><td>{yen(rate.nominalYen)}</td><td>{yen(rate.realYen)}</td></tr>)}</tbody></table><p className="text-xs">3条件とも積立元本は{yen(rates[0].contributedYen)}。年率は実績や予測ではありません。物価上昇率は共通の入力値です。</p></div>
               {([ ["A", budget.projectedA], ["B", budget.projectedB] ] as const).map(([label, projected]) => <div key={label}><p className="text-xs">費用{label}：将来目標額に対する到達割合 {Math.round(projected / result.nominalTarget * 100)}%</p><div role="progressbar" aria-label={`費用${label}の目標到達割合`} aria-valuenow={Math.min(100, Math.round(projected / result.nominalTarget * 100))} aria-valuemin={0} aria-valuemax={100} className="mt-1 h-3 overflow-hidden rounded-full bg-slate-200"><div className="h-full bg-[#236B8E]" style={{ width: `${Math.min(100, projected / result.nominalTarget * 100)}%` }} /></div></div>)}</div>;
           })() : <p role="alert">毎月の予算は0〜1,000万円の整数で入力してください。</p>}
           <p className="text-xs text-slate-600">収入や生活費の適正額は判定しません。毎月初めの拠出、一定年率・一定費用・一定物価上昇率を仮定した概算です。</p>

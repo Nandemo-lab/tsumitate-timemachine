@@ -89,3 +89,21 @@ export function evaluateMonthlyBudget(inputs: GoalInputs, monthlyBudgetYen: numb
     target: goal.nominalTarget,
   };
 }
+
+/** Identical contributions, fee, horizon and inflation; only assumed gross return varies. */
+export function compareReturnScenarios(inputs: GoalInputs, monthlyBudgetYen: number, annualReturns = [0, 2, 4]) {
+  if (!Array.isArray(annualReturns) || annualReturns.length < 2 || annualReturns.length > 5 ||
+      annualReturns.some(rate => !Number.isFinite(rate) || rate < -20 || rate > 20)) {
+    throw new RangeError("想定年率は-20〜20%の範囲で2〜5条件を指定してください");
+  }
+  const original = projectGoal(inputs); // validates every shared input
+  return annualReturns.map(grossAnnualPercent => {
+    const projected = evaluateMonthlyBudget({ ...inputs, grossAnnualPercent }, monthlyBudgetYen).projectedA;
+    return {
+      grossAnnualPercent,
+      nominalYen: projected,
+      realYen: Math.round(projected / Math.pow(1 + inputs.inflationAnnualPercent / 100, inputs.years)),
+      contributedYen: monthlyBudgetYen * original.months,
+    };
+  });
+}
