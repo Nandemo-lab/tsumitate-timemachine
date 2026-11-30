@@ -31,7 +31,9 @@ jobs:
           RIGHTS_SAFE_CANDIDATE: '1'
           NEXT_PUBLIC_RIGHTS_SAFE_CANDIDATE: '1'
         run: npm run build
-      - name: Extract only the three calculators
+      - name: Verify advanced simulation event rollover
+        run: node scripts/advanced-simulation-audit.mjs
+      - name: Extract three calculators and the education guide
         run: node scripts/package-rights-safe-candidate.mjs
       - name: Prepare unpublished candidate
         env:
