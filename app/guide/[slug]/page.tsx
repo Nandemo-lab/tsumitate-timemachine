@@ -293,8 +293,7 @@ export default async function GuidePage({ params }: Props) {
           )}
 
           {/* ── 要点3つ（判断基準・理由の詳細）─────────────────── */}
-          <GuidePointVisual slug={slug} points={page.points} />
-          <GuidePointDetails points={page.points} />
+          {page.points.length > 0 && <><GuidePointVisual slug={slug} points={page.points} /><GuidePointDetails points={page.points} /></>}
 
           {/* ── E-E-A-T 編集部情報 ───────────────────────────── */}
           {page.lastUpdated && <GuideEeat lastUpdated={page.lastUpdated} />}

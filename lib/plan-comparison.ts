@@ -21,8 +21,9 @@ const safeYen = (value: number, label: string) => {
  * Each month: deposit at the beginning, then apply the monthly compounded net rate.
  * Pausing stops both monthly and annual additions; existing assets keep accruing.
  */
-export function compareContributionPlans(inputs: GoalInputs, plans: PlannedContributions[]) {
+export function compareContributionPlans(inputs: GoalInputs, plans: PlannedContributions[], initialYen = 0) {
   const validated = projectGoal(inputs);
+  if (!Number.isSafeInteger(initialYen) || initialYen < 0 || initialYen > 1_000_000_000) throw new RangeError("現在の運用資産は0〜10億円の整数にしてください");
   if (!Array.isArray(plans) || plans.length < 2 || plans.length > 3) throw new RangeError("比較する計画は2〜3件にしてください");
   const months = validated.months;
   const multiplier = Math.pow((1 + inputs.grossAnnualPercent / 100) * (1 - inputs.annualFeeLowPercent / 100), 1 / 12);
@@ -39,7 +40,7 @@ export function compareContributionPlans(inputs: GoalInputs, plans: PlannedContr
     if (!Number.isSafeInteger(plan.annualExtraMonth) || plan.annualExtraMonth < 1 || plan.annualExtraMonth > 12) {
       throw new RangeError("年一回の追加月は1〜12にしてください");
     }
-    let balance = 0, contributedYen = 0, spentYen = 0, reachedMonth: number | null = null;
+    let balance = initialYen, contributedYen = 0, spentYen = 0, reachedMonth: number | null = null;
     const checkpoints: { month: number; nominalYen: number; contributedYen: number }[] = [];
     for (let month = 1; month <= months; month++) {
       const paused = month > plan.pauseStartMonth && month <= plan.pauseStartMonth + plan.pauseMonths;
@@ -59,7 +60,7 @@ export function compareContributionPlans(inputs: GoalInputs, plans: PlannedContr
     }
     const nominalYen = Math.round(balance);
     return {
-      nominalYen, contributedYen, spentYen, unfundedSpendingYen: (plan.spendingYen ?? 0) - spentYen, reachedMonth,
+      nominalYen, initialYen, contributedYen, spentYen, unfundedSpendingYen: (plan.spendingYen ?? 0) - spentYen, reachedMonth,
       realYen: Math.round(balance / Math.pow(1 + inputs.inflationAnnualPercent / 100, inputs.years)),
       shortfallYen: Math.max(0, validated.nominalTarget - nominalYen),
       checkpoints,
