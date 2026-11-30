@@ -2,7 +2,7 @@ name: Independent calculators candidate
 
 on:
   pull_request:
-    branches: [main, codex/seo-cloudflare-20261127]
+    branches: [main, codex/seo-cloudflare-20261127, codex/education-candidate-20261130]
     paths:
       - '.github/workflows/rights-safe-candidate.yml'
       - 'app/tools/**'
