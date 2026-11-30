@@ -44,3 +44,4 @@ next-env.d.ts
 
 # Isolated artifact; never commit historical data or generated bundles.
 rights-safe-candidate/
+rights-safe-public-candidate/

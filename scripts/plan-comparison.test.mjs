@@ -1,0 +1,28 @@
+import assert from "node:assert/strict";
+import { build } from "esbuild";
+
+const result = await build({ entryPoints: ["lib/plan-comparison.ts"], bundle: true, format: "esm", platform: "node", write: false });
+const { compareContributionPlans } = await import(`data:text/javascript;base64,${Buffer.from(result.outputFiles[0].text).toString("base64")}`);
+const base = { targetToday: 120_000, years: 1, grossAnnualPercent: 0, inflationAnnualPercent: 0, annualFeeLowPercent: 0, annualFeeHighPercent: 0 };
+const plan = { monthlyBeforeYen: 10_000, monthlyAfterYen: 10_000, changeAfterMonth: 0, pauseStartMonth: 0, pauseMonths: 0, annualExtraYen: 0, annualExtraMonth: 12 };
+const equal = compareContributionPlans(base, [plan, plan]);
+assert.equal(equal[0].nominalYen, 120_000);
+assert.equal(equal[0].contributedYen, 120_000);
+assert.equal(equal[0].reachedMonth, 12);
+assert.deepEqual(equal[0], equal[1]);
+assert.equal(equal[0].checkpoints.length, 1);
+const pause = compareContributionPlans(base, [plan, { ...plan, pauseStartMonth: 6, pauseMonths: 3 }]);
+assert.equal(pause[1].contributedYen, 90_000);
+assert.equal(pause[1].shortfallYen, 30_000);
+assert.equal(pause[1].reachedMonth, null);
+const change = compareContributionPlans(base, [plan, { ...plan, changeAfterMonth: 6, monthlyAfterYen: 5_000, annualExtraYen: 12_000 }]);
+assert.equal(change[1].contributedYen, 102_000);
+const pausedBonus = compareContributionPlans(base, [plan, { ...plan, annualExtraYen: 12_000, pauseStartMonth: 11, pauseMonths: 1 }]);
+assert.equal(pausedBonus[1].contributedYen, 110_000, "pause stops annual addition too");
+const inflation = compareContributionPlans({ ...base, years: 2, inflationAnnualPercent: 2 }, [plan, plan]);
+assert.ok(inflation[0].realYen < inflation[0].nominalYen);
+assert.throws(() => compareContributionPlans(base, [plan]));
+assert.throws(() => compareContributionPlans(base, [plan, { ...plan, monthlyBeforeYen: Number.NaN }]));
+assert.throws(() => compareContributionPlans(base, [plan, { ...plan, pauseStartMonth: 12, pauseMonths: 1 }]));
+assert.throws(() => compareContributionPlans(base, [plan, { ...plan, annualExtraMonth: 13 }]));
+console.log("Plan comparison arithmetic: passed");

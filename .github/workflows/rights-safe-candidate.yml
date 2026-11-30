@@ -2,7 +2,7 @@ name: Independent calculators candidate
 
 on:
   pull_request:
-    branches: [main, codex/seo-cloudflare-20261127, codex/education-candidate-20261130]
+    branches: [main, codex/seo-cloudflare-20261127, codex/education-candidate-20261130, codex/large-batch-20261130]
     paths:
       - '.github/workflows/rights-safe-candidate.yml'
       - 'app/tools/**'
@@ -37,6 +37,8 @@ jobs:
         run: node scripts/funding-timing.test.mjs
       - name: Verify goal and contribution schedule arithmetic
         run: node scripts/goal-fee-simulation.test.mjs
+      - name: Verify two-plan timeline arithmetic
+        run: node scripts/plan-comparison.test.mjs
       - name: Extract assumption-only calculators and guides
         run: node scripts/package-rights-safe-candidate.mjs
       - name: Prepare unpublished candidate

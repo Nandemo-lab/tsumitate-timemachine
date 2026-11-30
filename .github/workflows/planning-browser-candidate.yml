@@ -1,0 +1,38 @@
+name: Planning candidate browser
+on:
+  pull_request:
+    branches: [codex/large-batch-20261130]
+    paths:
+      - '.github/workflows/planning-browser-candidate.yml'
+      - 'app/tools/**'
+      - 'lib/plan-comparison.ts'
+      - 'lib/planning-scenarios.ts'
+      - 'scripts/planning-browser-smoke.mjs'
+      - 'scripts/*rights-safe*'
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '20'
+          cache: npm
+      - run: npm ci
+      - run: npm install --no-save --package-lock=false playwright@1.64.1
+      - run: npx playwright install --with-deps chromium
+      - name: Build isolated candidate
+        env:
+          RIGHTS_SAFE_CANDIDATE: '1'
+          NEXT_PUBLIC_RIGHTS_SAFE_CANDIDATE: '1'
+        run: npm run build
+      - run: node scripts/package-rights-safe-candidate.mjs
+      - name: Start local static server
+        run: |
+          cd rights-safe-candidate
+          python3 -m http.server 4178 --bind 127.0.0.1 > /tmp/planning-candidate-http.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4178/tools/compare-plans/ >/dev/null && break; sleep 1; done
+      - name: Verify live phone interaction without outbound calls
+        run: node scripts/planning-browser-smoke.mjs
