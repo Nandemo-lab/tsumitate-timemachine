@@ -2,7 +2,7 @@ name: Independent calculators candidate
 
 on:
   pull_request:
-    branches: [main, codex/seo-cloudflare-20261127, codex/education-candidate-20261130, codex/large-batch-20261130, codex/planning-phase2-20261130, codex/finance-phase3-20261130, codex/finance-phase4-20261130, codex/finance-phase5-20261130, codex/finance-phase6-operations-20261130, codex/finance-phase6-own-data-20261130]
+    branches: [main, codex/seo-cloudflare-20261127, codex/education-candidate-20261130, codex/large-batch-20261130, codex/planning-phase2-20261130, codex/finance-phase3-20261130, codex/finance-phase4-20261130, codex/finance-phase5-20261130, codex/finance-phase6-operations-20261130, codex/finance-phase6-own-data-20261130, codex/finance-phase7-20261130]
     paths:
       - '.github/workflows/rights-safe-candidate.yml'
       - 'app/tools/**'
