@@ -5,7 +5,7 @@ import { dirname, join, resolve } from "node:path";
 // release candidate; it never modifies the existing published site or its data.
 const root = process.cwd();
 const output = resolve(root, "rights-safe-candidate");
-const routes = ["plan", "goal-cost", "withdrawal", "education", "retirement", "inflation", "lump-sum-vs-monthly", "fee-impact", "contribution-changes", "education-two-deadlines", "nisa-budget", "annual-bonus", "target-arrival", "budget-shortfall"];
+const routes = ["plan", "goal-cost", "withdrawal", "education", "retirement", "inflation", "lump-sum-vs-monthly", "fee-impact", "contribution-changes", "education-two-deadlines", "nisa-budget", "annual-bonus", "target-arrival", "budget-shortfall", "start-five-years", "monthly-budget-options"];
 const assetNames = new Set();
 const assetPattern = /\/_next\/static\/[\w./-]+/g;
 await rm(output, { recursive: true, force: true });
