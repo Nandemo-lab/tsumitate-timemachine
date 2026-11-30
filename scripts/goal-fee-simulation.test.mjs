@@ -7,7 +7,7 @@ const source = await readFile(new URL("../lib/goal-fee-simulation.ts", import.me
 const { code } = await transform(source, { loader: "ts", format: "cjs" });
 const context = { exports: {}, module: { exports: {} }, RangeError, Math, Number };
 vm.runInNewContext(code, context);
-const { projectGoal, compareStartDelay, evaluateMonthlyBudget, compareReturnScenarios, compareFeeHorizons } = context.module.exports;
+const { projectGoal, compareStartDelay, evaluateMonthlyBudget, compareReturnScenarios, compareFeeHorizons, projectContributionSchedule } = context.module.exports;
 const base = { targetToday: 120000, years: 1, grossAnnualPercent: 0, inflationAnnualPercent: 0, annualFeeLowPercent: 0, annualFeeHighPercent: 0 };
 assert.deepEqual(JSON.parse(JSON.stringify(projectGoal(base))), { nominalTarget: 120000, monthlyA: 10000, monthlyB: 10000, monthlyDifference: 0, months: 12, contributionA: 120000, contributionB: 120000 });
 const higherFee = projectGoal({ ...base, years: 20, annualFeeHighPercent: 1 });
@@ -50,6 +50,22 @@ assert.ok(withFees[1].a.realYen < withFees[1].a.nominalYen);
 assert.ok(Math.abs(withFees[1].a.totalFeeImpactYen - withFees[1].a.directFeesYen - withFees[1].a.compoundingEffectYen) <= 1);
 assert.throws(() => compareFeeHorizons(base, 10_000, [0]));
 assert.throws(() => compareFeeHorizons(base, -1));
+const scheduleBase = { ...base, targetToday: 1_200_000, years: 2 };
+const schedule = { initialMonthlyYen: 10_000, laterMonthlyYen: 20_000, changeAfterYears: 1, pauseAfterYears: 1, pauseMonths: 3 };
+const altered = projectContributionSchedule(scheduleBase, schedule);
+assert.equal(altered.contributedYen, 10_000 * 12 + 20_000 * 9);
+assert.equal(altered.nominalYen, altered.contributedYen);
+assert.equal(altered.activeMonths, 21);
+assert.equal(altered.shortfallYen, 1_200_000 - altered.nominalYen);
+const sameAmount = { ...schedule, laterMonthlyYen: 10_000, pauseMonths: 0 };
+const unchanged = projectContributionSchedule({ ...scheduleBase, grossAnnualPercent: 4, annualFeeLowPercent: 0.1, inflationAnnualPercent: 2 }, sameAmount);
+const existing = evaluateMonthlyBudget({ ...scheduleBase, grossAnnualPercent: 4, annualFeeLowPercent: 0.1, inflationAnnualPercent: 2 }, 10_000);
+assert.equal(unchanged.nominalYen, existing.projectedA);
+assert.equal(projectContributionSchedule(scheduleBase, { ...schedule, changeAfterYears: 0, pauseMonths: 0 }).contributedYen, 240_000);
+assert.ok(unchanged.realYen < unchanged.nominalYen);
+assert.throws(() => projectContributionSchedule(scheduleBase, { ...schedule, pauseAfterYears: 2 }));
+assert.throws(() => projectContributionSchedule(scheduleBase, { ...schedule, initialMonthlyYen: -1 }));
+assert.throws(() => projectContributionSchedule(scheduleBase, { ...schedule, changeAfterYears: 1.5 }));
 for (const bad of [{ ...base, years: 0 }, { ...base, grossAnnualPercent: Number.NaN }, { ...base, annualFeeLowPercent: -1 }]) {
   assert.throws(() => projectGoal(bad));
 }

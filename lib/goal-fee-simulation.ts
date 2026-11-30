@@ -144,3 +144,44 @@ export function compareFeeHorizons(inputs: GoalInputs, monthlyBudgetYen: number,
   }
   return rows.sort((x, y) => x.years - y.years);
 }
+
+/** Midway contribution change and a contiguous pause; no historical return series. */
+export type ContributionSchedule = {
+  initialMonthlyYen: number;
+  laterMonthlyYen: number;
+  changeAfterYears: number;
+  pauseAfterYears: number;
+  pauseMonths: number;
+};
+
+export function projectContributionSchedule(inputs: GoalInputs, schedule: ContributionSchedule) {
+  const goal = projectGoal(inputs);
+  const { initialMonthlyYen, laterMonthlyYen, changeAfterYears, pauseAfterYears, pauseMonths } = schedule;
+  for (const [value, label] of [[initialMonthlyYen, "当初月額"], [laterMonthlyYen, "変更後月額"]] as const) {
+    if (!integer(value) || value < 0 || value > 10_000_000) throw new RangeError(`${label}は0〜1,000万円の整数にしてください`);
+  }
+  if (!integer(changeAfterYears) || changeAfterYears < 0 || changeAfterYears > inputs.years ||
+      !integer(pauseAfterYears) || pauseAfterYears < 0 || pauseAfterYears > inputs.years ||
+      !integer(pauseMonths) || pauseMonths < 0 || pauseMonths > goal.months ||
+      pauseAfterYears * 12 + pauseMonths > goal.months) {
+    throw new RangeError("変更時期と停止期間は積立期間内に収めてください");
+  }
+  const multiplier = Math.pow((1 + inputs.grossAnnualPercent / 100) * (1 - inputs.annualFeeLowPercent / 100), 1 / 12);
+  let balance = 0, contributedYen = 0, activeMonths = 0;
+  for (let month = 0; month < goal.months; month++) {
+    const paused = month >= pauseAfterYears * 12 && month < pauseAfterYears * 12 + pauseMonths;
+    const contribution = paused ? 0 : changeAfterYears === 0 || month < changeAfterYears * 12 ? initialMonthlyYen : laterMonthlyYen;
+    balance = (balance + contribution) * multiplier;
+    contributedYen += contribution;
+    if (contribution) activeMonths++;
+  }
+  const nominalYen = Math.round(balance);
+  return {
+    nominalYen,
+    realYen: Math.round(balance / Math.pow(1 + inputs.inflationAnnualPercent / 100, inputs.years)),
+    contributedYen,
+    activeMonths,
+    targetYen: goal.nominalTarget,
+    shortfallYen: Math.max(0, goal.nominalTarget - nominalYen),
+  };
+}

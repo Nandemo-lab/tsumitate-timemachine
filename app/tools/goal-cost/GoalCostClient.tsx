@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import PlannerSteps from "../PlannerSteps";
-import { compareFeeHorizons, compareReturnScenarios, compareStartDelay, evaluateMonthlyBudget, projectGoal, type GoalInputs } from "@/lib/goal-fee-simulation";
+import { compareFeeHorizons, compareReturnScenarios, compareStartDelay, evaluateMonthlyBudget, projectContributionSchedule, projectGoal, type ContributionSchedule, type GoalInputs } from "@/lib/goal-fee-simulation";
 import { NISA_LIMITS, NISA_SYSTEM_DISCLAIMER, formatManEn } from "@/lib/nisa";
 
 const defaults: GoalInputs = {
@@ -11,6 +11,9 @@ const defaults: GoalInputs = {
   inflationAnnualPercent: 2, annualFeeLowPercent: 0.1, annualFeeHighPercent: 1,
 };
 const keys = Object.keys(defaults) as (keyof GoalInputs)[];
+const scheduleDefaults = { laterMonthlyYen: "50000", changeAfterYears: "0", pauseAfterYears: "0", pauseMonths: "0" };
+type ScheduleFields = typeof scheduleDefaults;
+const scheduleKeys = Object.keys(scheduleDefaults) as (keyof ScheduleFields)[];
 const yen = (value: number) => `${value.toLocaleString("ja-JP")}円`;
 const scenarios = [
   { label: "教育資金の例", targetToday: 8_000_000, years: 15 },
@@ -23,6 +26,7 @@ export default function GoalCostClient() {
   );
   const [result, setResult] = useState<ReturnType<typeof projectGoal> | null>(null);
   const [monthlyBudget, setMonthlyBudget] = useState("50000");
+  const [scheduleFields, setScheduleFields] = useState<ScheduleFields>(scheduleDefaults);
   const delayedStart = result ? compareStartDelay(Object.fromEntries(keys.map(key => [key, Number(fields[key])])) as GoalInputs) : null;
   const [error, setError] = useState("");
   const [shareStatus, setShareStatus] = useState("");
@@ -42,6 +46,7 @@ export default function GoalCostClient() {
       setError("");
       setFields(next);
       setMonthlyBudget(params.get("monthlyBudget") ?? "50000");
+      setScheduleFields(Object.fromEntries(scheduleKeys.map(key => [key, params.get(key) ?? scheduleDefaults[key]])) as ScheduleFields);
       try {
         if (keys.some(key => next[key].trim() === "")) throw new RangeError("空欄があります");
         setResult(projectGoal(Object.fromEntries(keys.map(key => [key, Number(next[key])])) as GoalInputs));
@@ -66,6 +71,7 @@ export default function GoalCostClient() {
     const url = new URL(location.pathname, location.origin);
     for (const key of keys) url.searchParams.set(key, fields[key]);
     url.searchParams.set("monthlyBudget", monthlyBudget);
+    for (const key of scheduleKeys) url.searchParams.set(key, scheduleFields[key]);
     try { await navigator.clipboard.writeText(url.toString()); setShareStatus("条件付きの共有URLをコピーしました"); }
     catch { setShareStatus("コピーできませんでした。ブラウザの共有機能をご利用ください"); }
   }
@@ -78,6 +84,21 @@ export default function GoalCostClient() {
     { key: "annualFeeLowPercent", label: "比較する年率費用A", min: 0, max: 5, step: "0.01", suffix: "%" },
     { key: "annualFeeHighPercent", label: "比較する年率費用B", min: 0, max: 5, step: "0.01", suffix: "%" },
   ];
+  const scheduleOutcome = (() => {
+    if (!result) return null;
+    if (monthlyBudget.trim() === "" || scheduleKeys.some(key => scheduleFields[key].trim() === "")) return { error: "途中変更の条件に空欄があります" };
+    try {
+      const assumptions = Object.fromEntries(keys.map(key => [key, Number(fields[key])])) as GoalInputs;
+      const initialMonthlyYen = Number(monthlyBudget);
+      const changed = projectContributionSchedule(assumptions, {
+        initialMonthlyYen, ...Object.fromEntries(scheduleKeys.map(key => [key, Number(scheduleFields[key])])) as Omit<ContributionSchedule, "initialMonthlyYen">,
+      });
+      const constant = projectContributionSchedule(assumptions, {
+        initialMonthlyYen, laterMonthlyYen: initialMonthlyYen, changeAfterYears: 0, pauseAfterYears: 0, pauseMonths: 0,
+      });
+      return { changed, constant };
+    } catch (cause) { return { error: cause instanceof Error ? cause.message : "条件を確認してください" }; }
+  })();
 
   return <main className="min-h-dvh bg-[#FAFAF7] px-4 py-8 text-[#263A53]">
     <div className="mx-auto max-w-3xl space-y-6">
@@ -124,6 +145,20 @@ export default function GoalCostClient() {
           <p className="text-xs text-slate-600">収入や生活費の適正額は判定しません。毎月初めの拠出、一定年率・一定費用・一定物価上昇率を仮定した概算です。</p>
         </div>
         <p className="text-xs leading-6 text-slate-600">月額は1円単位で切り上げています。費用以外の想定年率と積立期間は両条件で同じです。</p>
+        <section aria-labelledby="schedule-heading" className="space-y-3 border-t border-slate-200 pt-5 text-sm leading-7">
+          <h3 id="schedule-heading" className="text-lg font-medium">途中で積立額を変える・一時停止する</h3>
+          <p>上の「毎月出せる額」を当初月額とし、費用Aで計算します。変更時期と停止期間を入力すると、同じ月額を続けた場合との差を確認できます。</p>
+          <div className="grid gap-3 sm:grid-cols-2">{([
+            ["changeAfterYears", "開始から何年後に変更", "年"], ["laterMonthlyYen", "変更後の毎月の積立額", "円"],
+            ["pauseAfterYears", "開始から何年後に一時停止", "年"], ["pauseMonths", "停止する期間", "か月"],
+          ] as const).map(([key, label, unit]) => <label key={key} className="block">{label}<span className="mt-1 flex items-center gap-2"><input type="number" inputMode="numeric" min="0" max={key === "laterMonthlyYen" ? "10000000" : key === "pauseMonths" ? String(Number(fields.years) * 12) : fields.years} step="1" value={scheduleFields[key]} onChange={event => { setScheduleFields(previous => ({ ...previous, [key]: event.target.value })); setShareStatus(""); }} className="min-h-11 min-w-0 w-full rounded-md border border-slate-400 bg-white px-3" /><span>{unit}</span></span></label>)}</div>
+          <p className="text-xs text-slate-600">変更0年は変更なし、停止0か月は休止なしです。変更と停止が重なる月は積立せず、その後は変更後の月額で再開します。</p>
+          {scheduleOutcome && ("error" in scheduleOutcome ? <p role="alert" className="text-red-800">{scheduleOutcome.error}</p> : <div role="status" className="space-y-2 border-l-2 border-[#526D82] bg-white p-4">
+            <p>同額を継続：名目<strong>{yen(scheduleOutcome.constant.nominalYen)}</strong>／今の購買力{yen(scheduleOutcome.constant.realYen)}。積立元本{yen(scheduleOutcome.constant.contributedYen)}。</p>
+            <p>途中変更・一時停止：名目<strong>{yen(scheduleOutcome.changed.nominalYen)}</strong>／今の購買力{yen(scheduleOutcome.changed.realYen)}。積立元本{yen(scheduleOutcome.changed.contributedYen)}。</p>
+            <p>将来の目標額との差：{scheduleOutcome.changed.shortfallYen ? `${yen(scheduleOutcome.changed.shortfallYen)}不足` : "目標以上"}。同額継続との差は{yen(scheduleOutcome.changed.nominalYen - scheduleOutcome.constant.nominalYen)}です。</p>
+          </div>)}
+        </section>
         {delayedStart && <aside className="space-y-2 border-l-2 border-[#236B8E] bg-white px-4 py-4 text-sm leading-7" aria-label="開始時期による必要月額">
           <h3 className="font-bold">開始を5年遅らせると</h3>
           <p>同じ到達年・同じ将来目標額・費用Aの条件で、今始めるなら月{yen(delayedStart.monthlyNow)}、5年後からなら月{yen(delayedStart.monthlyDelayed)}。必要月額は{yen(delayedStart.increasePerMonth)}増えます。</p>

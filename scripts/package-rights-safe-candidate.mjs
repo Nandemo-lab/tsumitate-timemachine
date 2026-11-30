@@ -5,7 +5,7 @@ import { dirname, join, resolve } from "node:path";
 // release candidate; it never modifies the existing published site or its data.
 const root = process.cwd();
 const output = resolve(root, "rights-safe-candidate");
-const routes = ["plan", "goal-cost", "withdrawal", "education", "retirement", "inflation", "lump-sum-vs-monthly", "fee-impact"];
+const routes = ["plan", "goal-cost", "withdrawal", "education", "retirement", "inflation", "lump-sum-vs-monthly", "fee-impact", "contribution-changes", "education-two-deadlines", "nisa-budget"];
 const assetNames = new Set();
 const assetPattern = /\/_next\/static\/[\w./-]+/g;
 await rm(output, { recursive: true, force: true });
@@ -61,4 +61,4 @@ await writeFile(join(output, "manifest.json"), JSON.stringify({
   metadataAssets: ["apple-icon.png", "favicon.ico", "icon.png", "manifest.webmanifest"],
   noHistoricalSeries: true,
 }, null, 2));
-console.log(`Packaged three calculators and five guides; ${assetNames.size} referenced static assets in ${output}`);
+console.log(`Packaged three calculators and eight guides; ${assetNames.size} referenced static assets in ${output}`);

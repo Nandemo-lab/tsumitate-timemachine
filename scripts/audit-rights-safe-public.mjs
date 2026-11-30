@@ -5,7 +5,7 @@ import { join, relative, resolve } from "node:path";
 // credentials are needed, and this script never changes the artifact.
 const root = resolve(process.argv[2] || "rights-safe-public-candidate");
 const manifest = JSON.parse(await readFile(join(root, "manifest.json"), "utf8"));
-const routes = ["plan", "goal-cost", "withdrawal", "education", "retirement", "inflation", "lump-sum-vs-monthly", "fee-impact"];
+const routes = ["plan", "goal-cost", "withdrawal", "education", "retirement", "inflation", "lump-sum-vs-monthly", "fee-impact", "contribution-changes", "education-two-deadlines", "nisa-budget"];
 const expectedRoutes = routes.map(route => `/tools/${route}/`);
 if (manifest.purpose !== "unpublished-independent-calculator-release-candidate" ||
     manifest.requiresOwnerApproval !== true || manifest.noHistoricalSeries !== true ||
@@ -28,7 +28,7 @@ async function collect(dir) {
 await collect(root);
 const names = new Set(files);
 if (names.has("_headers")) throw new Error("Preview-only headers leaked into public candidate");
-const allowed = /^(index\.html|robots\.txt|sitemap\.xml|manifest\.json|manifest\.webmanifest|apple-icon\.png|favicon\.ico|icon\.png|tools\/(plan|goal-cost|withdrawal|education|retirement|inflation|lump-sum-vs-monthly|fee-impact)\/index\.html|_next\/static\/[\w./-]+)$/;
+const allowed = /^(index\.html|robots\.txt|sitemap\.xml|manifest\.json|manifest\.webmanifest|apple-icon\.png|favicon\.ico|icon\.png|tools\/(plan|goal-cost|withdrawal|education|retirement|inflation|lump-sum-vs-monthly|fee-impact|contribution-changes|education-two-deadlines|nisa-budget)\/index\.html|_next\/static\/[\w./-]+)$/;
 for (const name of names) if (!allowed.test(name) || name.includes("..")) throw new Error(`Unexpected file: ${name}`);
 const required = ["index.html", "robots.txt", "sitemap.xml", "manifest.json", "manifest.webmanifest", "apple-icon.png", "favicon.ico", "icon.png", ...routes.map(route => `tools/${route}/index.html`)];
 for (const name of required) if (!names.has(name)) throw new Error(`Missing file: ${name}`);
@@ -58,4 +58,4 @@ for (const name of names) {
   const content = await readFile(join(root, name), "utf8");
   if (forbidden.test(content)) throw new Error(`Historical data or ad marker: ${name}`);
 }
-console.log(`Public candidate audit passed: ${routes.length} calculator routes, ${files.length} files, ${assetRefs.size} referenced assets; no deployment`);
+console.log(`Public candidate audit passed: ${routes.length} routes, ${files.length} files, ${assetRefs.size} referenced assets; no deployment`);
