@@ -10,10 +10,13 @@ try {
     await page.route("**/*", route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
     await page.goto(`${origin}/tools/compare-plans/`, { waitUntil: "networkidle" });
     assert.match(await page.title(), /3計画で比較/);
-    assert.equal(await page.locator("input[type=number]").count(), 23);
+    assert.equal(await page.locator("input[type=number]").count(), 29);
+    await page.locator("fieldset").nth(2).getByLabel("一時支出の月（0なら支出なし）").fill("1");
+    await page.locator("fieldset").nth(2).getByLabel("一時支出額（投資残高から取り出す）").fill("100000");
     await page.getByRole("button", { name: "同じ条件で比較する" }).click();
     await page.getByRole("heading", { name: "期間末の比較" }).waitFor();
     assert.match(await page.getByRole("status").innerText(), /積立元本/);
+    assert.match(await page.getByRole("status").innerText(), /残高不足 50,000円/);
     assert.match(await page.getByRole("link", { name: "この数値条件の共有URLを開く" }).getAttribute("href"), /aMonthly=50000/);
     assert.match(await page.getByRole("link", { name: "この数値条件の共有URLを開く" }).getAttribute("href"), /cMonthly=30000/);
     assert.equal(await page.locator("table tbody tr").count(), 3);

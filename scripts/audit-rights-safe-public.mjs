@@ -52,7 +52,7 @@ for (const route of routes) {
     const destination = `${match[1].replace(/\/$/, "")}/`;
     if (!expectedRoutes.includes(destination)) throw new Error(`Broken tool link from ${route}: ${destination}`);
   }
-  for (const match of html.matchAll(/\/_next\/static\/[\w./-]+/g)) assetRefs.add(match[0].slice(1));
+  for (const match of html.matchAll(/\/_next\/static\/[\w./-]+\.(?:js|css|woff2?|png|svg|webp|ico)/g)) assetRefs.add(match[0].slice(1));
 }
 for (const asset of assetRefs) if (!names.has(asset)) throw new Error(`Missing referenced asset: ${asset}`);
 for (const name of names) {

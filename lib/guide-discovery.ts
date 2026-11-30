@@ -45,14 +45,19 @@ const CATEGORY_SLUGS: Record<string, string[]> = {
     "kodomo-nisa-vs-gakushi-hoken", "kodomo-nisa-hikidashi",
     "kodomo-nisa-daigaku-shikin-deguchi", "kodomo-nisa-nansai-kara",
     "kodomo-nisa-oya-nisa-tsukaiwake",
+    "education-retirement-budget-allocation", "two-deadlines-cash-boundary",
   ],
   compare: [
     "orukan-ippon-de-ii", "orukan-yameta-houga-ii", "shinnisa-schd-kaeru",
     "tsumitate-vs-ikkatu", "ikkatsu-vs-tsumitate-booraku",
+    "global-us-japan-overlap", "nasdaq-fang-concentration", "gold-stock-role-comparison", "fee-gap-with-same-contributions",
   ],
   continue: [
     "dollar-cost-averaging", "retirement-investing", "nisa-tsumitate-ikura",
     "tsumitate-nansnen-keizoku", "tsumitate-torikuzushi",
+    "income-drop-contribution-reset", "temporary-expense-investment-plan", "goal-gap-monthly-budget",
+    "bonus-variable-investing", "withdrawal-transition-check", "retirement-two-phase-spending",
+    "inflation-target-and-withdrawal", "start-delay-vs-budget-increase", "negative-return-budget-stress",
   ],
   risk: [
     "sp500-booraku-taisho", "booraku-tsumitate-yameru", "shinnisa-booraku-dousuru",

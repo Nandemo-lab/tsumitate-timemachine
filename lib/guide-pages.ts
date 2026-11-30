@@ -1,3 +1,4 @@
+import { PHASE4_PLANNING_GUIDES } from "./planning-guides-phase4";
 import { KODOMO_NISA_LIMITS, NISA_LIMITS, formatManEn, NISA_SYSTEM_DISCLAIMER, TAX_RATES, formatTaxRate } from "@/lib/nisa";
 import { FUNDS, formatAnnualReturn, formatExpenseRatio } from "@/lib/funds";
 import { simulate, formatCurrencyFull, CURRENT_YEAR, CURRENT_MONTH } from "@/lib/simulation";
@@ -116,6 +117,7 @@ export interface GuidePage {
 }
 
 export const GUIDE_PAGES: GuidePage[] = [
+  ...PHASE4_PLANNING_GUIDES,
   // ─── 新NISAの商品比較 ────────────────────────────────────────────────────
   {
     slug: "nisa-beginner",

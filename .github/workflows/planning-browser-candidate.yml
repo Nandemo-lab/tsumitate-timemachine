@@ -1,7 +1,7 @@
 name: Planning candidate browser
 on:
   pull_request:
-    branches: [codex/large-batch-20261130, codex/planning-phase2-20261130]
+    branches: [codex/large-batch-20261130, codex/planning-phase2-20261130, codex/finance-phase3-20261130]
     paths:
       - '.github/workflows/planning-browser-candidate.yml'
       - 'app/tools/**'
@@ -9,6 +9,7 @@ on:
       - 'lib/dual-goal-budget.ts'
       - 'lib/planning-scenarios.ts'
       - 'lib/planning-scenarios-phase3.ts'
+      - 'lib/planning-guides-phase4.ts'
       - 'scripts/planning-browser-smoke.mjs'
       - 'scripts/*rights-safe*'
 permissions:
