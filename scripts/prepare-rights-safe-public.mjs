@@ -5,7 +5,7 @@ import { join, resolve } from "node:path";
 // reviewable artifact; it never deploys, changes DNS, or touches the main site.
 const source = resolve("rights-safe-candidate");
 const output = resolve("rights-safe-public-candidate");
-const routes = ["plan", "goal-cost", "withdrawal", "education", "retirement", "inflation"];
+const routes = ["plan", "goal-cost", "withdrawal", "education", "retirement", "inflation", "lump-sum-vs-monthly"];
 const oldOrigin = "https://tsumitate-timemachine.com";
 const publicOrigin = process.env.RIGHTS_SAFE_PUBLIC_ORIGIN;
 if (!publicOrigin || new URL(publicOrigin).origin !== publicOrigin || !publicOrigin.startsWith("https://")) {
