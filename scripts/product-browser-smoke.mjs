@@ -27,7 +27,17 @@ try {
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth <= 1), `${slug} overflow ${width}px`);
       if (slug === "vti") assert.match(await page.locator("main, body").first().innerText(), /Morningstar US Total Market Index/);
     }
+    await page.goto(`${origin}/guide/historical-fund-compare-common-period/`, { waitUntil: "networkidle" });
+    assert.ok(await page.getByRole("heading", { name: /オルカンとS&P500の過去積立比較/ }).count());
+    assert.ok(await page.locator("a[href='/tools/product-check']").count());
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth <= 1), `historical guide overflow ${width}px`);
+    await page.goto(`${origin}/simulate/sp500/2020/?amount=40000`, { waitUntil: "networkidle" });
+    await page.locator("#simulation-detail").waitFor({ state: "visible" });
+    assert.match(await page.locator("#simulation-detail").innerText(), /毎月4万円/);
+    assert.ok(await page.getByText("収録最終月の評価額").count());
+    assert.ok(await page.locator("a[href='/guide/historical-contribution-return-vs-cagr']").count());
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth <= 1), `historical simulation overflow ${width}px`);
     await page.close();
   }
-  console.log("Product browser smoke passed: 7 categories and 5 fund pages at phone and desktop widths; no outbound requests");
+  console.log("Product browser smoke passed: 7 categories, 5 fund pages, historical guide and simulation at phone and desktop widths; no outbound requests");
 } finally { await browser.close(); }

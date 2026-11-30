@@ -51,6 +51,9 @@ const CATEGORY_SLUGS: Record<string, string[]> = {
     "orukan-ippon-de-ii", "orukan-yameta-houga-ii", "shinnisa-schd-kaeru",
     "tsumitate-vs-ikkatu", "ikkatsu-vs-tsumitate-booraku",
     "global-us-japan-overlap", "nasdaq-fang-concentration", "gold-stock-role-comparison", "fee-gap-with-same-contributions",
+    "historical-fund-compare-common-period", "fund-inception-vs-index-history",
+    "historical-jpy-fx-double-count", "dividend-reinvested-vs-price-index",
+    "historical-contribution-return-vs-cagr", "fund-fee-historical-double-deduction",
   ],
   continue: [
     "dollar-cost-averaging", "retirement-investing", "nisa-tsumitate-ikura",
@@ -58,10 +61,12 @@ const CATEGORY_SLUGS: Record<string, string[]> = {
     "income-drop-contribution-reset", "temporary-expense-investment-plan", "goal-gap-monthly-budget",
     "bonus-variable-investing", "withdrawal-transition-check", "retirement-two-phase-spending",
     "inflation-target-and-withdrawal", "start-delay-vs-budget-increase", "negative-return-budget-stress",
+    "monthly-investment-timing-history",
   ],
   risk: [
     "sp500-booraku-taisho", "booraku-tsumitate-yameru", "shinnisa-booraku-dousuru",
     "lehman-kyuu-tsumitate-kensho", "ikkatsu-vs-tsumitate-booraku", "index-shippai-pattern",
+    "historical-negative-return-reading",
   ],
   tax: [
     "nisa-vs-tokutei-tax", "nisa-waku-tsukaikitta-ato", "bunpaikin-to-zeikin",
@@ -81,6 +86,14 @@ const SEARCH_ALIASES: Record<string, string> = {
   "sp500-booraku-taisho": "下落 損する 元本割れ",
   "orukan-yameta-houga-ii": "オールカントリー やばい やめとけ",
   "index-investing": "指数 パッシブ 投資信託",
+  "historical-fund-compare-common-period": "オルカン S&P500 同条件 同期間 比較",
+  "fund-inception-vs-index-history": "商品設定日 バックテスト 指数遡及",
+  "monthly-investment-timing-history": "月初 月末 買付日 積立シミュレーション",
+  "historical-jpy-fx-double-count": "円換算 為替ヘッジ ドル円 二重計上",
+  "dividend-reinvested-vs-price-index": "配当再投資 トータルリターン 価格指数",
+  "historical-contribution-return-vs-cagr": "損益率 年率 利回り 違い",
+  "fund-fee-historical-double-deduction": "基準価額 信託報酬 二重控除",
+  "historical-negative-return-reading": "元本割れ 評価損 マイナス",
 };
 
 function categoryForSlug(slug: string) {

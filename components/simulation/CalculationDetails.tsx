@@ -2,7 +2,7 @@
 
 import { motion } from "framer-motion";
 import { SimulationResult } from "@/types";
-import { formatCurrencyFull, DATA_SOURCE, DATA_UPDATED, formatYearMonth, CURRENT_YEAR, CURRENT_MONTH } from "@/lib/simulation";
+import { formatCurrencyFull, formatSignedPercent, DATA_SOURCE, DATA_UPDATED, formatYearMonth, CURRENT_YEAR, CURRENT_MONTH } from "@/lib/simulation";
 import { Info, Database } from "lucide-react";
 import { getReturnDataSource } from "@/lib/return-data-sources";
 
@@ -63,7 +63,7 @@ export default function CalculationDetails({ resultA, resultB }: Props) {
                 <div className="h-1.5 w-1.5 rounded-full flex-shrink-0" style={{ background: r.fundColor }} />
                 <p className="text-xs text-slate-600 flex-1">{r.fundName}</p>
                 <p className="text-xs text-slate-600 font-bold">
-                  +{r.returnRate.toFixed(1)}% （{months}ヶ月）
+                  {formatSignedPercent(r.returnRate)} （{months}ヶ月）
                 </p>
               </div>
               <p className={`pl-3.5 text-xs ${source.sourceStatus === "verified" ? "text-emerald-500/80" : "text-amber-500/80"}`}>

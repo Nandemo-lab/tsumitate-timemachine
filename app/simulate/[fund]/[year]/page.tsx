@@ -1,6 +1,6 @@
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { simulate, formatCurrency, calcElapsedYears, parseStrictInteger } from "@/lib/simulation";
+import { simulate, formatCurrency, formatSignedCurrency, formatSignedPercent, calcElapsedYears, parseStrictInteger, CURRENT_YEAR, CURRENT_MONTH } from "@/lib/simulation";
 import { FUNDS, FUND_LIST } from "@/lib/funds";
 import { FundId } from "@/types";
 import { isProgrammaticIndexException } from "@/lib/index-policy";
@@ -59,8 +59,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const result = simulate({ fundId: fund, startYear, startMonth: 1, monthlyAmount });
   const elapsed = calcElapsedYears(startYear, 1).toFixed(0);
 
-  const title = `${startYear}年から${fundData.shortName}を積み立てていたら？ ${formatCurrency(result.profit)}の利益`;
-  const description = `もし${startYear}年1月から毎月${formatCurrency(monthlyAmount)}を${fundData.shortName}に積み立てていたら、約${elapsed}年で${formatCurrency(result.profit)}の利益（${result.returnRate.toFixed(1)}%リターン）。現在評価額は${formatCurrency(result.finalValue)}。`;
+  const title = `${startYear}年から${fundData.shortName}を積み立てていたら？ 損益${formatSignedCurrency(result.profit)}`;
+  const description = `${startYear}年1月から毎月${formatCurrency(monthlyAmount)}を${fundData.shortName}に積み立てた検証済み過去実績。${CURRENT_YEAR}年${CURRENT_MONTH}月まで約${elapsed}年の損益${formatSignedCurrency(result.profit)}（元本比${formatSignedPercent(result.returnRate)}）、期間末評価額${formatCurrency(result.finalValue)}。将来予測ではありません。`;
 
   const ogUrl = new URL("https://tsumitate-timemachine.com/api/og");
   ogUrl.searchParams.set("fund", fund);

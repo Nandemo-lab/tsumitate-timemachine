@@ -1,10 +1,11 @@
 name: Planning candidate browser
 on:
   pull_request:
-    branches: [codex/large-batch-20261130, codex/planning-phase2-20261130, codex/finance-phase3-20261130, codex/finance-phase4-20261130]
+    branches: [codex/large-batch-20261130, codex/planning-phase2-20261130, codex/finance-phase3-20261130, codex/finance-phase4-20261130, codex/finance-phase5-20261130]
     paths:
       - '.github/workflows/planning-browser-candidate.yml'
       - 'app/tools/**'
+      - 'app/simulate/**'
       - 'app/fund/**'
       - 'lib/product-selection.ts'
       - 'lib/funds.ts'
@@ -15,10 +16,13 @@ on:
       - 'lib/planning-scenarios-phase3.ts'
       - 'lib/planning-guides-phase4.ts'
       - 'lib/planning-guides-phase5.ts'
+      - 'lib/historical-comparison-guides-phase6.ts'
+      - 'lib/result-format.ts'
       - 'lib/guide-pages.ts'
       - 'next.config.ts'
       - 'scripts/planning-browser-smoke.mjs'
       - 'scripts/product-browser-smoke.mjs'
+      - 'scripts/historical-result-sign.test.mjs'
       - 'scripts/*rights-safe*'
 permissions:
   contents: read

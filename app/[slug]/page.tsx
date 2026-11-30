@@ -4,7 +4,7 @@ import { Metadata } from "next";
 import { TrendingUp, ArrowRight, ShieldCheck } from "lucide-react";
 import { getFundSeoPage, FUND_SEO_PAGES, FundSeoPage } from "@/lib/fund-seo";
 import { FUNDS } from "@/lib/funds";
-import { simulate, formatCurrency } from "@/lib/simulation";
+import { simulate, formatCurrency, formatSignedCurrency, formatSignedPercent } from "@/lib/simulation";
 import SiteFooter from "@/components/layout/SiteFooter";
 import DisclaimerBar from "@/components/common/DisclaimerBar";
 import ReturnQualityPill from "@/components/common/ReturnQualityPill";
@@ -283,16 +283,16 @@ export default async function FundLandingPage({ params }: Props) {
                 <p
                   className="text-5xl font-bold"
                   style={{
-                    color: "#10b981",
+                    color: result.profit < 0 ? "#b91c1c" : "#047857",
                     fontFamily: "var(--font-geist-mono), monospace",
                     letterSpacing: "-0.02em",
                     filter: "drop-shadow(0 0 12px #10b98140)",
                   }}
                 >
-                  +{formatCurrency(result.profit)}
+                  {formatSignedCurrency(result.profit)}
                 </p>
                 <p className="text-lg font-bold text-emerald-700">
-                  （+{result.returnRate.toFixed(1)}%）
+                  （{formatSignedPercent(result.returnRate)}）
                 </p>
               </div>
 
@@ -321,7 +321,7 @@ export default async function FundLandingPage({ params }: Props) {
                   <dd className="mt-1 font-bold text-rose-700">{pathInsight.worstShortfallRate.toFixed(1)}%</dd>
                 </div>
               </dl>
-              <p className="mt-2 text-[11px] leading-relaxed text-slate-500">月初積立後の月末値で判定。期間末の利益だけでは分からない途中経過です。</p>
+              <p className="mt-2 text-[11px] leading-relaxed text-slate-500">月初積立後の月末値で判定。期間末の損益だけでは分からない途中経過です。</p>
             </div>
 
             <Link
