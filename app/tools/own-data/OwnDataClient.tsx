@@ -65,6 +65,7 @@ export default function OwnDataClient() {
           </details>
           <p className="mt-3 text-xs leading-6 text-slate-600">費用・配当・為替などの系列条件が異なる場合、差を商品の優劣や将来のリターン差とは解釈できません。入力した期間の値動きだけを比較しています。</p>
         </div>}
+        <p className="mt-5 text-sm leading-7"><Link href={`/tools/compare-plans?${new URLSearchParams({ aMonthly: amount })}`} className="underline underline-offset-4">同じ毎月額を将来の3計画比較へ渡す</Link>。渡すのは月額だけで、ここに貼り付けた月次実績は共有せず、将来年率へ転用しません。</p>
       </section>}
       <p className="text-sm leading-7 text-slate-700">比較条件を確かめるには<Link href="/guide/past-returns-same-months" className="ml-1 underline underline-offset-4">開始月と終了月をそろえる手順</Link>、<Link href="/guide/nav-fee-double-count" className="ml-1 underline underline-offset-4">基準価額と費用の扱い</Link>を参照してください。</p>
     </div>

@@ -40,6 +40,7 @@ try {
     await page.getByRole("button", { name: "端末内で計算" }).click();
     assert.match(await page.getByRole("heading", { name: "同じ年月・同じ積立額で比較" }).innerText(), /同じ年月/);
     assert.match(await page.locator("main").innerText(), /-5,500円/);
+    assert.match(await page.getByRole("link", { name: "同じ毎月額を将来の3計画比較へ渡す" }).getAttribute("href"), /aMonthly=50000/);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth <= 1), `own-data overflow ${width}px`);
     await page.getByLabel(/比較する2系列目/).fill("2025-02,0\n2025-03,0");
     assert.equal(await page.getByRole("heading", { name: "同じ年月・同じ積立額で比較" }).count(), 0);

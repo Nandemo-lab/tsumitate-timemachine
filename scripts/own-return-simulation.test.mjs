@@ -27,3 +27,12 @@ test('two series use the same deposits and reject different calendar windows', (
   assert.throws(() => compareOwnReturns(a, parseOwnReturns('2025-02,0\n2025-03,0'), 30000), /同じ月/);
   assert.throws(() => compareOwnReturns(a, b.slice(0, 1), 30000), /同じ月/);
 });
+test('the same two monthly rates in reverse order yield different accumulation', () => {
+  const first = parseOwnReturns('2025-01,10\n2025-02,-10');
+  const reversed = parseOwnReturns('2025-01,-10\n2025-02,10');
+  const compared = compareOwnReturns(first, reversed, 10_000);
+  assert.equal(compared.a.principal, 20_000);
+  assert.equal(compared.a.finalValue, 18_900);
+  assert.equal(compared.b.finalValue, 20_900);
+  assert.equal(compared.finalDifferenceYen, -2_000);
+});
