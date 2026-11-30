@@ -97,7 +97,10 @@ function isKnownRoute(href, known) {
   if (!href || !href.startsWith("/")) return true;
   const clean = href.split("#")[0].split("?")[0];
   if (clean === "") return true;
-  if (known.routes.has(clean)) return true;
+  // RIGHTS_SAFE_CANDIDATE emits slash-suffixed hrefs, while the static HTML
+  // inventory is recorded without the suffix. Both identify the same route.
+  const route = clean === "/" ? clean : clean.replace(/\/+$/, "");
+  if (known.routes.has(route)) return true;
   if (known.allowPrefixes.some((p) => clean.startsWith(p))) return true;
   return false;
 }
@@ -230,6 +233,8 @@ async function main() {
     // --- 3・4. canonical チェック ---
     const canonicalMatch = html.match(/rel="canonical"\s+href="([^"]+)"/);
     const canonical = canonicalMatch ? canonicalMatch[1] : null;
+    const isolatedRootAlias = process.env.RIGHTS_SAFE_CANDIDATE === "1" && url === "/" &&
+      isNoindex && canonical === `${BASE_URL}/tools/plan/`;
 
     // AdSense quality safeguard: thin programmatic simulator result pages stay
     // usable for visitors, but must not be indexable or self-canonicalized.
@@ -242,7 +247,10 @@ async function main() {
       }
     }
 
-    if (!canonical) {
+    if (isolatedRootAlias) {
+      // The rights-safe build intentionally points its noindex root at /tools/plan/.
+      // It is not a second indexable document competing for the same canonical.
+    } else if (!canonical) {
       if (!isNoindex) {
         report("WARNING", url, `canonicalが見つかりません`);
       }

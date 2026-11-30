@@ -16,6 +16,6 @@ export default function ComparePlansPage() {
     <PlanComparisonClient />
     <section className="space-y-3"><h2 className="text-lg font-medium text-[#263A53]">結果の読み方</h2><p>3計画の目標時期、想定年率、費用率、物価上昇率は共通です。毎月の初めに拠出し、一時支出を引いてから月率に換算した年率を掛けます。支出が残高を超える場合は残高を0円として不足額を別表示します。休止中は毎月の拠出も年一回の追加も止め、既存残高への年率の適用は続きます。</p><p>計算上の到達月は、その月の物価を反映した目標と月末残高の比較です。一定年率は仮定であり、将来の到達時期を予測しません。値動き、売却時の税金、個別商品の追加費用、為替は含まれません。一時支出は投資残高から支払うと仮定し、現金で賄う分は入力しません。</p></section>
     <section><h2 className="text-lg font-medium text-[#263A53]">次に確かめること</h2><p className="mt-2">費用率の違いは<Link href="/tools/fee-impact" className="underline underline-offset-4">信託報酬の長期差</Link>、使い始めてからの資金不足時期は<Link href="/tools/withdrawal" className="underline underline-offset-4">取り崩し試算</Link>で条件を揃えて確認できます。途中で必要になる教育費は、最終残高だけで判断せず<Link href="/tools/education-two-deadlines" className="underline underline-offset-4">二つの支払期限</Link>を分けて考えます。{process.env.RIGHTS_SAFE_CANDIDATE !== "1" && <Link href="/tools/product-check" className="underline underline-offset-4">商品の確認項目</Link>}</p></section>
-    <p className="border-t border-slate-300 pt-5 text-xs">このページは入力された仮定だけを使います。入力内容はサイト側に保存・送信しません。URL共有では入力した数値がURLに含まれます。</p>
+    <p className="border-t border-slate-300 pt-5 text-xs">このページは入力された仮定だけを使います。保存ボタンを選ぶと条件をこの端末内に保存します。サイト側への保存・送信は行いません。URL共有では入力した数値がURLに含まれます。</p>
   </article></main>;
 }
