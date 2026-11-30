@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import PlannerSteps from "../PlannerSteps";
-import { compareFeeHorizons, compareReturnScenarios, compareStartDelay, evaluateMonthlyBudget, projectContributionSchedule, projectGoal, type ContributionSchedule, type GoalInputs } from "@/lib/goal-fee-simulation";
+import { compareFeeHorizons, compareReturnScenarios, compareStartDelay, evaluateMonthlyBudget, projectAnnualBonus, projectContributionSchedule, projectGoal, type ContributionSchedule, type GoalInputs } from "@/lib/goal-fee-simulation";
 import { NISA_LIMITS, NISA_SYSTEM_DISCLAIMER, formatManEn } from "@/lib/nisa";
 
 const defaults: GoalInputs = {
@@ -26,6 +26,8 @@ export default function GoalCostClient() {
   );
   const [result, setResult] = useState<ReturnType<typeof projectGoal> | null>(null);
   const [monthlyBudget, setMonthlyBudget] = useState("50000");
+  const [bonusYen, setBonusYen] = useState("0");
+  const [bonusMonth, setBonusMonth] = useState("12");
   const [scheduleFields, setScheduleFields] = useState<ScheduleFields>(scheduleDefaults);
   const delayedStart = result ? compareStartDelay(Object.fromEntries(keys.map(key => [key, Number(fields[key])])) as GoalInputs) : null;
   const [error, setError] = useState("");
@@ -46,6 +48,8 @@ export default function GoalCostClient() {
       setError("");
       setFields(next);
       setMonthlyBudget(params.get("monthlyBudget") ?? "50000");
+      setBonusYen(params.get("bonusYen") ?? "0");
+      setBonusMonth(params.get("bonusMonth") ?? "12");
       setScheduleFields(Object.fromEntries(scheduleKeys.map(key => [key, params.get(key) ?? scheduleDefaults[key]])) as ScheduleFields);
       try {
         if (keys.some(key => next[key].trim() === "")) throw new RangeError("空欄があります");
@@ -71,6 +75,8 @@ export default function GoalCostClient() {
     const url = new URL(location.pathname, location.origin);
     for (const key of keys) url.searchParams.set(key, fields[key]);
     url.searchParams.set("monthlyBudget", monthlyBudget);
+    url.searchParams.set("bonusYen", bonusYen);
+    url.searchParams.set("bonusMonth", bonusMonth);
     for (const key of scheduleKeys) url.searchParams.set(key, scheduleFields[key]);
     try { await navigator.clipboard.writeText(url.toString()); setShareStatus("条件付きの共有URLをコピーしました"); }
     catch { setShareStatus("コピーできませんでした。ブラウザの共有機能をご利用ください"); }
@@ -97,6 +103,14 @@ export default function GoalCostClient() {
         initialMonthlyYen, laterMonthlyYen: initialMonthlyYen, changeAfterYears: 0, pauseAfterYears: 0, pauseMonths: 0,
       });
       return { changed, constant };
+    } catch (cause) { return { error: cause instanceof Error ? cause.message : "条件を確認してください" }; }
+  })();
+  const bonusOutcome = (() => {
+    if (!result) return null;
+    if ([monthlyBudget, bonusYen, bonusMonth].some(value => value.trim() === "")) return { error: "月額・年一回の追加額・追加月を入力してください" };
+    try {
+      return { value: projectAnnualBonus(Object.fromEntries(keys.map(key => [key, Number(fields[key])])) as GoalInputs,
+        Number(monthlyBudget), Number(bonusYen), Number(bonusMonth)) };
     } catch (cause) { return { error: cause instanceof Error ? cause.message : "条件を確認してください" }; }
   })();
 
@@ -157,6 +171,17 @@ export default function GoalCostClient() {
             <p>同額を継続：名目<strong>{yen(scheduleOutcome.constant.nominalYen)}</strong>／今の購買力{yen(scheduleOutcome.constant.realYen)}。積立元本{yen(scheduleOutcome.constant.contributedYen)}。</p>
             <p>途中変更・一時停止：名目<strong>{yen(scheduleOutcome.changed.nominalYen)}</strong>／今の購買力{yen(scheduleOutcome.changed.realYen)}。積立元本{yen(scheduleOutcome.changed.contributedYen)}。</p>
             <p>将来の目標額との差：{scheduleOutcome.changed.shortfallYen ? `${yen(scheduleOutcome.changed.shortfallYen)}不足` : "目標以上"}。同額継続との差は{yen(scheduleOutcome.changed.nominalYen - scheduleOutcome.constant.nominalYen)}です。</p>
+          </div>)}
+        </section>
+        <section aria-labelledby="bonus-heading" className="space-y-3 border-t border-slate-200 pt-5 text-sm leading-7">
+          <h3 id="bonus-heading" className="text-lg font-medium">年一回の追加投資と到達時期</h3>
+          <p>上の毎月の予算に加え、開始から毎年同じ月に追加投資する仮定です。追加月は暦月ではなく、開始後1〜12か月目のどれかを指します。途中変更・一時停止の設定はこの比較には含みません。</p>
+          <div className="grid gap-3 sm:grid-cols-2"><label>年一回の追加額<span className="mt-1 flex items-center gap-2"><input type="number" inputMode="numeric" min="0" max="10000000" step="1" value={bonusYen} onChange={event => { setBonusYen(event.target.value); setShareStatus(""); }} className="min-h-11 min-w-0 w-full rounded-md border border-slate-400 bg-white px-3" />円</span></label>
+            <label>開始から何か月目に追加<span className="mt-1 flex items-center gap-2"><input type="number" inputMode="numeric" min="1" max="12" step="1" value={bonusMonth} onChange={event => { setBonusMonth(event.target.value); setShareStatus(""); }} className="min-h-11 min-w-0 w-full rounded-md border border-slate-400 bg-white px-3" />か月目</span></label></div>
+          {bonusOutcome && ("error" in bonusOutcome ? <p role="alert" className="text-red-800">{bonusOutcome.error}</p> : <div role="status" className="space-y-2 border-l-2 border-[#526D82] bg-white p-4">
+            <p>期間末の名目額 <strong>{yen(bonusOutcome.value.nominalYen)}</strong>（今の購買力 {yen(bonusOutcome.value.realYen)}）、積立元本 {yen(bonusOutcome.value.contributedYen)}。</p>
+            <p>{bonusOutcome.value.reachedMonth === null ? `期間内には目標に届かず、期間末の不足額は${yen(bonusOutcome.value.shortfallYen)}です。` : `今の価値で${yen(Number(fields.targetToday))}に相当する額へ初めて届くのは開始から${bonusOutcome.value.reachedMonth}か月目の計算です。`}</p>
+            <p className="text-xs text-slate-600">途中到達は各月末の残高とその時点の物価調整済み目標額を比較します。到達後も期間末まで拠出を続ける仮定です。実際の到達を予測するものではありません。</p>
           </div>)}
         </section>
         {delayedStart && <aside className="space-y-2 border-l-2 border-[#236B8E] bg-white px-4 py-4 text-sm leading-7" aria-label="開始時期による必要月額">
