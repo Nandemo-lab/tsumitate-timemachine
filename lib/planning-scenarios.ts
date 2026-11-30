@@ -1,5 +1,6 @@
 import type { GoalInputs } from "./goal-fee-simulation";
 import type { PlannedContributions } from "./plan-comparison";
+import { additionalPlanningScenarios } from "./planning-scenarios-phase3";
 
 const base: GoalInputs = { targetToday: 10_000_000, years: 20, grossAnnualPercent: 4, inflationAnnualPercent: 2, annualFeeLowPercent: 0.1, annualFeeHighPercent: 0.1 };
 const plan = (monthly: number, later = monthly, change = 0, pauseStart = 0, pause = 0, extra = 0): PlannedContributions => ({
@@ -17,7 +18,7 @@ export type PlanningScenario = {
 
 /** Distinct household decisions, not amount-keyword permutations. All examples
  * are assumptions calculated from the same local pure function as the tool. */
-export const planningScenarios: PlanningScenario[] = [
+const initialPlanningScenarios: PlanningScenario[] = [
   {
     slug: "equal-principal-timing", title: "積立元本が同じでも、先に入れるか後に入れるか", description: "同じ積立元本を前半と後半へずらすと、運用期間と残高はどう変わるか。差を元本と仮定利回りに分けて読む。",
     lead: "毎月5万円を続ける計画と、前半3万円・後半7万円に変える計画は20年間の元本が同じです。入金時期だけを変えて、元本差に隠れない期間の影響を見ます。",
@@ -119,5 +120,7 @@ export const planningScenarios: PlanningScenario[] = [
     ], decision: ["積立終了時点と取り崩し開始時点の間隔", "取り崩す月額と必要な期間"], next: { href: "/tools/withdrawal", label: "取り崩し月額を試算する" },
   },
 ];
+
+export const planningScenarios: PlanningScenario[] = [...initialPlanningScenarios, ...additionalPlanningScenarios];
 
 export const scenarioBySlug = Object.fromEntries(planningScenarios.map(entry => [entry.slug, entry])) as Record<string, PlanningScenario>;

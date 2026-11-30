@@ -18,6 +18,12 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   };
 }
 const yen = (n: number) => `${n.toLocaleString("ja-JP")}円`;
+const schedule = (plan: { monthlyBeforeYen: number; monthlyAfterYen: number; changeAfterMonth: number; pauseStartMonth: number; pauseMonths: number; annualExtraYen: number }) => [
+  `月額${yen(plan.monthlyBeforeYen)}`,
+  plan.changeAfterMonth ? `${plan.changeAfterMonth}か月後から${yen(plan.monthlyAfterYen)}` : null,
+  plan.pauseMonths ? `${plan.pauseStartMonth}か月後から${plan.pauseMonths}か月休止` : null,
+  plan.annualExtraYen ? `毎年12か月目に${yen(plan.annualExtraYen)}追加` : null,
+].filter(Boolean).join("／");
 
 export default async function ScenarioPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -37,7 +43,7 @@ export default async function ScenarioPage({ params }: { params: Promise<{ slug:
     <Link href="/tools/plan" className="inline-flex min-h-11 items-center underline underline-offset-4">資産計画の入口へ</Link>
     <header><h1 className="text-2xl font-semibold leading-snug text-[#263A53]">{guide.title}</h1><p className="mt-3">{guide.lead}</p></header>
     <section className="space-y-4"><SectionHeading index={0} title="比較する条件" />
-      <SpecCard rows={[["期間と目標", `${input.years}年、今の価値で${yen(input.targetToday)}`], ["全計画で共通", `費用前の想定年率${input.grossAnnualPercent}%・年率費用${input.annualFeeLowPercent}%・物価上昇率${input.inflationAnnualPercent}%`], ["拠出の扱い", "毎月初めに拠出。追加投資は毎年12か月目、休止月は追加額も0円"]]} />
+      <SpecCard rows={[["期間と目標", `${input.years}年、今の価値で${yen(input.targetToday)}`], ["全計画で共通", `費用前の想定年率${input.grossAnnualPercent}%・年率費用${input.annualFeeLowPercent}%・物価上昇率${input.inflationAnnualPercent}%`], [guide.labelA, schedule(guide.a)], [guide.labelB, schedule(guide.b)], ["拠出の扱い", "毎月初めに拠出。追加投資は毎年12か月目、休止月は追加額も0円"]]} />
       <div className="overflow-x-auto"><table className="w-full min-w-[520px] border-collapse text-left text-xs"><caption className="pb-2 text-left">このページの計算条件から算出した例。実績や将来予測ではありません</caption><thead><tr className="border-b border-slate-400"><th scope="col">計画</th><th scope="col">積立元本</th><th scope="col">期間末の名目額</th><th scope="col">今の購買力</th><th scope="col">期間末の目標不足</th></tr></thead><tbody>{[{ label: guide.labelA, result: a }, { label: guide.labelB, result: b }].map(({ label, result }) => <tr key={label} className="border-b border-slate-200"><th scope="row" className="py-3 font-medium">{label}</th><td>{yen(result.contributedYen)}</td><td>{yen(result.nominalYen)}</td><td>{yen(result.realYen)}</td><td>{yen(result.shortfallYen)}</td></tr>)}</tbody></table></div>
       <p>期間末の資産差は{yen(b.nominalYen - a.nominalYen)}。元本差は{yen(b.contributedYen - a.contributedYen)}です。差をすべて運用成果として扱わず、費用・時期・元本の条件を読み分けます。</p>
     </section>
