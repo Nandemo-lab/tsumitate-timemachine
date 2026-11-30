@@ -25,7 +25,9 @@ try {
     assert.doesNotMatch(await page.getByRole("status").last().innerText(), /残高不足 50,000円/);
     assert.match(await page.getByRole("link", { name: "この数値条件の共有URLを開く" }).getAttribute("href"), /aMonthly=50000/);
     assert.match(await page.getByRole("link", { name: "この数値条件の共有URLを開く" }).getAttribute("href"), /cMonthly=30000/);
-    assert.match(await page.getByRole("link", { name: "月予算と長期目標を二つの目標へ渡す" }).getAttribute("href"), /monthlyBudgetYen=50000/);
+    const twoGoalHandoff = await page.getByRole("link", { name: "月予算と長期目標を二つの目標へ渡す" }).getAttribute("href");
+    assert.match(twoGoalHandoff, /monthlyBudgetYen=50000/);
+    assert.match(twoGoalHandoff, /initialYen=100000&earlyInitialYen=0/);
     assert.equal(await page.locator("table tbody tr").count(), 3);
     const handoff = await page.getByRole("link", { name: "期末残高を渡す" }).first().getAttribute("href");
     assert.match(handoff, /^\/tools\/withdrawal\?initialYen=\d+/);
@@ -40,6 +42,15 @@ try {
     await page.getByRole("heading", { name: "二つの目標の不足額" }).waitFor();
     assert.equal(await page.locator("table tbody tr").count(), 2);
     assert.match(await page.getByRole("link", { name: "数値条件の共有URLを開く" }).getAttribute("href"), /earlyAllocationYen=20000/);
+    await page.goto(`${origin}${twoGoalHandoff}`, { waitUntil: "networkidle" });
+    await page.getByRole("heading", { name: "二つの目標の不足額" }).waitFor();
+    assert.equal(await page.getByLabel("現在の運用資産（合計）").inputValue(), "100000");
+    assert.equal(await page.getByLabel("現在資産のうち早い目標へ配分").inputValue(), "0");
+    assert.match(await page.locator("table").innerText(), /100,000円/);
+    await page.getByLabel("現在資産のうち早い目標へ配分").fill("100001");
+    await page.getByRole("button", { name: "二つの期限で計算する" }).click();
+    await page.getByRole("alert").waitFor();
+    assert.match(await page.getByRole("alert").innerText(), /総額以内/);
     const twoGoalOverflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     assert.ok(twoGoalOverflow <= 1, `two-goal page overflow ${twoGoalOverflow}px at ${width}px`);
     for (const route of ["scenario/equal-principal-timing", "scenario/expense-peak-pause", "scenario/negative-rate-stress", "scenario/two-education-deadlines"]) {

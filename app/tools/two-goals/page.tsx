@@ -4,7 +4,7 @@ import BudgetClient from "./BudgetClient";
 
 export const metadata: Metadata = {
   title: "教育費と老後資金など二つの目標を毎月予算で分ける",
-  description: "支払時期が異なる二つの目標へ毎月予算を配分し、早い目標の後は月額を振り替える。各期限の不足額を個別に試算します。",
+  description: "支払時期が異なる二つの目標へ現在資産と毎月予算を一度だけ配分。早い目標の後は月額を振り替え、各期限の不足額を試算します。",
   robots: { index: false, follow: false },
   alternates: { canonical: "https://tsumitate-timemachine.com/tools/two-goals" },
 };
@@ -12,9 +12,9 @@ export const metadata: Metadata = {
 export default function TwoGoalsPage() {
   return <main className="min-h-dvh bg-[#FAFAF7] px-4 py-8 text-[#263A53]"><article className="mx-auto max-w-3xl space-y-7 text-sm leading-7 text-slate-700">
     <Link href="/tools/plan" className="inline-flex min-h-11 items-center underline underline-offset-4">資産計画の入口へ</Link>
-    <header><h1 className="text-2xl font-semibold leading-snug text-[#263A53]">二つの目標を一つの毎月予算で計画する</h1><p className="mt-3">教育費と老後資金など使用日が違うお金を別々の資金として計算します。早い目標に使った額を遅い目標の元本に二重計上せず、支払後に空いた毎月の枠だけ振り替えます。</p></header>
+    <header><h1 className="text-2xl font-semibold leading-snug text-[#263A53]">二つの目標を一つの毎月予算で計画する</h1><p className="mt-3">教育費と老後資金など使用日が違うお金へ、現在の運用資産と今後の毎月予算を分けます。現在資産は合計から早い目標への配分を引いた額を遅い目標へ置き、二重計上しません。早い目標の支払後に空いた毎月の枠だけ振り替えます。</p></header>
     <BudgetClient />
     <section className="space-y-3"><h2 className="text-lg font-medium">計算の前提と限界</h2><p>二つの目標は今の価値で入力し、各期限まで同じ物価上昇率の仮定を適用します。各資金は月初に拠出し、費用控除後の一定年率を月率に換算します。早い目標の期日以後も、その資金を再投資する計算ではありません。</p><p>この予算は生活費から拠出できると自動判定しません。税金、投資商品の個別価格、為替、途中の支出、値動きの順序、目標以外の現金は含まず、将来の運用成果や支払能力を保証しません。使用時期が近い資金の現金化も別途確認してください。</p><p><Link href="/tools/education-two-deadlines" className="underline underline-offset-4">教育資金の二つの期限の例</Link>では、支払日の分け方を確認できます。<a href="https://www.fsa.go.jp/policy/nisa2/invest/" className="underline underline-offset-4">金融庁の資産形成の説明</a>は元本割れの可能性を示しています。</p></section>
-    <p className="border-t border-slate-300 pt-5 text-xs">入力は端末内で計算し、保存・外部送信しません。共有URLには入力した数値が含まれます。</p>
+    <p className="border-t border-slate-300 pt-5 text-xs">入力は端末内で計算し、サイト側への保存・送信は行いません。共有URLには現在資産の配分を含む入力した数値が含まれます。</p>
   </article></main>;
 }

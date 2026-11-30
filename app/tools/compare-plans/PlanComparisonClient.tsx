@@ -102,8 +102,8 @@ export default function PlanComparisonClient() {
       <p>目標までの不足額：{results.map((row, index) => `${["A", "B", "C"][index]} ${yen(row.shortfallYen)}`).join("／")}。達成している場合は0円です。</p>
       <p>取り崩し計算機には期間末の名目額を渡し、同じ費用控除後の一定年率と物価の仮定を初期値にします。開始後の年率や支出条件は変えられます。期末までの物価上昇を取り崩し初月の支出に自動適用するものではありません。</p>
       <a href={`?${query.toString()}`} className="inline-flex min-h-11 items-center underline underline-offset-4">この数値条件の共有URLを開く</a>
-      <a href={`/tools/two-goals?${new URLSearchParams({ monthlyBudgetYen: fields.aMonthly, earlyAllocationYen: String(Math.floor(Number(fields.aMonthly) / 2)), laterTargetToday: fields.targetToday, laterYears: fields.years, grossAnnualPercent: fields.grossAnnualPercent, annualFeePercent: fields.annualFeeLowPercent, inflationAnnualPercent: fields.inflationAnnualPercent })}`} className="ml-4 inline-flex min-h-11 items-center underline underline-offset-4">月予算と長期目標を二つの目標へ渡す</a>
-      <p className="text-xs text-slate-600">二つの目標では現在資産・一時支出・賞与を引き継ぎません。早い目標の金額、期限、配分を再設定してください。</p>
+      <a href={`/tools/two-goals?${new URLSearchParams({ monthlyBudgetYen: fields.aMonthly, earlyAllocationYen: String(Math.floor(Number(fields.aMonthly) / 2)), initialYen: fields.initialYen, earlyInitialYen: "0", laterTargetToday: fields.targetToday, laterYears: fields.years, grossAnnualPercent: fields.grossAnnualPercent, annualFeePercent: fields.annualFeeLowPercent, inflationAnnualPercent: fields.inflationAnnualPercent })}`} className="ml-4 inline-flex min-h-11 items-center underline underline-offset-4">月予算と長期目標を二つの目標へ渡す</a>
+      <p className="text-xs text-slate-600">現在資産は一度だけ引き継ぎ、初期値では全額を遅い目標に配分します。早い目標の金額、期限、現在資産と月予算の配分を再設定してください。一時支出・賞与は引き継ぎません。</p>
     </div>}
   </section>;
 }

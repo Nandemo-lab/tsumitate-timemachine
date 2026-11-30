@@ -4,6 +4,8 @@ export type DualGoalBudgetInputs = {
   earlyTargetToday: number; earlyYears: number;
   laterTargetToday: number; laterYears: number;
   monthlyBudgetYen: number; earlyAllocationYen: number;
+  /** Current invested assets, counted once across both goals. Omitted for legacy zero-start links. */
+  initialYen?: number; earlyInitialYen?: number;
   grossAnnualPercent: number; annualFeePercent: number; inflationAnnualPercent: number;
 };
 
@@ -17,6 +19,13 @@ export function compareDualGoalBudget(input: DualGoalBudgetInputs) {
       !Number.isSafeInteger(input.earlyAllocationYen) || input.earlyAllocationYen < 0 || input.earlyAllocationYen > input.monthlyBudgetYen) {
     throw new RangeError("毎月予算と早い目標への配分は0〜1,000万円の整数、配分は予算以内にしてください");
   }
+  const initialYen = input.initialYen ?? 0;
+  const earlyInitialYen = input.earlyInitialYen ?? 0;
+  if (!Number.isSafeInteger(initialYen) || initialYen < 0 || initialYen > 1_000_000_000 ||
+      !Number.isSafeInteger(earlyInitialYen) || earlyInitialYen < 0 || earlyInitialYen > initialYen) {
+    throw new RangeError("現在資産は0〜10億円の整数、早い目標への配分はその総額以内にしてください");
+  }
+  const laterInitialYen = initialYen - earlyInitialYen;
   const shared = { grossAnnualPercent: input.grossAnnualPercent, annualFeeLowPercent: input.annualFeePercent, annualFeeHighPercent: input.annualFeePercent, inflationAnnualPercent: input.inflationAnnualPercent };
   const early: GoalInputs = { ...shared, targetToday: input.earlyTargetToday, years: input.earlyYears };
   const later: GoalInputs = { ...shared, targetToday: input.laterTargetToday, years: input.laterYears };
@@ -28,9 +37,19 @@ export function compareDualGoalBudget(input: DualGoalBudgetInputs) {
     laterMonthlyYen: input.monthlyBudgetYen,
     changeAfterYears: input.earlyYears, pauseAfterYears: 0, pauseMonths: 0,
   });
+  const annualMultiplier = (1 + input.grossAnnualPercent / 100) * (1 - input.annualFeePercent / 100);
+  const monthlyMultiplier = Math.pow(annualMultiplier, 1 / 12);
+  const initialFuture = (amount: number, years: number) => amount * Math.pow(annualMultiplier, years);
+  const requiredMonthly = (target: number, existing: number, years: number) => {
+    let factor = 0;
+    for (let month = 0; month < years * 12; month++) factor = (factor + 1) * monthlyMultiplier;
+    return Math.max(0, Math.ceil((target - initialFuture(existing, years)) / factor));
+  };
+  const earlyProjectedYen = Math.round(earlyResult.projectedA + initialFuture(earlyInitialYen, input.earlyYears));
+  const laterProjectedYen = Math.round(laterResult.nominalYen + initialFuture(laterInitialYen, input.laterYears));
   return {
-    early: { targetYen: earlyGoal.nominalTarget, requiredMonthlyYen: earlyGoal.monthlyA, projectedYen: earlyResult.projectedA, shortfallYen: earlyResult.shortfallA },
-    later: { targetYen: laterGoal.nominalTarget, requiredMonthlyIfConstantYen: laterGoal.monthlyA, projectedYen: laterResult.nominalYen, shortfallYen: laterResult.shortfallYen },
+    early: { initialYen: earlyInitialYen, targetYen: earlyGoal.nominalTarget, requiredMonthlyYen: requiredMonthly(earlyGoal.nominalTarget, earlyInitialYen, input.earlyYears), projectedYen: earlyProjectedYen, shortfallYen: Math.max(0, earlyGoal.nominalTarget - earlyProjectedYen) },
+    later: { initialYen: laterInitialYen, targetYen: laterGoal.nominalTarget, requiredMonthlyIfConstantYen: requiredMonthly(laterGoal.nominalTarget, laterInitialYen, input.laterYears), projectedYen: laterProjectedYen, shortfallYen: Math.max(0, laterGoal.nominalTarget - laterProjectedYen) },
     firstPeriodMonthlyYen: input.monthlyBudgetYen,
     laterPeriodMonthlyYen: input.monthlyBudgetYen,
   };
