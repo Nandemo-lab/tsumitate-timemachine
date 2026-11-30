@@ -5,6 +5,10 @@ on:
     paths:
       - '.github/workflows/planning-browser-candidate.yml'
       - 'app/tools/**'
+      - 'app/fund/**'
+      - 'lib/product-selection.ts'
+      - 'lib/funds.ts'
+      - 'lib/fund-seo-pages.ts'
       - 'lib/plan-comparison.ts'
       - 'lib/dual-goal-budget.ts'
       - 'lib/planning-scenarios.ts'
@@ -14,6 +18,7 @@ on:
       - 'lib/guide-pages.ts'
       - 'next.config.ts'
       - 'scripts/planning-browser-smoke.mjs'
+      - 'scripts/product-browser-smoke.mjs'
       - 'scripts/*rights-safe*'
 permissions:
   contents: read
@@ -42,3 +47,9 @@ jobs:
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4178/tools/compare-plans/ >/dev/null && break; sleep 1; done
       - name: Verify live phone interaction without outbound calls
         run: node scripts/planning-browser-smoke.mjs
+      - name: Start full local build for product review
+        run: |
+          RIGHTS_SAFE_CANDIDATE=1 NEXT_PUBLIC_RIGHTS_SAFE_CANDIDATE=1 ./node_modules/.bin/next start -p 4179 -H 127.0.0.1 > /tmp/product-browser-http.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4179/tools/product-check/ >/dev/null && break; sleep 1; done
+      - name: Verify product sources, period and mobile layout without outbound calls
+        run: node scripts/product-browser-smoke.mjs

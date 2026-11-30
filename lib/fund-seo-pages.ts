@@ -235,7 +235,7 @@ export const FUND_PAGES: FundPage[] = [
   // ── VTI ──────────────────────────────────────────────────────────────
   {
     slug: "vti",
-    contextualComparison: "このページの計算対象は米国ETFのVTIです。楽天VTIなどの国内投信は別商品です。米国株全体への分散と大型グロース株への集中の違いは、[VTIとNASDAQ100の比較](/compare/vti-vs-nasdaq100)で確認できます。",
+    contextualComparison: "このページの計算対象は米国ETFのVTIです。楽天VTIなどの国内投信は別商品です。2026年に指数名がCRSP US Total Market IndexからMorningstar US Total Market Indexへ変わりました。商品名・対象指数の現行表示は[Vanguard公式の商品情報](https://advisors.vanguard.com/investments/products/vti/vanguard-total-stock-market-etf)で確認できます。米国株全体への分散と大型グロース株への集中の違いは、[VTIとNASDAQ100の比較](/compare/vti-vs-nasdaq100)で確認できます。",
     fundId: "vti",
     metaTitle: "VTIとは？S&P500との違い・楽天VTI・積立実績を解説",
     metaDescription:
@@ -249,7 +249,7 @@ export const FUND_PAGES: FundPage[] = [
     faqs: [
       {
         q: "VTIとはどんなETFですか？",
-        a: `VTIは「バンガード・トータル・ストック・マーケットETF」の略で、米国株式市場全体（大型株から中小型株まで${FUNDS.vti.shareCount}）に投資するETFです。`,
+        a: `VTIは米国株式市場全体（大型株から中小型株まで${FUNDS.vti.shareCount}）に投資する米国上場ETFです。2026年の指数名称変更後、Vanguard公式の商品名はVanguard Morningstar Total Stock Market ETFです。過去に使われた名称と別の投資商品を二つ持っている意味ではありません。`,
       },
       {
         q: "VTIとS&P500の違いは何ですか？",

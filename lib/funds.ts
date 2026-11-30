@@ -84,7 +84,7 @@ export const FUNDS: Record<FundId, Fund> = {
   },
   vti: {
     id: "vti", category: "us",
-    name: "バンガード・トータル・ストック・マーケット ETF",
+    name: "Vanguard Morningstar Total Stock Market ETF",
     shortName: "VTI", ticker: "vti.us",
     color: "#3b82f6", riskLevel: 3,
     description: "アメリカ株式市場全体に幅広く投資できる",
@@ -92,11 +92,11 @@ export const FUNDS: Record<FundId, Fund> = {
     annualReturns: VERIFIED_ANNUAL_JPY_RETURNS.vti,
     encyclopedia: {
       nickname: "VTI",
-      formalName: "Vanguard Total Stock Market ETF（VTI）",
+      formalName: "Vanguard Morningstar Total Stock Market ETF（VTI、旧名称：Vanguard Total Stock Market ETF）",
       catchCopy: "米国の大型株から小型株までを対象とするETF",
       forWhom: "米国市場内の対象範囲とETF固有の取引条件を確認したい人",
       features: ["🇺🇸 米国全体", "📊 約3,500銘柄", "💼 バンガード運用"],
-      pros: ["中小型株を含む米国市場を対象", "CRSP US Total Market Indexへの連動を目指す", "米国上場ETFとして市場価格で売買"],
+      pros: ["中小型株を含む米国市場を対象", "Morningstar US Total Market Indexへの連動を目指す（旧CRSP指数の名称変更）", "米国上場ETFとして市場価格で売買"],
       cons: ["米国以外への地域分散ではない", "外貨での注文・分配・税務の確認が必要"],
       managementFee: "0.03%（年率）",
       beginnerScore: 3,

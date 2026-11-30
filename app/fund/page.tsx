@@ -68,6 +68,12 @@ export default function FundIndexPage() {
             </p>
           </header>
 
+          <section className="space-y-2 border-y border-[#D9E3E8] py-4 text-sm leading-7 text-slate-700">
+            <h2 className="text-base font-bold text-[#263A53]">指数と商品を分けて候補を絞る</h2>
+            <p>全世界株式に米国株式を足すと、同じ大型株を重ねる場合があります。VTIは現在Morningstar US Total Market Indexを参照する米国ETFで、かつてのCRSP指数名の資料も残っています。商品名や指数名が変わっても、対象と費用は運用会社の現行資料で確認してください。</p>
+            <p><Link href="/tools/product-check" className="underline underline-offset-4">全世界・米国・日本株・金の投資対象を並べる</Link>と、指数ルール、参考商品の費用、通貨、検証済みデータ期間を別々に確認できます。金や日本株はこの一覧に特定商品がないため、費用を他の投信から流用しません。</p>
+          </section>
+
           <section aria-labelledby="fund-list-title">
             <div className="mb-3 flex items-end justify-between gap-3">
               <div>

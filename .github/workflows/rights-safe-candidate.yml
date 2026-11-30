@@ -32,6 +32,8 @@ jobs:
           RIGHTS_SAFE_CANDIDATE: '1'
           NEXT_PUBLIC_RIGHTS_SAFE_CANDIDATE: '1'
         run: npm run build
+      - name: Audit the full static output before extracting the rights-safe subset
+        run: npm run qa
       - name: Verify advanced simulation event rollover
         run: node scripts/advanced-simulation-audit.mjs
       - name: Verify funding timing assumptions
@@ -42,6 +44,8 @@ jobs:
         run: node scripts/plan-comparison.test.mjs
       - name: Verify two-deadline budget arithmetic
         run: node scripts/dual-goal-budget.test.mjs
+      - name: Verify official product scope metadata without performance series
+        run: node scripts/product-selection.test.mjs
       - name: Extract assumption-only calculators and guides
         run: node scripts/package-rights-safe-candidate.mjs
       - name: Prepare unpublished candidate

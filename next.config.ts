@@ -2,7 +2,7 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   // Keep static generation within the free CI runner's memory budget.
-  experimental: { cpus: 2 },
+  experimental: { cpus: 1 },
   trailingSlash: process.env.RIGHTS_SAFE_CANDIDATE === "1",
   async headers() {
     const securityHeaders = [
