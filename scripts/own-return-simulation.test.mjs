@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { build } from 'esbuild';
 
 const bundle = await build({ entryPoints: ['lib/own-return-simulation.ts'], bundle: true, format: 'esm', platform: 'node', write: false });
-const { compareOwnReturns, compareOwnReturnsOnOverlap, compareOwnStartMonths, parseOwnReturns, simulateOwnReturns } = await import(`data:text/javascript;base64,${Buffer.from(bundle.outputFiles[0].text).toString('base64')}`);
+const { compareOwnReturns, compareOwnReturnsOnOverlap, compareOwnStartMonths, compareOwnStartMonthsEqualPrincipal, parseOwnReturns, simulateOwnReturns } = await import(`data:text/javascript;base64,${Buffer.from(bundle.outputFiles[0].text).toString('base64')}`);
 
 test('month-start contribution and rounding match existing simulator semantics', () => {
   const rows = parseOwnReturns('2025-01,10\n2025-02,-10');
@@ -65,4 +65,21 @@ test('entry-month comparison uses the same end date and discloses different prin
   assert.equal(result.finalDifferenceYen, result.principalDifferenceYen + result.profitDifferenceYen);
   assert.throws(() => compareOwnStartMonths(rows, 10_000, 0), /開始を遅らせる月数/);
   assert.throws(() => compareOwnStartMonths(rows, 10_000, 2), /開始を遅らせる月数/);
+});
+test('later entry can match principal with different monthly cash flow and exact one-yen remainder', () => {
+  const rows = parseOwnReturns('2025-01,10\n2025-02,0\n2025-03,0');
+  const result = compareOwnStartMonthsEqualPrincipal(rows, 10_000, 1);
+  assert.equal(result.early.principal, 30_000);
+  assert.equal(result.later.principal, 30_000);
+  assert.equal(result.monthlyFloorYen, 15_000);
+  assert.equal(result.extraOneYenMonths, 0);
+  assert.equal(result.early.finalValue, 31_000);
+  assert.equal(result.later.finalValue, 30_000);
+  assert.equal(result.finalDifferenceYen, result.profitDifferenceYen);
+  const remainder = compareOwnStartMonthsEqualPrincipal(parseOwnReturns('2025-01,0\n2025-02,0\n2025-03,0\n2025-04,0'), 2, 1);
+  assert.equal(remainder.monthlyFloorYen, 2);
+  assert.equal(remainder.monthlyCeilingYen, 3);
+  assert.equal(remainder.extraOneYenMonths, 2);
+  assert.equal(remainder.later.principal, 8);
+  assert.throws(() => compareOwnStartMonthsEqualPrincipal(parseOwnReturns('2025-01,0\n2025-02,0'), 1_000_000, 1), /100万円/);
 });

@@ -30,17 +30,18 @@ export function parseOwnReturns(raw: string): ReturnMonth[] {
   return rows;
 }
 
-export function simulateOwnReturns(rows: ReturnMonth[], monthlyAmount: number) {
-  if (!Number.isSafeInteger(monthlyAmount) || monthlyAmount < 1 || monthlyAmount > MAX_MONTHLY_AMOUNT) {
-    throw new RangeError("毎月の積立額は1円〜100万円の整数にしてください");
-  }
+function simulateContributions(rows: ReturnMonth[], contributionAt: (index: number) => number) {
   if (!rows.length || rows.length > MAX_MONTHS) throw new RangeError("1〜600か月のデータが必要です");
   let principal = 0, value = 0, growthIndex = 1, peakIndex = 1, maxDrawdown = 0, underwaterMonths = 0;
   const points: OwnReturnPoint[] = [];
-  rows.forEach(({ month, rate }) => {
+  rows.forEach(({ month, rate }, index) => {
     if (!monthPattern.test(month) || !Number.isFinite(rate) || rate < -1 || rate > 10) throw new RangeError("月次データが不正です");
-    principal += monthlyAmount;
-    value = (value + monthlyAmount) * (1 + rate); // existing simulator: contribute before return
+    const contribution = contributionAt(index);
+    if (!Number.isSafeInteger(contribution) || contribution < 1 || contribution > MAX_MONTHLY_AMOUNT) {
+      throw new RangeError("毎月の積立額は1円〜100万円の整数にしてください");
+    }
+    principal += contribution;
+    value = (value + contribution) * (1 + rate); // contribute before that month's return
     // Drawdown uses a unit investment index; new contributions must not hide a fall.
     growthIndex *= 1 + rate;
     if (!Number.isFinite(value) || !Number.isFinite(growthIndex) || value > Number.MAX_SAFE_INTEGER) {
@@ -58,6 +59,13 @@ export function simulateOwnReturns(rows: ReturnMonth[], monthlyAmount: number) {
     unitGrowthPercent: (growthIndex - 1) * 100,
     maxDrawdown, underwaterMonths, points,
   };
+}
+
+export function simulateOwnReturns(rows: ReturnMonth[], monthlyAmount: number) {
+  if (!Number.isSafeInteger(monthlyAmount) || monthlyAmount < 1 || monthlyAmount > MAX_MONTHLY_AMOUNT) {
+    throw new RangeError("毎月の積立額は1円〜100万円の整数にしてください");
+  }
+  return simulateContributions(rows, () => monthlyAmount);
 }
 
 /** Compare two user-supplied series over identical calendar months and deposits.
@@ -112,5 +120,27 @@ export function compareOwnStartMonths(rows: ReturnMonth[], monthlyAmount: number
     principalDifferenceYen: early.principal - later.principal,
     finalDifferenceYen: early.finalValue - later.finalValue,
     profitDifferenceYen: early.profit - later.profit,
+  };
+}
+
+/** Starting later with the same total principal requires larger monthly cash
+ * flows. Distribute unavoidable one-yen remainders to the earlier months.
+ */
+export function compareOwnStartMonthsEqualPrincipal(rows: ReturnMonth[], monthlyAmount: number, delayedMonths: number) {
+  const baseline = compareOwnStartMonths(rows, monthlyAmount, delayedMonths);
+  const laterMonths = rows.length - delayedMonths;
+  const monthlyFloorYen = Math.floor(baseline.early.principal / laterMonths);
+  const extraOneYenMonths = baseline.early.principal % laterMonths;
+  const monthlyCeilingYen = monthlyFloorYen + Number(extraOneYenMonths > 0);
+  if (monthlyCeilingYen > MAX_MONTHLY_AMOUNT) {
+    throw new RangeError("同じ元本に必要な月額が100万円を超えます。開始を遅らせる月数か元の月額を減らしてください");
+  }
+  const later = simulateContributions(rows.slice(delayedMonths), index => monthlyFloorYen + Number(index < extraOneYenMonths));
+  return {
+    early: baseline.early, later, delayedMonths,
+    earlyStart: baseline.earlyStart, laterStart: baseline.laterStart, end: baseline.end,
+    monthlyFloorYen, monthlyCeilingYen, extraOneYenMonths,
+    finalDifferenceYen: baseline.early.finalValue - later.finalValue,
+    profitDifferenceYen: baseline.early.profit - later.profit,
   };
 }
