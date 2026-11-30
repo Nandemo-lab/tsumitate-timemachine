@@ -14,6 +14,11 @@ const higherFee = projectGoal({ ...base, years: 20, annualFeeHighPercent: 1 });
 assert.ok(higherFee.monthlyB > higherFee.monthlyA);
 const inflation = projectGoal({ ...base, years: 20, inflationAnnualPercent: 2 });
 assert.ok(inflation.nominalTarget > base.targetToday);
+for (const [rate, roundedYen] of [[0, 5_000_000], [2, 7_429_737], [3, 9_030_556]]) {
+  const example = projectGoal({ ...base, targetToday: 5_000_000, years: 20, inflationAnnualPercent: rate });
+  assert.equal(Math.round(example.nominalTarget), roundedYen, `inflation example ${rate}%`);
+  assert.equal(Math.round(example.nominalTarget / Math.pow(1 + rate / 100, 20)), 5_000_000);
+}
 const delayed = compareStartDelay({ ...base, targetToday: 1_200_000, years: 10 });
 assert.equal(delayed.monthlyNow, 10_000);
 assert.equal(delayed.monthlyDelayed, 20_000);
