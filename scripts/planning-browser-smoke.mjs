@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { chromium } from "playwright";
 
 const origin = process.env.PLANNING_BROWSER_ORIGIN || "http://127.0.0.1:4178";
-const browser = await chromium.launch({ headless: true });
+const browser = await chromium.launch({ headless: true, ...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE } : {}) });
 try {
   for (const width of [375, 390, 430]) {
     const page = await browser.newPage({ viewport: { width, height: 812 }, deviceScaleFactor: 1 });
@@ -31,6 +31,20 @@ try {
     assert.equal(await page.locator("table tbody tr").count(), 3);
     const handoff = await page.getByRole("link", { name: "期末残高を渡す" }).first().getAttribute("href");
     assert.match(handoff, /^\/tools\/withdrawal\?initialYen=\d+/);
+    const ownDataHandoff = await page.getByRole("link", { name: "計画Aの月額で手元の過去データを検証" }).getAttribute("href");
+    assert.match(ownDataHandoff, /monthlyAmount=50000/);
+    await page.goto(`${origin}${ownDataHandoff}`, { waitUntil: "networkidle" });
+    assert.equal(await page.getByLabel("毎月の積立額（円）").inputValue(), "50000");
+    await page.getByLabel(/月次騰落率（%）/).fill("2025-01,10\n2025-02,-10");
+    await page.getByLabel(/比較する2系列目/).fill("2025-01,0\n2025-02,0");
+    await page.getByRole("button", { name: "端末内で計算" }).click();
+    assert.match(await page.getByRole("heading", { name: "同じ年月・同じ積立額で比較" }).innerText(), /同じ年月/);
+    assert.match(await page.locator("main").innerText(), /-5,500円/);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth <= 1), `own-data overflow ${width}px`);
+    await page.getByLabel(/比較する2系列目/).fill("2025-02,0\n2025-03,0");
+    assert.equal(await page.getByRole("heading", { name: "同じ年月・同じ積立額で比較" }).count(), 0);
+    await page.getByRole("button", { name: "端末内で計算" }).click();
+    assert.match(await page.getByRole("alert").innerText(), /同じ月/);
     await page.goto(`${origin}${handoff}`, { waitUntil: "networkidle" });
     await page.getByRole("heading", { name: "試算結果" }).waitFor();
     assert.equal(await page.locator("input[type=number]").first().inputValue(), new URL(handoff, origin).searchParams.get("initialYen"));
