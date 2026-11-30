@@ -40,7 +40,17 @@ try {
     await page.getByRole("button", { name: "端末内で計算" }).click();
     assert.match(await page.getByRole("heading", { name: "同じ年月・同じ積立額で比較" }).innerText(), /同じ年月/);
     assert.match(await page.locator("main").innerText(), /-5,500円/);
-    assert.match(await page.getByRole("link", { name: "同じ毎月額を将来の3計画比較へ渡す" }).getAttribute("href"), /aMonthly=50000/);
+    const returnToPlan = await page.getByRole("link", { name: "計画Aの月額を更新して、元の3計画へ戻る" }).getAttribute("href");
+    assert.match(returnToPlan, /aMonthly=50000/);
+    assert.match(returnToPlan, /initialYen=100000/);
+    assert.match(returnToPlan, /bSpending=100000/);
+    assert.doesNotMatch(returnToPlan, /2025-01/);
+    await page.goto(`${origin}${returnToPlan}`, { waitUntil: "networkidle" });
+    assert.equal(await page.getByLabel("現在の運用資産（共通）").inputValue(), "100000");
+    assert.equal(await page.locator("fieldset").nth(2).getByLabel("一時支出額（投資残高から取り出す）").inputValue(), "100000");
+    await page.goto(`${origin}${ownDataHandoff}`, { waitUntil: "networkidle" });
+    await page.getByLabel(/月次騰落率（%）/).fill("2025-01,10\n2025-02,-10");
+    await page.getByLabel(/比較する2系列目/).fill("2025-02,0\n2025-03,0");
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth <= 1), `own-data overflow ${width}px`);
     await page.getByLabel(/比較する2系列目/).fill("2025-02,0\n2025-03,0");
     assert.equal(await page.getByRole("heading", { name: "同じ年月・同じ積立額で比較" }).count(), 0);

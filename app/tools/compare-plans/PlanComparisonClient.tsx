@@ -104,9 +104,9 @@ export default function PlanComparisonClient() {
       <p>取り崩し計算機には期間末の名目額を渡し、同じ費用控除後の一定年率と物価の仮定を初期値にします。開始後の年率や支出条件は変えられます。期末までの物価上昇を取り崩し初月の支出に自動適用するものではありません。</p>
       <a href={`?${query.toString()}`} className="inline-flex min-h-11 items-center underline underline-offset-4">この数値条件の共有URLを開く</a>
       <a href={`/tools/two-goals?${new URLSearchParams({ monthlyBudgetYen: fields.aMonthly, earlyAllocationYen: String(Math.floor(Number(fields.aMonthly) / 2)), initialYen: fields.initialYen, earlyInitialYen: "0", laterTargetToday: fields.targetToday, laterYears: fields.years, grossAnnualPercent: fields.grossAnnualPercent, annualFeePercent: fields.annualFeeLowPercent, inflationAnnualPercent: fields.inflationAnnualPercent })}`} className="ml-4 inline-flex min-h-11 items-center underline underline-offset-4">月予算と長期目標を二つの目標へ渡す</a>
-      {Number(fields.aMonthly) >= 1 && Number(fields.aMonthly) <= 1_000_000 && <a href={`/tools/own-data?${new URLSearchParams({ monthlyAmount: fields.aMonthly })}`} className="ml-4 inline-flex min-h-11 items-center underline underline-offset-4">計画Aの月額で手元の過去データを検証</a>}
+      {Number(fields.aMonthly) >= 1 && Number(fields.aMonthly) <= 1_000_000 && <a href={`/tools/own-data?${new URLSearchParams({ monthlyAmount: fields.aMonthly, planConditions: query.toString() })}`} className="ml-4 inline-flex min-h-11 items-center underline underline-offset-4">計画Aの月額で手元の過去データを検証</a>}
       <p className="text-xs text-slate-600">現在資産は一度だけ引き継ぎ、初期値では全額を遅い目標に配分します。早い目標の金額、期限、現在資産と月予算の配分を再設定してください。一時支出・賞与は引き継ぎません。</p>
-      <p className="text-xs text-slate-600">過去データの画面へ渡すのは毎月額だけです。想定年率や将来の予測に過去の騰落率を自動転用しません。</p>
+      <p className="text-xs text-slate-600">過去データの画面へ月額と戻り先の数値条件を渡します。URLには現在資産など入力額が含まれます。貼り付ける月次実績をURL・保存先へ入れず、過去の騰落率を将来年率へ転用しません。</p>
     </div>}
   </section>;
 }

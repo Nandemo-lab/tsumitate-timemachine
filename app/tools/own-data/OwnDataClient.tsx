@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { compareOwnReturns, compareOwnReturnsOnOverlap, parseOwnReturns, simulateOwnReturns } from "@/lib/own-return-simulation";
+import { planReturnHref } from "@/lib/plan-handoff";
 
 const yen = (amount: number) => `${amount.toLocaleString("ja-JP")}円`;
 
@@ -11,6 +12,7 @@ export default function OwnDataClient() {
   const [comparisonRaw, setComparisonRaw] = useState("");
   const [overlapOnly, setOverlapOnly] = useState(false);
   const [amount, setAmount] = useState("30000");
+  const [planConditions, setPlanConditions] = useState<string | null>(null);
   const [result, setResult] = useState<ReturnType<typeof simulateOwnReturns> | null>(null);
   const [comparison, setComparison] = useState<ReturnType<typeof compareOwnReturnsOnOverlap> | null>(null);
   const [error, setError] = useState("");
@@ -19,7 +21,9 @@ export default function OwnDataClient() {
   }
 
   useEffect(() => {
-    const fromPlan = new URLSearchParams(location.search).get("monthlyAmount");
+    const search = new URLSearchParams(location.search);
+    const fromPlan = search.get("monthlyAmount");
+    queueMicrotask(() => setPlanConditions(search.get("planConditions")));
     if (fromPlan && /^\d+$/.test(fromPlan) && Number(fromPlan) >= 1 && Number(fromPlan) <= 1_000_000) {
       queueMicrotask(() => setAmount(fromPlan));
     }
@@ -72,7 +76,7 @@ export default function OwnDataClient() {
           </details>
           <p className="mt-3 text-xs leading-6 text-slate-600">費用・配当・為替などの系列条件が異なる場合、差を商品の優劣や将来のリターン差とは解釈できません。入力した期間の値動きだけを比較しています。</p>
         </div>}
-        <p className="mt-5 text-sm leading-7"><Link href={`/tools/compare-plans?${new URLSearchParams({ aMonthly: amount })}`} className="underline underline-offset-4">同じ毎月額を将来の3計画比較へ渡す</Link>。渡すのは月額だけで、ここに貼り付けた月次実績は共有せず、将来年率へ転用しません。</p>
+        <p className="mt-5 text-sm leading-7"><Link href={planReturnHref(planConditions, amount)} className="underline underline-offset-4">{planConditions ? "計画Aの月額を更新して、元の3計画へ戻る" : "同じ毎月額を将来の3計画比較へ渡す"}</Link>。元の計画から来た場合は既存の数値条件を維持します。貼り付けた月次実績は共有せず、将来年率へ転用しません。URLに含まれる資産額は共有前に確認してください。</p>
       </section>}
       <p className="text-sm leading-7 text-slate-700">比較条件を確かめるには<Link href="/guide/past-returns-same-months" className="ml-1 underline underline-offset-4">開始月と終了月をそろえる手順</Link>、<Link href="/guide/nav-fee-double-count" className="ml-1 underline underline-offset-4">基準価額と費用の扱い</Link>を参照してください。</p>
     </div>
