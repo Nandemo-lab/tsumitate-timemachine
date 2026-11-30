@@ -45,7 +45,7 @@ jobs:
       - name: Verify two-plan timeline arithmetic
         run: node scripts/plan-comparison.test.mjs
       - name: Verify numeric handoff without historical rows in URLs
-        run: node --experimental-strip-types --test scripts/plan-handoff.test.mjs scripts/own-return-simulation.test.mjs
+        run: node --test scripts/plan-handoff.test.mjs scripts/own-return-simulation.test.mjs
       - name: Verify two-deadline budget arithmetic
         run: node scripts/dual-goal-budget.test.mjs
       - name: Verify official product scope metadata without performance series

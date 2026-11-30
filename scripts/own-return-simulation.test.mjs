@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { compareOwnReturns, compareOwnReturnsOnOverlap, parseOwnReturns, simulateOwnReturns } from '../lib/own-return-simulation.ts';
+import { build } from 'esbuild';
+
+const bundle = await build({ entryPoints: ['lib/own-return-simulation.ts'], bundle: true, format: 'esm', platform: 'node', write: false });
+const { compareOwnReturns, compareOwnReturnsOnOverlap, parseOwnReturns, simulateOwnReturns } = await import(`data:text/javascript;base64,${Buffer.from(bundle.outputFiles[0].text).toString('base64')}`);
 
 test('month-start contribution and rounding match existing simulator semantics', () => {
   const rows = parseOwnReturns('2025-01,10\n2025-02,-10');
