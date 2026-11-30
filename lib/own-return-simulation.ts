@@ -53,6 +53,9 @@ export function simulateOwnReturns(rows: ReturnMonth[], monthlyAmount: number) {
   });
   return {
     principal, finalValue: Math.round(value), profit: Math.round(value) - principal,
+    // One unit held throughout the input period, without the monthly deposits.
+    // This is a cumulative change, never an annualized investor return.
+    unitGrowthPercent: (growthIndex - 1) * 100,
     maxDrawdown, underwaterMonths, points,
   };
 }
@@ -91,5 +94,23 @@ export function compareOwnReturnsOnOverlap(first: ReturnMonth[], second: ReturnM
     ...comparison,
     excludedA: first.length - aRows.length,
     excludedB: second.length - bRows.length,
+  };
+}
+
+/** Same user-supplied series, shared end month, different entry months. The
+ * principal and exposure periods differ and must be disclosed together.
+ */
+export function compareOwnStartMonths(rows: ReturnMonth[], monthlyAmount: number, delayedMonths: number) {
+  if (!Number.isSafeInteger(delayedMonths) || delayedMonths < 1 || delayedMonths >= rows.length) {
+    throw new RangeError("開始を遅らせる月数は1か月以上、入力期間より短くしてください");
+  }
+  const early = simulateOwnReturns(rows, monthlyAmount);
+  const later = simulateOwnReturns(rows.slice(delayedMonths), monthlyAmount);
+  return {
+    early, later, delayedMonths,
+    earlyStart: rows[0].month, laterStart: rows[delayedMonths].month, end: rows.at(-1)!.month,
+    principalDifferenceYen: early.principal - later.principal,
+    finalDifferenceYen: early.finalValue - later.finalValue,
+    profitDifferenceYen: early.profit - later.profit,
   };
 }

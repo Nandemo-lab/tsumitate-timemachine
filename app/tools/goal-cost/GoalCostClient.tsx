@@ -40,7 +40,11 @@ export default function GoalCostClient() {
   useEffect(() => {
     const readSharedURL = () => {
       const params = new URLSearchParams(location.search);
-      if (!keys.some(key => params.has(key))) return;
+      if (!keys.some(key => params.has(key))) {
+        const budget = params.get("monthlyBudget");
+        if (budget !== null && /^\d+$/.test(budget) && Number(budget) <= 10_000_000) setMonthlyBudget(budget);
+        return;
+      }
       const next = Object.fromEntries(keys.map(key => [key, params.get(key) ?? String(defaults[key])])) as Record<keyof GoalInputs, string>;
       // A malformed shared link must not leave an earlier valid result attached
       // to invalid input; the result panel also calculates the delayed start.

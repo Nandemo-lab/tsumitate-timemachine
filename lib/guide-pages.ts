@@ -1,3 +1,4 @@
+import { PHASE8_PLANNING_GUIDES } from "./planning-guides-phase8";
 import { PHASE6_PLANNING_GUIDES } from "./planning-guides-phase6";
 import { PHASE5_PLANNING_GUIDES } from "./planning-guides-phase5";
 import { PHASE4_PLANNING_GUIDES } from "./planning-guides-phase4";
@@ -119,6 +120,7 @@ export interface GuidePage {
 }
 
 export const GUIDE_PAGES: GuidePage[] = [
+  ...PHASE8_PLANNING_GUIDES,
   ...PHASE6_PLANNING_GUIDES,
   ...PHASE5_PLANNING_GUIDES,
   ...PHASE4_PLANNING_GUIDES,
