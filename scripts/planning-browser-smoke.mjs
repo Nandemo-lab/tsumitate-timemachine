@@ -40,6 +40,7 @@ try {
     await page.getByRole("button", { name: "端末内で計算" }).click();
     assert.match(await page.getByRole("heading", { name: "同じ年月・同じ積立額で比較" }).innerText(), /同じ年月/);
     assert.match(await page.locator("main").innerText(), /-5,500円/);
+    assert.match(await page.locator("main").innerText(), /1単位を保有した場合の期間変化は-1\.0%/);
     const returnToPlan = await page.getByRole("link", { name: "計画Aの月額を更新して、元の3計画へ戻る" }).getAttribute("href");
     assert.match(returnToPlan, /aMonthly=50000/);
     assert.match(returnToPlan, /initialYen=100000/);
@@ -67,6 +68,13 @@ try {
     assert.match(await page.locator("main").innerText(), /系列Aから1か月、系列Bから1か月を除外/);
     assert.match(await page.locator("main").innerText(), /両系列とも追加元本は50,000円/);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth <= 1), `own-data overlap overflow ${width}px`);
+    await page.getByLabel(/比較する2系列目/).fill("");
+    await page.getByLabel(/共通する月だけで比較する/).uncheck();
+    await page.getByLabel(/1系列で開始を遅らせる月数/).fill("1");
+    await page.getByRole("button", { name: "端末内で計算" }).click();
+    assert.match(await page.getByRole("heading", { name: "同じ月次系列で積立開始月を比較" }).innerText(), /開始月/);
+    assert.match(await page.locator("main").innerText(), /積立元本差は50,000円/);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth <= 1), `own-data entry comparison overflow ${width}px`);
     await page.goto(`${origin}${handoff}`, { waitUntil: "networkidle" });
     await page.getByRole("heading", { name: "試算結果" }).waitFor();
     assert.equal(await page.locator("input[type=number]").first().inputValue(), new URL(handoff, origin).searchParams.get("initialYen"));

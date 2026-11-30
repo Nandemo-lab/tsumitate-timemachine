@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { build } from 'esbuild';
 
 const bundle = await build({ entryPoints: ['lib/own-return-simulation.ts'], bundle: true, format: 'esm', platform: 'node', write: false });
-const { compareOwnReturns, compareOwnReturnsOnOverlap, parseOwnReturns, simulateOwnReturns } = await import(`data:text/javascript;base64,${Buffer.from(bundle.outputFiles[0].text).toString('base64')}`);
+const { compareOwnReturns, compareOwnReturnsOnOverlap, compareOwnStartMonths, parseOwnReturns, simulateOwnReturns } = await import(`data:text/javascript;base64,${Buffer.from(bundle.outputFiles[0].text).toString('base64')}`);
 
 test('month-start contribution and rounding match existing simulator semantics', () => {
   const rows = parseOwnReturns('2025-01,10\n2025-02,-10');
@@ -12,6 +12,7 @@ test('month-start contribution and rounding match existing simulator semantics',
   assert.equal(r.finalValue, 56700);
   assert.equal(r.profit, -3300);
   assert.equal(r.underwaterMonths, 1);
+  assert.ok(Math.abs(r.unitGrowthPercent + 1) < 1e-12, 'unit holding loses 1%, monthly deposits lose 5.5%');
   assert.ok(Math.abs(r.maxDrawdown - 0.1) < 1e-12);
 });
 test('amount and date gaps are rejected, not silently filled', () => {
@@ -51,4 +52,17 @@ test('explicit common window resets principal and excludes out-of-window returns
   assert.equal(result.b.finalValue, 20_000);
   assert.throws(() => compareOwnReturnsOnOverlap(a, parseOwnReturns('2026-01,0'), 10_000), /共通する年月/);
   assert.equal(compareOwnReturnsOnOverlap(a, a, 10_000).excludedA, 0);
+});
+test('entry-month comparison uses the same end date and discloses different principal', () => {
+  const rows = parseOwnReturns('2025-01,10\n2025-02,-10');
+  const result = compareOwnStartMonths(rows, 10_000, 1);
+  assert.deepEqual([result.earlyStart, result.laterStart, result.end], ['2025-01', '2025-02', '2025-02']);
+  assert.equal(result.early.finalValue, 18_900);
+  assert.equal(result.later.finalValue, 9_000);
+  assert.equal(result.principalDifferenceYen, 10_000);
+  assert.equal(result.finalDifferenceYen, 9_900);
+  assert.equal(result.profitDifferenceYen, -100);
+  assert.equal(result.finalDifferenceYen, result.principalDifferenceYen + result.profitDifferenceYen);
+  assert.throws(() => compareOwnStartMonths(rows, 10_000, 0), /開始を遅らせる月数/);
+  assert.throws(() => compareOwnStartMonths(rows, 10_000, 2), /開始を遅らせる月数/);
 });
