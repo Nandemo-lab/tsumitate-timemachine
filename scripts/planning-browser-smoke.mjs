@@ -74,6 +74,11 @@ try {
     await page.getByRole("button", { name: "端末内で計算" }).click();
     assert.match(await page.getByRole("heading", { name: "同じ月次系列で積立開始月を比較" }).innerText(), /開始月/);
     assert.match(await page.locator("main").innerText(), /積立元本差は50,000円/);
+    await page.getByLabel(/遅い開始も積立元本を同額にそろえた案を追加/).check();
+    await page.getByRole("button", { name: "端末内で計算" }).click();
+    assert.match(await page.getByRole("heading", { name: "同じ積立元本にそろえた場合" }).innerText(), /同じ積立元本/);
+    assert.match(await page.locator("main").innerText(), /遅い開始の月額は100,000円/);
+    assert.match(await page.locator("main").innerText(), /元本差0円/);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth <= 1), `own-data entry comparison overflow ${width}px`);
     await page.goto(`${origin}${handoff}`, { waitUntil: "networkidle" });
     await page.getByRole("heading", { name: "試算結果" }).waitFor();
