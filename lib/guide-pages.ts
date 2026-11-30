@@ -1,3 +1,4 @@
+import { PHASE6_PLANNING_GUIDES } from "./planning-guides-phase6";
 import { PHASE5_PLANNING_GUIDES } from "./planning-guides-phase5";
 import { PHASE4_PLANNING_GUIDES } from "./planning-guides-phase4";
 import { KODOMO_NISA_LIMITS, NISA_LIMITS, formatManEn, NISA_SYSTEM_DISCLAIMER, TAX_RATES, formatTaxRate } from "@/lib/nisa";
@@ -118,6 +119,7 @@ export interface GuidePage {
 }
 
 export const GUIDE_PAGES: GuidePage[] = [
+  ...PHASE6_PLANNING_GUIDES,
   ...PHASE5_PLANNING_GUIDES,
   ...PHASE4_PLANNING_GUIDES,
   // ─── 新NISAの商品比較 ────────────────────────────────────────────────────
