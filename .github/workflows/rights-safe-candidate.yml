@@ -33,6 +33,8 @@ jobs:
           NEXT_PUBLIC_RIGHTS_SAFE_CANDIDATE: '1'
         run: npm run build
       - name: Audit the full static output before extracting the rights-safe subset
+        env:
+          RIGHTS_SAFE_CANDIDATE: '1'
         run: npm run qa
       - name: Verify advanced simulation event rollover
         run: node scripts/advanced-simulation-audit.mjs
