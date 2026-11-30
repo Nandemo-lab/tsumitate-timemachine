@@ -45,6 +45,12 @@ try {
     assert.match(returnToPlan, /initialYen=100000/);
     assert.match(returnToPlan, /bSpending=100000/);
     assert.doesNotMatch(returnToPlan, /2025-01/);
+    const goalFromHistory = await page.getByRole("link", { name: "同じ月額で将来の費用差・目標額を試す" }).getAttribute("href");
+    assert.match(goalFromHistory, /monthlyBudget=50000/);
+    assert.doesNotMatch(goalFromHistory, /2025-01/);
+    await page.goto(`${origin}${goalFromHistory}`, { waitUntil: "networkidle" });
+    await page.getByRole("button", { name: "必要な月額を比較する" }).click();
+    assert.equal(await page.getByLabel("実際に毎月出せる額を入力").inputValue(), "50000");
     await page.goto(`${origin}${returnToPlan}`, { waitUntil: "networkidle" });
     assert.equal(await page.getByLabel("現在の運用資産（共通）").inputValue(), "100000");
     assert.equal(await page.locator("fieldset").nth(2).getByLabel("一時支出額（投資残高から取り出す）").inputValue(), "100000");

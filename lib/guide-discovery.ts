@@ -49,6 +49,7 @@ const CATEGORY_SLUGS: Record<string, string[]> = {
     "two-school-ages-overlap", "housing-move-after-purchase", "education-grant-conditional-budget", "childcare-work-return-net-budget",
   ],
   compare: [
+    "acwi-vs-msci-world-emerging-markets", "topix-vs-nikkei225-weighting", "sp500-vs-us-total-market-scope", "nasdaq100-vs-composite-scope", "fund-annual-return-vs-monthly-savings-result",
     "orukan-ippon-de-ii", "orukan-yameta-houga-ii", "shinnisa-schd-kaeru",
     "tsumitate-vs-ikkatu", "ikkatsu-vs-tsumitate-booraku",
     "global-us-japan-overlap", "nasdaq-fang-concentration", "gold-stock-role-comparison", "fee-gap-with-same-contributions",
