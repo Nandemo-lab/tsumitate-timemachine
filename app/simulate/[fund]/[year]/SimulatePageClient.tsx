@@ -3,10 +3,10 @@
 import { SimulationResult } from "@/types";
 import { FundId } from "@/types";
 import { FUNDS } from "@/lib/funds";
-import { formatCurrency } from "@/lib/simulation";
+import { formatCurrency, formatSignedCurrency, formatSignedPercent } from "@/lib/simulation";
 import AnimatedNumber from "@/components/simulation/AnimatedNumber";
 import ComparisonChart from "@/components/simulation/ComparisonChart";
-import { TrendingUp } from "lucide-react";
+import { TrendingDown, TrendingUp } from "lucide-react";
 
 interface Props {
   fundId: FundId;
@@ -37,20 +37,20 @@ export default function SimulatePageClient({ fundId, result }: Props) {
         <p className="text-xs font-black tracking-widest mb-1" style={{ color: fund.color }}>
           期間全体の損益
         </p>
-        <p className="text-5xl font-black mb-2" style={{ color: "#10b981" }}>
-          +<AnimatedNumber
+        <p className="text-5xl font-black mb-2" style={{ color: result.profit < 0 ? "#b91c1c" : "#047857" }}>
+          <AnimatedNumber
             value={result.profit}
-            formatter={(n) => formatCurrency(Math.round(n))}
+            formatter={(n) => formatSignedCurrency(Math.round(n))}
             duration={1600}
           />
         </p>
         <div className="flex items-center gap-1.5 mb-5">
-          <TrendingUp className="h-4 w-4 text-emerald-700" />
-          <span className="text-sm text-emerald-700 font-bold">+{result.returnRate.toFixed(1)}%</span>
+          {result.profit < 0 ? <TrendingDown className="h-4 w-4" aria-hidden="true" /> : <TrendingUp className="h-4 w-4" aria-hidden="true" />}
+          <span className="text-sm font-bold">{formatSignedPercent(result.returnRate)}</span>
         </div>
         <div className="grid grid-cols-2 gap-4 pt-4 border-t border-[#BFCFD7]">
           <div>
-            <p className="text-xs text-slate-600 mb-0.5">現在評価額</p>
+            <p className="text-xs text-slate-600 mb-0.5">収録最終月の評価額</p>
             <p className="text-lg font-black text-[#263A53]">{formatCurrency(result.finalValue)}</p>
           </div>
           <div>

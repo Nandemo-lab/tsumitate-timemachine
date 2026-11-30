@@ -2,7 +2,7 @@
 
 import { motion } from "framer-motion";
 import { QUICK_SCENARIOS, QuickScenario } from "@/lib/scenarios";
-import { simulate, formatCurrency } from "@/lib/simulation";
+import { simulate, formatCurrency, formatSignedCurrency } from "@/lib/simulation";
 import { useMemo } from "react";
 import { FUNDS } from "@/lib/funds";
 import { ChevronRight, Sparkles } from "lucide-react";
@@ -61,9 +61,9 @@ export default function QuickScenarios({ onSelect }: Props) {
               <p className="text-xs font-bold text-slate-700 mb-1 leading-snug">{scenario.label}</p>
               <p className="text-xs text-slate-600 mb-3">{scenario.description}</p>
               <div className="border-t border-[#D9E3E8] pt-2">
-                <p className="text-xs text-slate-600 mb-0.5">利益</p>
-                <p className="font-heading font-number text-base font-bold" style={{ color: "#10b981" }}>
-                  +{formatCurrency(result.profit)}
+                <p className="text-xs text-slate-600 mb-0.5">損益</p>
+                <p className="font-heading font-number text-base font-bold" style={{ color: result.profit < 0 ? "#b91c1c" : "#047857" }}>
+                  {formatSignedCurrency(result.profit)}
                 </p>
                 <div className="flex items-center gap-0.5 mt-0.5">
                   <span className="text-xs text-slate-600">試してみる</span>

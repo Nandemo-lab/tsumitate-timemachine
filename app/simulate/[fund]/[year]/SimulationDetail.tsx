@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { simulate, formatCurrency, calcElapsedYears, CURRENT_YEAR, CURRENT_MONTH, isValidMonthlyAmount, parseStrictInteger } from "@/lib/simulation";
+import { simulate, formatCurrency, formatSignedCurrency, formatSignedPercent, calcElapsedYears, CURRENT_YEAR, CURRENT_MONTH, isValidMonthlyAmount, parseStrictInteger } from "@/lib/simulation";
 import { FUNDS, FUND_LIST } from "@/lib/funds";
 import { FundId } from "@/types";
 import SimulatePageClient from "./SimulatePageClient";
@@ -30,7 +30,8 @@ export default function SimulationDetail({ fund, year }: { fund: string; year: s
         } else if (!isVerifiedReturnSeries(fund)) {
           document.title = `${FUNDS[fund].shortName}のデータ品質と商品情報 | 積立タイムマシン`;
         } else if (startYear !== null && isReturnMonthAvailable(fund, startYear, 1)) {
-          document.title = `${year}年から${FUNDS[fund].shortName}を積み立てていたら？ ${formatCurrency(simulate({ fundId: fund, startYear, startMonth: 1, monthlyAmount: parsed }).profit)}の利益 | 積立タイムマシン`;
+          const profit = simulate({ fundId: fund, startYear, startMonth: 1, monthlyAmount: parsed }).profit;
+          document.title = `${year}年から${FUNDS[fund].shortName}を積み立てていたら？ 損益${formatSignedCurrency(profit)} | 積立タイムマシン`;
         }
       }
     };
@@ -169,8 +170,8 @@ export default function SimulationDetail({ fund, year }: { fund: string; year: s
               {fundData.name}（{fundData.shortName}）に積み立てた場合、
               元本合計{formatCurrency(result.totalPrincipal)}に対して、
               {CURRENT_YEAR}年{CURRENT_MONTH}月時点の評価額は{formatCurrency(result.finalValue)}となります。
-              利益額は<strong className="text-[#263A53]">+{formatCurrency(result.profit)}</strong>で、
-              リターン率は{result.returnRate.toFixed(1)}%です。
+              損益は<strong className="text-[#263A53]">{formatSignedCurrency(result.profit)}</strong>で、
+              元本に対する損益率は{formatSignedPercent(result.returnRate)}です。
             </p>
             <p>
               {fundData.shortName}（{fundData.name}）は{fundData.description}。
@@ -183,6 +184,9 @@ export default function SimulationDetail({ fund, year }: { fund: string; year: s
                 <>※ このシミュレーションは原典未特定の年次参考系列を月次換算した簡易計算で、実際の商品実績や将来の運用成果を示すものではありません。配当・費用・為替処理は未特定です。</>
               )}{" "}
               投資は自己責任でお願いします。
+            </p>
+            <p>
+              数字を他の商品と並べる場合は<Link href="/guide/historical-fund-compare-common-period" className="underline underline-offset-4">共通期間と元本の揃え方</Link>、損益率を利回りとして使う前には<Link href="/guide/historical-contribution-return-vs-cagr" className="underline underline-offset-4">積立損益率と年率の違い</Link>を確認してください。
             </p>
           </section>
 
@@ -200,9 +204,9 @@ export default function SimulationDetail({ fund, year }: { fund: string; year: s
                   >
                     <p className="text-xs text-slate-600 mb-1">{y}年〜</p>
                     <p className="text-sm font-bold" style={{ color: fundData.color }}>
-                      +{formatCurrency(r.profit)}
+                      {formatSignedCurrency(r.profit)}
                     </p>
-                    <p className="text-xs text-slate-600">+{r.returnRate.toFixed(1)}%</p>
+                    <p className="text-xs text-slate-600">{formatSignedPercent(r.returnRate)}</p>
                   </Link>
                 );
               })}
@@ -223,9 +227,9 @@ export default function SimulationDetail({ fund, year }: { fund: string; year: s
                   >
                     <p className="text-xs mb-1" style={{ color: f.color }}>{f.shortName}</p>
                     <p className="text-sm font-bold text-[#263A53]">
-                      +{formatCurrency(r.profit)}
+                      {formatSignedCurrency(r.profit)}
                     </p>
-                    <p className="text-xs text-slate-600">+{r.returnRate.toFixed(1)}%</p>
+                    <p className="text-xs text-slate-600">{formatSignedPercent(r.returnRate)}</p>
                   </Link>
                 );
               })}

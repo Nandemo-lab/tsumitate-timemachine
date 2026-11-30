@@ -2,7 +2,7 @@
 
 import { motion } from "framer-motion";
 import { RankingItem } from "@/types";
-import { formatCurrency } from "@/lib/simulation";
+import { formatCurrency, formatSignedCurrency } from "@/lib/simulation";
 import AnimatedNumber from "./AnimatedNumber";
 import { getFundTags } from "@/lib/funds";
 
@@ -68,7 +68,7 @@ export default function RankingView({ ranking, monthlyAmount, startYear, startMo
             </div>
             <div>
               <p className="text-xs text-slate-600">損益</p>
-              <p className="text-sm font-bold text-emerald-700">+{formatCurrency(top.result.profit)}</p>
+              <p className="text-sm font-bold" style={{ color: top.result.profit < 0 ? "#b91c1c" : "#047857" }}>{formatSignedCurrency(top.result.profit)}</p>
             </div>
           </div>
         </div>
@@ -108,7 +108,7 @@ export default function RankingView({ ranking, monthlyAmount, startYear, startMo
                     />
                   </p>
                   <p className="text-xs text-slate-600">
-                    損益 +{formatCurrency(item.result.profit)}
+                    損益 {formatSignedCurrency(item.result.profit)}
                   </p>
                 </div>
 

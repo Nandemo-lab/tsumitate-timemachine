@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { FundId, EventType, InvestmentEvent, AdvancedSimulationResult } from "@/types";
 import { FUNDS, FUND_LIST } from "@/lib/funds";
 import { isVerifiedReturnSeries } from "@/lib/return-series";
-import { simulateAdvanced, formatCurrency, START_YEAR_OPTIONS, MONTH_OPTIONS, MONTHLY_AMOUNT_OPTIONS } from "@/lib/simulation";
+import { simulateAdvanced, formatCurrency, formatSignedCurrency, START_YEAR_OPTIONS, MONTH_OPTIONS, MONTHLY_AMOUNT_OPTIONS } from "@/lib/simulation";
 import { Plus, Trash2, PlayCircle, BarChart3 } from "lucide-react";
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recharts";
 
@@ -301,9 +301,9 @@ export default function AdvancedSimulation() {
           >
             <div className="flex items-end justify-between">
               <div>
-                <p className="text-xs text-slate-600 mb-1">最終利益</p>
-                <p className="text-3xl font-black text-emerald-700">
-                  +{formatCurrency(result.profit)}
+                <p className="text-xs text-slate-600 mb-1">期間末損益</p>
+                <p className="text-3xl font-black" style={{ color: result.profit < 0 ? "#b91c1c" : "#047857" }}>
+                  {formatSignedCurrency(result.profit)}
                 </p>
               </div>
               <div className="text-right">

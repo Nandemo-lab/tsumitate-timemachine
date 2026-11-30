@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Metadata } from "next";
 import { ChevronRight, TrendingUp, ArrowRight, Trophy } from "lucide-react";
 import { FUNDS, FUND_LIST, formatAnnualReturn } from "@/lib/funds";
-import { CURRENT_MONTH, CURRENT_YEAR, simulate, formatCurrency, formatCurrencyFull } from "@/lib/simulation";
+import { CURRENT_MONTH, CURRENT_YEAR, simulate, formatCurrency, formatCurrencyFull, formatSignedPercent } from "@/lib/simulation";
 import { getReturnSeriesDefinition, monthKey } from "@/lib/return-series";
 import { YEAR_PAGES } from "@/lib/year-pages";
 import { COMPARE_PAGES } from "@/lib/compare-pages";
@@ -338,7 +338,7 @@ export default async function FromYearPage({ params }: Props) {
                     className="font-number text-lg font-bold"
                     style={{ color: winner.result.profit >= 0 ? "#10b981" : "#ef4444" }}
                   >
-                    +{winner.result.returnRate.toFixed(1)}%
+                    {formatSignedPercent(winner.result.returnRate)}
                   </span>
                 </div>
               </div>

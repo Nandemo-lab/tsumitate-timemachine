@@ -237,6 +237,8 @@ export function formatCurrencyFull(amount: number): string {
   return `${amount < 0 ? "-" : ""}${Math.abs(amount).toLocaleString()}円`;
 }
 
+export { formatSignedCurrency, formatSignedPercent } from "./result-format";
+
 export function calcElapsedMonths(startYear: number, startMonth: number): number {
   return (CURRENT_YEAR - startYear) * 12 + (CURRENT_MONTH - startMonth) + 1;
 }
