@@ -44,7 +44,7 @@ try {
     await page.getByLabel(/比較する2系列目/).fill("2025-02,0\n2025-03,0");
     assert.equal(await page.getByRole("heading", { name: "同じ年月・同じ積立額で比較" }).count(), 0);
     await page.getByRole("button", { name: "端末内で計算" }).click();
-    assert.match(await page.getByRole("alert").innerText(), /同じ月/);
+    assert.match(await page.locator("main [role='alert']").innerText(), /同じ月/);
     await page.goto(`${origin}${handoff}`, { waitUntil: "networkidle" });
     await page.getByRole("heading", { name: "試算結果" }).waitFor();
     assert.equal(await page.locator("input[type=number]").first().inputValue(), new URL(handoff, origin).searchParams.get("initialYen"));
