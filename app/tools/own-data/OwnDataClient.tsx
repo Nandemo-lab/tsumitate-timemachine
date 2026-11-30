@@ -2,16 +2,17 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { compareOwnReturns, parseOwnReturns, simulateOwnReturns } from "@/lib/own-return-simulation";
+import { compareOwnReturns, compareOwnReturnsOnOverlap, parseOwnReturns, simulateOwnReturns } from "@/lib/own-return-simulation";
 
 const yen = (amount: number) => `${amount.toLocaleString("ja-JP")}円`;
 
 export default function OwnDataClient() {
   const [raw, setRaw] = useState("");
   const [comparisonRaw, setComparisonRaw] = useState("");
+  const [overlapOnly, setOverlapOnly] = useState(false);
   const [amount, setAmount] = useState("30000");
   const [result, setResult] = useState<ReturnType<typeof simulateOwnReturns> | null>(null);
-  const [comparison, setComparison] = useState<ReturnType<typeof compareOwnReturns> | null>(null);
+  const [comparison, setComparison] = useState<ReturnType<typeof compareOwnReturnsOnOverlap> | null>(null);
   const [error, setError] = useState("");
   function edit(setter: (value: string) => void, value: string) {
     setter(value); setResult(null); setComparison(null); setError("");
@@ -30,7 +31,10 @@ export default function OwnDataClient() {
     try {
       const first = parseOwnReturns(raw);
       if (comparisonRaw.trim()) {
-        const compared = compareOwnReturns(first, parseOwnReturns(comparisonRaw), Number(amount));
+        const second = parseOwnReturns(comparisonRaw);
+        const compared = overlapOnly ? compareOwnReturnsOnOverlap(first, second, Number(amount)) : {
+          ...compareOwnReturns(first, second, Number(amount)), excludedA: 0, excludedB: 0,
+        };
         setComparison(compared); setResult(compared.a);
       } else setResult(simulateOwnReturns(first, Number(amount)));
     }
@@ -49,6 +53,8 @@ export default function OwnDataClient() {
         <textarea id="own-returns" value={raw} onChange={e => edit(setRaw, e.target.value)} placeholder={"2025-01,2.5\n2025-02,-1.2"} rows={8} className="w-full rounded-lg border border-slate-400 p-3 font-mono text-sm" spellCheck={false} required />
         <label className="block text-sm font-bold" htmlFor="comparison-returns">比較する2系列目（任意。同じ年月の月次騰落率）</label>
         <textarea id="comparison-returns" value={comparisonRaw} onChange={e => edit(setComparisonRaw, e.target.value)} placeholder={"2025-01,1.4\n2025-02,-0.8"} rows={8} className="w-full rounded-lg border border-slate-400 p-3 font-mono text-sm" spellCheck={false} />
+        <label className="flex items-start gap-3 text-sm leading-6"><input type="checkbox" checked={overlapOnly} onChange={e => { setOverlapOnly(e.target.checked); setResult(null); setComparison(null); setError(""); }} className="mt-1 size-5 shrink-0" />開始・終了が異なる場合、両系列に共通する月だけで比較する</label>
+        <p className="text-xs leading-6 text-slate-600">選択すると共通期間外の月は計算から除外し、元本も共通期間の初月から積み立て直します。除外月数を結果に表示します。共通する月がなければ比較できません。</p>
         <p className="text-xs leading-6 text-slate-600">1〜600か月、連続した月のみ対応。積立は月初、当月の騰落率を適用。税金・信託報酬・為替・分配金は入力系列に反映された範囲のみで、別途加算しません。数値は整数円へ表示時に丸めます。</p>
         <button type="submit" className="min-h-12 w-full rounded-xl bg-indigo-700 px-4 py-3 font-bold text-white">端末内で計算</button>
       </form>
@@ -58,6 +64,7 @@ export default function OwnDataClient() {
         <p className="mt-4 text-xs text-slate-600">最大下落率（入力騰落率から計算した単位投資の過去ピーク比。積立残高の下落率ではありません）: {(result.maxDrawdown * 100).toFixed(1)}%。将来の値動きを示すものではありません。</p>
         {comparison && <div className="mt-6 border-t border-slate-200 pt-5"><h3 className="font-bold">同じ年月・同じ積立額で比較</h3>
           <p className="mt-2 text-sm leading-7">期間：{comparison.points[0].month}〜{comparison.points.at(-1)?.month}。両系列とも追加元本は{yen(comparison.a.principal)}です。</p>
+          {overlapOnly && <p className="mt-2 text-sm leading-7">共通期間の採用を選択：系列Aから{comparison.excludedA}か月、系列Bから{comparison.excludedB}か月を除外しました。除外した月の値動きや積立元本は結果に含みません。</p>}
           <div className="mt-3 overflow-x-auto"><table className="w-full min-w-[400px] text-left text-sm"><caption className="pb-2 text-left text-xs text-slate-600">評価額の差は系列Aから系列Bを引いた値</caption><thead><tr className="border-b"><th scope="col" className="py-2">系列</th><th scope="col">最終評価額</th><th scope="col">元本割れ月数</th><th scope="col">単位投資の最大下落率</th></tr></thead><tbody>{([["A", comparison.a], ["B", comparison.b]] as const).map(([name, row]) => <tr key={name} className="border-b"><th scope="row" className="py-2">{name}</th><td>{yen(row.finalValue)}</td><td>{row.underwaterMonths}か月</td><td>{(row.maxDrawdown * 100).toFixed(1)}%</td></tr>)}</tbody></table></div>
           <p className="mt-3 text-sm">最終評価額の差（A−B）：{yen(comparison.finalDifferenceYen)}</p>
           <details className="mt-4 text-sm"><summary className="cursor-pointer underline underline-offset-4">各年末と最終月の評価額を見る</summary>

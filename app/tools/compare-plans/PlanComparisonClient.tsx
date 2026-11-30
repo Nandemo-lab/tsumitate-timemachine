@@ -6,9 +6,9 @@ import type { GoalInputs } from "@/lib/goal-fee-simulation";
 
 const defaults = {
   targetToday: "10000000", years: "20", grossAnnualPercent: "4", inflationAnnualPercent: "2", annualFeeLowPercent: "0.1", initialYen: "0",
-  aMonthly: "50000", aLater: "50000", aChangeYear: "0", aPauseYear: "0", aPauseMonths: "0", aBonus: "0", aSpendingMonth: "0", aSpending: "0",
-  bMonthly: "50000", bLater: "30000", bChangeYear: "10", bPauseYear: "10", bPauseMonths: "12", bBonus: "120000", bSpendingMonth: "0", bSpending: "0",
-  cMonthly: "30000", cLater: "70000", cChangeYear: "10", cPauseYear: "0", cPauseMonths: "0", cBonus: "0", cSpendingMonth: "0", cSpending: "0",
+  aMonthly: "50000", aLater: "50000", aChangeYear: "0", aPauseYear: "0", aPauseMonths: "0", aBonus: "0", aBonusMonth: "12", aSpendingMonth: "0", aSpending: "0",
+  bMonthly: "50000", bLater: "30000", bChangeYear: "10", bPauseYear: "10", bPauseMonths: "12", bBonus: "120000", bBonusMonth: "12", bSpendingMonth: "0", bSpending: "0",
+  cMonthly: "30000", cLater: "70000", cChangeYear: "10", cPauseYear: "0", cPauseMonths: "0", cBonus: "0", cBonusMonth: "12", cSpendingMonth: "0", cSpending: "0",
 };
 type Fields = typeof defaults;
 type Key = keyof Fields;
@@ -26,7 +26,7 @@ const planFields = [
   ["Monthly", "変更前の毎月額", "円"], ["Later", "変更後の毎月額", "円"],
   ["ChangeYear", "開始から何年後に変更（0なら変更なし）", "年"],
   ["PauseYear", "開始から何年後に休止", "年"], ["PauseMonths", "休止する期間", "か月"],
-  ["Bonus", "毎年12か月目の追加額", "円"],
+  ["Bonus", "年一回の追加額", "円"], ["BonusMonth", "開始から何か月目に毎年追加", "か月目"],
   ["SpendingMonth", "一時支出の月（0なら支出なし）", "か月目"],
   ["Spending", "一時支出額（投資残高から取り出す）", "円"],
 ] as const;
@@ -39,7 +39,7 @@ function compute(fields: Fields) {
     changeAfterMonth: Number(fields[`${prefix}ChangeYear`]) * 12,
     pauseStartMonth: Number(fields[`${prefix}PauseYear`]) * 12,
     pauseMonths: Number(fields[`${prefix}PauseMonths`]),
-    annualExtraYen: Number(fields[`${prefix}Bonus`]), annualExtraMonth: 12,
+    annualExtraYen: Number(fields[`${prefix}Bonus`]), annualExtraMonth: Number(fields[`${prefix}BonusMonth`]),
     spendingMonth: Number(fields[`${prefix}SpendingMonth`]), spendingYen: Number(fields[`${prefix}Spending`]),
   });
   return compareContributionPlans(inputs, [plan("a"), plan("b"), plan("c")], Number(fields.initialYen));
@@ -74,8 +74,9 @@ export default function PlanComparisonClient() {
       const raw = localStorage.getItem("tsumitate:compare-plans:v1");
       if (!raw) { setSaveStatus("保存した条件がありません"); return; }
       const parsed: unknown = JSON.parse(raw);
-      if (!parsed || typeof parsed !== "object" || keys.some(key => typeof (parsed as Record<string, unknown>)[key] !== "string")) throw new RangeError();
-      const next = Object.fromEntries(keys.map(key => [key, (parsed as Record<string, string>)[key]])) as Fields;
+      const oldBonusMonth = ["aBonusMonth", "bBonusMonth", "cBonusMonth"] as const;
+      if (!parsed || typeof parsed !== "object" || keys.some(key => typeof (parsed as Record<string, unknown>)[key] !== "string" && !(oldBonusMonth.includes(key as typeof oldBonusMonth[number]) && !(key in parsed)))) throw new RangeError();
+      const next = { ...defaults, ...parsed } as Fields;
       const computed = compute(next);
       setFields(next); setResults(computed); setError(""); setSaveStatus("保存した条件を読み込みました");
     } catch { setSaveStatus("保存した条件が不正です"); }
@@ -89,7 +90,7 @@ export default function PlanComparisonClient() {
     <h2 id="compare-form" className="text-lg font-medium text-[#263A53]">3つの計画を入力</h2>
     <form onSubmit={calculate} className="space-y-5">
       <fieldset className="grid gap-3 sm:grid-cols-2"><legend className="mb-3 font-medium">共通の条件</legend>{assumptionFields.map(field => <label key={field.key} className="block">{field.label}<span className="mt-1 flex items-center gap-2"><input type="number" inputMode="decimal" min={field.min} max={field.max} step={field.step} value={fields[field.key]} onChange={event => update(field.key, event.target.value)} className="min-h-11 min-w-0 w-full rounded-md border border-slate-400 bg-white px-3 text-base" />{field.suffix}</span></label>)}</fieldset>
-      <div className="grid gap-5 sm:grid-cols-2">{(["a", "b", "c"] as const).map((prefix, index) => <fieldset key={prefix} className="space-y-3 border-t border-slate-300 pt-4"><legend className="font-medium">計画{["A", "B", "C"][index]}</legend>{planFields.map(([suffix, label, unit]) => { const key = `${prefix}${suffix}` as Key; return <label key={key} className="block">{label}<span className="mt-1 flex items-center gap-2"><input type="number" inputMode="numeric" min="0" max={suffix === "PauseMonths" ? Number(fields.years) * 12 : suffix.endsWith("Year") ? fields.years : "10000000"} step="1" value={fields[key]} onChange={event => update(key, event.target.value)} className="min-h-11 min-w-0 w-full rounded-md border border-slate-400 bg-white px-3 text-base" />{unit}</span></label>})}</fieldset>)}</div>
+      <div className="grid gap-5 sm:grid-cols-2">{(["a", "b", "c"] as const).map((prefix, index) => <fieldset key={prefix} className="space-y-3 border-t border-slate-300 pt-4"><legend className="font-medium">計画{["A", "B", "C"][index]}</legend>{planFields.map(([suffix, label, unit]) => { const key = `${prefix}${suffix}` as Key; return <label key={key} className="block">{label}<span className="mt-1 flex items-center gap-2"><input type="number" inputMode="numeric" min={suffix === "BonusMonth" ? "1" : "0"} max={suffix === "BonusMonth" ? "12" : suffix === "PauseMonths" ? Number(fields.years) * 12 : suffix.endsWith("Year") ? fields.years : "10000000"} step="1" value={fields[key]} onChange={event => update(key, event.target.value)} className="min-h-11 min-w-0 w-full rounded-md border border-slate-400 bg-white px-3 text-base" />{unit}</span></label>})}</fieldset>)}</div>
       <button type="submit" className="min-h-11 rounded-md bg-[#263A53] px-5 py-2 font-medium text-white">同じ条件で比較する</button>
     </form>
     <div className="flex flex-wrap gap-3 text-sm"><button type="button" onClick={save} className="min-h-11 rounded-md border border-slate-400 px-3">この端末に条件を保存</button><button type="button" onClick={restore} className="min-h-11 rounded-md border border-slate-400 px-3">保存した条件を読み込む</button><button type="button" onClick={clearSaved} className="min-h-11 rounded-md border border-slate-400 px-3">保存条件を削除</button></div>
