@@ -2,7 +2,7 @@ name: Independent calculators candidate
 
 on:
   pull_request:
-    branches: [main, codex/seo-cloudflare-20261127, codex/education-candidate-20261130, codex/large-batch-20261130, codex/planning-phase2-20261130, codex/finance-phase3-20261130, codex/finance-phase4-20261130, codex/finance-phase5-20261130, codex/finance-phase6-operations-20261130]
+    branches: [main, codex/seo-cloudflare-20261127, codex/education-candidate-20261130, codex/large-batch-20261130, codex/planning-phase2-20261130, codex/finance-phase3-20261130, codex/finance-phase4-20261130, codex/finance-phase5-20261130, codex/finance-phase6-operations-20261130, codex/finance-phase6-own-data-20261130]
     paths:
       - '.github/workflows/rights-safe-candidate.yml'
       - 'app/tools/**'
@@ -44,6 +44,8 @@ jobs:
         run: node scripts/goal-fee-simulation.test.mjs
       - name: Verify two-plan timeline arithmetic
         run: node scripts/plan-comparison.test.mjs
+      - name: Verify numeric handoff without historical rows in URLs
+        run: node --test scripts/plan-handoff.test.mjs scripts/own-return-simulation.test.mjs
       - name: Verify two-deadline budget arithmetic
         run: node scripts/dual-goal-budget.test.mjs
       - name: Verify official product scope metadata without performance series

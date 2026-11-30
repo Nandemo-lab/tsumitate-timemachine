@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { compareOwnReturns, parseOwnReturns, simulateOwnReturns } from '../lib/own-return-simulation.ts';
+import { build } from 'esbuild';
+
+const bundle = await build({ entryPoints: ['lib/own-return-simulation.ts'], bundle: true, format: 'esm', platform: 'node', write: false });
+const { compareOwnReturns, compareOwnReturnsOnOverlap, parseOwnReturns, simulateOwnReturns } = await import(`data:text/javascript;base64,${Buffer.from(bundle.outputFiles[0].text).toString('base64')}`);
 
 test('month-start contribution and rounding match existing simulator semantics', () => {
   const rows = parseOwnReturns('2025-01,10\n2025-02,-10');
@@ -35,4 +38,17 @@ test('the same two monthly rates in reverse order yield different accumulation',
   assert.equal(compared.a.finalValue, 18_900);
   assert.equal(compared.b.finalValue, 20_900);
   assert.equal(compared.finalDifferenceYen, -2_000);
+});
+test('explicit common window resets principal and excludes out-of-window returns', () => {
+  const a = parseOwnReturns('2025-01,1000\n2025-02,10\n2025-03,-10');
+  const b = parseOwnReturns('2025-02,0\n2025-03,0\n2025-04,1000');
+  const result = compareOwnReturnsOnOverlap(a, b, 10_000);
+  assert.equal(result.excludedA, 1);
+  assert.equal(result.excludedB, 1);
+  assert.deepEqual(result.points.map(point => point.month), ['2025-02', '2025-03']);
+  assert.equal(result.a.principal, 20_000);
+  assert.equal(result.a.finalValue, 18_900);
+  assert.equal(result.b.finalValue, 20_000);
+  assert.throws(() => compareOwnReturnsOnOverlap(a, parseOwnReturns('2026-01,0'), 10_000), /共通する年月/);
+  assert.equal(compareOwnReturnsOnOverlap(a, a, 10_000).excludedA, 0);
 });

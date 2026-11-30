@@ -113,6 +113,20 @@ export default function GoalCostClient() {
         Number(monthlyBudget), Number(bonusYen), Number(bonusMonth)) };
     } catch (cause) { return { error: cause instanceof Error ? cause.message : "条件を確認してください" }; }
   })();
+  const planHandoff = result && scheduleOutcome && !("error" in scheduleOutcome) && bonusOutcome && !("error" in bonusOutcome) ? (() => {
+    const query = new URLSearchParams({
+      targetToday: fields.targetToday, years: fields.years,
+      grossAnnualPercent: fields.grossAnnualPercent, inflationAnnualPercent: fields.inflationAnnualPercent,
+      annualFeeLowPercent: fields.annualFeeLowPercent,
+      aMonthly: monthlyBudget, aLater: monthlyBudget,
+      bMonthly: monthlyBudget, bLater: scheduleFields.laterMonthlyYen,
+      bChangeYear: scheduleFields.changeAfterYears, bPauseYear: scheduleFields.pauseAfterYears, bPauseMonths: scheduleFields.pauseMonths,
+      cMonthly: monthlyBudget, cLater: scheduleFields.laterMonthlyYen,
+      cChangeYear: scheduleFields.changeAfterYears, cPauseYear: scheduleFields.pauseAfterYears, cPauseMonths: scheduleFields.pauseMonths,
+      cBonus: bonusYen, cBonusMonth: bonusMonth,
+    });
+    return `/tools/compare-plans?${query}`;
+  })() : null;
 
   return <main className="min-h-dvh bg-[#FAFAF7] px-4 py-8 text-[#263A53]">
     <div className="mx-auto max-w-3xl space-y-6">
@@ -194,6 +208,7 @@ export default function GoalCostClient() {
             <div key={label} className="grid grid-cols-[4rem_1fr] items-center gap-2"><span>{label}</span><div className="h-5 rounded-sm bg-slate-100"><div className="h-5 rounded-sm bg-[#526D82]" style={{ width: `${Math.max(2, amount / Math.max(result.monthlyA, result.monthlyB) * 100)}%` }} /></div><span className="col-start-2 text-xs">月{yen(amount)}</span></div>)}
         </div>
         <p className="text-sm leading-7">この目標額を開始資産として、次の取り崩し試算に渡せます。取り崩し時の年率・期間・月額は別途設定してください。</p>
+        {planHandoff && <div className="space-y-2 border-l-2 border-[#526D82] bg-white p-4 text-sm leading-7"><h3 className="font-bold">同じ条件で3計画を比較</h3><p>この画面の月予算と年率費用Aを共通に、Aは定額継続、Bは途中変更・休止、Cは途中変更・休止に年一回の追加投資を重ねます。変更時期、休止期間、追加月も渡します。費用Bは別条件のため引き継がず、移動先で共通費用を変更できます。</p><Link href={planHandoff} className="inline-flex min-h-11 items-center underline underline-offset-4">入力条件を3計画比較へ渡す →</Link></div>}
         <aside className="border-t border-slate-200 pt-4 text-sm leading-7" aria-label="NISA枠との照合">
           <h3 className="font-medium">NISA枠と積立元本を照合</h3>
           <p>費用Aの積立元本は年間約{yen(result.monthlyA * 12)}、期間合計{yen(result.contributionA)}です。つみたて投資枠は年間{formatManEn(NISA_LIMITS.tsumitateAnnual)}、両枠合計の非課税保有限度額は{formatManEn(NISA_LIMITS.lifetimeTotal)}です。</p>
