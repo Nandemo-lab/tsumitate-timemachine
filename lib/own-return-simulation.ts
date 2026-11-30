@@ -43,6 +43,9 @@ export function simulateOwnReturns(rows: ReturnMonth[], monthlyAmount: number) {
     value = (value + monthlyAmount) * (1 + rate); // existing simulator: contribute before return
     // Drawdown uses a unit investment index; new contributions must not hide a fall.
     growthIndex *= 1 + rate;
+    if (!Number.isFinite(value) || !Number.isFinite(growthIndex) || value > Number.MAX_SAFE_INTEGER) {
+      throw new RangeError("入力系列の計算額が安全な表示範囲を超えました。期間か騰落率を確認してください");
+    }
     peakIndex = Math.max(peakIndex, growthIndex);
     maxDrawdown = Math.max(maxDrawdown, (peakIndex - growthIndex) / peakIndex);
     if (value < principal) underwaterMonths++;
@@ -51,5 +54,24 @@ export function simulateOwnReturns(rows: ReturnMonth[], monthlyAmount: number) {
   return {
     principal, finalValue: Math.round(value), profit: Math.round(value) - principal,
     maxDrawdown, underwaterMonths, points,
+  };
+}
+
+/** Compare two user-supplied series over identical calendar months and deposits.
+ * Both series stay in memory; no third-party history is bundled or transmitted.
+ */
+export function compareOwnReturns(first: ReturnMonth[], second: ReturnMonth[], monthlyAmount: number) {
+  if (first.length !== second.length || first.some((row, index) => row.month !== second[index]?.month)) {
+    throw new RangeError("比較する2系列は開始月・終了月を含め同じ月を入力してください");
+  }
+  const a = simulateOwnReturns(first, monthlyAmount);
+  const b = simulateOwnReturns(second, monthlyAmount);
+  return {
+    a, b,
+    finalDifferenceYen: a.finalValue - b.finalValue,
+    points: a.points.map((point, index) => ({
+      month: point.month, aYen: point.value, bYen: b.points[index].value,
+      differenceYen: point.value - b.points[index].value,
+    })),
   };
 }

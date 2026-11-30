@@ -2,7 +2,7 @@
 export const rightsSafeRoutes = [
   "plan", "goal-cost", "withdrawal", "education", "retirement", "inflation",
   "lump-sum-vs-monthly", "fee-impact", "contribution-changes", "education-two-deadlines", "nisa-budget",
-  "annual-bonus", "target-arrival", "budget-shortfall", "start-five-years", "monthly-budget-options", "compare-plans", "two-goals", "scenario",
+  "annual-bonus", "target-arrival", "budget-shortfall", "start-five-years", "monthly-budget-options", "compare-plans", "two-goals", "own-data", "scenario",
   "scenario/equal-principal-timing", "scenario/income-drop-budget", "scenario/expense-peak-pause",
   "scenario/pause-restart-lower", "scenario/bonus-instead-of-monthly", "scenario/later-raise-plan",
   "scenario/negative-rate-stress", "scenario/goal-hit-before-deadline", "scenario/budget-cut-with-bonus",
