@@ -4,6 +4,24 @@ import type { GuidePage } from "./guide-pages";
 // performance figures are copied into these pages.
 export const PHASE8_PLANNING_GUIDES: GuidePage[] = [
   {
+    slug: "acwi-vs-acwi-ex-japan",
+    metaTitle: "全世界株式と日本除く全世界株式の違い｜ACWIの日本株の扱い",
+    metaDescription: "MSCI ACWIとACWI ex Japanの対象国を公式指数資料で確認。国内株式を別に保有するときの重複、投信資料、同じ元本での積立開始月比較を整理。",
+    h1: "全世界株式の「日本を含む・除く」はどう選び分ける？",
+    intro: "全世界株式と「日本を除く全世界株式」は、新興国を含むかどうかの違いではありません。MSCI ACWIは日本を含む先進国と新興国の大型・中型株、MSCI ACWI ex Japanは日本以外の先進国と新興国の大型・中型株を対象とします。指数の対象範囲と実際に購入する商品の条件を別に確認します。",
+    lastUpdated: "2026年11月",
+    conclusion: ["ACWI ex Japanは日本株を除く指数で、新興国は対象に含みます。", "日本株を別に保有する場合は合計した配分を確認します。", "過去の積立結果を比べるなら、商品系列と入金条件を先にそろえます。"],
+    points: [],
+    sections: [
+      { h2: "対象から外れるのは日本株", body: "MSCIの公式説明では、ACWIは先進国と新興国の大型・中型株を対象とします。ACWI ex Japanは日本を除く先進国と新興国の大型・中型株です。「日本を除く」は「米国のみ」や「先進国のみ」を意味しません。小型株まで含むかはIMIなど別の指数名を見ます。対象国や構成比率は指数提供元の最新資料で確認してください。", sourceLinks: [{ label: "MSCI：ACWI Index", href: "https://www.msci.com/indexes/index/892400/msci-acwi-index" }, { label: "MSCI：ACWI ex Japan Index", href: "https://www.msci.com/indexes/index/899904/msci-acwi-ex-japan-index" }] },
+      { h2: "国内株式を別枠で持つときの合計を考える", body: "日本株を別の商品で保有している人は、全世界株式の日本部分と既存の国内株式を合わせた配分を確認できます。一方、日本除く全世界株式だけでは日本株への投資枠を別途用意しない限り、日本株は対象外です。どちらが有利かを過去順位で決めず、保有商品の参照指数、為替ヘッジ、信託報酬、分配方針を各商品の交付目論見書で確認します。[ACWIと先進国株式の違い](/guide/acwi-vs-msci-world-emerging-markets)は新興国の有無という別の論点です。" },
+      { h2: "過去の積立開始月を動かすなら元本も確認", body: "利用権限のある商品ごとの月次騰落率がある場合、[手元の月次比較](/tools/own-data)で二系列の同じ暦月・同じ月額を指定できます。指数値を実際の商品実績の代わりに貼らず、通貨や配当、費用の定義もそろえてください。一つの系列で開始月を動かす場合は同じ月額の案に加え、同じ期末・同額元本の案を表示できます。後者は遅い案の毎月予算が増え、待機資金の利息や税を含みません。指数の違いと開始時期の違いを一度に変えて優劣を判定しないでください。", sourceLinks: [{ label: "米国SEC：定額積立の説明", href: "https://www.investor.gov/introduction-investing/investing-basics/glossary/dollar-cost-averaging" }] },
+    ],
+    fundCards: [], simRows: [],
+    faqs: [{ q: "ACWI ex Japanは新興国も除外しますか？", a: "いいえ。MSCIの公式説明では日本以外の先進国と新興国を対象にします。新興国の有無は正式な指数名で確認してください。" }, { q: "日本除く全世界株式と日本株投信を組み合わせればACWIと同じ実績ですか？", a: "配分比率、参照指数、費用、通貨や入金時点によって異なります。同じ結果とは扱えません。" }],
+    relatedGuides: ["acwi-vs-msci-world-emerging-markets", "topix-vs-global-allocation", "past-returns-same-months", "best-start-month-hindsight-bias"], recommendHeading: "商品と積立の確認項目", recommendFor: ["日本株を含むか", "別枠の国内株式との合計", "商品月次率と同額元本の条件"],
+  },
+  {
     slug: "acwi-vs-msci-world-emerging-markets",
     metaTitle: "全世界株式と先進国株式は何が違う？ACWIとMSCI Worldの対象範囲",
     metaDescription: "MSCI ACWIとMSCI Worldの新興国の扱いを公式指数資料で確認。投信の指数名、通貨、費用を分けて比較する手順。",
