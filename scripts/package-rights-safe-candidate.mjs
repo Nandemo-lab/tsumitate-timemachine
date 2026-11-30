@@ -7,7 +7,8 @@ import { dirname, join, resolve } from "node:path";
 const root = process.cwd();
 const output = resolve(root, "rights-safe-candidate");
 const assetNames = new Set();
-const assetPattern = /\/_next\/static\/[\w./-]+/g;
+// Match files, never directory prefixes in a route such as /scenario/.
+const assetPattern = /\/_next\/static\/[\w./-]+\.(?:js|css|woff2?|png|svg|webp|ico)/g;
 await rm(output, { recursive: true, force: true });
 await mkdir(output, { recursive: true });
 for (const route of routes) {

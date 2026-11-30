@@ -8,6 +8,9 @@ export type PlannedContributions = {
   pauseMonths: number;
   annualExtraYen: number;
   annualExtraMonth: number;
+  /** Optional, one-off spending at the start of the selected month (after deposits). */
+  spendingMonth?: number;
+  spendingYen?: number;
 };
 
 const safeYen = (value: number, label: string) => {
@@ -27,6 +30,8 @@ export function compareContributionPlans(inputs: GoalInputs, plans: PlannedContr
     safeYen(plan.monthlyBeforeYen, "変更前月額");
     safeYen(plan.monthlyAfterYen, "変更後月額");
     safeYen(plan.annualExtraYen, "年一回の追加額");
+    safeYen(plan.spendingYen ?? 0, "一時支出");
+    if (!Number.isSafeInteger(plan.spendingMonth ?? 0) || (plan.spendingMonth ?? 0) < 0 || (plan.spendingMonth ?? 0) > months || ((plan.spendingMonth ?? 0) === 0) !== ((plan.spendingYen ?? 0) === 0)) throw new RangeError("一時支出の月と金額をともに指定してください");
     for (const [value, label] of [[plan.changeAfterMonth, "月額変更時期"], [plan.pauseStartMonth, "停止開始時期"], [plan.pauseMonths, "停止月数"]] as const) {
       if (!Number.isSafeInteger(value) || value < 0 || value > months) throw new RangeError(`${label}は積立期間内の整数月にしてください`);
     }
@@ -34,7 +39,7 @@ export function compareContributionPlans(inputs: GoalInputs, plans: PlannedContr
     if (!Number.isSafeInteger(plan.annualExtraMonth) || plan.annualExtraMonth < 1 || plan.annualExtraMonth > 12) {
       throw new RangeError("年一回の追加月は1〜12にしてください");
     }
-    let balance = 0, contributedYen = 0, reachedMonth: number | null = null;
+    let balance = 0, contributedYen = 0, spentYen = 0, reachedMonth: number | null = null;
     const checkpoints: { month: number; nominalYen: number; contributedYen: number }[] = [];
     for (let month = 1; month <= months; month++) {
       const paused = month > plan.pauseStartMonth && month <= plan.pauseStartMonth + plan.pauseMonths;
@@ -42,14 +47,19 @@ export function compareContributionPlans(inputs: GoalInputs, plans: PlannedContr
       const extra = (month - 1) % 12 + 1 === plan.annualExtraMonth ? plan.annualExtraYen : 0;
       const deposit = paused ? 0 : monthly + extra;
       contributedYen += deposit;
-      balance = (balance + deposit) * multiplier;
+      const spending = month === plan.spendingMonth ? (plan.spendingYen ?? 0) : 0;
+      // An expense may exceed the account balance. The remaining amount must be
+      // funded elsewhere; never turn it into a negative invested balance.
+      const paid = Math.min(balance + deposit, spending);
+      spentYen += paid;
+      balance = (balance + deposit - paid) * multiplier;
       const targetAtMonth = inputs.targetToday * Math.pow(1 + inputs.inflationAnnualPercent / 100, month / 12);
       if (reachedMonth === null && balance >= targetAtMonth) reachedMonth = month;
       if (month % 12 === 0) checkpoints.push({ month, nominalYen: Math.round(balance), contributedYen });
     }
     const nominalYen = Math.round(balance);
     return {
-      nominalYen, contributedYen, reachedMonth,
+      nominalYen, contributedYen, spentYen, unfundedSpendingYen: (plan.spendingYen ?? 0) - spentYen, reachedMonth,
       realYen: Math.round(balance / Math.pow(1 + inputs.inflationAnnualPercent / 100, inputs.years)),
       shortfallYen: Math.max(0, validated.nominalTarget - nominalYen),
       checkpoints,
