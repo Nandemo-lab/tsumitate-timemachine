@@ -185,3 +185,35 @@ export function projectContributionSchedule(inputs: GoalInputs, schedule: Contri
     shortfallYen: Math.max(0, goal.nominalTarget - nominalYen),
   };
 }
+
+/** Monthly contributions plus a single contribution in a selected month each year.
+ * The balance is compared with the inflation-adjusted target at each month end,
+ * so the arrival month is not confused with the final-year nominal target. */
+export function projectAnnualBonus(inputs: GoalInputs, monthlyYen: number, bonusYen: number, bonusMonth: number) {
+  const goal = projectGoal(inputs);
+  if (!integer(monthlyYen) || monthlyYen < 0 || monthlyYen > 10_000_000 ||
+      !integer(bonusYen) || bonusYen < 0 || bonusYen > 10_000_000 ||
+      !integer(bonusMonth) || bonusMonth < 1 || bonusMonth > 12) {
+    throw new RangeError("月額・年一回の追加額は0〜1,000万円、追加月は1〜12の整数で入力してください");
+  }
+  const multiplier = Math.pow((1 + inputs.grossAnnualPercent / 100) * (1 - inputs.annualFeeLowPercent / 100), 1 / 12);
+  const inflationMultiplier = Math.pow(1 + inputs.inflationAnnualPercent / 100, 1 / 12);
+  let balance = 0;
+  let contributedYen = 0;
+  let reachedMonth: number | null = null;
+  for (let month = 1; month <= goal.months; month++) {
+    const deposit = monthlyYen + ((month - 1) % 12 + 1 === bonusMonth ? bonusYen : 0);
+    balance = (balance + deposit) * multiplier;
+    contributedYen += deposit;
+    const currentTarget = inputs.targetToday * Math.pow(inflationMultiplier, month);
+    if (reachedMonth === null && balance >= currentTarget) reachedMonth = month;
+  }
+  return {
+    nominalYen: Math.round(balance),
+    realYen: Math.round(balance / Math.pow(inflationMultiplier, goal.months)),
+    contributedYen,
+    reachedMonth,
+    targetYen: goal.nominalTarget,
+    shortfallYen: Math.max(0, goal.nominalTarget - Math.round(balance)),
+  };
+}

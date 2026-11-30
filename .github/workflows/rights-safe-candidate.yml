@@ -37,7 +37,7 @@ jobs:
         run: node scripts/funding-timing.test.mjs
       - name: Verify goal and contribution schedule arithmetic
         run: node scripts/goal-fee-simulation.test.mjs
-      - name: Extract three calculators and eight guides
+      - name: Extract assumption-only calculators and guides
         run: node scripts/package-rights-safe-candidate.mjs
       - name: Prepare unpublished candidate
         env:
