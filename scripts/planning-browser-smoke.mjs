@@ -9,13 +9,6 @@ try {
     // No third-party calls or analytics events from the browser test.
     await page.route("**/*", route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
     await page.goto(`${origin}/tools/compare-plans/`, { waitUntil: "networkidle" });
-    await page.goto(`${origin}/tools/two-goals/`, { waitUntil: "networkidle" });
-    await page.getByRole("button", { name: "二つの期限で計算する" }).click();
-    await page.getByRole("heading", { name: "二つの目標の不足額" }).waitFor();
-    assert.equal(await page.locator("table tbody tr").count(), 2);
-    assert.match(await page.getByRole("link", { name: "数値条件の共有URLを開く" }).getAttribute("href"), /earlyAllocationYen=20000/);
-    const twoGoalOverflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
-    assert.ok(twoGoalOverflow <= 1, `two-goal page overflow ${twoGoalOverflow}px at ${width}px`);
     assert.match(await page.title(), /3計画で比較/);
     assert.equal(await page.locator("input[type=number]").count(), 23);
     await page.getByRole("button", { name: "同じ条件で比較する" }).click();
@@ -32,6 +25,13 @@ try {
     await page.goto(`${origin}/tools/compare-plans/`, { waitUntil: "networkidle" });
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     assert.ok(overflow <= 1, `compare page overflow ${overflow}px at ${width}px`);
+    await page.goto(`${origin}/tools/two-goals/`, { waitUntil: "networkidle" });
+    await page.getByRole("button", { name: "二つの期限で計算する" }).click();
+    await page.getByRole("heading", { name: "二つの目標の不足額" }).waitFor();
+    assert.equal(await page.locator("table tbody tr").count(), 2);
+    assert.match(await page.getByRole("link", { name: "数値条件の共有URLを開く" }).getAttribute("href"), /earlyAllocationYen=20000/);
+    const twoGoalOverflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    assert.ok(twoGoalOverflow <= 1, `two-goal page overflow ${twoGoalOverflow}px at ${width}px`);
     for (const route of ["scenario/equal-principal-timing", "scenario/expense-peak-pause", "scenario/negative-rate-stress", "scenario/two-education-deadlines"]) {
       await page.goto(`${origin}/tools/${route}/`, { waitUntil: "networkidle" });
       assert.ok((await page.locator("h1").innerText()).length > 15);
