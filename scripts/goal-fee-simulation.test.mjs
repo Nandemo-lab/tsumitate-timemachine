@@ -7,7 +7,7 @@ const source = await readFile(new URL("../lib/goal-fee-simulation.ts", import.me
 const { code } = await transform(source, { loader: "ts", format: "cjs" });
 const context = { exports: {}, module: { exports: {} }, RangeError, Math, Number };
 vm.runInNewContext(code, context);
-const { projectGoal, compareStartDelay, evaluateMonthlyBudget, compareReturnScenarios } = context.module.exports;
+const { projectGoal, compareStartDelay, evaluateMonthlyBudget, compareReturnScenarios, compareFeeHorizons } = context.module.exports;
 const base = { targetToday: 120000, years: 1, grossAnnualPercent: 0, inflationAnnualPercent: 0, annualFeeLowPercent: 0, annualFeeHighPercent: 0 };
 assert.deepEqual(JSON.parse(JSON.stringify(projectGoal(base))), { nominalTarget: 120000, monthlyA: 10000, monthlyB: 10000, monthlyDifference: 0, months: 12, contributionA: 120000, contributionB: 120000 });
 const higherFee = projectGoal({ ...base, years: 20, annualFeeHighPercent: 1 });
@@ -38,6 +38,18 @@ assert.equal(rates[0].nominalYen, 1_200_000);
 assert.equal(rates[0].contributedYen, 1_200_000);
 assert.equal(rates[0].realYen, Math.round(1_200_000 / Math.pow(1.02, 10)));
 assert.throws(() => compareReturnScenarios(base, 10_000, [0, Number.NaN]));
+const noFee = compareFeeHorizons({ ...base, years: 20, targetToday: 1_200_000 }, 10_000);
+assert.deepEqual(Array.from(noFee, row => row.years), [10, 20, 30]);
+assert.equal(noFee[0].a.nominalYen, 1_200_000);
+assert.equal(noFee[0].b.directFeesYen, 0);
+assert.equal(noFee[2].differenceYen, 0);
+const withFees = compareFeeHorizons({ ...base, years: 20, targetToday: 1_200_000, grossAnnualPercent: 4, inflationAnnualPercent: 2, annualFeeLowPercent: 0.1, annualFeeHighPercent: 1 }, 10_000);
+assert.ok(withFees.every(row => row.a.nominalYen > row.b.nominalYen && row.b.directFeesYen > row.a.directFeesYen));
+assert.ok(withFees[0].differenceYen < withFees[1].differenceYen && withFees[1].differenceYen < withFees[2].differenceYen);
+assert.ok(withFees[1].a.realYen < withFees[1].a.nominalYen);
+assert.ok(Math.abs(withFees[1].a.totalFeeImpactYen - withFees[1].a.directFeesYen - withFees[1].a.compoundingEffectYen) <= 1);
+assert.throws(() => compareFeeHorizons(base, 10_000, [0]));
+assert.throws(() => compareFeeHorizons(base, -1));
 for (const bad of [{ ...base, years: 0 }, { ...base, grossAnnualPercent: Number.NaN }, { ...base, annualFeeLowPercent: -1 }]) {
   assert.throws(() => projectGoal(bad));
 }

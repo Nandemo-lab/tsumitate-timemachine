@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import GoalCostClient from "./GoalCostClient";
 
 export const metadata: Metadata = {
-  title: "目標額から逆算する積立額と運用費用の差",
-  description: "今の価値での目標額、期間、想定年率、物価上昇率、費用率を自分で設定。第三者の実績データを使わず、必要な月額の差を端末内で試算します。",
+  title: "信託報酬の差を10年・20年・30年で比較｜必要積立額も逆算",
+  description: "同じ積立額・想定年率で信託報酬の差を10年・20年・30年で比較。累積費用、複利への影響、物価調整後の額と目標までの必要月額を試算します。",
   robots: { index: false, follow: false },
   alternates: { canonical: "https://tsumitate-timemachine.com/tools/goal-cost" },
   openGraph: {

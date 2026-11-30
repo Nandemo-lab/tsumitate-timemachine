@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import PlannerSteps from "../PlannerSteps";
-import { compareReturnScenarios, compareStartDelay, evaluateMonthlyBudget, projectGoal, type GoalInputs } from "@/lib/goal-fee-simulation";
+import { compareFeeHorizons, compareReturnScenarios, compareStartDelay, evaluateMonthlyBudget, projectGoal, type GoalInputs } from "@/lib/goal-fee-simulation";
 import { NISA_LIMITS, NISA_SYSTEM_DISCLAIMER, formatManEn } from "@/lib/nisa";
 
 const defaults: GoalInputs = {
@@ -84,7 +84,7 @@ export default function GoalCostClient() {
       <Link href="/tools/plan" className="text-sm underline underline-offset-4">資産計画の入口へ戻る</Link>
       <PlannerSteps current="goal" />
       <header className="space-y-3"><p className="text-xs text-slate-600">実績データを使わない試算</p>
-        <h1 className="text-2xl font-semibold leading-snug sm:text-3xl">目標額から必要な積立額を計算</h1>
+        <h1 className="text-2xl font-semibold leading-snug sm:text-3xl">信託報酬の長期差と必要積立額を計算</h1>
         <p className="text-sm leading-7 text-slate-700">将来の目標額を今の購買力で指定し、物価上昇と運用費用の仮定を変えて必要な月額を比較します。実在商品の過去実績や将来予測ではありません。</p></header>
       <div className="flex flex-wrap items-center gap-2" aria-label="入力例">
         <span className="mr-1 text-sm text-slate-600">入力例</span>
@@ -115,8 +115,10 @@ export default function GoalCostClient() {
             const assumptions = Object.fromEntries(keys.map(key => [key, Number(fields[key])])) as GoalInputs;
             const budget = evaluateMonthlyBudget(assumptions, Number(monthlyBudget));
             const rates = compareReturnScenarios(assumptions, Number(monthlyBudget));
+            const feeHorizons = compareFeeHorizons(assumptions, Number(monthlyBudget));
             return <div role="status" className="space-y-3"><p>この額を同じ期間積み立てる仮定では、費用Aの到達額は<strong>{yen(budget.projectedA)}</strong>（{budget.shortfallA ? `目標まで不足 ${yen(budget.shortfallA)}` : "目標以上"}）、費用Bは<strong>{yen(budget.projectedB)}</strong>（{budget.shortfallB ? `目標まで不足 ${yen(budget.shortfallB)}` : "目標以上"}）です。</p>
               <div className="overflow-x-auto"><table className="w-full min-w-[320px] border-collapse text-left text-xs"><caption className="py-2 text-left font-medium">同じ月額・費用A・期間で利回りだけ変える仮定</caption><thead><tr><th scope="col" className="py-2">想定年率</th><th scope="col">将来の名目額</th><th scope="col">今の購買力</th></tr></thead><tbody>{rates.map(rate => <tr key={rate.grossAnnualPercent} className="border-t border-slate-200"><th scope="row" className="py-2 font-medium">{rate.grossAnnualPercent}%</th><td>{yen(rate.nominalYen)}</td><td>{yen(rate.realYen)}</td></tr>)}</tbody></table><p className="text-xs">3条件とも積立元本は{yen(rates[0].contributedYen)}。年率は実績や予測ではありません。物価上昇率は共通の入力値です。</p></div>
+              <div className="overflow-x-auto"><table className="w-full min-w-[580px] border-collapse text-left text-xs"><caption className="py-2 text-left font-medium">同じ月額・想定利回りで比較する費用の長期差</caption><thead><tr><th scope="col">期間</th><th scope="col">費用A<br />名目／今の購買力</th><th scope="col">費用B<br />名目／今の購買力</th><th scope="col">AとBの差</th><th scope="col">累積費用 A／B</th><th scope="col">複利の差 A／B</th></tr></thead><tbody>{feeHorizons.map(row => <tr key={row.years} className="border-t border-slate-200"><th scope="row" className="py-2 font-medium">{row.years}年</th><td>{yen(row.a.nominalYen)}<br />{yen(row.a.realYen)}</td><td>{yen(row.b.nominalYen)}<br />{yen(row.b.realYen)}</td><td>{yen(row.differenceYen)}</td><td>{yen(row.a.directFeesYen)}／{yen(row.b.directFeesYen)}</td><td>{yen(row.a.compoundingEffectYen)}／{yen(row.b.compoundingEffectYen)}</td></tr>)}</tbody></table><p className="text-xs leading-6">累積費用は各月の差引額の合計、複利の差は費用ゼロの場合との差からその累積費用を引いた額。運用損失を費用と呼ばず、負の利回りなら複利の差は負にもなります。10・20・30年は同じ入力月額での別の到達時点です。</p></div>
               {([ ["A", budget.projectedA], ["B", budget.projectedB] ] as const).map(([label, projected]) => <div key={label}><p className="text-xs">費用{label}：将来目標額に対する到達割合 {Math.round(projected / result.nominalTarget * 100)}%</p><div role="progressbar" aria-label={`費用${label}の目標到達割合`} aria-valuenow={Math.min(100, Math.round(projected / result.nominalTarget * 100))} aria-valuemin={0} aria-valuemax={100} className="mt-1 h-3 overflow-hidden rounded-full bg-slate-200"><div className="h-full bg-[#236B8E]" style={{ width: `${Math.min(100, projected / result.nominalTarget * 100)}%` }} /></div></div>)}</div>;
           })() : <p role="alert">毎月の予算は0〜1,000万円の整数で入力してください。</p>}
           <p className="text-xs text-slate-600">収入や生活費の適正額は判定しません。毎月初めの拠出、一定年率・一定費用・一定物価上昇率を仮定した概算です。</p>
@@ -143,6 +145,11 @@ export default function GoalCostClient() {
         <p role="status" className="text-sm">{shareStatus}</p>
       </section>}
       <p className="text-sm leading-7">積立後の資産を取り崩す期間も試したい場合は、<Link href="/tools/withdrawal" className="font-bold text-indigo-800 underline underline-offset-4">資産取り崩しシミュレーション</Link>へ。両方とも過去の運用実績は読み込みません。</p>
+      <section className="space-y-3 text-sm leading-7"><h2 className="text-lg font-semibold">信託報酬の差を10年・20年・30年で比べるには</h2>
+        <p>上の「毎月出せる額」に同じ積立額を入れ、年率費用AとBだけを変えます。計算後の表は、積立期間を10年・20年・30年に固定した各時点の資産額を表示します。例えば費用率が0.1%と1%でも、結果は運用利回りと期間に依存します。商品の実績利回りや将来の収益を示す値ではありません。</p>
+        <p>累積費用は毎月の残高に応じて差し引いた費用の単純な合計です。費用ゼロで積み立てた仮定の最終額との差は、費用そのものに加えて、差し引かれた額が後の運用に回らなかった効果を含みます。同じ投資対象・同じ税制・同じ運用利回りで費用だけが違うという比較条件を崩すと、差額を実際の商品選びの優劣と読み替えられません。</p>
+        <p>「今の購買力」は入力した一定の物価上昇率で名目額を割り戻した値です。物価上昇を別途運用年率から引いて二重に控除しません。実際の信託報酬は日々の純資産から差し引かれ、その他の費用や税金、分配金、価格変動を含む実際の結果とは異なります。</p>
+      </section>
       <section className="space-y-2 text-xs leading-6 text-slate-700"><h2 className="text-base font-bold">計算条件と限界</h2>
         <p>毎月初めに同額を拠出し、その月に想定年率を複利換算して適用したあと、年率費用を月率換算して差し引きます。端数は必要月額を1円単位で切り上げ、積立元本はその月額×月数です。毎年同じ利回り・物価上昇率が続くという仮定で、値動き、税金、売買手数料、分配金、為替は扱いません。実際の信託報酬の計上方法や総費用とも異なる概算です。</p>
         <p>年率費用の差だけを比較するため、商品の値動き・投資対象・リスクが同じとは限りません。元本割れの可能性があります。<a className="underline" href="https://www.fsa.go.jp/policy/nisa2/invest/">金融庁の資産形成の説明</a>も参照してください。</p>

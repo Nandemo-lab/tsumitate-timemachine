@@ -107,3 +107,40 @@ export function compareReturnScenarios(inputs: GoalInputs, monthlyBudgetYen: num
     };
   });
 }
+
+/** Same contribution and gross return across horizons. Fees are an annual asset-rate assumption,
+ * applied after gross growth each month; no product return history or tax is used. */
+export function compareFeeHorizons(inputs: GoalInputs, monthlyBudgetYen: number, horizons = [10, 20, 30]) {
+  projectGoal(inputs); // shared range validation
+  if (!integer(monthlyBudgetYen) || monthlyBudgetYen < 0 || monthlyBudgetYen > 10_000_000) {
+    throw new RangeError("毎月の予算は0〜1,000万円の整数で入力してください");
+  }
+  if (!Array.isArray(horizons) || !horizons.length || horizons.some(years => !integer(years) || years < 1 || years > 40)) {
+    throw new RangeError("比較期間は1〜40年の整数にしてください");
+  }
+  const gross = Math.pow(1 + inputs.grossAnnualPercent / 100, 1 / 12);
+  const feeA = Math.pow(1 - inputs.annualFeeLowPercent / 100, 1 / 12);
+  const feeB = Math.pow(1 - inputs.annualFeeHighPercent / 100, 1 / 12);
+  const yearly = new Set(horizons);
+  let noFee = 0, a = 0, b = 0, chargedA = 0, chargedB = 0;
+  const rows = [];
+  for (let month = 1; month <= Math.max(...horizons) * 12; month++) {
+    noFee = (noFee + monthlyBudgetYen) * gross;
+    const beforeA = (a + monthlyBudgetYen) * gross;
+    const beforeB = (b + monthlyBudgetYen) * gross;
+    a = beforeA * feeA; b = beforeB * feeB;
+    chargedA += beforeA - a; chargedB += beforeB - b;
+    if (month % 12 === 0 && yearly.has(month / 12)) {
+      const years = month / 12;
+      const inflationFactor = Math.pow(1 + inputs.inflationAnnualPercent / 100, years);
+      rows.push({ years, contributionsYen: monthlyBudgetYen * month,
+        noFeeYen: Math.round(noFee),
+        a: { nominalYen: Math.round(a), realYen: Math.round(a / inflationFactor), directFeesYen: Math.round(chargedA),
+          totalFeeImpactYen: Math.round(noFee - a), compoundingEffectYen: Math.round(noFee - a - chargedA) },
+        b: { nominalYen: Math.round(b), realYen: Math.round(b / inflationFactor), directFeesYen: Math.round(chargedB),
+          totalFeeImpactYen: Math.round(noFee - b), compoundingEffectYen: Math.round(noFee - b - chargedB) },
+        differenceYen: Math.round(a - b) });
+    }
+  }
+  return rows.sort((x, y) => x.years - y.years);
+}
