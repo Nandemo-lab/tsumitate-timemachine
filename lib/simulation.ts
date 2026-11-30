@@ -104,6 +104,7 @@ export function simulateAdvanced(events: InvestmentEvent[]): AdvancedSimulationR
 
   // Per-fund state: { value, monthlyAmount }
   const fundStates = new Map<FundId, { value: number; monthlyAmount: number }>();
+  const bonusSchedules = new Map<FundId, { amount: number; months: Set<number> }>();
   let totalPrincipal = 0;
   const monthlyDataPoints: AdvancedDataPoint[] = [];
 
@@ -144,12 +145,9 @@ export function simulateAdvanced(events: InvestmentEvent[]): AdvancedSimulationR
         }
         case "bonus": {
           const fundId = ev.fundId!;
-          if (ev.bonusMonths?.includes(month)) {
-            const amt = ev.bonusAmount ?? 0;
-            totalPrincipal += amt;
-            const prev = fundStates.get(fundId);
-            fundStates.set(fundId, { value: (prev?.value ?? 0) + amt, monthlyAmount: prev?.monthlyAmount ?? 0 });
-          }
+          const prev = fundStates.get(fundId);
+          fundStates.set(fundId, { value: prev?.value ?? 0, monthlyAmount: prev?.monthlyAmount ?? 0 });
+          bonusSchedules.set(fundId, { amount: ev.bonusAmount ?? 0, months: new Set(ev.bonusMonths ?? []) });
           break;
         }
         case "stop": {
@@ -157,11 +155,13 @@ export function simulateAdvanced(events: InvestmentEvent[]): AdvancedSimulationR
           if (fundId) {
             const prev = fundStates.get(fundId);
             if (prev) fundStates.set(fundId, { ...prev, monthlyAmount: 0 });
+            bonusSchedules.delete(fundId);
           } else {
             // Stop all
             for (const [fid, state] of fundStates) {
               fundStates.set(fid, { ...state, monthlyAmount: 0 });
             }
+            bonusSchedules.clear();
           }
           break;
         }
@@ -171,8 +171,10 @@ export function simulateAdvanced(events: InvestmentEvent[]): AdvancedSimulationR
     // Monthly contribution + growth
     const breakdown: Record<string, number> = {};
     for (const [fundId, state] of fundStates) {
-      totalPrincipal += state.monthlyAmount;
-      state.value += state.monthlyAmount;
+      const bonus = bonusSchedules.get(fundId);
+      const contribution = state.monthlyAmount + (bonus?.months.has(month) ? bonus.amount : 0);
+      totalPrincipal += contribution;
+      state.value += contribution;
       const fund = FUNDS[fundId];
       if (fund) {
         state.value *= 1 + getMonthlyJpyReturn(fundId, year, month);

@@ -1,0 +1,61 @@
+name: Independent calculators candidate
+
+on:
+  pull_request:
+    branches: [main, codex/seo-cloudflare-20261127]
+    paths:
+      - '.github/workflows/rights-safe-candidate.yml'
+      - 'app/tools/**'
+      - 'components/**'
+      - 'lib/**'
+      - 'scripts/*rights-safe*'
+      - 'package*.json'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  isolated-package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '20'
+          cache: npm
+      - name: Install pinned dependencies
+        run: npm ci
+      - name: Build actual source in isolated mode
+        env:
+          RIGHTS_SAFE_CANDIDATE: '1'
+          NEXT_PUBLIC_RIGHTS_SAFE_CANDIDATE: '1'
+        run: npm run build
+      - name: Verify advanced simulation event rollover
+        run: node scripts/advanced-simulation-audit.mjs
+      - name: Verify funding timing assumptions
+        run: node scripts/funding-timing.test.mjs
+      - name: Verify goal and contribution schedule arithmetic
+        run: node scripts/goal-fee-simulation.test.mjs
+      - name: Extract three calculators and eight guides
+        run: node scripts/package-rights-safe-candidate.mjs
+      - name: Prepare unpublished candidate
+        env:
+          RIGHTS_SAFE_PUBLIC_ORIGIN: https://plan.tsumitate-timemachine.com
+        run: node scripts/prepare-rights-safe-public.mjs
+      - name: Audit routes, assets and historical data markers
+        run: node scripts/audit-rights-safe-public.mjs
+      - name: Record reproducible artifact manifest
+        run: |
+          find rights-safe-public-candidate -type f -print0 | sort -z | xargs -0 sha256sum > rights-safe-public-candidate.sha256
+          wc -l rights-safe-public-candidate.sha256
+          du -sh rights-safe-public-candidate
+      - name: Save reviewed candidate for the PR
+        uses: actions/upload-artifact@v4
+        with:
+          name: independent-calculators-${{ github.sha }}
+          path: |
+            rights-safe-public-candidate/
+            rights-safe-public-candidate.sha256
+          retention-days: 7
+          if-no-files-found: error

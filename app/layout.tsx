@@ -1,20 +1,19 @@
 import type { Metadata, Viewport } from "next";
-import { Noto_Sans_JP, Geist_Mono } from "next/font/google";
 import { ProductionGoogleAnalytics } from "@/components/analytics/ProductionGoogleAnalytics";
 import "./globals.css";
 
-const notoSansJP = Noto_Sans_JP({
-  variable: "--font-sans-jp",
-  subsets: ["latin"],
-  weight: ["400", "500", "700", "900"],
-  display: "swap",
-});
-const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
-
 const BASE_URL = "https://tsumitate-timemachine.com";
 const OG_IMAGE = `${BASE_URL}/api/og`;
+const rightsSafeCandidate = process.env.RIGHTS_SAFE_CANDIDATE === "1";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = rightsSafeCandidate ? {
+  metadataBase: new URL(BASE_URL),
+  title: { default: "資産計画 | 積立タイムマシン", template: "%s | 積立タイムマシン" },
+  description: "目標額から必要な積立額を逆算し、物価・費用率と取り崩しを、自分で設定した条件で試算します。過去の投資実績は使いません。",
+  alternates: { canonical: `${BASE_URL}/tools/plan` },
+  robots: { index: false, follow: false },
+  verification: { google: "cRn8VxxoWtUthqHWNPZRw8NNbK813gzFn70_S7gw9oQ" },
+} : {
   metadataBase: new URL(BASE_URL),
   title: {
     default: "積立タイムマシン｜もしあの時から積み立てていたら？",
@@ -113,17 +112,17 @@ const webappLd = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ja" className={`${notoSansJP.variable} ${geistMono.variable}`}>
+    <html lang="ja">
       <head>
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationLd) }} />
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteLd) }} />
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(webappLd) }} />
+        {!rightsSafeCandidate && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationLd) }} />}
+        {!rightsSafeCandidate && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteLd) }} />}
+        {!rightsSafeCandidate && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(webappLd) }} />}
         {/* Google AdSense 審査用コード。広告ユニット・自動広告は未有効化。 */}
-        <script
+        {!rightsSafeCandidate && <script
           async
           src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7907331904833321"
           crossOrigin="anonymous"
-        />
+        />}
       </head>
       <body className="min-h-dvh bg-[#FAFAF7] text-[#263A53] antialiased">
         <a href="#main-content" className="sr-only z-[100] rounded-xl bg-[#263A53] px-4 py-3 text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4">

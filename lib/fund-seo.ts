@@ -33,12 +33,15 @@ export interface FundSeoPage {
     risk: string;
     limitation: string;
   };
+  /** 商品の過去データと混ぜず、仮定だけで目標額を考える入口。 */
+  planningPrompt?: string;
 }
 
 export const FUND_SEO_PAGES: FundSeoPage[] = [
   // ── オルカン ───────────────────────────────────────────────────────
   {
     slug: "orukan",
+    planningPrompt: "教育費など使う年が決まった資金は、過去の最終評価額を目標にせず、必要時期と今の金額から月額を逆算できます。全世界株でも必要年の下落はあり得ます。",
     fundId: "orcan",
     metaTitle: "オルカンとは？特徴・実績・積立シミュレーション",
     metaDescription: "オルカン（eMAXIS Slim 全世界株式）の特徴や過去実績をわかりやすく解説。2020年から毎月3万円積み立てた場合のシミュレーション結果も確認できます。",
@@ -77,6 +80,7 @@ export const FUND_SEO_PAGES: FundSeoPage[] = [
   // ── S&P500 ────────────────────────────────────────────────────────
   {
     slug: "sp500",
+    planningPrompt: "米国株の過去成績を将来の年率に置き換えず、目標額・期間・物価上昇率を自分で入力して必要月額を確認できます。米国への集中は別に判断します。",
     fundId: "sp500",
     metaTitle: "S&P500とは？特徴・実績・積立シミュレーション",
     metaDescription: "S&P500（eMAXIS Slim 米国株式）の特徴や過去実績をわかりやすく解説。2020年から毎月3万円積み立てた場合のシミュレーション結果も確認できます。",
@@ -115,6 +119,7 @@ export const FUND_SEO_PAGES: FundSeoPage[] = [
   // ── NASDAQ100 ─────────────────────────────────────────────────────
   {
     slug: "nasdaq100",
+    planningPrompt: "銘柄と業種の集中が強い商品では、過去の好調年だけから生活費を組み立てないことが重要です。一定年率の仮定を複数試して必要月額の差を見ます。",
     fundId: "nasdaq100",
     metaTitle: "NASDAQ100とは？特徴・実績・積立シミュレーション",
     metaDescription: "NASDAQ100（iFreeNEXT NASDAQ100）の特徴や過去実績をわかりやすく解説。2020年から毎月3万円積み立てた場合のシミュレーション結果も確認できます。",
@@ -153,6 +158,7 @@ export const FUND_SEO_PAGES: FundSeoPage[] = [
   // ── VTI ──────────────────────────────────────────────────────────
   {
     slug: "vti",
+    planningPrompt: "米国市場全体を対象にしても、円で使う時期の為替と価格は決まりません。目標の購買力と期間を先に置き、費用と物価を変えた月額を試せます。",
     fundId: "vti",
     metaTitle: "VTIとは？特徴・実績・積立シミュレーション",
     metaDescription: "VTI（バンガード・トータル・ストック・マーケットETF）の特徴や過去実績をわかりやすく解説。2020年から毎月3万円積み立てた場合のシミュレーション結果も確認できます。",

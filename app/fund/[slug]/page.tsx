@@ -225,6 +225,12 @@ export default async function FundPage({ params }: Props) {
             counterpartLabel={page.fundId === "schd" ? "SCHDとVYMの商品属性を比較する" : page.fundId === "vym" ? undefined : `${enc.nickname}の積立条件を変えて試す`}
           />
 
+          {page.fundId === "fangplus" && <aside className="border-l-2 border-[#236B8E] bg-white px-4 py-4 text-sm leading-7 sm:px-6" aria-label="目標額から積立額を考える">
+            <h2 className="font-bold text-[#263A53]">FANG+の過去実績を将来年率に置き換えない</h2>
+            <p className="mt-2 text-slate-700">少数銘柄への集中と大きな値動きを踏まえ、資金を使う年と目標額を先に決めます。仮定を変えた必要月額は、実績データを使わない独立した計算機で確認できます。</p>
+            <Link href="/tools/goal-cost" className="mt-3 inline-flex min-h-11 items-center font-bold text-[#236B8E] underline underline-offset-4">目標額から月額を試算 →</Link>
+          </aside>}
+
           <section className="border-y border-[#D2DEE4] py-5 space-y-3" aria-labelledby="fund-primary-source-title">
             <h2 id="fund-primary-source-title" className="text-base font-bold text-[#263A53]">商品データの原典と確認範囲</h2>
             <dl className="grid gap-2 text-sm leading-6 sm:grid-cols-2">

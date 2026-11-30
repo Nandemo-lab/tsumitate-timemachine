@@ -1,0 +1,187 @@
+/** Assumption-only planning. No third-party return series or product data. */
+export type GoalInputs = {
+  targetToday: number;
+  years: number;
+  grossAnnualPercent: number;
+  inflationAnnualPercent: number;
+  annualFeeLowPercent: number;
+  annualFeeHighPercent: number;
+};
+
+const integer = (value: number) => Number.isSafeInteger(value);
+
+export function projectGoal(inputs: GoalInputs) {
+  const { targetToday, years, grossAnnualPercent, inflationAnnualPercent, annualFeeLowPercent, annualFeeHighPercent } = inputs;
+  if (!integer(targetToday) || targetToday < 100_000 || targetToday > 100_000_000) throw new RangeError("目標額は10万円〜1億円の整数で入力してください");
+  if (!integer(years) || years < 1 || years > 40) throw new RangeError("積立期間は1〜40年で入力してください");
+  for (const [value, low, high, label] of [
+    [grossAnnualPercent, -20, 20, "想定年率"],
+    [inflationAnnualPercent, -2, 10, "物価上昇率"],
+    [annualFeeLowPercent, 0, 5, "費用A"],
+    [annualFeeHighPercent, 0, 5, "費用B"],
+  ] as const) {
+    if (!Number.isFinite(value) || value < low || value > high) throw new RangeError(`${label}は${low}〜${high}%で入力してください`);
+  }
+  const months = years * 12;
+  const nominalTarget = targetToday * Math.pow(1 + inflationAnnualPercent / 100, years);
+  const monthlyMultiplier = (feePercent: number) => Math.pow((1 + grossAnnualPercent / 100) * (1 - feePercent / 100), 1 / 12);
+  const factor = (multiplier: number) => {
+    let value = 0;
+    for (let month = 0; month < months; month++) value = (value + 1) * multiplier;
+    return value;
+  };
+  const requiredA = nominalTarget / factor(monthlyMultiplier(annualFeeLowPercent));
+  const requiredB = nominalTarget / factor(monthlyMultiplier(annualFeeHighPercent));
+  if (!Number.isFinite(requiredA) || !Number.isFinite(requiredB) || Math.max(requiredA, requiredB) > 10_000_000) {
+    throw new RangeError("この条件では月額1,000万円を超えます。目標額や年数を見直してください");
+  }
+  return {
+    nominalTarget: Math.round(nominalTarget),
+    monthlyA: Math.ceil(requiredA),
+    monthlyB: Math.ceil(requiredB),
+    monthlyDifference: Math.ceil(requiredB) - Math.ceil(requiredA),
+    months,
+    contributionA: Math.ceil(requiredA) * months,
+    contributionB: Math.ceil(requiredB) * months,
+  };
+}
+
+/** Keep the same end date and future nominal target when delaying the start. */
+export function compareStartDelay(inputs: GoalInputs, delayYears = 5) {
+  const baseline = projectGoal(inputs);
+  if (!integer(delayYears) || delayYears < 1) throw new RangeError("開始を遅らせる年数は1年以上の整数にしてください");
+  if (inputs.years <= delayYears) return null;
+  const remainingMonths = (inputs.years - delayYears) * 12;
+  const annualMultiplier = (1 + inputs.grossAnnualPercent / 100) * (1 - inputs.annualFeeLowPercent / 100);
+  const monthMultiplier = Math.pow(annualMultiplier, 1 / 12);
+  let factor = 0;
+  for (let month = 0; month < remainingMonths; month++) factor = (factor + 1) * monthMultiplier;
+  const monthlyDelayed = Math.ceil(baseline.nominalTarget / factor);
+  if (!Number.isFinite(monthlyDelayed) || monthlyDelayed > 10_000_000) return null;
+  return {
+    delayYears,
+    monthlyNow: baseline.monthlyA,
+    monthlyDelayed,
+    increasePerMonth: monthlyDelayed - baseline.monthlyA,
+    contributionDelayed: monthlyDelayed * remainingMonths,
+    contributionDifference: monthlyDelayed * remainingMonths - baseline.contributionA,
+  };
+}
+
+/** Compare an affordable contribution with the same target and fee assumptions. */
+export function evaluateMonthlyBudget(inputs: GoalInputs, monthlyBudgetYen: number) {
+  const goal = projectGoal(inputs);
+  if (!integer(monthlyBudgetYen) || monthlyBudgetYen < 0 || monthlyBudgetYen > 10_000_000) {
+    throw new RangeError("毎月の予算は0〜1,000万円の整数で入力してください");
+  }
+  const futureValue = (feePercent: number) => {
+    const multiplier = Math.pow((1 + inputs.grossAnnualPercent / 100) * (1 - feePercent / 100), 1 / 12);
+    let balance = 0;
+    for (let month = 0; month < goal.months; month++) balance = (balance + monthlyBudgetYen) * multiplier;
+    return Math.round(balance);
+  };
+  const projectedA = futureValue(inputs.annualFeeLowPercent);
+  const projectedB = futureValue(inputs.annualFeeHighPercent);
+  return {
+    projectedA, projectedB,
+    shortfallA: Math.max(0, goal.nominalTarget - projectedA),
+    shortfallB: Math.max(0, goal.nominalTarget - projectedB),
+    target: goal.nominalTarget,
+  };
+}
+
+/** Identical contributions, fee, horizon and inflation; only assumed gross return varies. */
+export function compareReturnScenarios(inputs: GoalInputs, monthlyBudgetYen: number, annualReturns = [0, 2, 4]) {
+  if (!Array.isArray(annualReturns) || annualReturns.length < 2 || annualReturns.length > 5 ||
+      annualReturns.some(rate => !Number.isFinite(rate) || rate < -20 || rate > 20)) {
+    throw new RangeError("想定年率は-20〜20%の範囲で2〜5条件を指定してください");
+  }
+  const original = projectGoal(inputs); // validates every shared input
+  return annualReturns.map(grossAnnualPercent => {
+    const projected = evaluateMonthlyBudget({ ...inputs, grossAnnualPercent }, monthlyBudgetYen).projectedA;
+    return {
+      grossAnnualPercent,
+      nominalYen: projected,
+      realYen: Math.round(projected / Math.pow(1 + inputs.inflationAnnualPercent / 100, inputs.years)),
+      contributedYen: monthlyBudgetYen * original.months,
+    };
+  });
+}
+
+/** Same contribution and gross return across horizons. Fees are an annual asset-rate assumption,
+ * applied after gross growth each month; no product return history or tax is used. */
+export function compareFeeHorizons(inputs: GoalInputs, monthlyBudgetYen: number, horizons = [10, 20, 30]) {
+  projectGoal(inputs); // shared range validation
+  if (!integer(monthlyBudgetYen) || monthlyBudgetYen < 0 || monthlyBudgetYen > 10_000_000) {
+    throw new RangeError("毎月の予算は0〜1,000万円の整数で入力してください");
+  }
+  if (!Array.isArray(horizons) || !horizons.length || horizons.some(years => !integer(years) || years < 1 || years > 40)) {
+    throw new RangeError("比較期間は1〜40年の整数にしてください");
+  }
+  const gross = Math.pow(1 + inputs.grossAnnualPercent / 100, 1 / 12);
+  const feeA = Math.pow(1 - inputs.annualFeeLowPercent / 100, 1 / 12);
+  const feeB = Math.pow(1 - inputs.annualFeeHighPercent / 100, 1 / 12);
+  const yearly = new Set(horizons);
+  let noFee = 0, a = 0, b = 0, chargedA = 0, chargedB = 0;
+  const rows = [];
+  for (let month = 1; month <= Math.max(...horizons) * 12; month++) {
+    noFee = (noFee + monthlyBudgetYen) * gross;
+    const beforeA = (a + monthlyBudgetYen) * gross;
+    const beforeB = (b + monthlyBudgetYen) * gross;
+    a = beforeA * feeA; b = beforeB * feeB;
+    chargedA += beforeA - a; chargedB += beforeB - b;
+    if (month % 12 === 0 && yearly.has(month / 12)) {
+      const years = month / 12;
+      const inflationFactor = Math.pow(1 + inputs.inflationAnnualPercent / 100, years);
+      rows.push({ years, contributionsYen: monthlyBudgetYen * month,
+        noFeeYen: Math.round(noFee),
+        a: { nominalYen: Math.round(a), realYen: Math.round(a / inflationFactor), directFeesYen: Math.round(chargedA),
+          totalFeeImpactYen: Math.round(noFee - a), compoundingEffectYen: Math.round(noFee - a - chargedA) },
+        b: { nominalYen: Math.round(b), realYen: Math.round(b / inflationFactor), directFeesYen: Math.round(chargedB),
+          totalFeeImpactYen: Math.round(noFee - b), compoundingEffectYen: Math.round(noFee - b - chargedB) },
+        differenceYen: Math.round(a - b) });
+    }
+  }
+  return rows.sort((x, y) => x.years - y.years);
+}
+
+/** Midway contribution change and a contiguous pause; no historical return series. */
+export type ContributionSchedule = {
+  initialMonthlyYen: number;
+  laterMonthlyYen: number;
+  changeAfterYears: number;
+  pauseAfterYears: number;
+  pauseMonths: number;
+};
+
+export function projectContributionSchedule(inputs: GoalInputs, schedule: ContributionSchedule) {
+  const goal = projectGoal(inputs);
+  const { initialMonthlyYen, laterMonthlyYen, changeAfterYears, pauseAfterYears, pauseMonths } = schedule;
+  for (const [value, label] of [[initialMonthlyYen, "当初月額"], [laterMonthlyYen, "変更後月額"]] as const) {
+    if (!integer(value) || value < 0 || value > 10_000_000) throw new RangeError(`${label}は0〜1,000万円の整数にしてください`);
+  }
+  if (!integer(changeAfterYears) || changeAfterYears < 0 || changeAfterYears > inputs.years ||
+      !integer(pauseAfterYears) || pauseAfterYears < 0 || pauseAfterYears > inputs.years ||
+      !integer(pauseMonths) || pauseMonths < 0 || pauseMonths > goal.months ||
+      pauseAfterYears * 12 + pauseMonths > goal.months) {
+    throw new RangeError("変更時期と停止期間は積立期間内に収めてください");
+  }
+  const multiplier = Math.pow((1 + inputs.grossAnnualPercent / 100) * (1 - inputs.annualFeeLowPercent / 100), 1 / 12);
+  let balance = 0, contributedYen = 0, activeMonths = 0;
+  for (let month = 0; month < goal.months; month++) {
+    const paused = month >= pauseAfterYears * 12 && month < pauseAfterYears * 12 + pauseMonths;
+    const contribution = paused ? 0 : changeAfterYears === 0 || month < changeAfterYears * 12 ? initialMonthlyYen : laterMonthlyYen;
+    balance = (balance + contribution) * multiplier;
+    contributedYen += contribution;
+    if (contribution) activeMonths++;
+  }
+  const nominalYen = Math.round(balance);
+  return {
+    nominalYen,
+    realYen: Math.round(balance / Math.pow(1 + inputs.inflationAnnualPercent / 100, inputs.years)),
+    contributedYen,
+    activeMonths,
+    targetYen: goal.nominalTarget,
+    shortfallYen: Math.max(0, goal.nominalTarget - nominalYen),
+  };
+}
