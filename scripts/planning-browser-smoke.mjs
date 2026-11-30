@@ -49,8 +49,8 @@ try {
     assert.match(await page.locator("table").innerText(), /100,000円/);
     await page.getByLabel("現在資産のうち早い目標へ配分").fill("100001");
     await page.getByRole("button", { name: "二つの期限で計算する" }).click();
-    await page.getByRole("alert").waitFor();
-    assert.match(await page.getByRole("alert").innerText(), /総額以内/);
+    await page.locator("p[role='alert']").waitFor();
+    assert.match(await page.locator("p[role='alert']").innerText(), /総額以内/);
     const twoGoalOverflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     assert.ok(twoGoalOverflow <= 1, `two-goal page overflow ${twoGoalOverflow}px at ${width}px`);
     for (const route of ["scenario/equal-principal-timing", "scenario/expense-peak-pause", "scenario/negative-rate-stress", "scenario/two-education-deadlines"]) {
