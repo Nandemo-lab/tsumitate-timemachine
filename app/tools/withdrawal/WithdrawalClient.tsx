@@ -16,7 +16,7 @@ const inputs: { key: keyof WithdrawalInputs; label: string; max: number; min: nu
   { key: "initialYen", label: "開始時の資産", min: 0, max: 1_000_000_000, step: "1", unit: "円" },
   { key: "monthlyYen", label: "最初の月の取崩額", min: 0, max: 10_000_000, step: "1", unit: "円" },
   { key: "years", label: "取り崩す期間", min: 1, max: 50, step: "1", unit: "年" },
-  { key: "annualReturnPercent", label: "費用控除後の想定年率", min: -20, max: 20, step: "0.1", unit: "%" },
+  { key: "annualReturnPercent", label: "費用控除後の想定年率", min: -20, max: 20, step: "any", unit: "%" },
   { key: "annualInflationPercent", label: "取崩額に反映する物価上昇率", min: -2, max: 10, step: "0.1", unit: "%" },
 ];
 

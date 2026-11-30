@@ -3,8 +3,8 @@ import Link from "next/link";
 import { planningScenarios } from "@/lib/planning-scenarios";
 
 export const metadata: Metadata = {
-  title: "家計の変化から積立計画を選ぶ10の比較例",
-  description: "休止、減額、ボーナス、教育費の支払時期など、家計の変化から2つの積立計画を比較。前提と元本差を明示した計算例です。",
+  title: "家計の変化から積立計画を考える19の比較例",
+  description: "休止、減額、賞与、教育費、住居費、退職期日など、家計の変化から2つの積立計画を比較。元本差と期末不足の読み方を確認します。",
   robots: { index: false, follow: false },
   alternates: { canonical: "https://tsumitate-timemachine.com/tools/scenario" },
 };

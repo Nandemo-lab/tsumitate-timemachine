@@ -8,6 +8,7 @@ const defaults = {
   targetToday: "10000000", years: "20", grossAnnualPercent: "4", inflationAnnualPercent: "2", annualFeeLowPercent: "0.1",
   aMonthly: "50000", aLater: "50000", aChangeYear: "0", aPauseYear: "0", aPauseMonths: "0", aBonus: "0",
   bMonthly: "50000", bLater: "30000", bChangeYear: "10", bPauseYear: "10", bPauseMonths: "12", bBonus: "120000",
+  cMonthly: "30000", cLater: "70000", cChangeYear: "10", cPauseYear: "0", cPauseMonths: "0", cBonus: "0",
 };
 type Fields = typeof defaults;
 type Key = keyof Fields;
@@ -30,14 +31,14 @@ const planFields = [
 function compute(fields: Fields) {
   if (keys.some(key => fields[key].trim() === "")) throw new RangeError("空欄を埋めてください");
   const inputs: GoalInputs = { targetToday: Number(fields.targetToday), years: Number(fields.years), grossAnnualPercent: Number(fields.grossAnnualPercent), inflationAnnualPercent: Number(fields.inflationAnnualPercent), annualFeeLowPercent: Number(fields.annualFeeLowPercent), annualFeeHighPercent: Number(fields.annualFeeLowPercent) };
-  const plan = (prefix: "a" | "b"): PlannedContributions => ({
+  const plan = (prefix: "a" | "b" | "c"): PlannedContributions => ({
     monthlyBeforeYen: Number(fields[`${prefix}Monthly`]), monthlyAfterYen: Number(fields[`${prefix}Later`]),
     changeAfterMonth: Number(fields[`${prefix}ChangeYear`]) * 12,
     pauseStartMonth: Number(fields[`${prefix}PauseYear`]) * 12,
     pauseMonths: Number(fields[`${prefix}PauseMonths`]),
     annualExtraYen: Number(fields[`${prefix}Bonus`]), annualExtraMonth: 12,
   });
-  return compareContributionPlans(inputs, [plan("a"), plan("b")]);
+  return compareContributionPlans(inputs, [plan("a"), plan("b"), plan("c")]);
 }
 
 export default function PlanComparisonClient() {
@@ -61,17 +62,18 @@ export default function PlanComparisonClient() {
   }
   const query = new URLSearchParams(keys.map(key => [key, fields[key]]));
   return <section aria-labelledby="compare-form" className="space-y-5 border-t border-slate-300 pt-5">
-    <h2 id="compare-form" className="text-lg font-medium text-[#263A53]">2つの計画を入力</h2>
+    <h2 id="compare-form" className="text-lg font-medium text-[#263A53]">3つの計画を入力</h2>
     <form onSubmit={calculate} className="space-y-5">
       <fieldset className="grid gap-3 sm:grid-cols-2"><legend className="mb-3 font-medium">共通の条件</legend>{assumptionFields.map(field => <label key={field.key} className="block">{field.label}<span className="mt-1 flex items-center gap-2"><input type="number" inputMode="decimal" min={field.min} max={field.max} step={field.step} value={fields[field.key]} onChange={event => update(field.key, event.target.value)} className="min-h-11 min-w-0 w-full rounded-md border border-slate-400 bg-white px-3 text-base" />{field.suffix}</span></label>)}</fieldset>
-      <div className="grid gap-5 sm:grid-cols-2">{(["a", "b"] as const).map((prefix, index) => <fieldset key={prefix} className="space-y-3 border-t border-slate-300 pt-4"><legend className="font-medium">計画{index === 0 ? "A" : "B"}</legend>{planFields.map(([suffix, label, unit]) => { const key = `${prefix}${suffix}` as Key; return <label key={key} className="block">{label}<span className="mt-1 flex items-center gap-2"><input type="number" inputMode="numeric" min="0" max={suffix === "PauseMonths" ? Number(fields.years) * 12 : suffix.endsWith("Year") ? fields.years : "10000000"} step="1" value={fields[key]} onChange={event => update(key, event.target.value)} className="min-h-11 min-w-0 w-full rounded-md border border-slate-400 bg-white px-3 text-base" />{unit}</span></label>})}</fieldset>)}</div>
+      <div className="grid gap-5 sm:grid-cols-2">{(["a", "b", "c"] as const).map((prefix, index) => <fieldset key={prefix} className="space-y-3 border-t border-slate-300 pt-4"><legend className="font-medium">計画{["A", "B", "C"][index]}</legend>{planFields.map(([suffix, label, unit]) => { const key = `${prefix}${suffix}` as Key; return <label key={key} className="block">{label}<span className="mt-1 flex items-center gap-2"><input type="number" inputMode="numeric" min="0" max={suffix === "PauseMonths" ? Number(fields.years) * 12 : suffix.endsWith("Year") ? fields.years : "10000000"} step="1" value={fields[key]} onChange={event => update(key, event.target.value)} className="min-h-11 min-w-0 w-full rounded-md border border-slate-400 bg-white px-3 text-base" />{unit}</span></label>})}</fieldset>)}</div>
       <button type="submit" className="min-h-11 rounded-md bg-[#263A53] px-5 py-2 font-medium text-white">同じ条件で比較する</button>
     </form>
     {error && <p role="alert" className="text-red-800">{error}</p>}
     {results && <div role="status" className="space-y-4"><h3 className="text-lg font-medium text-[#263A53]">期間末の比較</h3>
-      <div className="overflow-x-auto"><table className="w-full min-w-[450px] border-collapse text-left text-xs"><caption className="pb-2 text-left">年率と到達期間は共通。毎月初めに拠出</caption><thead><tr className="border-b border-slate-400"><th scope="col">計画</th><th scope="col">積立元本</th><th scope="col">期間末の名目額</th><th scope="col">今の購買力</th><th scope="col">初めて目標に届く月</th></tr></thead><tbody>{results.map((row, i) => <tr key={i} className="border-b border-slate-200"><th scope="row" className="py-3">{i ? "B" : "A"}</th><td>{yen(row.contributedYen)}</td><td>{yen(row.nominalYen)}</td><td>{yen(row.realYen)}</td><td>{row.reachedMonth === null ? "期間内は未到達" : `開始から${row.reachedMonth}か月目`}</td></tr>)}</tbody></table></div>
-      <p>期間末の資産差は{yen(results[1].nominalYen - results[0].nominalYen)}。うち元本の差は{yen(results[1].contributedYen - results[0].contributedYen)}、それ以外の差は{yen((results[1].nominalYen - results[0].nominalYen) - (results[1].contributedYen - results[0].contributedYen))}です。後者には仮定した複利と費用の影響が含まれます。</p>
-      <p>目標までの不足額：A {yen(results[0].shortfallYen)}／B {yen(results[1].shortfallYen)}。達成している場合は0円です。</p>
+      <div className="overflow-x-auto"><table className="w-full min-w-[560px] border-collapse text-left text-xs"><caption className="pb-2 text-left">年率と到達期間は共通。毎月初めに拠出</caption><thead><tr className="border-b border-slate-400"><th scope="col">計画</th><th scope="col">積立元本</th><th scope="col">期間末の名目額</th><th scope="col">今の購買力</th><th scope="col">初めて目標に届く月</th><th scope="col">取り崩しへ</th></tr></thead><tbody>{results.map((row, i) => <tr key={i} className="border-b border-slate-200"><th scope="row" className="py-3">{["A", "B", "C"][i]}</th><td>{yen(row.contributedYen)}</td><td>{yen(row.nominalYen)}</td><td>{yen(row.realYen)}</td><td>{row.reachedMonth === null ? "期間内は未到達" : `開始から${row.reachedMonth}か月目`}</td><td>{row.nominalYen <= 1_000_000_000 ? <a className="underline underline-offset-4" href={`/tools/withdrawal?${new URLSearchParams({ initialYen: String(row.nominalYen), monthlyYen: "100000", years: "30", annualReturnPercent: String((((1 + Number(fields.grossAnnualPercent) / 100) * (1 - Number(fields.annualFeeLowPercent) / 100)) - 1) * 100), annualInflationPercent: fields.inflationAnnualPercent })}`}>期末残高を渡す</a> : "取り崩し計算機の上限超過"}</td></tr>)}</tbody></table></div>
+      {results.slice(1).map((row, index) => <p key={index}>計画{["B", "C"][index]}とAの期間末資産差は{yen(row.nominalYen - results[0].nominalYen)}。うち元本差は{yen(row.contributedYen - results[0].contributedYen)}、残りは{yen((row.nominalYen - results[0].nominalYen) - (row.contributedYen - results[0].contributedYen))}です。残りには仮定した複利と費用の影響が含まれます。</p>)}
+      <p>目標までの不足額：{results.map((row, index) => `${["A", "B", "C"][index]} ${yen(row.shortfallYen)}`).join("／")}。達成している場合は0円です。</p>
+      <p>取り崩し計算機には期間末の名目額を渡し、同じ費用控除後の一定年率と物価の仮定を初期値にします。開始後の年率や支出条件は変えられます。期末までの物価上昇を取り崩し初月の支出に自動適用するものではありません。</p>
       <a href={`?${query.toString()}`} className="inline-flex min-h-11 items-center underline underline-offset-4">この数値条件の共有URLを開く</a>
     </div>}
   </section>;
