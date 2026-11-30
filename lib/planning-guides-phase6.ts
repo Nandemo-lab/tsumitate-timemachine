@@ -11,6 +11,10 @@ const backtest = { label: "S&P Dow Jones Indices：指数の公表前実績", hr
 const housing = { label: "国土交通省：住まいの初期費用と継続費用", href: "https://www.mlit.go.jp/sumai_literacy_pf/knowledge02/0005/" };
 const moving = { label: "国土交通省：売却の決済・引渡し時期", href: "https://www.mlit.go.jp/report/press/content/001487604.pdf" };
 const scholarship = { label: "日本学生支援機構：採用通知と振込開始", href: "https://www.jasso.go.jp/shogakukin/saiyochu/kyufu/tuuti.html" };
+const acwiImi = { label: "MSCI：ACWI IMI Index", href: "https://www.msci.com/indexes/index/664204/msci-acwi-imi-index" };
+const etf = { label: "米国SEC：ETFの市場価格と基準価額", href: "https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-bulletins-24" };
+const fees = { label: "米国SEC：投信・ETFの費用", href: "https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-bulletins/mutual-fund-and-etf-fees-and-expenses-investor-bulletin" };
+const fangMethod = { label: "ICE：NYSE FANG+指数算出ルール", href: "https://www.ice.com/publicdocs/data/NYSE_FANGplus_Index_Methodology.pdf" };
 const own = "/tools/own-data";
 const plans = "/tools/compare-plans";
 const goals = "/tools/two-goals";
@@ -21,7 +25,7 @@ type Decision = {
   slug: string; title: string; intro: string; intent: string;
   sections: [string, string, string, string, string, string];
   faq: [string, string]; related: [string, string]; tool: string;
-  source?: typeof finance | typeof sp | typeof acwi | typeof performance | typeof hedging | typeof backtest | typeof housing | typeof moving | typeof scholarship;
+  source?: typeof finance | typeof sp | typeof acwi | typeof performance | typeof hedging | typeof backtest | typeof housing | typeof moving | typeof scholarship | typeof acwiImi | typeof etf | typeof fees | typeof fangMethod;
 };
 
 const decisions: Decision[] = [
@@ -164,6 +168,76 @@ const decisions: Decision[] = [
     intro: "毎月資産を取り出すとき、下落が最初に起きる場合と後で起きる場合は残る元本が変わり得ます。一定年率だけではこの順序を表せません。",
     sections: ["計算機の前提を確認", `[取り崩し計算](${withdrawal})は月初に支出を引き、その後の残高へ一定の月率を掛けます。入力した年率の上下を毎月変える機能ではなく、実際の市場順序の再現ではありません。`, "開始残高と支出月額を分ける", `運用開始の名目残高は[3計画比較](${plans})から渡せます。取り崩し月額が家計の不足額と合っているか確かめ、退職直後の一時支出があれば開始時点の手元資産を別に調整します。`, "結果を安全な年数と呼ばない", "表示する資金不足月は、入力した一定年率と物価の下での計算結果です。最初の数年に大きな下落があると異なる経路になり得るため、生活費の現金準備を別に検討します。"],
     faq: ["資産寿命が30年なら途中の暴落でも30年持ちますか？", "一定年率の条件での不足時期です。実際の下落と支出の順序を再現したものではありません。"], related: ["withdrawal-cash-buffer", "withdrawal-transition-check"], tool: withdrawal, source: finance,
+  },
+  {
+    slug: "acwi-imi-small-cap-scope", title: "全世界株の指数に小型株は含まれる？ACWIとIMIの対象範囲",
+    intent: "全世界という商品名だけでは分からない大型・中型・小型株の対象範囲を公式指数で確認。",
+    intro: "全世界株式という呼び名だけでは、どの規模の企業まで指数に含むか分かりません。MSCI ACWIとMSCI ACWI IMIは対象となる企業規模が異なります。",
+    sections: ["指数の正式名称を確認", "MSCI ACWIは先進国と新興国の大型・中型株を対象にし、MSCI ACWI IMIは小型株まで含みます。国の範囲が似ていても企業規模の対象が同一ではありません。", "実際に買う投信を確認", `[商品比較](${products})で参考商品の対象指数を確認し、商品ごとの目論見書で採用する正式な指数と運用方針を照合します。小型株を含む指数の名前だけで費用や将来成績の優劣は判断できません。`, "過去の期間を揃える", `指数と投資信託の設定時期、通貨、配当の条件は別です。権限のある月次商品データが双方にある場合だけ[端末内比較](${own})で同じ年月・月額にそろえます。`],
+    faq: ["全世界株と書かれていれば必ず小型株まで含みますか？", "含みません。商品が参照する指数の正式名称とその対象範囲を資料で確認してください。"], related: ["benchmark-and-fund-tracking", "global-us-japan-overlap"], tool: products, source: acwiImi,
+  },
+  {
+    slug: "etf-market-price-vs-nav", title: "ETFの取引価格と基準価額に差があるとき",
+    intent: "ETFの市場取引価格と一口あたり基準価額を区別し、指数や基準価額だけから購入額を決めない。",
+    intro: "ETFを市場で売買するときは取引価格が使われます。ETFの基準価額や連動指数の数字と市場価格は常に同じとは限りません。",
+    sections: ["取引する価格を確認", "ETFの一口あたり基準価額に対して、市場価格が高い状態や低い状態があります。指数がある割合で動いたとしても、その日の購入価格が同じ割合で動くとは限りません。", "投信との約定方法を分ける", `[商品比較](${products})の指数の説明と参考商品の費用を読み、市場で取引するETFか基準価額で購入する投信かを分けます。特定時点の価格差は売買時点と商品によって変わります。`, "積立結果で再現しない差", `[手元の月次データ](${own})へ指数の月次率だけを貼ると、ETFの実際の売買価格と基準価額の差は計算されません。必要なら権限のある商品実績を使い、価格系列の種類を記録します。`],
+    faq: ["指数が上がった月ならETFを同じ値上がり率で買えますか？", "購入時の市場価格、基準価額との価格差、売買時点を確認しないと分かりません。"], related: ["benchmark-and-fund-tracking", "monthly-return-vs-buy-date"], tool: products, source: etf,
+  },
+  {
+    slug: "etf-spread-vs-expense-ratio", title: "ETFの売買スプレッドと年率費用を同じ欄に入れない",
+    intent: "売買のたびに受ける価格差と保有中に続く費用率を別々に確認。",
+    intro: "ETFを選ぶときは年率の費用だけでなく、買値と売値の間隔も確認します。短く何度も売買する場合と長期保有では、費用の現れ方が違います。",
+    sections: ["購入と保有で分ける", "売買スプレッドは市場で買う価格と売る価格の差です。年率費用は投資商品の保有中に生じるもので、同じ百分率として単純に足し合わせないでください。", "計算機が扱う費用を確認", `[費用差の試算](/tools/fee-impact)は一定の年率費用の差を示します。売買価格の差や証券会社ごとの取引条件は入力できず、二商品の総コスト比較を完成させる計算ではありません。`, "過去の月次率へ二重加算しない", `[端末内の過去計算](${own})は入力系列の月次率を適用し、個別の売買スプレッドを別途課金しません。実際の購入日と売却日の価格を確認するときは商品と取引明細を参照します。`],
+    faq: ["年率費用の小さいETFなら売買も必ず安いですか？", "年率費用と売買スプレッドは異なります。取引時の価格差やその他の費用は別に確認してください。"], related: ["etf-market-price-vs-nav", "fee-gap-with-same-contributions"], tool: "/tools/fee-impact", source: fees,
+  },
+  {
+    slug: "equal-weight-vs-market-weight", title: "FANG+と大型株指数は銘柄の比率をどう決める？",
+    intent: "採用企業の重複だけでなく均等配分と時価総額加重の違いを比較。",
+    intro: "二つの指数に同じ企業が入っていても、保有比率を決める方法が違えば値動きへの影響も異なります。企業名の重なりだけで類似度を決めないでください。",
+    sections: ["指数の配分ルールを読む", "NYSE FANG+は構成銘柄を等しい比率へ調整するルールを持ち、S&P 500は浮動株を調整した時価総額に基づく比率です。実際の比率は価格変動や指数の見直しで動きます。", "同じ企業への集中を考える", `[商品比較](${products})で指数と対象を確認し、構成企業の一覧と比率を指数提供元の最新資料で照合します。同じ企業を持つ二商品を追加しても、その企業への投資額は合算されます。`, "過去成績を比率に置き換えない", `[端末内比較](${own})の過去評価額差は、指数の採用ルール・配分・通貨・費用などの結果が混ざります。比率の違いだけを切り出した将来の優劣とは読まないでください。`],
+    faq: ["同じ銘柄が入る二指数ならほぼ同じ値動きですか？", "比率や残る構成銘柄が異なり、同じ値動きとは限りません。最新のルールと構成を確認してください。"], related: ["growth-index-overlap-with-core", "nasdaq-fang-concentration"], tool: products, source: fangMethod,
+  },
+  {
+    slug: "expense-ratio-not-all-costs", title: "投信・ETFの年率費用以外に確認する費用",
+    intent: "信託報酬や経費率の表示値を売買・為替・その他費用込みの総費用と誤認しない。",
+    intro: "投資商品の年率費用は比較の一つの条件ですが、買付や換金、為替交換などの取引条件まですべて表す数字ではありません。",
+    sections: ["保有中の費用と取引時の費用", "運用報告書や目論見書の費用欄で保有中の年率費用を確認します。証券会社の売買手数料やETFの価格差などは、利用する口座と売買方法で別に確かめます。", "参考商品の数字を一般化しない", `[商品比較](${products})に表示する費用は特定の参考商品です。同じ資産カテゴリーのすべての商品に適用できず、対象商品を選んでいない日本株・金の費用を0と仮定しません。`, "費用差の計算範囲", `[費用差の試算](/tools/fee-impact)は同じ入金条件と費用前年率で、年率費用の違いだけを比べます。個別の売買・為替・課税を含む実際の手取り額ではありません。`],
+    faq: ["経費率が分かれば投資にかかる総額が分かりますか？", "分かりません。商品内の費用以外に、売買や為替交換など実際の取引条件を確認する必要があります。"], related: ["etf-spread-vs-expense-ratio", "fee-rate-change-over-time"], tool: products, source: fees,
+  },
+  {
+    slug: "vehicle-replacement-savings-plan", title: "車の買い替え資金と毎月の積立を分ける",
+    intent: "車購入月の支出と、その後に続く維持費・ローン返済を別の計画条件へ配置。",
+    intro: "数年後の車の買い替えを予定する場合、購入月だけ投資を減らすのか、以後の毎月予算も変わるのかを分けて考えます。",
+    sections: ["購入時の金額を分ける", "車体の支払い、現在の車の売却見込み、購入に伴う諸費用を別々に置きます。売却見込みは受取額や時期が確定するまで、今の運用資産にそのまま加えません。", "毎月積立への影響を入力", `[3計画比較](${plans})ではローン返済や維持費を家計で差し引いた後の毎月積立額を入れ、変更月を設定します。投資残高から購入費を払う場合だけ、支出月と金額を別に入力します。`, "同じ支出を二度数えない", "購入資金を現金で準備している場合、現在の投資資産から再び引かないでください。支払いをローンで分けるなら購入費全額を一時支出へ入れると毎月返済との二重計上になり得ます。"],
+    faq: ["下取りの見積額を今の運用資産へ足してよいですか？", "売却額と受取日が確定するまでは別の見込みとして扱い、確定済みの現在資産と区別します。"], related: ["temporary-expense-investment-plan", "existing-assets-and-new-deposits"], tool: plans, source: finance,
+  },
+  {
+    slug: "childcare-work-return-net-budget", title: "育休から復職するときの積立予算は収入だけで決まる？",
+    intent: "復職後の手取りと保育・通勤など新たな支出を同じ時点で反映。",
+    intro: "復職すると収入が増える場合でも、保育料や通勤費なども変わります。収入の増額を全額そのまま積立の増額へ使えるとは限りません。",
+    sections: ["復職前後の家計を分ける", "仕事に戻る月と、保育や通勤などの費用が始まる月を確認します。手取り収入だけを増やして支出を据え置くと、毎月投資できる額を多く見積もります。", "変更月を入力する", `[3計画比較](${plans})に復職前の月額と復職後の月額を入れ、復職年から何年後かを設定します。開始日が年の途中なら年単位の入力では月のずれが生じるため、結果を実際の家計月と照合します。`, "休止期間も別に扱う", "復職後すぐに積立を再開するとは限りません。育休中の停止月数と、復職後の新しい積立額を別の案で比べ、今の保有資産を新規拠出として二重計上しないでください。"],
+    faq: ["復職後の給与増加額を積立額へそのまま上乗せできますか？", "保育・通勤・その他の支出を確認してから、実際に残る月額を計画へ入力します。"], related: ["income-drop-contribution-reset", "caregiving-break-contributions"], tool: plans, source: finance,
+  },
+  {
+    slug: "caregiving-expense-without-work-pause", title: "仕事を続けながら介護費だけ増える場合の積立計画",
+    intent: "収入減がない場合の介護による継続支出と一時支出を分け、積立休止と混同しない。",
+    intro: "介護が必要になっても、仕事の収入が変わるとは限りません。収入の変化がない一方で継続的な費用が増える場合、積立予算を見直す条件は別に作れます。",
+    sections: ["費用が続くか一回かを分ける", "毎月の自己負担と、住環境の変更など一時的な支払いを同じ月額に丸めないでください。制度の対象や実際の負担は個別に異なるため、見積もりが出るまで具体額を固定しません。", "収入を維持した案と比べる", `[3計画比較](${plans})のA案を継続、B案を支出増後の減額とし、必要なら一時支出を別に入れます。仕事を休まないなら、停止月を自動で設定しないでください。`, "資産の用途を確認", "介護の近い支払いに必要な現金を投資資産へ含めると、必要日に売却を要する計画になります。現金と長期運用資産を分け、家族の実際の費用見積もりへ更新します。"],
+    faq: ["介護が始まったら必ず積立停止にすべきですか？", "支出や収入、手元の現金が家計ごとに異なります。継続・減額・休止を同じ条件の別案で確認してください。"], related: ["caregiving-break-contributions", "emergency-reserve-before-plan"], tool: plans, source: finance,
+  },
+  {
+    slug: "spouses-staggered-retirement", title: "夫婦の退職時期が違う家計の積立終了をどう置く？",
+    intent: "一人が先に退職してももう一人の収入が続く期間と、双方の退職後を分ける。",
+    intro: "二人の退職月が異なる家計では、片方の退職時に世帯の収入がゼロになるとは限りません。毎月の積立余力と取り崩しが始まる月を別々に考えます。",
+    sections: ["二つの退職月を控える", "先に退職する人の収入減と、もう一人の収入が続く期間を家計表で分けます。年金などの定期収入の開始時期も個別に確認し、退職日と同じ日と仮定しません。", "積立額を段階的に比べる", `[3計画比較](${plans})では月額の一回の変更と休止を表せます。二人の退職で二度変更する場合は一つの結果に全変化を詰め込まず、区間ごとの家計不足額を別に記録します。`, "取り崩しの初月を固定する", `[取り崩し試算](${withdrawal})の開始額は選んだ積立終了時点の名目額です。世帯の収入が続く期間と終わる期間では必要な毎月支出が変わるため、初月額をどの時点に置くか明記します。`],
+    faq: ["片方が退職したら世帯の積立は自動で終了しますか？", "計算機は家計の実際の収入を把握しません。二人の退職時期と支出を見て、停止・減額・継続を入力してください。"], related: ["retirement-income-start-gap", "retirement-pension-gap-monthly"], tool: plans, source: finance,
+  },
+  {
+    slug: "moving-double-housing-cost", title: "引っ越しの前後で住居費が一時的に二重になる場合",
+    intent: "旧居・新居の支払時期が重なる短期間を、恒久的な住居費増と区別。",
+    intro: "新居の支払いが始まっても旧居の費用がすぐ終わるとは限りません。一時的な二重支払いを、ずっと続く毎月の費用と混ぜると計画が変わります。",
+    sections: ["重なる月だけを記録", "旧居と新居の支払日、引っ越し費用、敷金や売却代金などの受け取り時期を分けます。返金や売却見込みが未確定なら、その月に使える現金として先に足さないでください。", "積立を短く止める条件", `[3計画比較](${plans})で二重費用の期間だけ積立を休止する案と、減額して続ける案を比べます。休止月数は投資の入金停止であり、住宅費そのものを計算する欄ではありません。`, "移転後の月額を別に置く", "重なる期間が終わった後の住居費を家計へ反映し、長期の積立額を再設定します。現金で払う引っ越し費用を投資残高の一時支出にもう一度入れないでください。"],
+    faq: ["住居費が二重の数か月を年単位の減額だけで表せますか？", "短期間なら休止月数で積立の停止を表せます。住居費の支払い自体は家計表で別に確認してください。"], related: ["housing-move-after-purchase", "home-sale-proceeds-uncertain"], tool: plans, source: housing,
   },
 ];
 

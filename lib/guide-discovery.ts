@@ -46,7 +46,7 @@ const CATEGORY_SLUGS: Record<string, string[]> = {
     "kodomo-nisa-daigaku-shikin-deguchi", "kodomo-nisa-nansai-kara",
     "kodomo-nisa-oya-nisa-tsukaiwake",
     "education-retirement-budget-allocation", "two-deadlines-cash-boundary",
-    "two-school-ages-overlap", "housing-move-after-purchase", "education-grant-conditional-budget",
+    "two-school-ages-overlap", "housing-move-after-purchase", "education-grant-conditional-budget", "childcare-work-return-net-budget",
   ],
   compare: [
     "orukan-ippon-de-ii", "orukan-yameta-houga-ii", "shinnisa-schd-kaeru",
@@ -55,6 +55,7 @@ const CATEGORY_SLUGS: Record<string, string[]> = {
     "past-returns-same-months", "price-return-vs-total-return", "nav-fee-double-count",
     "world-stock-gold-currency", "fund-change-existing-holdings",
     "index-backtest-vs-live-return", "hedged-unhedged-same-index", "distribution-cash-vs-reinvested", "fee-rate-change-over-time", "monthly-return-vs-buy-date",
+    "acwi-imi-small-cap-scope", "etf-market-price-vs-nav", "etf-spread-vs-expense-ratio", "equal-weight-vs-market-weight", "expense-ratio-not-all-costs",
   ],
   continue: [
     "dollar-cost-averaging", "retirement-investing", "nisa-tsumitate-ikura",
@@ -64,6 +65,7 @@ const CATEGORY_SLUGS: Record<string, string[]> = {
     "inflation-target-and-withdrawal", "start-delay-vs-budget-increase", "negative-return-budget-stress",
     "retirement-income-start-gap", "spending-before-goal-month",
     "home-sale-proceeds-uncertain", "annual-housing-cost-vs-monthly-plan", "withdrawal-return-order-risk",
+    "vehicle-replacement-savings-plan", "caregiving-expense-without-work-pause", "spouses-staggered-retirement", "moving-double-housing-cost",
   ],
   risk: [
     "sp500-booraku-taisho", "booraku-tsumitate-yameru", "shinnisa-booraku-dousuru",
