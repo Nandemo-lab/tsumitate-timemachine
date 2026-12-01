@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { compareOwnLumpSumVsMonthly, compareOwnReturns, compareOwnReturnsOnOverlap, compareOwnStartMonths, compareOwnStartMonthsEqualPrincipal, parseOwnReturns, simulateOwnReturns } from "@/lib/own-return-simulation";
+import { compareOwnContributionEnd, compareOwnContributionEndEqualPrincipal, compareOwnLumpSumVsMonthly, compareOwnReturns, compareOwnReturnsOnOverlap, compareOwnStartMonths, compareOwnStartMonthsEqualPrincipal, parseOwnReturns, simulateOwnReturns } from "@/lib/own-return-simulation";
 import { goalCostFromPlanHref, planReturnHref } from "@/lib/plan-handoff";
 
 const yen = (amount: number) => `${amount.toLocaleString("ja-JP")}円`;
@@ -12,6 +12,8 @@ export default function OwnDataClient() {
   const [comparisonRaw, setComparisonRaw] = useState("");
   const [overlapOnly, setOverlapOnly] = useState(false);
   const [delayMonths, setDelayMonths] = useState("0");
+  const [stoppedMonths, setStoppedMonths] = useState("0");
+  const [equalEndPrincipal, setEqualEndPrincipal] = useState(false);
   const [equalPrincipal, setEqualPrincipal] = useState(false);
   const [includeLump, setIncludeLump] = useState(false);
   const [amount, setAmount] = useState("30000");
@@ -21,9 +23,11 @@ export default function OwnDataClient() {
   const [startComparison, setStartComparison] = useState<ReturnType<typeof compareOwnStartMonths> | null>(null);
   const [equalStartComparison, setEqualStartComparison] = useState<ReturnType<typeof compareOwnStartMonthsEqualPrincipal> | null>(null);
   const [lumpComparison, setLumpComparison] = useState<ReturnType<typeof compareOwnLumpSumVsMonthly> | null>(null);
+  const [endComparison, setEndComparison] = useState<ReturnType<typeof compareOwnContributionEnd> | null>(null);
+  const [equalEndComparison, setEqualEndComparison] = useState<ReturnType<typeof compareOwnContributionEndEqualPrincipal> | null>(null);
   const [error, setError] = useState("");
   function edit(setter: (value: string) => void, value: string) {
-    setter(value); setResult(null); setComparison(null); setStartComparison(null); setEqualStartComparison(null); setLumpComparison(null); setError("");
+    setter(value); setResult(null); setComparison(null); setStartComparison(null); setEqualStartComparison(null); setLumpComparison(null); setEndComparison(null); setEqualEndComparison(null); setError("");
   }
 
   useEffect(() => {
@@ -37,10 +41,12 @@ export default function OwnDataClient() {
 
   function calculate(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setResult(null); setComparison(null); setStartComparison(null); setEqualStartComparison(null); setLumpComparison(null); setError("");
+    setResult(null); setComparison(null); setStartComparison(null); setEqualStartComparison(null); setLumpComparison(null); setEndComparison(null); setEqualEndComparison(null); setError("");
     try {
       const first = parseOwnReturns(raw);
       if (!/^\d+$/.test(delayMonths)) throw new RangeError("開始を遅らせる月数は0〜599の整数にしてください");
+      if (!/^\d+$/.test(stoppedMonths)) throw new RangeError("積立を停止する月数は0〜599の整数にしてください");
+      if (Number(stoppedMonths) > 0 && (comparisonRaw.trim() || Number(delayMonths) > 0 || includeLump)) throw new RangeError("積立停止比較は1系列で、開始月比較・一括比較と分けて使ってください");
       if (includeLump && (comparisonRaw.trim() || Number(delayMonths) > 0)) throw new RangeError("一括と積立の比較は1系列・開始月を遅らせない条件で使ってください");
       if (comparisonRaw.trim()) {
         if (Number(delayMonths) !== 0) throw new RangeError("2系列比較と開始月比較は同時に使えません。どちらか一方を選んでください");
@@ -55,6 +61,11 @@ export default function OwnDataClient() {
         setStartComparison(compared); setResult(compared.early);
         setEqualStartComparison(equalCompared);
       } else if (includeLump) { const compared = compareOwnLumpSumVsMonthly(first, Number(amount)); setResult(compared.monthly); setLumpComparison(compared); }
+      else if (Number(stoppedMonths) > 0) {
+        const compared = compareOwnContributionEnd(first, Number(amount), Number(stoppedMonths));
+        const equalCompared = equalEndPrincipal ? compareOwnContributionEndEqualPrincipal(first, Number(amount), Number(stoppedMonths)) : null;
+        setResult(compared.full); setEndComparison(compared); setEqualEndComparison(equalCompared);
+      }
       else setResult(simulateOwnReturns(first, Number(amount)));
     }
     catch (cause) { setError(cause instanceof Error ? cause.message : "入力を確認してください"); }
@@ -72,14 +83,19 @@ export default function OwnDataClient() {
         <textarea id="own-returns" value={raw} onChange={e => edit(setRaw, e.target.value)} placeholder={"2025-01,2.5\n2025-02,-1.2"} rows={8} className="w-full rounded-lg border border-slate-400 p-3 font-mono text-sm" spellCheck={false} required />
         <label className="block text-sm font-bold" htmlFor="comparison-returns">比較する2系列目（任意。同じ年月の月次騰落率）</label>
         <textarea id="comparison-returns" value={comparisonRaw} onChange={e => edit(setComparisonRaw, e.target.value)} placeholder={"2025-01,1.4\n2025-02,-0.8"} rows={8} className="w-full rounded-lg border border-slate-400 p-3 font-mono text-sm" spellCheck={false} />
-        <label className="flex items-start gap-3 text-sm leading-6"><input type="checkbox" checked={overlapOnly} onChange={e => { setOverlapOnly(e.target.checked); setResult(null); setComparison(null); setStartComparison(null); setEqualStartComparison(null); setError(""); }} className="mt-1 size-5 shrink-0" />開始・終了が異なる場合、両系列に共通する月だけで比較する</label>
+        <label className="flex items-start gap-3 text-sm leading-6"><input type="checkbox" checked={overlapOnly} onChange={e => { setOverlapOnly(e.target.checked); setResult(null); setComparison(null); setStartComparison(null); setEqualStartComparison(null); setEndComparison(null); setError(""); }} className="mt-1 size-5 shrink-0" />開始・終了が異なる場合、両系列に共通する月だけで比較する</label>
         <p className="text-xs leading-6 text-slate-600">選択すると共通期間外の月は計算から除外し、元本も共通期間の初月から積み立て直します。除外月数を結果に表示します。共通する月がなければ比較できません。</p>
         <label className="block text-sm font-bold" htmlFor="own-delay">1系列で開始を遅らせる月数（0なら比較なし）</label>
         <input id="own-delay" type="number" inputMode="numeric" min="0" max="599" step="1" value={delayMonths} onChange={e => { edit(setDelayMonths, e.target.value); if (e.target.value === "0") setEqualPrincipal(false); }} className="min-h-11 w-full rounded-lg border border-slate-400 px-3" required />
         <p className="text-xs leading-6 text-slate-600">2系列目が空欄のときだけ使えます。同じ終了月で、元の開始月と遅らせた開始月を比較します。遅い案は拠出回数と元本が少ないため、評価額差を商品の優劣や将来の開始時期の予測と読まないでください。</p>
-        {Number(delayMonths) > 0 && <label className="flex items-start gap-3 text-sm leading-6"><input type="checkbox" checked={equalPrincipal} onChange={e => { setEqualPrincipal(e.target.checked); setResult(null); setComparison(null); setStartComparison(null); setEqualStartComparison(null); setError(""); }} className="mt-1 size-5 shrink-0" />遅い開始も積立元本を同額にそろえた案を追加</label>}
+        {Number(delayMonths) > 0 && <label className="flex items-start gap-3 text-sm leading-6"><input type="checkbox" checked={equalPrincipal} onChange={e => { setEqualPrincipal(e.target.checked); setResult(null); setComparison(null); setStartComparison(null); setEqualStartComparison(null); setEndComparison(null); setError(""); }} className="mt-1 size-5 shrink-0" />遅い開始も積立元本を同額にそろえた案を追加</label>}
         {Number(delayMonths) > 0 && <p className="text-xs leading-6 text-slate-600">同じ期末・同じ元本にするため、遅い案の月額を増やします。端数は早い月から1円ずつ加えます。必要月額が100万円を超える場合は計算できません。元本が同じでも入金時期と運用期間は異なります。</p>}
-        <label className="flex items-start gap-3 text-sm leading-6"><input type="checkbox" checked={includeLump} onChange={e => { setIncludeLump(e.target.checked); setResult(null); setComparison(null); setStartComparison(null); setEqualStartComparison(null); setLumpComparison(null); setError(""); }} className="mt-1 size-5 shrink-0" />同じ元本の一括投資と毎月積立を比較する（1系列のみ）</label>
+        <label className="block text-sm font-bold" htmlFor="own-stop">終了月より前に積立を停止する月数（0なら比較なし）</label>
+        <input id="own-stop" type="number" inputMode="numeric" min="0" max="599" step="1" value={stoppedMonths} onChange={e => { edit(setStoppedMonths, e.target.value); if (e.target.value === "0") setEqualEndPrincipal(false); }} className="min-h-11 w-full rounded-lg border border-slate-400 px-3" required />
+        <p className="text-xs leading-6 text-slate-600">1系列のみ。停止した後は追加拠出せず、保有中の資産には入力した残りの月次騰落率を適用します。全期間の積立と期末をそろえますが、元本は異なります。開始月比較・一括比較と同時には使えません。</p>
+        {Number(stoppedMonths) > 0 && <label className="flex items-start gap-3 text-sm leading-6"><input type="checkbox" checked={equalEndPrincipal} onChange={e => { setEqualEndPrincipal(e.target.checked); setResult(null); setEndComparison(null); setEqualEndComparison(null); setError(""); }} className="mt-1 size-5 shrink-0" />停止前の月額を増やし、全期間案と積立元本をそろえる</label>}
+        {Number(stoppedMonths) > 0 && <p className="text-xs leading-6 text-slate-600">停止前に全期間分の元本を拠出するには、毎月の余力が必要です。端数は早い月から1円ずつ加えます。月額が100万円を超える条件は計算しません。</p>}
+        <label className="flex items-start gap-3 text-sm leading-6"><input type="checkbox" checked={includeLump} onChange={e => { setIncludeLump(e.target.checked); setResult(null); setComparison(null); setStartComparison(null); setEqualStartComparison(null); setLumpComparison(null); setEndComparison(null); setError(""); }} className="mt-1 size-5 shrink-0" />同じ元本の一括投資と毎月積立を比較する（1系列のみ）</label>
         <p className="text-xs leading-6 text-slate-600">一括案は全期間分の積立元本を初月に用意して月初に投入します。積立案は各月初に入金します。将来の給与から積み立てる場合、初月に同額を持っているという仮定は成立しません。2系列比較・開始月を遅らせる案と同時には使えません。</p>
         <p className="text-xs leading-6 text-slate-600">1〜600か月、連続した月のみ対応。積立は月初、当月の騰落率を適用。税金・信託報酬・為替・分配金は入力系列に反映された範囲のみで、別途加算しません。数値は整数円へ表示時に丸めます。</p>
         <button type="submit" className="min-h-12 w-full rounded-xl bg-indigo-700 px-4 py-3 font-bold text-white">端末内で計算</button>
@@ -117,6 +133,16 @@ export default function OwnDataClient() {
             <p className="mt-2 text-sm leading-7">遅い開始の月額は{yen(equalStartComparison.monthlyFloorYen)}{equalStartComparison.extraOneYenMonths > 0 && <>、最初の{equalStartComparison.extraOneYenMonths}か月だけ{yen(equalStartComparison.monthlyCeilingYen)}</>}です。早い案の{startComparison.early.points.length}か月と遅い案の{equalStartComparison.later.points.length}か月で、元本はどちらも{yen(equalStartComparison.early.principal)}です。</p>
             <p className="mt-2 text-sm leading-7">早い案の期末額は{yen(equalStartComparison.early.finalValue)}、同額元本の遅い案は{yen(equalStartComparison.later.finalValue)}。期末差（早い案−遅い案）は{yen(equalStartComparison.finalDifferenceYen)}で、元本差0円のため損益差も{yen(equalStartComparison.profitDifferenceYen)}です。</p>
             <p className="mt-2 text-xs leading-6 text-slate-600">遅い案の毎月予算は大きくなります。実際にその額を入金できるか、待機資金の扱い、税・購入日を別に確認してください。過去のこの期間だけの比較で、今後の有利な開始月を示しません。</p>
+          </div>}
+        </div>}
+        {endComparison && <div className="mt-6 border-t border-slate-200 pt-5"><h3 className="font-bold">積立を先に止めて同じ終了月まで保有</h3>
+          <p className="mt-2 text-sm leading-7">全期間案は{endComparison.end}まで毎月拠出します。停止案は{endComparison.lastContributionMonth}を最後の拠出月とし、{endComparison.firstHoldMonth}から{endComparison.end}まで{endComparison.stoppedMonths}か月は追加拠出せずに保有します。両案に同じ月次率を月初拠出後に適用します。</p>
+          <div className="mt-3 overflow-x-auto"><table className="w-full min-w-[430px] text-left text-sm"><caption className="pb-2 text-left text-xs text-slate-600">同じ評価月、異なる積立元本と拠出期間</caption><thead><tr className="border-b"><th scope="col" className="py-2">案</th><th scope="col">積立元本</th><th scope="col">期末評価額</th><th scope="col">損益</th></tr></thead><tbody>{([["全期間積立", endComparison.full], ["早期停止", endComparison.stopped]] as const).map(([label, row]) => <tr key={label} className="border-b"><th scope="row" className="py-2">{label}</th><td>{yen(row.principal)}</td><td>{yen(row.finalValue)}</td><td>{yen(row.profit)}</td></tr>)}</tbody></table></div>
+          <p className="mt-3 text-sm leading-7">期末評価額差（全期間−停止）は{yen(endComparison.finalDifferenceYen)}。積立元本差{yen(endComparison.principalDifferenceYen)}と損益差{yen(endComparison.profitDifferenceYen)}に分けられます。停止した月の未投資資金の使い道・利息・税は計算しません。</p>
+          <p className="mt-2 text-xs leading-6 text-slate-600">停止月を後から選んで得た過去期間内の比較です。これを将来の停止時期や年率へ転用しないでください。取り崩し開始時の資産は実際の残高を別に確認します。</p>
+          {equalEndComparison && <div className="mt-5 border-t border-slate-200 pt-4"><h4 className="font-bold">積立元本を同額にそろえた停止案</h4>
+            <p className="mt-2 text-sm leading-7">停止前の月額は{yen(equalEndComparison.monthlyFloorYen)}{equalEndComparison.extraOneYenMonths > 0 && <>、最初の{equalEndComparison.extraOneYenMonths}か月のみ{yen(equalEndComparison.monthlyCeilingYen)}</>}。全期間案と同じ追加元本{yen(equalEndComparison.full.principal)}を、{equalEndComparison.lastContributionMonth}までに拠出します。</p>
+            <p className="mt-2 text-sm leading-7">期末額は全期間案{yen(equalEndComparison.full.finalValue)}、同額元本の停止案{yen(equalEndComparison.stopped.finalValue)}。差（全期間−停止）は{yen(equalEndComparison.finalDifferenceYen)}で、元本差0円のため損益差と同じです。月ごとの必要予算を確保できるかを先に確かめてください。</p>
           </div>}
         </div>}
         <p className="mt-5 text-sm leading-7"><Link href={planReturnHref(planConditions, amount)} className="underline underline-offset-4">{planConditions ? "計画Aの月額を更新して、元の3計画へ戻る" : "同じ毎月額を将来の3計画比較へ渡す"}</Link>。元の計画から来た場合は既存の数値条件を維持します。貼り付けた月次実績は共有せず、将来年率へ転用しません。URLに含まれる資産額は共有前に確認してください。</p>
