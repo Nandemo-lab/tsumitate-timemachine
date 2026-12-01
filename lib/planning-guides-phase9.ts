@@ -132,4 +132,54 @@ export const PHASE9_PLANNING_GUIDES: GuidePage[] = [
       { h2: "過去順位の意味", body: "利用権限のある二商品月次率を[端末内比較](/tools/own-data)で同じ期間・月額にそろえても、差にはスタイルだけでなく費用と通貨が入ります。過去にGrowthが勝った期間やValueが勝った期間を選んで将来の順序を決めず、目標額には将来仮定を別に置きます。" },
     ], fundCards: [], simRows: [], faqs: [{ q: "GrowthとValueを半分ずつならRussell 1000に必ず一致しますか？", a: "二商品の指数の比率、費用、通貨、入金時点によって異なります。単純に半分ずつ持っても指数そのものの配分と一致すると限りません。" }], relatedGuides: ["sp500-growth-vs-sp500-parent", "growth-index-overlap-with-core", "benchmark-and-fund-tracking"], recommendHeading: "スタイル指数の確認項目", recommendFor: ["中間銘柄の重複", "現在の構成比率", "実際の商品の費用"],
   },
+  {
+    slug: "ftse-all-world-vs-msci-acwi-method", metaTitle: "FTSE All-WorldとMSCI ACWIは同じ全世界株式？指数の違い", metaDescription: "二つの公式指数資料で先進国・新興国と企業規模の対象を確認。全世界株式投信を比較する際の国分類・費用・通貨と商品実績の違い。",
+    h1: "全世界株式のFTSE All-WorldとMSCI ACWIは同じ指数？", intro: "どちらも先進国と新興国の大型・中型株を広く捉えますが、提供会社の国分類や銘柄採用、ウェイトのルールまで一致する一つの指数ではありません。投信の商品名より採用指数の正式名称を先に確認します。", lastUpdated: "2026年12月",
+    conclusion: ["両指数とも先進国・新興国の大型・中型株が中心です。", "提供会社の分類と採用ルールは別々です。", "投信の過去成果を指数の数値だけで代用しません。"], points: [],
+    sections: [
+      { h2: "同じ「全世界」でも運営会社が違う", body: "LSEGのFTSE All-WorldはFTSE Global Equity Index Seriesの大型・中型株を対象とします。MSCI ACWIも先進国・新興国の大型・中型株を対象とします。ただし構成国や銘柄、見直しルールはそれぞれの運営会社の資料で確認する必要があります。[FTSE Global All Capとの違い](/guide/ftse-all-world-vs-global-all-cap)は小型株の有無という同一社内の別の判断です。", sourceLinks: [{ label: "LSEG：FTSE All-World", href: "https://www.lseg.com/en/ftse-russell/indices/ftseall-world" }, { label: "MSCI：ACWI", href: "https://www.msci.com/indexes/index/892400/msci-acwi-index" }] },
+      { h2: "目論見書で商品固有の差を確認", body: "二つの投信が別の全世界指数に連動する場合、通貨、為替ヘッジ、信託報酬、分配方針と設定日を個別に見ます。指数の対象の似通いと投資家の受け取る結果が同じことは別です。比較資料の構成比率には確認日を付け、変化する比率を恒久的な数字として載せません。" },
+      { h2: "積立の比較は同じ暦月から", body: "権利を確認した商品月次率を[手元の二系列比較](/tools/own-data)へ入れ、同じ期間・月額へそろえます。系列の開始月が違えば共通期間の採用を自分で選び、除外した月数を確認します。指数の長い履歴を商品の設定前まで購入できた実績として扱いません。" },
+    ], fundCards: [], simRows: [], faqs: [{ q: "どちらの全世界指数が必ず高いリターンになりますか？", a: "対象範囲から将来の優劣は分かりません。商品の費用、通貨、入金時点も別に確認してください。" }], relatedGuides: ["ftse-all-world-vs-global-all-cap", "acwi-vs-msci-world-emerging-markets", "benchmark-and-fund-tracking"], recommendHeading: "指数と商品の確認項目", recommendFor: ["指数提供元と正式名", "企業規模と国分類", "商品の費用と実績期間"],
+  },
+  {
+    slug: "msci-world-minimum-volatility-vs-world", metaTitle: "MSCI World最小分散と通常指数の違い｜損失を防ぐ指数？", metaDescription: "MSCI公式のMinimum Volatilityは先進国大型・中型株の最小分散戦略。通常Worldとの選別・通貨・費用、元本割れを区別して確認。",
+    h1: "最小分散の先進国株式なら、元本割れを避けられる？", intro: "MSCI World Minimum Volatilityは、先進国の大型・中型株を母体に価格変動の小さい組み合わせを目指す指数です。「最小分散」は損失ゼロや積立元本の保証を意味しません。", lastUpdated: "2026年12月",
+    conclusion: ["母体はMSCI Worldの先進国株式です。", "最小分散は変動を抑える指数の設計目標です。", "元本割れ、通貨変動、商品費用は別に確認します。"], points: [],
+    sections: [
+      { h2: "指数が最適化するもの", body: "MSCIの公式説明では、World Minimum Volatility (USD)は先進国大型・中型株の母体に最小分散戦略を適用します。基準通貨を指定した戦略であり、円建て投信の損失を常に最小にする約束ではありません。通常のMSCI Worldとの構成・比率を最新指数資料で見ます。", sourceLinks: [{ label: "MSCI：World Minimum Volatility (USD)", href: "https://www.msci.com/indexes/index/129896/msci-world-minimum-volatility-index-usd" }, { label: "MSCI：World", href: "https://www.msci.com/indexes/index/990100/msci-world-index" }] },
+      { h2: "小さい変動と支払い時の安全は別", body: "損失の可能性がなくなるわけではないため、教育費や住宅資金を使う期限には現金の余力を別に確認します。最小分散商品を通常の先進国株式へ追加しても母体の銘柄が重なります。商品固有の信託報酬、為替ヘッジと分配方針は目論見書で見ます。" },
+      { h2: "観測した下落を定義する", body: "[手元月次比較](/tools/own-data)で権利を確認した二商品系列の同じ月を比べても、月末最大下落は日中の安値ではありません。積立の元本割れは累計入金額との比較で、単位投資の変動とは別に表示されます。過去の最小値を将来の損失上限にしません。" },
+    ], fundCards: [], simRows: [], faqs: [{ q: "最小分散の名前なら元本が減りませんか？", a: "減る可能性があります。指数の設計目標は価格変動の抑制で、元本や将来の損失幅を保証しません。" }], relatedGuides: ["monthly-close-drawdown-limit", "index-recovery-vs-savings-breakeven", "msci-world-vs-world-imi-small-cap"], recommendHeading: "値動きの確認項目", recommendFor: ["指数の最適化対象", "表示通貨", "使う時期と元本割れ"],
+  },
+  {
+    slug: "sp500-quality-vs-sp500", metaTitle: "S&P500クオリティと通常指数の違い｜ROEだけで選ぶ？", metaDescription: "S&P500 Qualityの公式選別指標ROE・発生高・財務レバレッジを確認。通常S&P500との重複と商品費用、過去実績の条件を整理。",
+    h1: "S&P500クオリティを追加すれば、通常のS&P500より安全？", intro: "S&P500 QualityはS&P500の構成企業から財務指標で選ぶ指数です。会社の品質に着目する選別ルールと、株価の値下がりを防ぐ商品という意味を混同しないための比較です。", lastUpdated: "2026年12月",
+    conclusion: ["ROE、発生高比率、財務レバレッジで品質スコアを作ります。", "母体のS&P500との投資先重複があります。", "過去の品質指標は将来の株価や配当を保証しません。"], points: [],
+    sections: [
+      { h2: "品質の定義は指数のルール", body: "S&P Dow Jones IndicesはS&P500 Quality Indexを、S&P500銘柄のROE、発生高比率、財務レバレッジに基づく品質スコアで選ぶ指数と説明します。一般的な「良い会社」の主観的評価や将来利益の予測そのものではありません。構成銘柄と比率は改定されます。", sourceLinks: [{ label: "S&P DJI：S&P 500 Quality Index", href: "https://www.spglobal.com/spdji/en/indices/dividends-factors/sp-500-quality-index/" }, { label: "S&P DJI：S&P 500", href: "https://www.spglobal.com/spdji/en/indices/equity/sp-500/" }] },
+      { h2: "既存の米国株と合算", body: "通常のS&P500や全世界株式商品を既に持つ場合、同じ企業が重なる部分への投資額が増えます。商品の費用、為替、分配方針を交付目論見書で確認し、品質指数の対象が絞られることで値動きが必ず小さくなると考えないでください。" },
+      { h2: "二つの商品を比べる場合", body: "利用権限のある商品月次率だけを[端末内の同期間比較](/tools/own-data)へ入力し、月額、暦月、配当条件をそろえます。費用の差まで含まれる評価額差を品質スコア単独の効果と断定しません。[将来の3計画比較](/tools/compare-plans)には過去の相対順位を年率として転記しません。" },
+    ], fundCards: [], simRows: [], faqs: [{ q: "クオリティ指数は必ず通常のS&P500より下落しにくいですか？", a: "いいえ。品質スコアによる選別は損失の保証ではありません。価格変動と費用を別に確認します。" }], relatedGuides: ["sp500-growth-vs-sp500-parent", "sp500-equal-weight-vs-market-cap", "growth-index-overlap-with-core"], recommendHeading: "指数と商品を確認", recommendFor: ["品質の選別指標", "既存企業との重複", "商品の通貨と費用"],
+  },
+  {
+    slug: "gold-backed-etf-vs-gold-miners", metaTitle: "金現物ETFと金鉱株は同じ？値動きの対象を区別", metaDescription: "現物裏付け金ETFと金採掘企業の株式指数を公式資料で区別。金価格以外の企業リスク、通貨、費用を見て過去積立を比較する方法。",
+    h1: "金鉱株の投信は、金の価格をそのまま買うのと同じ？", intro: "現物裏付け金ETFは金地金への投資手段で、金鉱株指数は金を採掘する企業の株式を対象とします。金価格に影響され得る点が同じでも、保有する資産の種類は異なります。", lastUpdated: "2026年12月",
+    conclusion: ["金現物裏付け型は金地金を裏付けとする仕組みです。", "金鉱株は採掘企業の株式で、企業固有の要因も含みます。", "二つの商品の過去月次率を金価格そのものとして混同しません。"], points: [],
+    sections: [
+      { h2: "何を保有する商品か", body: "World Gold Councilは現物裏付け金ETFを金地金へ投資する取引所上場商品と説明します。一方、MSCI ACWI Select Gold Miners IMIは金採掘業の企業を対象とする株式指数です。採掘コスト、経営、株式市場の値動きも金鉱株には影響します。", sourceLinks: [{ label: "World Gold Council：金への投資方法", href: "https://www.gold.org/goldhub/how-to-invest" }, { label: "MSCI：ACWI Select Gold Miners IMI", href: "https://www.msci.com/indexes/index/701928/msci-acwi-select-gold-miners-imi-index" }] },
+      { h2: "商品説明を必ず確認", body: "「金」と名付けられた投信・ETFでも、現物裏付け、先物、鉱業株では仕組みと費用が違います。価格指標、為替ヘッジ、保管費用や運用費用、売買時の価格差を各商品の資料で確認します。[円で使う生活費と金価格](/guide/gold-price-and-household-yen)は通貨の別の論点です。" },
+      { h2: "実績を比較するとき", body: "利用権限がある二商品の月次率だけを[手元の月次比較](/tools/own-data)に入力します。指数値と商品の市場価格を混在させず、共通期間と同じ毎月額に固定します。金価格と鉱業株の過去差から、将来の家計支出を賄える商品を決めつけません。" },
+    ], fundCards: [], simRows: [], faqs: [{ q: "金鉱株の基準価額は金価格と同じ割合で動きますか？", a: "いいえ。採掘企業の株式には金価格以外に企業の経営や株式市場などの要因も関わります。" }], relatedGuides: ["gold-price-and-household-yen", "world-stock-gold-currency", "etf-market-price-vs-nav"], recommendHeading: "金関連商品の確認項目", recommendFor: ["保有資産は金か株式か", "通貨と為替", "運用・売買費用"],
+  },
+  {
+    slug: "bond-fund-vs-individual-bond-maturity", metaTitle: "債券ファンドと個別債券の満期は同じ？元本の受取条件", metaDescription: "米国SEC公式資料で債券ファンドの価格変動と個別債券の満期を区別。老後の支払期限に使う前に信用・為替・売却時点を確認。",
+    h1: "債券ファンドを持てば、支払期限に元本が戻る？", intro: "債券ファンドは複数の債券を保有する投資商品です。中の債券に満期があっても、ファンドそのものを任意の月に換金すれば、その時点の価格で評価されます。個別債券を満期まで保有する条件とは別に考えます。", lastUpdated: "2026年12月",
+    conclusion: ["債券ファンドの基準価額は変動し、元本割れがあり得ます。", "個別債券にも発行体の信用、途中売却、通貨のリスクがあります。", "教育費・老後支出の期限に合わせ、実際の換金条件を確認します。"], points: [],
+    sections: [
+      { h2: "ファンドの満期と中身の債券の満期を分ける", body: "米国SECは債券ファンドについて、金利変動などで損失が生じ得ると説明します。個別債券は発行体の支払能力など条件が満たされて満期まで保有すれば定められた償還があり得ますが、途中で売れば時価と流動性に左右されます。日本の特定商品へ米国制度を当てはめず、商品と発行条件を確認してください。", sourceLinks: [{ label: "米国SEC：Bond Funds and Income Funds", href: "https://www.investor.gov/introduction-investing/investing-basics/glossary/bond-funds-and-income-funds" }, { label: "米国SEC：金利と固定利付債券価格", href: "https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-bulletins-86" }] },
+      { h2: "支出期限へ必要な現金を合わせる", body: "住宅資金や数年以内の教育費へ使う予定があるなら、債券ファンドを「元本が確実に返る現金」として[3計画比較](/tools/compare-plans)の現在運用資産に混ぜないでください。外貨建てなら円換算額も変動します。近い支払いに必要な現金と、価格変動を許容する長期保有を分けます。" },
+      { h2: "過去の月次成果は購入商品で", body: "権利を確認した債券ファンド月次率なら[手元の月次試算](/tools/own-data)で過去の積立結果を計算できます。将来の金利と元本償還をそのまま表す試算ではありません。債券利回りの表示と商品基準価額の月次率を混同せず、費用・分配の反映範囲を確認してください。" },
+    ], fundCards: [], simRows: [], faqs: [{ q: "債券ファンドの中の債券が満期になれば、私の元本も保証されますか？", a: "いいえ。ファンドの価格は保有債券や金利に応じて変動します。特定の商品条件を目論見書で確認してください。" }], relatedGuides: ["withdrawal-cash-buffer", "emergency-reserve-before-plan", "goal-deadline-before-return"], recommendHeading: "期限前の確認項目", recommendFor: ["ファンドか個別債券か", "信用・通貨・金利", "実際の売却月"],
+  },
 ];
