@@ -60,6 +60,7 @@ export const PHASE10_PLANNING_GUIDES: GuidePage[] = [
       { h2: "何を除くかは指数の方法書で", body: "MSCI公式資料はACWI Screenedについて、武器、たばこ、化石燃料関連等に係る複数の除外条件や温室効果ガス強度の条件を説明します。条件の詳細と判定は改訂され得るため、商品名の「ESG」だけで代用せず現在の方法書を確認します。通常のACWIにも業種や国による価格変動があります。", sourceLinks: [{ label: "MSCI：ACWI Screened資料", href: "https://www.msci.com/indexes/index/722376/msci-acwi-screened-index" }, { label: "MSCI：ACWI", href: "https://www.msci.com/indexes/index/892400/msci-acwi-index" }] },
       { h2: "除外後の偏りも確認", body: "除外した企業を既に持つ通常ACWI商品と併用すると、家計全体ではその企業への投資が残ります。二商品の現在の指数構成、上位業種・国、商品信託報酬を個別に見ます。倫理上の選択をリターン予測に置き換えないでください。" },
       { h2: "過去比較の対象を一致させる", body: "公開された指数の年率値だけから毎月積立の残高は分かりません。権利を確認した二商品の円建て月次率を[手元データ比較](/tools/own-data)へ入れる場合は、共通月と配当・費用条件をそろえます。Screened版設定前のバックテスト値はその時点の購入実績ではありません。" },
+      { h2: "除外された企業の代わりに何を持つか", body: "スクリーニングでは一部の企業を除きますが、投資額を現金のままにするとは限りません。残る企業へ配分が移れば、国・業種・上位企業の比率が親指数とは異なります。除外対象だけでなく、同じ確認日で残った構成企業と重みの差を調べ、過去の短い期間の優劣をスクリーニングの恒久的な成果としません。" },
     ], fundCards: [], simRows: [], faqs: [{ q: "Screened版なら価格の下落は防げますか？", a: "いいえ。指数は除外条件を適用しますが、株式価格や為替の変動から元本を守る仕組みではありません。" }], relatedGuides: ["ftse-all-world-vs-msci-acwi-method", "index-backtest-vs-live-return", "benchmark-and-fund-tracking"], recommendHeading: "対象の確認", recommendFor: ["除外基準の最新版", "通常指数との差", "商品費用と実績期間"],
   },
   {
@@ -194,6 +195,7 @@ export const PHASE10_PLANNING_GUIDES: GuidePage[] = [
       { h2: "JPXの選定指標を読む", body: "JPXはプライム150について、資本収益性の指標にエクイティ・スプレッド、市場評価にPBRを用いて企業を選ぶと説明します。TOPIXは日本株市場を広く捉える別のベンチマークです。JPX日経400のROE・累積利益などの選定方法とも同一ではありません。", sourceLinks: [{ label: "JPX：プライム150選定方法", href: "https://www.jpx.co.jp/markets/indices/jpx-prime150/index.html" }, { label: "JPX：TOPIX", href: "https://www.jpx.co.jp/markets/indices/topix/" }] },
       { h2: "既存の日本株保有と合算", body: "TOPIX保有額にプライム150商品を加える場合は、新商品を新しい国への分散と数えず、重なる企業への投資額を確認します。[JPX日経400との違い](/guide/jpx-nikkei400-vs-topix-selection)も別に確認し、二つの選別指数を同じ選定基準としません。商品の目論見書で採用指数、運用費用、分配条件を確認します。" },
       { h2: "観測期間の公平さ", body: "プライム150の算出開始前に遡る参考指数値と、購入できた投信の月次成果は異なります。権利を確認した商品系列に限り[手元の月次比較](/tools/own-data)で共通月と同じ積立額を固定し、差を選定基準だけの効果と決めつけません。" },
+      { h2: "基準値の遡及と商品購入可能月", body: "指数の算出開始前へ遡る参考値は、後から決まった選定基準を過去へ適用した値である場合があります。その年月に同じ条件の投信を買えたことにはなりません。交付目論見書の商品設定日と、実際の基準価額が存在する月を確認し、過去の参考指数と実商品積立額を同列に表示しないでください。" },
     ], fundCards: [], simRows: [], faqs: [{ q: "プライム150とTOPIXを両方買えば日本企業が単純に増えますか？", a: "重なる企業があるため、指数ごとの銘柄数を足すだけでは保有する企業数や分散を示せません。" }], relatedGuides: ["jpx-nikkei400-vs-topix-selection", "topix-high-dividend40-vs-topix", "topix-vs-nikkei225-weighting"], recommendHeading: "選定と商品を確認", recommendFor: ["指数選定の二指標", "TOPIXとの重複", "商品設定月と費用"],
   },
   {
@@ -253,6 +255,7 @@ export const PHASE10_PLANNING_GUIDES: GuidePage[] = [
       { h2: "モメンタムという名前の計算対象", body: "MSCIの方法書は、銘柄ごとに直近12か月と6か月の現地通貨ベースの価格変化を組み合わせてMomentum値を計算すると説明します。指数はMSCI Worldを母体とします。先進国全体を均一に保有する商品と、選別された銘柄へ傾斜を付ける商品を同じ投資対象として扱いません。", sourceLinks: [{ label: "MSCI：Momentum指数方法書", href: "https://www.msci.com/indexes/documents/methodology/2_MSCI_Momentum_Indexes_Methodology_20250417.pdf" }, { label: "MSCI：World Momentum", href: "https://www.msci.com/indexes/index/703755/msci-world-momentum-index" }] },
       { h2: "通常Worldとの重複を金額で見る", body: "World連動商品100万円とMomentum商品20万円を持つ場合、追加20万円は新しい20万円分の国分散ではありません。最新指数構成の同じ会社への比率を保有額に掛けて合計し、再構成で変わり得ることを記録します。[MSCI WorldとIMI](/guide/msci-world-vs-world-imi-small-cap)は小型株の有無で、銘柄選別とは別の比較です。" },
       { h2: "商品実績で試す条件", body: "過去の指数方法書を適用した参考値やドル建て指数だけで、日本の投信の円建て積立結果を作りません。権利確認済み商品月次率を[手元比較](/tools/own-data)に同じ暦月・月額で入力し、費用・為替・配当の反映範囲を確認します。過去のMomentum値を次の年率仮定に転用しません。" },
+      { h2: "再構成前後を同じ銘柄一覧で固定しない", body: "価格動向を使う指数の構成は定期的に見直されます。ある年に選ばれた企業をそのまま翌年も保有したと仮定して、現在の指数と過去の成果を説明しないでください。実商品を選ぶ際は同じ基準日の構成銘柄、費用、基準価額の対象期間を確認し、売買による実際の費用も指数値とは分けます。" },
     ], fundCards: [], simRows: [], faqs: [{ q: "Momentumの採用企業は次も高く上がりますか？", a: "過去の値動きによる選別であり、将来の価格上昇や損失回避の保証ではありません。" }], relatedGuides: ["msci-world-vs-world-imi-small-cap", "sp500-growth-vs-sp500-parent", "benchmark-and-fund-tracking"], recommendHeading: "指数の確認", recommendFor: ["過去値を使う選別", "既存Worldとの重複", "商品設定日と費用"],
   },
   {
@@ -267,6 +270,7 @@ export const PHASE10_PLANNING_GUIDES: GuidePage[] = [
       { h2: "対象資産の正式名を読む", body: "JPXは東証REIT指数を東証上場REIT全銘柄の指数と説明します。LSEGのFTSE EPRA Nareit Global Real Estate Index Seriesは世界の適格な上場不動産株式を対象とする指数群で、個別の指数名によって地域やREITの扱いが違います。両者の対象に日本が重なるかは購入商品の採用指数の構成表で確認します。", sourceLinks: [{ label: "JPX：東証REIT指数とREIT", href: "https://www.jpx.co.jp/equities/products/reits/outline/index.html" }, { label: "LSEG：FTSE EPRA Nareit", href: "https://www.lseg.com/en/ftse-russell/indices/epra-nareit" }] },
       { h2: "二商品を家計へ足す前に", body: "J-REIT商品100万円と世界不動産商品20万円なら、20万円全額を「日本以外」と数えず、世界指数の商品に日本の不動産関連資産が入るか確認します。[REITとTOPIX](/guide/jreit-vs-topix-stock)は国内の株式との資産種類の比較です。分配方針、通貨、為替ヘッジ、費用と売買条件を各商品の資料で見ます。" },
       { h2: "過去の比較は円の同期間で", body: "一方の指数が配当なし、他方の商品が分配再投資後なら、そのまま重ねず二つの投信の権利確認済み円建て月次率を[端末内比較](/tools/own-data)で同じ月にそろえます。公開されている指数の数値列を取り込まず、過去の地域差を将来の分散効果として保証しません。" },
+      { h2: "国と投資法人の重なりを別に確認", body: "世界不動産商品に日本が含まれるなら、国内REIT商品との日本部分が重なり得ます。ただし、世界側にはREIT以外の不動産会社も含む指数があり、地域の重なりと発行体の重なりは同義ではありません。両商品の最新の採用指数、地域、REIT比率を同じ日で確認し、世界側の商品保有額全額を「海外不動産」と数えないでください。" },
     ], fundCards: [], simRows: [], faqs: [{ q: "世界のREIT商品なら必ず日本のREITを除けますか？", a: "指数や商品の地域条件によって異なります。採用指数と構成国を確認してください。" }], relatedGuides: ["jreit-vs-topix-stock", "world-stock-gold-currency", "distribution-cash-vs-reinvested"], recommendHeading: "保有対象の確認", recommendFor: ["REIT以外の不動産会社", "日本との重複", "為替・分配・費用"],
   },
   {
