@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { compareOwnContributionEnd, compareOwnContributionEndEqualPrincipal, compareOwnLumpSumVsMonthly, compareOwnReturns, compareOwnReturnsOnOverlap, compareOwnStartMonths, compareOwnStartMonthsEqualPrincipal, compareOwnWithdrawalStarts, parseOwnReturns, simulateOwnReturns } from "@/lib/own-return-simulation";
-import { goalCostFromPlanHref, planReturnHref } from "@/lib/plan-handoff";
+import { goalBudgetReturnHref, goalCostFromPlanHref, planReturnHref } from "@/lib/plan-handoff";
 
 const yen = (amount: number) => `${amount.toLocaleString("ja-JP")}円`;
 
@@ -21,6 +21,7 @@ export default function OwnDataClient() {
   const [includeLump, setIncludeLump] = useState(false);
   const [amount, setAmount] = useState("30000");
   const [planConditions, setPlanConditions] = useState<string | null>(null);
+  const [goalBudgetConditions, setGoalBudgetConditions] = useState<string | null>(null);
   const [result, setResult] = useState<ReturnType<typeof simulateOwnReturns> | null>(null);
   const [comparison, setComparison] = useState<ReturnType<typeof compareOwnReturnsOnOverlap> | null>(null);
   const [startComparison, setStartComparison] = useState<ReturnType<typeof compareOwnStartMonths> | null>(null);
@@ -38,6 +39,7 @@ export default function OwnDataClient() {
     const search = new URLSearchParams(location.search);
     const fromPlan = search.get("monthlyAmount");
     queueMicrotask(() => setPlanConditions(search.get("planConditions")));
+    queueMicrotask(() => setGoalBudgetConditions(search.get("goalBudgetConditions")));
     if (fromPlan && /^\d+$/.test(fromPlan) && Number(fromPlan) >= 1 && Number(fromPlan) <= 1_000_000) {
       queueMicrotask(() => setAmount(fromPlan));
     }
@@ -159,6 +161,7 @@ export default function OwnDataClient() {
           </div>}
         </div>}
         <p className="mt-5 text-sm leading-7"><Link href={planReturnHref(planConditions, amount)} className="underline underline-offset-4">{planConditions ? "計画Aの月額を更新して、元の3計画へ戻る" : "同じ毎月額を将来の3計画比較へ渡す"}</Link>。元の計画から来た場合は既存の数値条件を維持します。貼り付けた月次実績は共有せず、将来年率へ転用しません。URLに含まれる資産額は共有前に確認してください。</p>
+        {goalBudgetConditions && <p className="text-sm leading-7"><Link href={goalBudgetReturnHref(goalBudgetConditions)} className="underline underline-offset-4">元の二・三目標の予算配分へ戻る</Link>。家計予算、期限、現在資産の数値条件を復元します。この画面で月額を変えても元の配分を自動変更しません。貼り付けた月次系列や過去の期末額は戻り先URLに含めません。</p>}
         <p className="text-sm leading-7"><Link href={goalCostFromPlanHref(planConditions, amount)} className="underline underline-offset-4">同じ月額で将来の費用差・目標額を試す</Link>。元の3計画から来た場合は目標額、期間、想定年率、物価、低い方の年率費用の数値条件も引き継ぎます。移動先で仮定を確認・変更してください。過去の期末評価額を今ある資産として扱いません。</p>
         <p className="text-sm leading-7"><Link href="/tools/withdrawal" className="underline underline-offset-4">実際の手元残高から取り崩しを試す</Link>。過去の仮定計算から開始資産を自動設定しないため、実際に利用できる額と必要支出を入力してください。</p>
       </section>}
