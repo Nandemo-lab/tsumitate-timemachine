@@ -170,3 +170,25 @@ export function compareOwnStartMonthsEqualPrincipal(rows: ReturnMonth[], monthly
     profitDifferenceYen: baseline.early.profit - later.profit,
   };
 }
+
+/** Stop deposits before the common final month and keep the existing units
+ * invested. This uses only the caller's local series; it does not project a
+ * future return or assume the uninvested deposits earn anything.
+ */
+export function compareOwnContributionEnd(rows: ReturnMonth[], monthlyAmount: number, stoppedMonths: number) {
+  if (!Number.isSafeInteger(stoppedMonths) || stoppedMonths < 1 || stoppedMonths >= rows.length) {
+    throw new RangeError("積立を停止する月数は1か月以上、入力期間より短くしてください");
+  }
+  const full = simulateOwnReturns(rows, monthlyAmount);
+  const lastContributionIndex = rows.length - stoppedMonths - 1;
+  const stopped = simulateContributions(rows, index => index <= lastContributionIndex ? monthlyAmount : 0);
+  return {
+    full, stopped, stoppedMonths,
+    lastContributionMonth: rows[lastContributionIndex].month,
+    firstHoldMonth: rows[lastContributionIndex + 1].month,
+    end: rows.at(-1)!.month,
+    principalDifferenceYen: full.principal - stopped.principal,
+    finalDifferenceYen: full.finalValue - stopped.finalValue,
+    profitDifferenceYen: full.profit - stopped.profit,
+  };
+}
