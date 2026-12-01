@@ -28,7 +28,7 @@ export default function SimulationDetail({ fund, year }: { fund: string; year: s
         if (parsed === null || !isValidMonthlyAmount(parsed)) {
           document.title = "積立額の指定を確認してください | 積立タイムマシン";
         } else if (!isVerifiedReturnSeries(fund)) {
-          document.title = `${FUNDS[fund].shortName}のデータ品質と商品情報 | 積立タイムマシン`;
+          document.title = `${year}年開始の${FUNDS[fund].shortName}積立実績は未検証 | 積立タイムマシン`;
         } else if (startYear !== null && isReturnMonthAvailable(fund, startYear, 1)) {
           document.title = `${year}年から${FUNDS[fund].shortName}を積み立てていたら？ ${formatCurrency(simulate({ fundId: fund, startYear, startMonth: 1, monthlyAmount: parsed }).profit)}の利益 | 積立タイムマシン`;
         }
@@ -74,6 +74,9 @@ export default function SimulationDetail({ fund, year }: { fund: string; year: s
             <p className="text-sm leading-relaxed text-slate-700">
               {fundData.encyclopedia.formalName}の商品属性は確認できますが、当サイトの月次リターン系列は原典未検証です。評価額・利益・リターン・推移グラフは、月次原典、通貨、分配金、費用、為替処理を検証できるまで公開しません。
             </p>
+            <p className="text-sm leading-relaxed text-slate-700">
+              指定された{startYear}年1月からの結果も計算していません。開始年を変えても未検証の系列を利用可能な実績に置き換えず、確認済みの商品属性だけを案内します。
+            </p>
             <div className="flex flex-col gap-2 sm:flex-row">
               <Link href="/fund/schd" className="inline-flex min-h-11 items-center justify-center rounded-xl bg-amber-400 px-4 py-3 text-sm font-bold text-zinc-950">
                 商品属性を確認する
@@ -99,7 +102,10 @@ export default function SimulationDetail({ fund, year }: { fund: string; year: s
           <div className="rounded-2xl border border-amber-500/20 bg-amber-500/[0.06] p-6 space-y-4">
             <h1 className="text-2xl font-bold">この期間は商品実績を計算できません</h1>
             <p className="text-sm text-slate-700 leading-relaxed">
-              {fundData.encyclopedia.formalName}の公式実績は{firstYear}年{firstMonth}月からです。商品設定前の指数や別商品で補完した結果は表示していません。
+              指定された{startYear}年1月には{fundData.encyclopedia.formalName}の検証済み実績がありません。利用できる最初の月は{firstYear}年{firstMonth}月です。商品設定前の指数や別商品で補完した結果は表示していません。
+            </p>
+            <p className="text-sm text-slate-700 leading-relaxed">
+              年単位の計算ページは1月開始のため、下の移動先は最初に通年で計算できる{availableYear}年1月です。{firstYear}年の途中からの実績を同年1月へさかのぼって補完しません。
             </p>
             <Link href={`/simulate/${fund}/${availableYear}?amount=${monthlyAmount}`} className="inline-flex rounded-xl bg-indigo-500 px-4 py-3 text-sm font-bold text-[#263A53]">
               最初の利用可能年から確認する

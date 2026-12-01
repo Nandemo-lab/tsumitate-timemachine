@@ -137,7 +137,7 @@ export default function AboutPage() {
             <div className="space-y-1.5">
               <p className="text-xs font-bold text-slate-700">投資助言ではありません</p>
               <p className="text-sm text-slate-500 leading-relaxed">
-                本サービスは教育・情報提供を目的としており、金融商品取引法に定める投資助言・代理業には該当しません。個別の投資判断はご自身の責任でお願いします。
+                本サービスは一般向けの情報と計算結果を示します。特定の銘柄の購入・売却や取引時期を個別に勧めるものではありません。計算結果は将来の成果を保証しないため、商品や契約条件は公式資料を確認したうえで判断してください。
               </p>
             </div>
             <div className="space-y-1.5">
