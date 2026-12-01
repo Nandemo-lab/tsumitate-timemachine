@@ -55,6 +55,17 @@ try {
     assert.match(goalFromHistory, /targetToday=10000000/);
     assert.match(goalFromHistory, /years=20/);
     assert.doesNotMatch(goalFromHistory, /2025-01/);
+    await page.getByLabel(/比較する2系列目/).fill("");
+    await page.getByLabel(/月次騰落率（%）/).fill("2025-01,10\n2025-02,-20\n2025-03,10\n2025-04,0");
+    await page.getByLabel(/開始月を全通りずらし/).check();
+    await page.getByLabel("各案の積立期間（月）").fill("2");
+    await page.getByRole("button", { name: "端末内で計算" }).click();
+    const rolling = page.getByRole("heading", { name: "開始月ごとの積立結果の分布" });
+    await rolling.waitFor();
+    assert.match(await rolling.locator("..").innerText(), /3通り/);
+    assert.match(await rolling.locator("..").innerText(), /元本割れが続いた長さ/);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth <= 1), `rolling start overflow ${width}px`);
+    assert.doesNotMatch(page.url(), /2025-01|2025-02|2025-03|2025-04/);
     await page.goto(`${origin}${goalFromHistory}`, { waitUntil: "networkidle" });
     await page.getByRole("button", { name: "必要な月額を比較する" }).click();
     assert.equal(await page.getByLabel("実際に毎月出せる額を入力").inputValue(), "50000");

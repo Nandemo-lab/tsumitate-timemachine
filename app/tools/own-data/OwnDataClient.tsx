@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { compareOwnContributionEnd, compareOwnContributionEndEqualPrincipal, compareOwnLumpSumVsMonthly, compareOwnReturns, compareOwnReturnsOnOverlap, compareOwnStartMonths, compareOwnStartMonthsEqualPrincipal, compareOwnWithdrawalStarts, parseOwnReturns, simulateOwnReturns } from "@/lib/own-return-simulation";
+import { compareOwnContributionEnd, compareOwnContributionEndEqualPrincipal, compareOwnLumpSumVsMonthly, compareOwnReturns, compareOwnReturnsOnOverlap, compareOwnStartMonths, compareOwnStartMonthsEqualPrincipal, compareOwnWithdrawalStarts, parseOwnReturns, simulateOwnReturns, summarizeOwnRollingStarts } from "@/lib/own-return-simulation";
 import { goalBudgetReturnHref, goalCostFromPlanHref, planReturnHref } from "@/lib/plan-handoff";
 
 const yen = (amount: number) => `${amount.toLocaleString("ja-JP")}円`;
@@ -19,6 +19,8 @@ export default function OwnDataClient() {
   const [withdrawDelayMonths, setWithdrawDelayMonths] = useState("1");
   const [equalPrincipal, setEqualPrincipal] = useState(false);
   const [includeLump, setIncludeLump] = useState(false);
+  const [rollingStarts, setRollingStarts] = useState(false);
+  const [rollingMonths, setRollingMonths] = useState("12");
   const [amount, setAmount] = useState("30000");
   const [planConditions, setPlanConditions] = useState<string | null>(null);
   const [goalBudgetConditions, setGoalBudgetConditions] = useState<string | null>(null);
@@ -30,9 +32,10 @@ export default function OwnDataClient() {
   const [endComparison, setEndComparison] = useState<ReturnType<typeof compareOwnContributionEnd> | null>(null);
   const [equalEndComparison, setEqualEndComparison] = useState<ReturnType<typeof compareOwnContributionEndEqualPrincipal> | null>(null);
   const [withdrawComparison, setWithdrawComparison] = useState<ReturnType<typeof compareOwnWithdrawalStarts> | null>(null);
+  const [rollingSummary, setRollingSummary] = useState<ReturnType<typeof summarizeOwnRollingStarts> | null>(null);
   const [error, setError] = useState("");
-  function edit(setter: (value: string) => void, value: string) {
-    setter(value); setResult(null); setComparison(null); setStartComparison(null); setEqualStartComparison(null); setLumpComparison(null); setEndComparison(null); setEqualEndComparison(null); setWithdrawComparison(null); setError("");
+  function edit<T>(setter: (value: T) => void, value: T) {
+    setter(value); setResult(null); setComparison(null); setStartComparison(null); setEqualStartComparison(null); setLumpComparison(null); setEndComparison(null); setEqualEndComparison(null); setWithdrawComparison(null); setRollingSummary(null); setError("");
   }
 
   useEffect(() => {
@@ -47,9 +50,16 @@ export default function OwnDataClient() {
 
   function calculate(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setResult(null); setComparison(null); setStartComparison(null); setEqualStartComparison(null); setLumpComparison(null); setEndComparison(null); setEqualEndComparison(null); setWithdrawComparison(null); setError("");
+    setResult(null); setComparison(null); setStartComparison(null); setEqualStartComparison(null); setLumpComparison(null); setEndComparison(null); setEqualEndComparison(null); setWithdrawComparison(null); setRollingSummary(null); setError("");
     try {
       const first = parseOwnReturns(raw);
+      if (rollingStarts) {
+        if (comparisonRaw.trim() || Number(delayMonths) > 0 || Number(stoppedMonths) > 0 || includeLump) throw new RangeError("開始月の分布は1系列で、ほかの比較を解除して計算してください");
+        if (!/^\d+$/.test(rollingMonths)) throw new RangeError("比較期間は2か月以上の整数にしてください");
+        setRollingSummary(summarizeOwnRollingStarts(first, Number(amount), Number(rollingMonths)));
+        setResult(simulateOwnReturns(first, Number(amount)));
+        return;
+      }
       if (!/^\d+$/.test(delayMonths)) throw new RangeError("開始を遅らせる月数は0〜599の整数にしてください");
       if (!/^\d+$/.test(stoppedMonths)) throw new RangeError("積立を停止する月数は0〜599の整数にしてください");
       if (Number(stoppedMonths) > 0 && (comparisonRaw.trim() || Number(delayMonths) > 0 || includeLump)) throw new RangeError("積立停止比較は1系列で、開始月比較・一括比較と分けて使ってください");
@@ -92,6 +102,9 @@ export default function OwnDataClient() {
         <textarea id="comparison-returns" value={comparisonRaw} onChange={e => edit(setComparisonRaw, e.target.value)} placeholder={"2025-01,1.4\n2025-02,-0.8"} rows={8} className="w-full rounded-lg border border-slate-400 p-3 font-mono text-sm" spellCheck={false} />
         <label className="flex items-start gap-3 text-sm leading-6"><input type="checkbox" checked={overlapOnly} onChange={e => { setOverlapOnly(e.target.checked); setResult(null); setComparison(null); setStartComparison(null); setEqualStartComparison(null); setEndComparison(null); setError(""); }} className="mt-1 size-5 shrink-0" />開始・終了が異なる場合、両系列に共通する月だけで比較する</label>
         <p className="text-xs leading-6 text-slate-600">選択すると共通期間外の月は計算から除外し、元本も共通期間の初月から積み立て直します。除外月数を結果に表示します。共通する月がなければ比較できません。</p>
+        <label className="flex items-start gap-3 text-sm leading-6"><input type="checkbox" checked={rollingStarts} onChange={e => edit(setRollingStarts, e.target.checked)} className="mt-1 size-5 shrink-0" />開始月を全通りずらし、同じ積立期間の結果の分布を見る（1系列のみ）</label>
+        {rollingStarts && <label className="block text-sm font-bold" htmlFor="own-rolling-months">各案の積立期間（月）<input id="own-rolling-months" type="number" inputMode="numeric" min="2" max="599" step="1" value={rollingMonths} onChange={e => edit(setRollingMonths, e.target.value)} className="mt-2 min-h-11 w-full rounded-lg border border-slate-400 px-3 font-normal" required /></label>}
+        {rollingStarts && <p className="text-xs leading-6 text-slate-600">入力系列の中で連続する各開始月から同じ月数・同じ月額だけ積み立てます。期末月は案ごとに異なります。入力した期間だけの分布であり、将来に同じ割合で起きる確率ではありません。2系列比較・開始月差・積立停止・一括比較とは併用できません。</p>}
         <label className="block text-sm font-bold" htmlFor="own-delay">1系列で開始を遅らせる月数（0なら比較なし）</label>
         <input id="own-delay" type="number" inputMode="numeric" min="0" max="599" step="1" value={delayMonths} onChange={e => { edit(setDelayMonths, e.target.value); if (e.target.value === "0") setEqualPrincipal(false); }} className="min-h-11 w-full rounded-lg border border-slate-400 px-3" required />
         <p className="text-xs leading-6 text-slate-600">2系列目が空欄のときだけ使えます。同じ終了月で、元の開始月と遅らせた開始月を比較します。遅い案は拠出回数と元本が少ないため、評価額差を商品の優劣や将来の開始時期の予測と読まないでください。</p>
@@ -111,13 +124,21 @@ export default function OwnDataClient() {
         <button type="submit" className="min-h-12 w-full rounded-xl bg-indigo-700 px-4 py-3 font-bold text-white">端末内で計算</button>
       </form>
       {error && <p role="alert" className="rounded-xl bg-red-50 p-4 text-sm text-red-800">{error}</p>}
-      {result && <section aria-live="polite" className="rounded-2xl border border-slate-200 bg-white p-5"><h2 className="text-xl font-bold">過去データを適用した結果{comparison ? "（系列A）" : ""}</h2>
+      {result && <section aria-live="polite" className="rounded-2xl border border-slate-200 bg-white p-5"><h2 className="text-xl font-bold">{rollingSummary ? "全入力期間の参考結果" : `過去データを適用した結果${comparison ? "（系列A）" : ""}`}</h2>
+        {rollingSummary && <p className="mt-2 text-xs leading-6 text-slate-600">以下は入力した全期間を積み立てた値です。開始月ごとの分布は同じ積立期間にそろえて別に計算します。元本と期末を混同しないでください。</p>}
         <dl className="mt-4 grid grid-cols-2 gap-4 text-sm"><div><dt>積立元本</dt><dd className="mt-1 font-bold">{yen(result.principal)}</dd></div><div><dt>最終評価額</dt><dd className="mt-1 font-bold">{yen(result.finalValue)}</dd></div><div><dt>損益</dt><dd className="mt-1 font-bold">{yen(result.profit)}</dd></div><div><dt>元本割れ月数</dt><dd className="mt-1 font-bold">{result.underwaterMonths}か月</dd></div></dl>
         <p className="mt-3 text-xs leading-6 text-slate-600">入力した月次率を順に掛け、追加拠出なしで1単位を保有した場合の期間変化は{result.unitGrowthPercent.toFixed(1)}%です。積立損益率や年率ではありません。各月に入金する積立結果と区別してください。</p>
         <p className="mt-4 text-xs text-slate-600">最大下落率（入力騰落率から計算した単位投資の過去ピーク比。積立残高の下落率ではありません）: {(result.maxDrawdown * 100).toFixed(1)}%。将来の値動きを示すものではありません。</p>
         <p className="mt-2 text-xs leading-6 text-slate-600">元本割れ月数は、各月末の評価額がその月までの累計拠出額を下回った回数です。連続の最長は{result.longestUnderwaterStreakMonths}か月、最終月まで続く期間は{result.ongoingUnderwaterStreakMonths}か月。実際の購入日・税・売却損益ではありません。</p>
         <p className="mt-2 text-xs leading-6 text-slate-600">単位投資の最大下落は{result.maxDrawdownPeakMonth ?? "該当なし"}の月末（開始直前を含む）から{result.maxDrawdownTroughMonth ?? "該当なし"}の月末まで。{result.maxDrawdownTroughMonth ? result.maxDrawdownRecoveryMonth ? `${result.maxDrawdownRecoveryMonth}の月末に以前の高値以上へ回復しました。` : "入力終了月まで月末高値に回復していません。" : "下落した月はありません。"} 月中の安値や積立残高の回復時期ではありません。</p>
         <p className="mt-2 text-xs leading-6 text-slate-600"><Link href="/guide/monthly-close-drawdown-limit" className="underline underline-offset-4">月末下落率の限界</Link>、<Link href="/guide/index-recovery-vs-savings-breakeven" className="underline underline-offset-4">高値回復と元本回復の違い</Link>、<Link href="/guide/underwater-months-total-vs-streak" className="underline underline-offset-4">元本割れ合計と連続期間</Link>を確認できます。</p>
+        {rollingSummary && <div className="mt-6 border-t border-slate-200 pt-5"><h3 className="font-bold">開始月ごとの積立結果の分布</h3>
+          <p className="mt-2 text-sm leading-7">入力した{result.points[0].month}〜{result.points.at(-1)?.month}から、{rollingSummary.windowMonths}か月ずつ{rollingSummary.count}通りを計算。各案の元本は{yen(rollingSummary.principalYen)}です。開始月が違うと終了月も変わります。</p>
+          <dl className="mt-3 grid grid-cols-2 gap-4 text-sm"><div><dt>期末額の最小値</dt><dd className="font-bold">{yen(rollingSummary.worst.finalValueYen)}</dd><dd className="text-xs">{rollingSummary.worst.startMonth}〜{rollingSummary.worst.endMonth}</dd></div><div><dt>期末額の中央値</dt><dd className="font-bold">{yen(rollingSummary.medianFinalValueYen)}</dd></div><div><dt>期末額の最大値</dt><dd className="font-bold">{yen(rollingSummary.best.finalValueYen)}</dd><dd className="text-xs">{rollingSummary.best.startMonth}〜{rollingSummary.best.endMonth}</dd></div><div><dt>最大と最小の差</dt><dd className="font-bold">{yen(rollingSummary.spreadYen)}</dd></div><div><dt>元本割れで終えた案</dt><dd className="font-bold">{rollingSummary.lossCount} / {rollingSummary.count}通り</dd></div></dl>
+          <div className="mt-4 space-y-2 text-sm leading-7"><h4 className="font-bold">元本割れが続いた長さ</h4><p>期間中に一度でも月末の元本割れがあった案は{rollingSummary.anyUnderwaterCount} / {rollingSummary.count}通り。各案で最長の連続期間を求め、その中央値は{rollingSummary.medianLongestUnderwaterStreakMonths}か月です。</p><p>最長は{rollingSummary.longestUnderwater.longestUnderwaterStreakMonths}か月（{rollingSummary.longestUnderwater.startMonth}〜{rollingSummary.longestUnderwater.endMonth}の案）。この案で最終月まで続いた期間は{rollingSummary.longestUnderwater.ongoingUnderwaterStreakMonths}か月です。</p></div>
+          <p className="mt-2 text-xs leading-6 text-slate-600">元本割れは月ごとの累計拠出額と月末残高の比較です。単位投資の高値からの下落率や、月中の回復日数を示しません。<Link href="/guide/underwater-months-total-vs-streak" className="underline underline-offset-4">合計月数と連続期間の違い</Link>も確認できます。</p>
+          <p className="mt-3 text-xs leading-6 text-slate-600">中央値は期末評価額を並べた中央の値（偶数件は中央2件の平均を整数円に四捨五入）です。各案は共通月を重複して使うため独立した標本や発生確率ではありません。税・費用・為替・分配金は入力済みの月次率に反映された範囲のみ。入力系列を送信・URL共有・将来利回りへ転用しません。</p>
+        </div>}
         {lumpComparison && <div className="mt-6 border-t border-slate-200 pt-5"><h3 className="font-bold">同額元本の一括投資と毎月積立</h3>
           <p className="mt-2 text-sm leading-7">両案とも{lumpComparison.firstMonth}〜{lumpComparison.endMonth}、期末と投資元本は同じ{yen(lumpComparison.monthly.principal)}。一括案は全額を初月の月初に投入し、毎月案は{lumpComparison.monthly.points.length}回に分けて月初に投入します。</p>
           <div className="mt-3 overflow-x-auto"><table className="w-full min-w-[390px] text-left text-sm"><caption className="pb-2 text-left text-xs text-slate-600">一括案は初月に全額を保有する仮定</caption><thead><tr className="border-b"><th scope="col" className="py-2">案</th><th scope="col">元本</th><th scope="col">期末評価額</th><th scope="col">損益</th></tr></thead><tbody>{([["一括", lumpComparison.lumpSum], ["毎月", lumpComparison.monthly]] as const).map(([label, row]) => <tr key={label} className="border-b"><th scope="row" className="py-2">{label}</th><td>{yen(row.principal)}</td><td>{yen(row.finalValue)}</td><td>{yen(row.profit)}</td></tr>)}</tbody></table></div>
