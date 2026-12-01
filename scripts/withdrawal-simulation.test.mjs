@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
-import { compareWithdrawalShockTiming, projectWithdrawal, sustainableMonthlyWithdrawal } from "../lib/withdrawal-simulation.ts";
+import { build } from "esbuild";
+
+const built = await build({ entryPoints: ["lib/withdrawal-simulation.ts"], bundle: true, format: "esm", platform: "node", write: false });
+const { compareWithdrawalShockTiming, projectWithdrawal, sustainableMonthlyWithdrawal } = await import(`data:text/javascript;base64,${Buffer.from(built.outputFiles[0].text).toString("base64")}`);
 
 const base = { initialYen: 1_200_000, monthlyYen: 100_000, years: 1, annualReturnPercent: 0, annualInflationPercent: 0 };
 assert.deepEqual(projectWithdrawal(base).shortfallMonth, null);
