@@ -3,6 +3,7 @@ import type { GuidePage } from "./guide-pages";
 // These guides explain distinct comparison decisions. No historical third-party
 // returns are embedded; linked calculations use reader-supplied assumptions.
 const finance = { label: "金融庁：資産形成の基本", href: "https://www.fsa.go.jp/policy/nisa2/invest/" };
+const earlyWithdrawal = { label: "米国SEC：取り崩し時期と価格変動の注意", href: "https://www.investor.gov/additional-resources/spotlight/formerdirectorlorischock-directors-take/dont-panic-plan-it" };
 const sp = { label: "S&P Dow Jones Indices：S&P 500", href: "https://www.spglobal.com/spdji/en/indices/equity/sp-500/" };
 const acwi = { label: "MSCI：ACWI Index", href: "https://www.msci.com/indexes/index/892400/msci-acwi-index" };
 const performance = { label: "米国SEC：Performance Claims", href: "https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-bulletins-47" };
@@ -25,7 +26,7 @@ type Decision = {
   slug: string; title: string; intro: string; intent: string;
   sections: [string, string, string, string, string, string];
   faq: [string, string]; related: [string, string]; tool: string;
-  source?: typeof finance | typeof sp | typeof acwi | typeof performance | typeof hedging | typeof backtest | typeof housing | typeof moving | typeof scholarship | typeof acwiImi | typeof etf | typeof fees | typeof fangMethod;
+  source?: typeof finance | typeof earlyWithdrawal | typeof sp | typeof acwi | typeof performance | typeof hedging | typeof backtest | typeof housing | typeof moving | typeof scholarship | typeof acwiImi | typeof etf | typeof fees | typeof fangMethod;
 };
 
 const decisions: Decision[] = [
@@ -163,11 +164,11 @@ const decisions: Decision[] = [
     faq: ["奨学金の申請予定額を目標額から先に引いてよいですか？", "採用と入金時期が未確定なら、支援なしでも支払えるかを別案で確認してください。制度条件は提供元の最新案内で確かめます。"], related: ["two-school-ages-overlap", "school-fees-staggered-payments"], tool: goals, source: scholarship,
   },
   {
-    slug: "withdrawal-return-order-risk", title: "取り崩し開始直後の下落を一定年率で表せる？",
+    slug: "withdrawal-return-order-risk", title: "取り崩し開始直後の下落は不足月にどう影響する？",
     intent: "同じ平均年率でも値動きの順序と支出が重なる場合の違いを説明。",
-    intro: "毎月資産を取り出すとき、下落が最初に起きる場合と後で起きる場合は残る元本が変わり得ます。一定年率だけではこの順序を表せません。",
-    sections: ["計算機の前提を確認", `[取り崩し計算](${withdrawal})は月初に支出を引き、その後の残高へ一定の月率を掛けます。入力した年率の上下を毎月変える機能ではなく、実際の市場順序の再現ではありません。`, "開始残高と支出月額を分ける", `運用開始の名目残高は[3計画比較](${plans})から渡せます。取り崩し月額が家計の不足額と合っているか確かめ、退職直後の一時支出があれば開始時点の手元資産を別に調整します。`, "結果を安全な年数と呼ばない", "表示する資金不足月は、入力した一定年率と物価の下での計算結果です。最初の数年に大きな下落があると異なる経路になり得るため、生活費の現金準備を別に検討します。"],
-    faq: ["資産寿命が30年なら途中の暴落でも30年持ちますか？", "一定年率の条件での不足時期です。実際の下落と支出の順序を再現したものではありません。"], related: ["withdrawal-cash-buffer", "withdrawal-transition-check"], tool: withdrawal, source: finance,
+    intro: "毎月資産を取り出すとき、同じ年率の組でも下落が最初か最後かで支出後の残高と不足月が変わります。一定年率の結果だけでは見えない順序の差を、仮定を固定して確かめます。",
+    sections: ["順序だけを変える", `[取り崩し計算](${withdrawal})の下落年比較では、入力した費用控除後の年率を通常年に置き、1年だけ想定年率−20%とします。その年を初年度と最終年度へ動かすため、使用する年率の組、支出月額、物価の条件は二案で共通です。期間末残高だけでなく実際に取り崩せた総額と最初の不足月を見比べてください。`, "開始残高と支出月額を分ける", `運用開始の名目残高は[3計画比較](${plans})から渡せます。先の目標の資金を遅い目標へ二重に足さず、年金など定期収入を差し引いた家計の不足月額を入力します。一時支出があれば開始時点の現金と運用資産を分けて確認します。`, "下落率を確率と読み替えない", "−20%は過去の指数実績や発生確率から推定した値ではなく、比較のための入力仮定です。表示する不足月は税金・売却費用・月々の変動を含まない計算結果で、生活費の現金準備や実際の価格変動を再現・保証しません。"],
+    faq: ["下落を最終年に置いた案で不足しなければ安全ですか？", "いいえ。二案は一度だけ異なる年率を置いた計算例です。もっと大きい下落、複数年の下落、運用費用や税金、現金の不足は別に確認してください。"], related: ["withdrawal-cash-buffer", "withdrawal-transition-check"], tool: withdrawal, source: earlyWithdrawal,
   },
   {
     slug: "acwi-imi-small-cap-scope", title: "全世界株の指数に小型株は含まれる？ACWIとIMIの対象範囲",

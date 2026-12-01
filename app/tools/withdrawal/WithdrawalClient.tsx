@@ -106,7 +106,7 @@ export default function WithdrawalClient() {
         <div className="overflow-x-auto"><table className="w-full min-w-[420px] text-right text-sm"><caption className="pb-2 text-left">毎月初めに同額を取り崩し、物価による月額変更も共通</caption><thead><tr className="border-b"><th scope="col" className="py-2 text-left">下落年</th><th scope="col">期間末残高</th><th scope="col">実際に取り崩せた額</th><th scope="col">初めて不足する月</th></tr></thead><tbody>{([
           ["初年", shockResults.early], ["最終年", shockResults.late],
         ] as const).map(([name, row]) => <tr className="border-b border-slate-100" key={name}><th scope="row" className="py-2 text-left">{name}</th><td>{yen(row.endingBalance)}</td><td>{yen(row.totalWithdrawn)}</td><td>{shortage(row.shortfallMonth)}</td></tr>)}</tbody></table></div>
-        <p className="text-xs leading-6 text-slate-600">これは過去の指数や投資商品の実績ではなく、二つの順序を置いた感度確認です。−20%の発生確率や将来の値動きは示しません。年率、税金、現金の確保、年金・追加収入はご自身の条件に合わせて別途確認してください。</p>
+        <p className="text-xs leading-6 text-slate-600">これは過去の指数や投資商品の実績ではなく、二つの順序を置いた感度確認です。−20%の発生確率や将来の値動きは示しません。年率、税金、現金の確保、年金・追加収入はご自身の条件に合わせて別途確認してください。{!process.env.NEXT_PUBLIC_RIGHTS_SAFE_CANDIDATE && <Link className="underline underline-offset-4" href="/guide/withdrawal-return-order-risk">計算結果の読み方</Link>}</p>
       </section>}
       <figure className="border-t border-slate-200 pt-4">
         <figcaption className="mb-2 text-sm font-semibold">年末残高の推移（一定年率の仮定）</figcaption>
