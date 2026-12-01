@@ -110,6 +110,17 @@ try {
     await page.getByRole("heading", { name: "積立元本を同額にそろえた停止案" }).waitFor();
     assert.match(await page.locator("main").innerText(), /停止前の月額は100,000円/);
     assert.match(await page.locator("main").innerText(), /差（全期間−停止）は-4,500円/);
+    await page.getByLabel(/月次騰落率（%）/).fill("2025-01,10\n2025-02,0\n2025-03,-10\n2025-04,20");
+    await page.getByLabel(/終了月より前に積立を停止する月数/).fill("2");
+    await page.getByLabel(/積立停止後の取り崩し開始月も比べる/).check();
+    await page.getByLabel(/毎月初めの希望取崩額/).fill("50000");
+    await page.getByRole("button", { name: "端末内で計算" }).click();
+    await page.getByRole("heading", { name: "積立停止後の取り崩し開始月を比較" }).waitFor();
+    assert.match(await page.locator("main").innerText(), /実際に取り出せた額/);
+    assert.match(await page.locator("main").innerText(), /2025-03/);
+    assert.match(await page.locator("main").innerText(), /2025-04/);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth <= 1), `own-data withdrawal timing overflow ${width}px`);
+    assert.doesNotMatch(page.url(), /2025-01/);
     await page.getByLabel(/比較する2系列目/).fill("2025-01,0\n2025-02,0");
     await page.getByRole("button", { name: "端末内で計算" }).click();
     assert.match(await page.locator("main [role='alert']").innerText(), /積立停止比較は1系列/);

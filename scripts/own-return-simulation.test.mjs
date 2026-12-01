@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { build } from 'esbuild';
 
 const bundle = await build({ entryPoints: ['lib/own-return-simulation.ts'], bundle: true, format: 'esm', platform: 'node', write: false });
-const { compareOwnContributionEnd, compareOwnContributionEndEqualPrincipal, compareOwnLumpSumVsMonthly, compareOwnReturns, compareOwnReturnsOnOverlap, compareOwnStartMonths, compareOwnStartMonthsEqualPrincipal, parseOwnReturns, simulateOwnReturns } = await import(`data:text/javascript;base64,${Buffer.from(bundle.outputFiles[0].text).toString('base64')}`);
+const { compareOwnContributionEnd, compareOwnContributionEndEqualPrincipal, compareOwnLumpSumVsMonthly, compareOwnReturns, compareOwnReturnsOnOverlap, compareOwnStartMonths, compareOwnStartMonthsEqualPrincipal, compareOwnWithdrawalStarts, parseOwnReturns, simulateOwnReturns } = await import(`data:text/javascript;base64,${Buffer.from(bundle.outputFiles[0].text).toString('base64')}`);
 
 test('month-start contribution and rounding match existing simulator semantics', () => {
   const rows = parseOwnReturns('2025-01,10\n2025-02,-10');
@@ -138,4 +138,19 @@ test('an earlier stop can match principal with a higher early cash requirement',
   assert.equal(compared.principalDifferenceYen, 0);
   assert.equal(compared.finalDifferenceYen, compared.profitDifferenceYen);
   assert.throws(() => compareOwnContributionEndEqualPrincipal(parseOwnReturns('2025-01,0\n2025-02,0'), 1_000_000, 1), /100万円/);
+});
+test('withdrawal start timing shows cash received and shortfall alongside ending balance', () => {
+  const rows = parseOwnReturns('2025-01,10\n2025-02,0\n2025-03,-10\n2025-04,20');
+  const compared = compareOwnWithdrawalStarts(rows, 100, 2, 100, 1);
+  assert.equal(compared.principalYen, 200);
+  assert.equal(compared.lastContributionMonth, '2025-02');
+  assert.equal(compared.end, '2025-04');
+  assert.deepEqual(compared.immediate, { firstWithdrawalMonth: '2025-03', requestedTotalYen: 200,
+    actualWithdrawnYen: 199, unfundedYen: 1, endingBalanceYen: 0, firstShortfallMonth: '2025-04' });
+  assert.deepEqual(compared.later, { firstWithdrawalMonth: '2025-04', requestedTotalYen: 100,
+    actualWithdrawnYen: 100, unfundedYen: 0, endingBalanceYen: 107, firstShortfallMonth: null });
+  assert.throws(() => compareOwnWithdrawalStarts(rows, 100, 1, 100, 1), /差は1か月/);
+  assert.throws(() => compareOwnWithdrawalStarts(rows, 100, 2, 100, 2), /差は1か月/);
+  assert.throws(() => compareOwnWithdrawalStarts(rows, 100, 2, 0, 1), /取崩額/);
+  assert.throws(() => compareOwnWithdrawalStarts(rows, 100, 2, Number.NaN, 1), /取崩額/);
 });

@@ -214,3 +214,48 @@ export function compareOwnContributionEndEqualPrincipal(rows: ReturnMonth[], mon
     profitDifferenceYen: baseline.full.profit - stopped.profit,
   };
 }
+
+/** The locally supplied months continue after deposits stop. Compare a
+ * withdrawal at the first available month with a later start. Withdrawals
+ * occur at month-start, before that month's supplied return. The later plan
+ * necessarily requests fewer withdrawals; both actual and unfunded amounts
+ * must accompany the ending balance.
+ */
+export function compareOwnWithdrawalStarts(rows: ReturnMonth[], monthlyAmount: number, stoppedMonths: number, monthlyWithdrawalYen: number, laterDelayMonths: number) {
+  const accumulation = compareOwnContributionEnd(rows, monthlyAmount, stoppedMonths);
+  if (stoppedMonths < 2 || !Number.isSafeInteger(laterDelayMonths) || laterDelayMonths < 1 || laterDelayMonths >= stoppedMonths) {
+    throw new RangeError("取り崩し開始の差は1か月以上、積立停止後の期間より短くしてください");
+  }
+  if (!Number.isSafeInteger(monthlyWithdrawalYen) || monthlyWithdrawalYen < 1 || monthlyWithdrawalYen > MAX_MONTHLY_AMOUNT) {
+    throw new RangeError("毎月の取崩額は1円〜100万円の整数にしてください");
+  }
+  const activeMonths = rows.length - stoppedMonths;
+  const run = (delay: number) => {
+    let balance = 0, withdrawn = 0, firstShortfallMonth: string | null = null;
+    const firstWithdrawalIndex = activeMonths + delay;
+    rows.forEach(({ month, rate }, index) => {
+      const deposit = index < activeMonths ? monthlyAmount : 0;
+      const requested = index >= firstWithdrawalIndex ? monthlyWithdrawalYen : 0;
+      const actual = Math.min(balance + deposit, requested);
+      if (actual + 0.000001 < requested && firstShortfallMonth === null) firstShortfallMonth = month;
+      withdrawn += actual;
+      balance = (balance + deposit - actual) * (1 + rate);
+      if (!Number.isFinite(balance) || !Number.isFinite(withdrawn) || balance > Number.MAX_SAFE_INTEGER) {
+        throw new RangeError("入力系列の計算額が安全な表示範囲を超えました。期間か騰落率を確認してください");
+      }
+    });
+    const requestedTotalYen = monthlyWithdrawalYen * (rows.length - firstWithdrawalIndex);
+    const actualWithdrawnYen = Math.round(withdrawn);
+    return {
+      firstWithdrawalMonth: rows[firstWithdrawalIndex].month,
+      requestedTotalYen, actualWithdrawnYen,
+      unfundedYen: Math.max(0, requestedTotalYen - actualWithdrawnYen),
+      endingBalanceYen: Math.round(balance), firstShortfallMonth,
+    };
+  };
+  return {
+    immediate: run(0), later: run(laterDelayMonths), laterDelayMonths,
+    lastContributionMonth: accumulation.lastContributionMonth, end: accumulation.end,
+    principalYen: accumulation.stopped.principal,
+  };
+}
