@@ -1,4 +1,24 @@
 import type { GuidePage } from "./guide-pages";
+import { formatAnnualReturn } from "./funds";
+import { compareFeeHorizons } from "./goal-fee-simulation";
+import { getCommonEndMonth } from "./return-series";
+import { formatCurrencyFull, simulate } from "./simulation";
+
+// These are the site's already verified A-series results, calculated for
+// exactly the same months and contribution schedule. No monthly observations
+// are copied into article text or a shareable URL.
+const pairedEndMonth = getCommonEndMonth(["orcan", "sp500"]);
+const [pairedEndYear, pairedEndNumber] = pairedEndMonth.split("-").map(Number);
+const orcanPaired = simulate({ fundId: "orcan", startYear: 2020, startMonth: 1, monthlyAmount: 30_000, endYear: pairedEndYear, endMonth: pairedEndNumber });
+const sp500Paired = simulate({ fundId: "sp500", startYear: 2020, startMonth: 1, monthlyAmount: 30_000, endYear: pairedEndYear, endMonth: pairedEndNumber });
+const orcan2022 = simulate({ fundId: "orcan", startYear: 2022, startMonth: 1, monthlyAmount: 30_000, endYear: 2022, endMonth: 12 });
+const feeExamples = compareFeeHorizons({
+  targetToday: 1_000_000, years: 20, grossAnnualPercent: 4,
+  inflationAnnualPercent: 0, annualFeeLowPercent: 0.1,
+  annualFeeHighPercent: 0.5,
+}, 30_000, [10, 20]);
+const fee10Years = feeExamples.find(row => row.years === 10)!;
+const fee20Years = feeExamples.find(row => row.years === 20)!;
 
 // Worked examples below are deliberately hypothetical. No index constituent
 // weight, fund return series or third-party historical data is reproduced.
@@ -94,6 +114,30 @@ const workedExamples: Record<string, { title: string; body: string }> = {
   "rolling-central-range-vs-extremes": {
     title: "中央値に届いても一部の開始月は不足",
     body: "同じ元本100万円の五窓で期末額が80・110・120・130・140万円という架空例では、線形補間した第1四分位点110万円・中央値120万円・第3四分位点130万円、最小80万円です。教育費を期末に120万円払う条件なら、中央値は必要額と同じでも、第1四分位点では10万円、最小の開始月では40万円足りません。最小窓を将来必ず起こると仮定せず、支払月までに現金で確保する額を決めるための別の不足シナリオとして示します。",
+  },
+  "historical-compare-funds-common-starts": {
+    title: "サイトの検証済み二商品を同じ月額で比べる",
+    body: `当サイトの検証済み商品実績で、オルカンとeMAXIS Slim米国株式（S&P500）を2020年1月から${pairedEndYear}年${pairedEndNumber}月まで各月3万円ずつ積み立てると、共通の入金元本は${formatCurrencyFull(orcanPaired.totalPrincipal)}です。同じ月末での評価額はオルカン${formatCurrencyFull(orcanPaired.finalValue)}、S&P500商品${formatCurrencyFull(sp500Paired.finalValue)}で、それぞれの元本との差は${formatCurrencyFull(orcanPaired.profit)}と${formatCurrencyFull(sp500Paired.profit)}です。これらは商品設定後の円建て・分配金再投資の検証済み系列に同じ購入時点を当てた過去結果です。共通月で比較できたという事実だけから、対象指数や将来の優劣が同一だとはいえません。[比較ページ](/compare/orukan-vs-sp500)で開始月と元本を変更できます。`,
+  },
+  "fund-annual-return-vs-monthly-savings-result": {
+    title: "商品暦年リターンと毎月入金の損益を照合",
+    body: `オルカンの2022年の円建て・分配金再投資込み暦年リターンは${formatAnnualReturn("orcan", 2022)}です。同年1〜12月に各月3万円を追加する当サイトの仮定では、入金元本${formatCurrencyFull(orcan2022.totalPrincipal)}、期末評価額${formatCurrencyFull(orcan2022.finalValue)}、差額${formatCurrencyFull(orcan2022.profit)}です。暦年リターンは一口を通年保有した系列の変化で、毎月追加した資金全額が1月から投資されていたわけではありません。期末評価額÷元本−1をそのまま実口座の年率・資金加重収益率と呼ばず、購入日や取引費用を分けて確認します。`,
+  },
+  "rolling-window-fee-timing": {
+    title: "過去実績と費用差シナリオを分離",
+    body: `投信の分配金再投資基準価額から計算したオルカン2022年の積立期末額は${formatCurrencyFull(orcan2022.finalValue)}、元本は${formatCurrencyFull(orcan2022.totalPrincipal)}です。この系列には実際の運用費用が反映されており、同じ信託報酬を再控除しません。別の問いとして、年4％の粗利回りを仮定し月3万円を10年間拠出、年費用0.1％と0.5％を各月へ一度だけ反映する将来モデルでは、期末残高差は${formatCurrencyFull(fee10Years.differenceYen)}です。これは実商品の過去差額でも商品推奨でもありません。[費用差の仮定計算](/tools/fee-impact)へ条件を変えて進めます。`,
+  },
+  "fee-impact-already-in-nav-windows": {
+    title: "基準価額の費用と追加仮定を別勘定に",
+    body: `同じ月額3万円・2020年1月〜${pairedEndYear}年${pairedEndNumber}月の検証済み商品実績では、オルカンの元本は${formatCurrencyFull(orcanPaired.totalPrincipal)}、期末評価額は${formatCurrencyFull(orcanPaired.finalValue)}です。分配金再投資基準価額で計算済みの結果へ、表示される年率信託報酬をもう一度掛けて差し引くと費用の二重控除になります。費用率だけを変えた仮想比較なら、元の商品実績から切り離した同一粗利回り・同一元本の[費用感度計算](/tools/fee-impact)を使います。過去実績との差を『費用のせい』だけと断定できません。`,
+  },
+  "rolling-window-same-principal-vs-payment": {
+    title: "元本合わせと家計の上限は別の比較",
+    body: "12か月の月3万円案は入金元本36万円です。同じ支払月まで残り6か月の案で元本36万円をそろえるなら月6万円が必要ですが、家計の積立上限が月5万円なら実行可能な案の元本は最大30万円です。期末評価額だけで『開始を遅らせても同じ』と判定せず、月6万円の理論比較と月5万円上限の現実的な比較を別々に表示します。運用の順序差は実際に利用できる同じ月次系列で確認し、元本の差を運用益と呼びません。[目標予算計算](/tools/two-goals)に支払月と上限を引き継ぎます。",
+  },
+  "gold-hedge-cost-vs-currency-benefit": {
+    title: "為替と費用の違いを二段階で読む",
+    body: "架空の同期間にドル建て金価格が5％上がり円／ドルが150円から135円へ動いたなら、単純なヘッジなし円換算は1.05×135÷150＝0.945、費用控除前で約5.5％下がります。ヘッジあり商品の損益をここから自動的に『10％上乗せ』しません。ヘッジの実効性とコスト、商品が参照する価格、信託報酬の反映方法が異なるからです。二商品の実際の評価額を比べる場合は、同じ購入可能月・円建て・分配条件に揃えて、基準価額に反映済みの費用を二重に引かずに比較します。[商品条件](/tools/product-check)で目論見書の項目を確認します。",
   },
 };
 
