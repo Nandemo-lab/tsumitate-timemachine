@@ -3,7 +3,32 @@ import assert from 'node:assert/strict';
 import { build } from 'esbuild';
 
 const bundle = await build({ entryPoints: ['lib/own-return-simulation.ts'], bundle: true, format: 'esm', platform: 'node', write: false });
-const { compareOwnContributionEnd, compareOwnContributionEndEqualPrincipal, compareOwnLumpSumVsMonthly, compareOwnReturns, compareOwnReturnsOnOverlap, compareOwnStartMonths, compareOwnStartMonthsEqualPrincipal, compareOwnWithdrawalStarts, parseOwnReturns, simulateOwnReturns } = await import(`data:text/javascript;base64,${Buffer.from(bundle.outputFiles[0].text).toString('base64')}`);
+const { compareOwnContributionEnd, compareOwnContributionEndEqualPrincipal, compareOwnLumpSumVsMonthly, compareOwnReturns, compareOwnReturnsOnOverlap, compareOwnStartMonths, compareOwnStartMonthsEqualPrincipal, compareOwnWithdrawalStarts, parseOwnReturns, simulateOwnReturns, summarizeOwnRollingStarts } = await import(`data:text/javascript;base64,${Buffer.from(bundle.outputFiles[0].text).toString('base64')}`);
+
+test('rolling starts keep duration and principal fixed, with distinct end months', () => {
+  const rows = parseOwnReturns('2025-01,0\n2025-02,10\n2025-03,-10\n2025-04,0');
+  const summary = summarizeOwnRollingStarts(rows, 100, 2);
+  assert.equal(summary.count, 3);
+  assert.deepEqual(summary.windows.map(row => [row.startMonth, row.endMonth, row.principalYen, row.finalValueYen]), [
+    ['2025-01', '2025-02', 200, 220],
+    ['2025-02', '2025-03', 200, 189],
+    ['2025-03', '2025-04', 200, 190],
+  ]);
+  assert.equal(summary.worst.startMonth, '2025-02');
+  assert.equal(summary.best.startMonth, '2025-01');
+  assert.equal(summary.medianFinalValueYen, 190);
+  assert.equal(summary.lossCount, 2);
+  assert.equal(summary.spreadYen, 31);
+  assert.equal(summary.anyUnderwaterCount, 2);
+  assert.equal(summary.medianLongestUnderwaterStreakMonths, 1);
+  assert.deepEqual(summary.windows.map(row => [row.underwaterMonths, row.longestUnderwaterStreakMonths, row.ongoingUnderwaterStreakMonths]), [
+    [0, 0, 0], [1, 1, 1], [2, 2, 2],
+  ]);
+  assert.equal(summary.longestUnderwater.startMonth, '2025-03');
+  assert.throws(() => summarizeOwnRollingStarts(rows, 100, 4), /比較期間/);
+  assert.throws(() => summarizeOwnRollingStarts(rows, 100, 1.5), /比較期間/);
+  assert.throws(() => summarizeOwnRollingStarts(rows, 0, 2), /積立額/);
+});
 
 test('month-start contribution and rounding match existing simulator semantics', () => {
   const rows = parseOwnReturns('2025-01,10\n2025-02,-10');

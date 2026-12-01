@@ -15,6 +15,7 @@ export const PHASE10_PLANNING_GUIDES: GuidePage[] = [
       { h2: "韓国株が含まれる側を公式分類で確認", body: "MSCIの2026年国分類レビューでは韓国の先進国への再分類に関する課題がなお論じられ、FTSE Russellは韓国を先進国として分類しています。したがってMSCI Emerging MarketsとFTSE Emergingの投資範囲を同一と扱えません。将来の分類変更の有無は各社の更新資料で再確認します。", sourceLinks: [{ label: "MSCI：2026年国分類レビュー", href: "https://app2.msci.com/webapp/index_ann/DocGet?format=html&lang=en&pub_key=ZPma4fa7hJo%3D" }, { label: "FTSE Russell：国分類レビュー", href: "https://www.lseg.com/en/ftse-russell/equity-country-classification" }] },
       { h2: "国分類の差を保有比率へ結びつける", body: "全世界株式を既に保有している場合、同じ提供元の新興国指数を追加しても対象国の一部は重複します。指数の正式名称、構成国一覧の確認日、既存商品の採用指数、毎月の購入比率を整理します。[全世界に新興国を上乗せする場合](/guide/msci-emerging-vs-acwi-allocation)は保有額の計算に着目した別の論点です。" },
       { h2: "過去の積立額は商品ごとの月次率で", body: "国分類の差からリターン差の金額は算出できません。自身に利用権限のある投信月次率だけを[端末内の二系列比較](/tools/own-data)に入力し、共通月、円建て条件、分配・費用の扱いを固定します。指数データを商品設定前の購入実績として扱わず、結果を将来年率へ転用しません。" },
+      { h2: "保有中の二商品を国別に合算", body: "韓国の分類が指数会社によって異なるときは、新興国株の商品だけで判断せず、既に持つ先進国株式商品を含む世帯の保有額を合算します。二つの商品の最新の国別構成比へそれぞれの保有額を掛け、合計に対して韓国をどれだけ保有しているか確認します。指数提供元の分類変更に伴う入替えは、同じ国の企業が突然消滅した意味ではありません。" },
     ], fundCards: [], simRows: [], faqs: [{ q: "新興国指数なら必ず韓国株を含みますか？", a: "いいえ。指数提供元の国分類によって違います。採用指数の正式名と最新の国分類を確認してください。" }], relatedGuides: ["msci-emerging-vs-acwi-allocation", "ftse-all-world-vs-msci-acwi-method", "past-returns-same-months"], recommendHeading: "商品選択前の確認", recommendFor: ["採用指数の提供元", "韓国の分類と更新日", "商品費用・通貨"],
   },
   {
@@ -29,6 +30,7 @@ export const PHASE10_PLANNING_GUIDES: GuidePage[] = [
       { h2: "指数の入口を比較", body: "NasdaqはNASDAQ100を、Nasdaq市場に上場する国内外の大きな非金融企業を対象とする指数と説明します。S&P Dow Jones Indicesの情報技術セクター指数はS&P500に含まれ、GICSで情報技術に分類される企業が対象です。業種ではなく上場先で選ぶNASDAQ100には情報技術以外の業種もあり得ます。", sourceLinks: [{ label: "Nasdaq：NASDAQ100概要", href: "https://indexes.nasdaqomx.com/Index/overview/NDX" }, { label: "S&P DJI：S&P500情報技術セクター", href: "https://www.spglobal.com/spdji/en/indices/equity/sp-500-information-technology-sector/" }] },
       { h2: "二本持つ前に重なりを確かめる", body: "上位銘柄が重なる場合、商品本数だけ増やしても企業の分散が進むとは限りません。指数の構成と確認日、保有する全世界株・S&P500も合算した投資額を見ます。[NASDAQ100とFANG+の集中](/guide/nasdaq-fang-concentration)はさらに銘柄数を絞る別の比較です。目論見書で費用、為替ヘッジ、分配条件も確認します。" },
       { h2: "実績比較の分母", body: "指数の米ドル表示と円建て投信の基準価額を混ぜず、利用権限のある商品月次率を[手元の月次比較](/tools/own-data)へ同じ暦月で入力します。差には指数の対象以外に為替や商品費用も含まれます。過去の優劣から次の月の収益を見積もりません。" },
+      { h2: "業種名と個別企業の重複を分ける", body: "二指数のIT業種比率が異なるときでも、同じ企業への投資がどれだけ重なるかは業種比率だけから分かりません。採用銘柄と構成比率を同じ基準日で確認し、二商品を組み合わせた保有金額を企業ごとに合算します。業種分類の変更で企業の事業が直ちに変わるわけではなく、指数の過去業種比率を今の固定値として使わないでください。" },
     ], fundCards: [], simRows: [], faqs: [{ q: "NASDAQ100はすべて情報技術セクターですか？", a: "いいえ。Nasdaq上場の非金融大型企業を選ぶ条件で、GICS情報技術業種だけに限定する指数ではありません。" }], relatedGuides: ["nasdaq100-vs-composite-scope", "nasdaq-fang-concentration", "growth-index-overlap-with-core"], recommendHeading: "指数の確認", recommendFor: ["上場市場と業種の違い", "既存保有との重複", "円建て商品費用"],
   },
   {
@@ -43,6 +45,7 @@ export const PHASE10_PLANNING_GUIDES: GuidePage[] = [
       { h2: "広い指数と選別指数の関係", body: "JPXの公式ファクトシートはTOPIX高配当40をTOPIX100のうち実績配当利回りが高い40銘柄で構成すると説明します。TOPIXは別の広い株式市場指標です。選別された銘柄への比率を増やす選択であり、日本株以外へ分散する選択ではありません。", sourceLinks: [{ label: "JPX：TOPIX高配当40ファクトシート", href: "https://www.jpx.co.jp/english/markets/indices/factsheets/files/e_200_fac2_TOPIX%20div40.pdf" }, { label: "JPX：TOPIX", href: "https://www.jpx.co.jp/markets/indices/topix/" }] },
       { h2: "指数配当と投信の分配を分ける", body: "指数の配当利回り、投信の分配金、家計の手取りは別の数字です。対象投信・ETFの交付目論見書で分配方針、費用、配当込みの比較対象を確認します。[配当受取と再投資](/guide/distribution-cash-vs-reinvested)では、受け取った現金と運用残高の違いを扱います。" },
       { h2: "過去の積立は共通期間だけで", body: "商品が実際に存在した月の権利確認済み月次率を[端末内比較](/tools/own-data)へ入力します。選定基準を過去に当てはめた仮想の指数履歴を、その時点で購入できた商品の成績とみなしません。二商品を同じ円額、暦月、分配条件にそろえても将来優位の証明にはなりません。" },
+      { h2: "利回りと受け取る現金の差", body: "指数の配当利回りを家計に毎月振り込まれる分配金と同一視しません。連動する投資信託が分配金を出さずに内部で再投資する場合、生活費へ使える現金は売却など別の取引が必要です。配当選定銘柄が減配する可能性と、売却時の価格変動は別のリスクとして確認します。" },
     ], fundCards: [], simRows: [], faqs: [{ q: "高配当40なら毎月分配金が増えますか？", a: "指数の選定基準だけで商品の分配頻度や金額は決まりません。購入商品の目論見書を確認してください。" }], relatedGuides: ["topix-vs-nikkei225-weighting", "distribution-cash-vs-reinvested", "jpx-nikkei400-vs-topix-selection"], recommendHeading: "購入前の確認", recommendFor: ["TOPIXとの重複", "40銘柄への集中", "商品の分配・費用"],
   },
   {
@@ -71,6 +74,7 @@ export const PHASE10_PLANNING_GUIDES: GuidePage[] = [
       { h2: "現物と先物の仕組み", body: "World Gold Councilは金現物裏付けETFを金地金へ投資する上場商品、金先物を将来の一定条件で金を売買する契約と説明します。ただし個別の投信は先物以外の資産も組み合わせる可能性があります。各商品の投資方針と保管・先物契約の扱いは交付目論見書で確認します。", sourceLinks: [{ label: "World Gold Council：金への投資方法", href: "https://www.gold.org/goldhub/how-to-invest" }] },
       { h2: "一時的な支出に必要な金額は別", body: "金関連商品でも円の評価額は金価格、為替、商品費用で動きます。教育費や住宅資金を使う日が近い場合は、予定月の現金不足がないか[複数目標の計画](/tools/compare-plans)で別に確かめます。[金鉱株との違い](/guide/gold-backed-etf-vs-gold-miners)は企業株式を保有する全く別の論点です。" },
       { h2: "実績を比べるなら商品を指定", body: "金スポットの米ドル価格と日本の投信の円建て基準価額を直接比較せず、権利を確認した二商品の月次率で同じ入金月を比較します。[端末内二系列比較](/tools/own-data)は手元データをURLに含めず、指標の将来予測も行いません。指数値と商品の費用を二重に引かないよう、入力値の定義を確認します。" },
+      { h2: "長期保有の差を商品価格へ帰属させない", body: "金現物価格の推移と先物型商品の基準価額を同じ金のスポット価格として重ねると、先物の乗換え条件や保有費用を見落とします。ETFなら取引価格と純資産価値の差、売買価格差、通貨・為替ヘッジも別に確認します。金の現物指数と実商品を購入できた期間は異なるため、過去の参考値を積立実績へ代用しません。" },
     ], fundCards: [], simRows: [], faqs: [{ q: "先物型は金の現物を必ず保管しますか？", a: "いいえ。個別商品が何を保有し、どの契約を使うかは目論見書で確認する必要があります。" }], relatedGuides: ["gold-backed-etf-vs-gold-miners", "world-stock-gold-currency", "index-currency-vs-fund-currency"], recommendHeading: "商品の確認", recommendFor: ["金地金か先物か", "円換算と為替", "商品・売買費用"],
   },
   {
@@ -85,6 +89,7 @@ export const PHASE10_PLANNING_GUIDES: GuidePage[] = [
       { h2: "払戻しを収益に加算しない", body: "米国SECの投資家向け資料は、分配の原資にreturn of capitalが含まれる場合を説明します。日本の投信の税務区分を米国の制度から推定せず、日本で購入する商品の分配金通知・交付目論見書を参照します。受け取った現金だけで総収益を判定すると、基準価額側の変化を見落とします。", sourceLinks: [{ label: "米国SEC：ファンドの分配の読み方", href: "https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-bulletins/fund-distributions-investor-bulletin" }] },
       { h2: "積立評価額を二重に増やさない", body: "過去積立の月次率が分配再投資後のトータルリターンなら、同じ分配金を毎月の積立額へ追加すると二重計上になります。受取型なら投信残高のほかに受取現金の使い道も必要です。[分配受取と再投資](/guide/distribution-cash-vs-reinvested)では二系列の条件のそろえ方を扱います。" },
       { h2: "生活費に使う予定を検証", body: "分配金の予定額を取り崩し額として固定する前に、収入が変動しても必要支出を賄えるか[取り崩し計画](/tools/withdrawal)で仮定を変えて確認します。表示される将来値は仮定計算であり、将来の分配や資産寿命の保証ではありません。" },
+      { h2: "分配後の基準価額と受取現金を合わせる", body: "分配金を受け取った日には投信の基準価額が分配相当分だけ変化し得ます。受取現金だけを運用利益として数え、保有する口数の評価額を分配前のまま据え置くと世帯の資産額を過大に読みます。実際の分配通知で普通分配金と元本払戻金の区分、保有口数と分配後の評価額を確認し、税の個別額は取引記録から確認します。" },
     ], fundCards: [], simRows: [], faqs: [{ q: "分配額を足せば投信の利益になりますか？", a: "いいえ。分配後の評価額と分配の原資を合わせて見ます。元本の払戻しが含まれる場合もあります。" }], relatedGuides: ["distribution-cash-vs-reinvested", "price-return-vs-total-return", "withdrawal-balance-vs-cumulative-spending"], recommendHeading: "受取額の確認", recommendFor: ["分配の原資", "分配後の基準価額", "現金の使い道"],
   },
   {
@@ -99,6 +104,7 @@ export const PHASE10_PLANNING_GUIDES: GuidePage[] = [
       { h2: "家計のキャッシュフローとして見る", body: "例えば運用資産から生活費へ引き出すと、その額は家計の支出を賄いますが、新たに外部から入金された利益ではありません。[取り崩し計算](/tools/withdrawal)は開始資産、毎月の支出、仮定年率から将来の残高を追います。開始資産と取り崩し累計を単純に足して確定利回りを作らず、拠出の時期も別に見ます。" },
       { h2: "口座の取得費と試算上の累計元本", body: "米国SECの口座明細解説では、cost basisや売買、分配などを別の項目として扱います。日本の課税関係は米国資料では決まりません。課税口座の実際の取得費とNISAの非課税取引は国内の口座記録を参照し、サイトの将来試算を税申告に使わないでください。", sourceLinks: [{ label: "米国SEC：口座明細の内訳", href: "https://www.investor.gov/better-understanding-your-brokerage-account-statement" }, { label: "金融庁：NISAの制度", href: "https://www.fsa.go.jp/policy/nisa2/know/index.html" }] },
       { h2: "退職前の計画へつなげる", body: "教育費などを途中で一部取り出す場合は、売却後の残高から老後資金の積立を続ける計画と、取り出さない計画を[複数計画比較](/tools/compare-plans)で分けます。想定年率は将来の仮定です。手元月次データの過去成果をそのまま将来の利回りとして使いません。" },
+      { h2: "一度売却した額を次の月に残さない", body: "部分売却の前後を比べる際は、売却した口数に対応する評価額が翌月以降の投資残高から減ることを確認します。受け取った現金を生活費へ使ったのに、同じ額を運用中の現在資産として残すと二重計上です。過去の元本と利益の内訳だけで税額を推測せず、口座区分と実際の取引記録で確認します。" },
     ], fundCards: [], simRows: [], faqs: [{ q: "売却して得た現金はすべて利益ですか？", a: "いいえ。売却額には元の投資資金の回収も含まれます。実際の取得費は口座記録で確認してください。" }], relatedGuides: ["withdrawal-balance-vs-cumulative-spending", "existing-assets-and-new-deposits", "withdrawal-transition-check"], recommendHeading: "売却前後の確認", recommendFor: ["受取現金と期末残高", "実際の取得費", "残る目標への影響"],
   },
   {
@@ -113,6 +119,7 @@ export const PHASE10_PLANNING_GUIDES: GuidePage[] = [
       { h2: "期末だけの判定では不足が隠れる", body: "学費には一回限りでなく複数回の納付があります。納付月ごとに必要額と、その時点で投資を売らずに用意できる現金を一覧にします。[複数目標の資産形成計画](/tools/compare-plans)では教育目標の期限と一時支出を入力し、後の老後目標への影響も同じ予算の中で確かめます。[納付が複数年に分かれる場合](/guide/school-fees-staggered-payments)は期限の整理を詳しく扱います。" },
       { h2: "過去の戻りを期限の保証にしない", body: "月末系列での高値回復は、その時点までの観測結果です。次の下落がいつ回復するか、納付日の実売却価格はいくらかは分かりません。[月次データの高値回復](/guide/index-recovery-vs-savings-breakeven)と積立元本の回復も別の基準です。必要月に売る場合と現金から払う場合を区別します。" },
       { h2: "不足案を利回りの上方修正で消さない", body: "一時支出月に不足するなら、予算配分、積立期間、支出予定、別途確保した現金を見直します。年率を上げると試算上の期末額は増えますが、支払日に必要な資金の確実性は増えません。米国SECも過去成績が将来結果を予測しないことを注意喚起しています。", sourceLinks: [{ label: "米国SEC：投信の実績とリスク", href: "https://www.investor.gov/introduction-investing/investing-basics/investment-products/mutual-funds-and-exchange-traded-funds-etfs/mutual-funds" }] },
+      { h2: "支援金が後から戻る場合", body: "入学金を先に支払い、減免が確定した後で一部が還付される取扱いなら、後の受取予定で入学前の現金不足を解消したことにはできません。売却して払う案と別の現金でつなぐ案を区別します。[減免と奨学金の入金時期](/guide/tuition-before-grant-reimbursement)で学校の納付日と還付・初回振込日を並べてください。" },
     ], fundCards: [], simRows: [], faqs: [{ q: "過去の指数が数年で回復したなら納付まで保有できますか？", a: "将来も同じ時期に回復するとは分かりません。納付月に利用できる資金を独立して確認してください。" }], relatedGuides: ["school-fees-staggered-payments", "two-school-ages-overlap", "index-recovery-vs-savings-breakeven"], recommendHeading: "納付期限の確認", recommendFor: ["各月の必要現金", "売却を要する金額", "老後目標への影響"],
   },
   {
@@ -127,6 +134,7 @@ export const PHASE10_PLANNING_GUIDES: GuidePage[] = [
       { h2: "通貨と期限を同じ表に置く", body: "住宅の手付金、決済金、引っ越し費用は支払時期が異なり得ます。円で必要な額を支出月へ置き、投信評価額とは別に現金の準備額を確認します。[頭金の期限](/guide/housing-down-payment-deadline)では契約月が前後した場合の期限を扱い、ここでは海外投資との通貨のずれを扱います。" },
       { h2: "指数の表示通貨は口座残高ではない", body: "MSCI ACWIの米ドル建て指数をそのまま日本の投信口座の円額に置き換えません。商品の円建て基準価額には通貨換算、費用、配当の扱いが関わります。採用指数と為替ヘッジの有無は目論見書で確認します。MSCIは指数を投資対象の指標として示しますが、特定投信の現金引出額は示しません。", sourceLinks: [{ label: "MSCI：ACWIの対象と通貨", href: "https://www.msci.com/indexes/index/892400/msci-acwi-index" }] },
       { h2: "二つの資金計画を比べる", body: "[複数計画比較](/tools/compare-plans)で、支払いまで積立を続ける案と早めに現金を分ける案の毎月予算と支出月をそろえます。将来年率は仮定であり、過去の月次データを頭金の保証額に転用しません。計算で残高が足りる案でも、引渡し時の実費用は確認してください。" },
+      { h2: "売却時と決済時の金額を別にする", body: "頭金を支払う予定日より先に投資信託を売却するなら、売却注文時点の表示評価額、実際の約定額、口座への入金と決済日を区別します。ドル建て指数の値動きだけで入金する円額は決まりません。円で不足した額を他の目標資産から自動で補填する案は、その資産の目標残高も同時に減らした計算とする必要があります。" },
     ], fundCards: [], simRows: [], faqs: [{ q: "ドル建ての指数が上がれば頭金の円額も必ず増えますか？", a: "いいえ。円換算、費用、売却時期によって円建ての投信評価額は異なります。" }], relatedGuides: ["housing-down-payment-deadline", "index-currency-vs-fund-currency", "annual-housing-cost-vs-monthly-plan"], recommendHeading: "支払前の確認", recommendFor: ["円の必要額と支払月", "為替ヘッジ・費用", "現金余力"],
   },
   {
@@ -141,6 +149,7 @@ export const PHASE10_PLANNING_GUIDES: GuidePage[] = [
       { h2: "前半の不足を現金の月で確認", body: "退職月、再就職や年金など収入が始まる月、生活費・税や保険料の支払月を並べます。収入がない月の不足額は預貯金等と投資資産からどの順で賄うかを区別します。[退職から収入開始まで](/guide/retirement-income-start-gap)では収入空白そのものを整理し、ここでは後半の資産寿命の仮定へ引き継ぐ方法を扱います。" },
       { h2: "後半は収入差引後の額", body: "定期収入開始後は生活費の全額を取り崩し額にせず、見込収入との差額を[取り崩し計算](/tools/withdrawal)に入力します。開始時点の資産には空白期間を経た後の仮定残高を使います。収入の開始が遅れた案と、予算を下げた案を比較し、元の退職時資産を二回使わないようにします。" },
       { h2: "資産寿命の外側の費用", body: "取り崩しの年率、物価調整、商品費用、税、突発支出はそれぞれ別の条件です。米国SECは投信費用が投資成果へ影響することを説明していますが、特定の年率や家計支出を保証しません。試算外の費用は別枠で見積もります。", sourceLinks: [{ label: "米国SEC：投信・ETFの費用", href: "https://www.investor.gov/introduction-investing/investing-basics/glossary/mutual-fund-fees-and-expenses" }] },
+      { h2: "受給月と振込月の空白を分ける", body: "年金の受給開始予定月が決まっていても、初回の振込が同じ月とは限りません。前半の不足額を見積もるときは本人の通知にある入金予定を確認し、口座へ届く前の家賃や生活費へ年金を先取りして使ったことにしません。[年金の偶数月入金](/guide/pension-bimonthly-cashflow-vs-monthly-withdrawal)で月平均と現金の入金月を分けて点検します。" },
     ], fundCards: [], simRows: [], faqs: [{ q: "年金開始後も退職直後と同じ金額を取り崩す試算でよい？", a: "その場合は収入開始後の取り崩し額の変化を表せません。前後の期間を別に計算してください。" }], relatedGuides: ["retirement-income-start-gap", "retirement-pension-gap-monthly", "withdrawal-cash-buffer"], recommendHeading: "二段階の確認", recommendFor: ["収入の開始月", "開始前の不足合計", "開始後の毎月不足額"],
   },
   {
@@ -155,6 +164,7 @@ export const PHASE10_PLANNING_GUIDES: GuidePage[] = [
       { h2: "終了時点の違いを分解", body: "毎月額を固定すると、終了を一年延ばした案には追加の十二回分の元本が含まれます。評価額だけの差を運用益と呼ばず、各案の累計元本と運用損益を分けます。[端末内の過去月次比較](/tools/own-data)では権利確認済みの月次データを手元で扱い、開始・終了を同じ月にした比較を基本にします。" },
       { h2: "期限のある資金とは別に", body: "退職の時期を変更できる場合と、教育費の納付日や住宅の決済日が固定される場合では終了月の意味が違います。引出予定月に資産を使う案と保有し続ける案を[資産形成計画](/tools/compare-plans)へ分け、過去に良かった終了月に予定を合わせたことにしません。" },
       { h2: "選んだ期間を記録する", body: "指数提供元が公表する過去データでも、開始前のバックテストと実績は異なります。選択した暦月、除外した月、商品の設定日、通貨・配当・費用条件を記録し、期末評価額の良い期間だけを示さないようにします。米国SECも過去成績が将来の結果を予測しないことを説明します。", sourceLinks: [{ label: "米国SEC：投信の過去実績", href: "https://www.investor.gov/introduction-investing/investing-basics/investment-products/mutual-funds-and-exchange-traded-funds-etfs/mutual-funds" }] },
+      { h2: "満期が同じ商品の二本比較", body: "二商品の過去積立を比較するときは共通する最初の月と同じ終了月を固定し、片方の商品が設定前だった月を除外します。一方を一年長く積み立てたうえで期末評価額の大小だけ比べると、商品差だけでなく追加の拠出金が混じります。終了月を動かした感度確認は別の表にし、実際の支払期限を後から有利な月にずらした結果と混同しません。" },
     ], fundCards: [], simRows: [], faqs: [{ q: "終了月を後ろにして増えた分は全額利益ですか？", a: "いいえ。終了月までに追加で入金した元本も含まれます。評価額と累計元本を並べて確認します。" }], relatedGuides: ["best-start-month-hindsight-bias", "past-returns-same-months", "fund-annual-return-vs-monthly-savings-result"], recommendHeading: "比較期間の確認", recommendFor: ["開始・終了の暦月", "元本の入金回数", "実際の使用期限"],
   },
   {
@@ -169,6 +179,7 @@ export const PHASE10_PLANNING_GUIDES: GuidePage[] = [
       { h2: "均等に戻す日と値動きの間", body: "Nasdaqの指数方法書はEqual WeightedをNASDAQ100の均等加重版として説明します。調整日に均等化しても、その後は株価で比率が変化します。通常のNASDAQ100の配分と比較するときは同じ確認日を使い、企業ごとの重複投資額を保有額で掛けて計算します。", sourceLinks: [{ label: "Nasdaq：Equal Weighted指数方法書", href: "https://indexes.nasdaqomx.com/docs/methodology_NDXE.pdf" }, { label: "Nasdaq：NASDAQ100", href: "https://indexes.nasdaqomx.com/Index/overview/NDX" }] },
       { h2: "同じ企業を二本で持つ場合", body: "通常版を100万円保有して均等型を20万円追加する場合、新しい20万円は別の100企業を買った額ではありません。各指数の現在の企業比率を商品保有額へ掛けて合算します。[S&P500の均等ウェイト型](/guide/sp500-equal-weight-vs-market-cap)では別の母体指数と調整ルールを扱います。商品ごとの費用と為替ヘッジは目論見書で確認します。" },
       { h2: "二系列の過去積立を検証", body: "権利を確認した商品月次率を[端末内比較](/tools/own-data)で同じ月・円額にそろえます。指数の公表値や設定前の参考値を購入できた投信実績として扱いません。差には配分だけでなく商品の費用、通貨、配当も含まれ、将来の優劣を示しません。" },
+      { h2: "配分変更後の費用と売買を確認", body: "均等ウェイトの指数は定期的に比率を調整するため、通常指数と同じ企業を持っていても売買の頻度や配分が異なります。投資信託・ETFの保有者が負担する実際の費用、売買時の価格差、配当の扱いは指数説明だけでは確定できません。目論見書と実績報告で商品側の条件を確認し、均等化による過去の差を費用抜きの将来利益として扱わないでください。" },
     ], fundCards: [], simRows: [], faqs: [{ q: "均等ウェイト版を買うとNASDAQ100とは別の企業へ分散しますか？", a: "指数の母体は同じです。別企業の追加ではなく、保有する企業への比率が変わります。" }], relatedGuides: ["sp500-equal-weight-vs-market-cap", "nasdaq100-vs-sp500-technology-sector", "nasdaq-fang-concentration"], recommendHeading: "重複の確認", recommendFor: ["現在の構成比率", "比率調整のタイミング", "二商品の実費用"],
   },
   {
@@ -197,6 +208,7 @@ export const PHASE10_PLANNING_GUIDES: GuidePage[] = [
       { h2: "どの資産を保有するか", body: "JPXは東証REIT指数を東証に上場するREIT全銘柄の時価総額加重指数と説明し、REITについて賃料や売却益を原資とする仕組み、価格下落や分配減額の可能性を示します。TOPIXは広範な日本株式の指数です。日本株とREITが異なる資産でも、値動きが常に逆方向とは仮定しません。", sourceLinks: [{ label: "JPX：REITの概要と指数", href: "https://www.jpx.co.jp/equities/products/reits/outline/index.html" }, { label: "JPX：TOPIX", href: "https://www.jpx.co.jp/markets/indices/topix/" }] },
       { h2: "分配と住居費を混同しない", body: "REITの分配は家計の家賃支出を自動で相殺する固定収入ではありません。東証REIT指数に連動する個別の商品では費用、分配方針、購入・売却時の価格差を確認します。住宅購入の頭金など近い円支出に充てる予定なら、必要月の現金余力を[複数目標比較](/tools/compare-plans)へ別に入れます。" },
       { h2: "過去の積立を比較する場合", body: "商品月次率の権利がある場合のみ、同じ暦月の円建て二系列を[端末内比較](/tools/own-data)に入力します。指数の配当なし値と分配込み商品の基準価額を混在させず、過去の株式とREITの相関が次の期間も続くとは断定しません。" },
+      { h2: "分配を手元現金として数える場合", body: "J-REIT連動商品の分配を家計の支出へ使う場合は、その年の受取額と税・手数料を記録し、同じ分配を投資残高の再投資利益にも含めないでください。分配を受け取らず再投資する商品なら家計に使える現金は増えません。頭金の支払い期限には、分配の予定額だけでなく、予定より少ない月や価格が下がる場合の現金余力を別に確認します。" },
     ], fundCards: [], simRows: [], faqs: [{ q: "REITを買えば住宅資金を安定して確保できますか？", a: "いいえ。REIT価格も分配も変動します。円の支払期限に必要な現金は別に確認してください。" }], relatedGuides: ["topix-vs-global-allocation", "distribution-cash-vs-reinvested", "housing-down-payment-deadline"], recommendHeading: "資産と費用を確認", recommendFor: ["不動産投信か株式か", "分配と価格変動", "商品費用・売買条件"],
   },
   {
@@ -211,6 +223,7 @@ export const PHASE10_PLANNING_GUIDES: GuidePage[] = [
       { h2: "グライドパスの終点を確認", body: "米国SECはターゲットデート型ファンドのグライドパスが目標年で終わる型と、その後も変更を続ける型を区別しています。日本で購入する特定商品については交付目論見書で株式・債券比率の見直し年、内包する商品、二重に見える費用の扱いを確認します。米国の商品説明を国内制度へそのまま当てはめません。", sourceLinks: [{ label: "米国SEC：Target Date Funds", href: "https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-bulletins/target-date-funds-investor-bulletin" }] },
       { h2: "固定配分と同じ年率にしない", body: "株式比率を一定に保つ計画と、毎年比率を下げる商品の過去実績は、資産構成と費用が異なります。[手元の月次比較](/tools/own-data)には権利確認済みの実商品月次率を使い、商品の設定前を再現した仮想指数を実際に購入した結果とは呼びません。将来試算へ過去の年率を自動で渡さないでください。" },
       { h2: "取り崩し額は家計が決める", body: "同じ退職年でも年金収入と生活費の差、住宅修繕や介護費の予定は違います。[取り崩し計画](/tools/withdrawal)には引出開始時の資産と毎月の不足額、物価と費用控除後年率を将来仮定として入力します。ターゲットデート型の商品名だけで資産寿命や元本保全を保証しません。" },
+      { h2: "退職年の前後で二つの断面を比べる", body: "商品を比較する際は今の株式・債券比率だけでなく、退職予定年とその十年後の配分方針を同じ表に置きます。固定配分案は自分で比率を戻す運用手順も必要です。グライドパス型に自動変更を任せる案でも、目標年以降に配分変更を続けるかは商品ごとに違います。内包する投信費用を既に控除した実績へさらに足し引きしないよう確認します。" },
     ], fundCards: [], simRows: [], faqs: [{ q: "商品名の退職年が同じなら配分も費用も同じですか？", a: "異なります。各商品の配分経路、目標年以降の運用方針、費用を資料で確認してください。" }], relatedGuides: ["withdrawal-transition-check", "withdrawal-cash-buffer", "benchmark-and-fund-tracking"], recommendHeading: "退職前後の確認", recommendFor: ["配分経路と終点", "内包費用", "家計の毎月不足額"],
   },
   {
@@ -225,6 +238,7 @@ export const PHASE10_PLANNING_GUIDES: GuidePage[] = [
       { h2: "割合を掛ける分母が違う", body: "説明用に残高が100万円から80万円となれば、毎月1％を取り出す案の月額は1万円から8千円に減ります。固定1万円案は月額を維持するため、相場が下がった月にも売る必要があります。これは仮定例で実在商品の成績や推奨割合ではありません。金融機関の取り崩し説明でも、定額と残高に対する定率は別の方式です。", sourceLinks: [{ label: "BlackRock：取り崩し方式の説明", href: "https://www.blackrock.com/us/individual/education/retirement/withdrawal-rules-and-strategies" }] },
       { h2: "生活費の不足月を別に数える", body: "定率案で資産が長く残るとしても、収入から差し引いた必要生活費に引出額が届かなければ家計には不足が生じます。[既存の取り崩し計算](/tools/withdrawal)は一定の初月円額と物価調整などを仮定するため、毎月残高の一定割合を自動で売る結果とは読み替えません。二方式を比較するときは毎月の支払可能額を記録します。" },
       { h2: "退職後の家計条件から出発", body: "年金収入の開始月、住宅や医療などの固定支出を先に書き出し、資産から取り出す必要額を計算します。[退職直後の二段階計画](/guide/retirement-income-gap-bridge-vs-lifetime)では収入開始前後の不足額を分けます。将来年率と下落順序は仮定であり、過去商品データや外国の退職制度の税ルールを日本の家計に当てはめません。" },
+      { h2: "最低生活費との差を毎月見る", body: "説明用に毎月必要な生活費が一万円、残高連動の引出しが八千円となる月には二千円の不足があります。期末に資産が残っていても、その月の不足を自動で補えません。定額案・定率案の二本を比べるなら、月ごとの引出額、年金などの収入、必要生活費、足りない額と別の現金を並べます。これは計算方法の説明で、引出率の推奨ではありません。" },
     ], fundCards: [], simRows: [], faqs: [{ q: "残高の一定割合なら生活費不足は起きませんか？", a: "残高が下がれば引出額も下がります。必要生活費を下回る月がないか別に確認してください。" }], relatedGuides: ["withdrawal-inflation-spending-path", "retirement-income-gap-bridge-vs-lifetime", "withdrawal-return-order-risk"], recommendHeading: "取り崩し条件の確認", recommendFor: ["家計の最低支出", "円額か残高割合か", "下落時の不足月"],
   },
   {
@@ -267,6 +281,7 @@ export const PHASE10_PLANNING_GUIDES: GuidePage[] = [
       { h2: "返済額は融資条件で試算", body: "住宅金融支援機構は資金計画、返済プラン比較、返済条件変更の試算を案内しています。ご自身の住宅ローンの金利見直し、返済方法、残期間に関する正式な金額は借入先の資料で確認します。サイトで金利の将来値や融資契約の実返済額を推定しません。", sourceLinks: [{ label: "住宅金融支援機構：住宅ローン試算", href: "https://www.jhf.go.jp/simulation_loan/" }] },
       { h2: "増額分を共通予算から一回引く", body: "仮に毎月の返済額が2万円増え、他の収入・支出が変わらないなら、月の投資予算を元の額から2万円減らす例を作れます。これは借入条件の予測ではありません。[三目標の予算配分](/tools/compare-plans)で教育・住宅・老後を一つの新しい月予算から比較します。教育と老後それぞれから2万円ずつ引くと減額を二重計上します。" },
       { h2: "期限に不足が出た場合", body: "支払日が近い教育費へ必要な現金が足りないなら、積立変更月、予算、目標額と他の資金源を見直します。[住宅購入後の固定費](/guide/housing-move-after-purchase)では住居費の初期変化を扱い、このページでは返済額変更時の再配分が論点です。投資の過去実績を将来の返済原資として保証しません。" },
+      { h2: "変更前後を同じ条件で比べる", body: "返済額変更前の教育・住宅・老後の現在資産、支払予定月、年率仮定を控え、変更後は共通月予算だけを更新して二案を比べます。教育費を家計の一時支出にも目標残高の減額にも同時に入れると、その支出が二回引かれます。予算不足が起きる月を確認してから積立停止や開始月の変更を試すと、金利上昇の影響と計画条件の変更を分けられます。" },
     ], fundCards: [], simRows: [], faqs: [{ q: "返済額が2万円増えたら教育と老後の積立から各2万円を引きますか？", a: "共通の毎月予算から一度だけ2万円を引いた後、残る予算を目標へ配分します。" }], relatedGuides: ["housing-move-after-purchase", "education-retirement-budget-allocation", "goal-gap-monthly-budget"], recommendHeading: "再計算の順序", recommendFor: ["返済額の正式条件", "共通月予算", "支払期限ごとの不足"],
   },
   {
@@ -281,6 +296,7 @@ export const PHASE10_PLANNING_GUIDES: GuidePage[] = [
       { h2: "0％を一行足すと入金も一回増える", body: "説明用に毎月1万円を積み立てる試算へ実績不明の一か月を0％で加えると、その月にも1万円を入金したという別の仮定になります。単純に表示期間だけ延びるのではありません。[手元月次データ比較](/tools/own-data)は連続月の系列だけを受け付け、欠けた月の率を推測しません。これは計算規則の例で過去の投資実績ではありません。" },
       { h2: "二商品で開始日がずれる場合", body: "片方にしかない月を他方の0％で埋めず、双方にデータのある共通期間を明示的に選びます。商品の設定前の指数値を代用したり、他の商品から補ったりしません。[同じ月で過去実績を比較](/guide/past-returns-same-months)では対象期間のそろえ方を説明しています。ここでは欠損と観測値ゼロの違いを扱います。" },
       { h2: "将来の計画への境界", body: "過去データを補完せず止める判断と、[資産形成計画](/tools/compare-plans)に将来年率を仮定として入力する操作は別です。過去の欠損月を「将来は0％と予測した」ことにしません。米国SECは過去実績から将来結果が決まらない点を注意喚起しています。", sourceLinks: [{ label: "米国SEC：投信の過去実績", href: "https://www.investor.gov/introduction-investing/investing-basics/investment-products/mutual-funds-and-exchange-traded-funds-etfs/mutual-funds" }] },
+      { h2: "後から判明した月を追加する場合", body: "欠けていた月の正式な商品基準価額が後日確かめられた場合は、その月と前月の価格、分配の扱い、通貨と費用控除後かを確認して月次率の出所を記録します。前月の記録がなければ一か月の率を計算できません。欠損を挟んだ二か月の変化をその一か月に割り当てることも避け、連続した実績が確認できるまで計算対象から外します。" },
     ], fundCards: [], simRows: [], faqs: [{ q: "欠けた月を0％にすれば同じ期間として比較できますか？", a: "できません。0％は実測の値動きとして扱われ、さらにその月の入金も追加されます。欠損は補完せず共通期間を選んでください。" }], relatedGuides: ["past-returns-same-months", "monthly-return-vs-buy-date", "historical-exit-month-selection-bias"], recommendHeading: "入力前の確認", recommendFor: ["欠損か観測0％か", "二商品の共通月", "除外月の記録"],
   },
   {
@@ -310,6 +326,7 @@ export const PHASE10_PLANNING_GUIDES: GuidePage[] = [
       { h2: "指数の包含関係を確認", body: "MSCI Indiaはインドの大型・中型株、MSCI Emerging Marketsは複数の新興国の大型・中型株を対象とします。インド株商品を上乗せしても国数が増えるわけではありません。MSCI系以外の商品なら国分類や企業規模が異なるため、商品名ではなく参照指数を目論見書で確認します。", sourceLinks: [{ label: "MSCI：India Index", href: "https://www.msci.com/indexes/index/935600/msci-india-index" }, { label: "MSCI：Emerging Markets Index", href: "https://www.msci.com/indexes/index/891800/msci-emerging-markets-index" }] },
       { h2: "インド相当の総額を計算", body: "新興国商品100万円とインド商品20万円を保有する場合、インド相当額は「新興国商品100万円×その時点のインド比率＋インド商品20万円」です。この額を合計120万円で割ります。インド比率の数値を固定していないため、最新指数・商品資料で埋めます。[全世界に新興国を上乗せ](/guide/msci-emerging-vs-acwi-allocation)はもう一段広い母体との重複です。" },
       { h2: "過去成果の範囲", body: "インド株投信と新興国投信の権利確認済み月次率のみを[端末内比較](/tools/own-data)で同じ暦月・円額にそろえます。片方の設定前に指数値を代用せず、通貨・費用・配当の扱いを記録します。二商品の過去順位はインドを上乗せした家計全体の将来収益ではありません。" },
+      { h2: "購入後のインド比率を金額で見る", body: "例えば新興国株商品を100万円、インド株商品を20万円保有するとき、後者20万円だけをインドへの投資額とは数えません。前者の指数に含まれるインドの最新比率を100万円に掛けて足します。これは配分方法の例で現在の指数の国別比率を仮定しません。商品が別指数に連動する場合はその国別構成と通貨も個別に確認します。" },
     ], fundCards: [], simRows: [], faqs: [{ q: "新興国株とインド株を持てば、インドへの比率は商品本数で分かりますか？", a: "分かりません。新興国商品にもインドが含まれるため、保有額と現在の指数構成比を掛けて確認します。" }], relatedGuides: ["msci-emerging-vs-acwi-allocation", "msci-ftse-emerging-korea-classification", "global-us-japan-overlap"], recommendHeading: "上乗せ額の確認", recommendFor: ["二商品の採用指数", "新興国側のインド比率", "商品費用と円換算"],
   },
   {
@@ -324,6 +341,7 @@ export const PHASE10_PLANNING_GUIDES: GuidePage[] = [
       { h2: "同じ世界でも対象資産は別", body: "LSEGはFTSE World Government Bond Indexを複数国の現地通貨建て固定利付国債の指標と説明します。MSCI ACWIは先進国・新興国の大型・中型株式の指標です。国債の価格は金利や信用、株価は企業の利益や市場評価などで動くため、「世界」と付けば同じ値動きになるわけではありません。", sourceLinks: [{ label: "LSEG：FTSE世界国債指数", href: "https://www.lseg.com/en/ftse-russell/indices/world-government-bond-index" }, { label: "MSCI：ACWI", href: "https://www.msci.com/indexes/index/892400/msci-acwi-index" }] },
       { h2: "円で使う計画との対応", body: "外国国債に分散しても円建て商品では為替ヘッジの有無と費用が家計の評価額を左右します。国債ファンドも任意の売却月に元本が返る預金ではありません。[債券ファンドと個別債券](/guide/bond-fund-vs-individual-bond-maturity)の満期の違いを確認し、教育費の支払月に売らずに済む現金を別に見積もります。" },
       { h2: "過去の積立比較の条件", body: "現地通貨の指数値と円建て投信の月次率を混ぜず、両商品の権利確認済み月次系列を[手元比較](/tools/own-data)に同じ入金月で入力します。過去に債券が下がらなかった期間があっても、今後の株式下落月に必ず上がると仮定しません。将来の資金計画は別の年率仮定で行います。" },
+      { h2: "為替ヘッジの費用と金利変化", body: "同じ世界国債指数でも、円へ為替ヘッジする商品としない商品では円建ての値動きと費用が違います。ヘッジしても債券価格の金利変化は消えず、ヘッジ費用も一定ではありません。株式との比較では国名だけでなく円建て商品のヘッジ方針と費用、月末の共通期間、配当・利子の再投資条件を個別に書き出します。" },
     ], fundCards: [], simRows: [], faqs: [{ q: "国債ファンドは満期に元本が保証されますか？", a: "ファンドの売却価格は保有債券の価格や金利などで変わります。個別債券の満期償還と区別してください。" }], relatedGuides: ["bond-fund-vs-individual-bond-maturity", "index-currency-vs-fund-currency", "past-returns-same-months"], recommendHeading: "資産種類の確認", recommendFor: ["債券か株式か", "円換算とヘッジ", "売却月と商品費用"],
   },
   {
@@ -338,6 +356,7 @@ export const PHASE10_PLANNING_GUIDES: GuidePage[] = [
       { h2: "繰上返済後の条件を先に確認", body: "住宅金融支援機構の返済方法変更シミュレーションには、期間短縮や毎月返済額の変更などの試算があります。借入先ごとの契約条件、手数料、控除の扱いは個別に確認します。このサイトは融資契約の利息削減額を推測しません。", sourceLinks: [{ label: "住宅金融支援機構：返済条件変更の試算", href: "https://www.simulation.jhf.go.jp/henkou/index.html" }] },
       { h2: "現金の使い道を二案へ分ける", body: "説明用に手元現金100万円を繰上返済に使う案では、同じ100万円を投資計画の現在資産に入れません。投資へ残す案では住宅返済額の減少も入力しません。[三つの目標比較](/tools/compare-plans)に教育・住宅・老後の期限を同じに設定し、返済後の毎月余力が実際に違う場合だけ月予算を変えます。これは金額配分の例で特定の借入や商品の推奨ではありません。" },
       { h2: "利回りではなく不足月を確認", body: "投資へ残す案の評価額は費用控除後の年率を仮定した将来計算です。繰上返済の借入条件から計算した返済額差と、投資の期待額を確定収益として並べません。教育費の納付時に現金が不足する案は、期末の運用残高が高くても別途資金が必要です。[返済額が増えた場合](/guide/housing-loan-payment-change-investment-budget)は予算減少時の計算を扱います。" },
+      { h2: "期間短縮と返済額軽減を別案にする", body: "期間短縮型で月返済額が変わらなければ、繰上返済翌月からの積立額を増やせるとは限りません。返済額軽減型で月返済額が下がった場合でも、浮いた全額を投資に回すか、教育費の現金へ置くかで期限の余力は変わります。借入先の返済予定表にある変更後の月額と完済月をそれぞれ入力し、同じ繰上返済額から二つの効果を同時に受けた案を作らないでください。" },
     ], fundCards: [], simRows: [], faqs: [{ q: "繰上返済した100万円を投資計画の現在資産にも入れてよい？", a: "いいえ。同じ現金の二重利用になります。二案を分けて、その後の毎月返済額を個別に入力してください。" }], relatedGuides: ["housing-loan-payment-change-investment-budget", "housing-down-payment-deadline", "education-retirement-budget-allocation"], recommendHeading: "二案の比較条件", recommendFor: ["手元現金の配分", "返済方法と月額", "教育費の納付期限"],
   },
   {
@@ -353,6 +372,7 @@ export const PHASE10_PLANNING_GUIDES: GuidePage[] = [
       { h2: "募集月と発行月を混同しない", body: "財務省は個人向け国債の変動10・固定5・固定3について、発行から1年経過後の中途換金と、直前2回分の利子に基づく調整を説明します。募集した日から1年とは数えず、保有商品の発行日と納付月を照らし合わせます。具体的な受取額と受付日は取扱金融機関の正式条件で確認してください。", sourceLinks: [{ label: "財務省：個人向け国債の購入・中途換金", href: "https://www.mof.go.jp/jgbs/individual/kojinmuke/main/how_to_buy/" }, { label: "財務省：中途換金FAQ", href: "https://www.mof.go.jp/jgbs/individual/kojinmuke/main/qa/answer_qd.html" }] },
       { h2: "支払期限から逆に分ける", body: "来春に入学時の納付があるなら、発行後1年に満たない国債の想定受取額をその月の現金へ数えないでください。[教育費の複数納付月](/guide/school-fees-staggered-payments)で支払い予定を整理し、[資産形成計画](/tools/compare-plans)の一時支出月にはその時点で使える資金だけを反映します。これは商品の購入勧誘ではありません。" },
       { h2: "債券ファンドとも別の条件", body: "個人向け国債の制度上の中途換金条件を、債券ファンドの任意売却時の価格へ当てはめません。[債券ファンドと個別債券](/guide/bond-fund-vs-individual-bond-maturity)では金利による価格変化を扱います。国債の利率や分配金を投資信託の月次騰落率へ置き換えず、過去積立計算には権利を確認した実商品系列だけを使います。" },
+      { h2: "複数の納付月へ割り当てる", body: "入学金と授業料の支払月が異なる場合、換金可能になった月の残高を両方へ満額ずつ配分しません。先に必要な納付に充当する額を差し引き、後の支払いに使える残額を別に記録します。原則一年経過だけで入金日が確定するわけではないため、手続きから実際の着金までの余裕も取扱先の条件で確認します。" },
     ], fundCards: [], simRows: [], faqs: [{ q: "購入から1年未満でも教育費へ必ず換金できますか？", a: "通常の中途換金は発行後1年経過からです。例外や具体的な受取日については財務省資料と取扱機関を確認してください。" }], relatedGuides: ["school-fees-staggered-payments", "bond-fund-vs-individual-bond-maturity", "tuition-due-before-market-recovery"], recommendHeading: "納付前の確認", recommendFor: ["国債の発行日", "中途換金調整", "別に使える円現金"],
   },
 ];

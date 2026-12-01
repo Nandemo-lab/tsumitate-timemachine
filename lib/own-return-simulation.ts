@@ -149,6 +149,49 @@ export function compareOwnStartMonths(rows: ReturnMonth[], monthlyAmount: number
   };
 }
 
+/** Every contiguous window uses the same number of deposits and the same
+ * nominal principal. End months necessarily differ, so this is a historical
+ * distribution of entry dates, not a forecast or a common-end comparison.
+ */
+export function summarizeOwnRollingStarts(rows: ReturnMonth[], monthlyAmount: number, windowMonths: number) {
+  if (!Number.isSafeInteger(windowMonths) || windowMonths < 2 || windowMonths >= rows.length || rows.length > MAX_MONTHS) {
+    throw new RangeError("比較期間は2か月以上、入力月数より短くしてください");
+  }
+  // Validate the full input as well as each window (including chronology).
+  simulateOwnReturns(rows, monthlyAmount);
+  const windows = Array.from({ length: rows.length - windowMonths + 1 }, (_, index) => {
+    const result = simulateOwnReturns(rows.slice(index, index + windowMonths), monthlyAmount);
+    return {
+      startMonth: rows[index].month,
+      endMonth: rows[index + windowMonths - 1].month,
+      principalYen: result.principal,
+      finalValueYen: result.finalValue,
+      profitYen: result.profit,
+      underwaterMonths: result.underwaterMonths,
+      longestUnderwaterStreakMonths: result.longestUnderwaterStreakMonths,
+      ongoingUnderwaterStreakMonths: result.ongoingUnderwaterStreakMonths,
+    };
+  });
+  const ordered = [...windows].sort((a, b) => a.finalValueYen - b.finalValueYen || a.startMonth.localeCompare(b.startMonth));
+  const middle = Math.floor(ordered.length / 2);
+  const medianFinalValueYen = Math.round(ordered.length % 2
+    ? ordered[middle].finalValueYen
+    : (ordered[middle - 1].finalValueYen + ordered[middle].finalValueYen) / 2);
+  const streaks = [...windows].sort((a, b) => a.longestUnderwaterStreakMonths - b.longestUnderwaterStreakMonths);
+  const medianLongestUnderwaterStreakMonths = streaks.length % 2
+    ? streaks[middle].longestUnderwaterStreakMonths
+    : (streaks[middle - 1].longestUnderwaterStreakMonths + streaks[middle].longestUnderwaterStreakMonths) / 2;
+  return {
+    windowMonths, windows, count: windows.length, principalYen: windows[0].principalYen,
+    worst: ordered[0], best: ordered.at(-1)!, medianFinalValueYen,
+    spreadYen: ordered.at(-1)!.finalValueYen - ordered[0].finalValueYen,
+    lossCount: windows.filter(window => window.profitYen < 0).length,
+    anyUnderwaterCount: windows.filter(window => window.underwaterMonths > 0).length,
+    medianLongestUnderwaterStreakMonths,
+    longestUnderwater: [...windows].sort((a, b) => b.longestUnderwaterStreakMonths - a.longestUnderwaterStreakMonths || a.startMonth.localeCompare(b.startMonth))[0],
+  };
+}
+
 /** Starting later with the same total principal requires larger monthly cash
  * flows. Distribute unavoidable one-yen remainders to the earlier months.
  */
