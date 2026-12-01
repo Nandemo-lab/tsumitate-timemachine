@@ -10,6 +10,14 @@ import { PHASE13_PRODUCT_GUIDES } from "./planning-guides-phase13-products";
 import { PHASE13_HOUSEHOLD_GUIDES } from "./planning-guides-phase13-household";
 import { PHASE14_CONTENT_GUIDES, deepenPhase14Guide } from "./planning-guides-phase14-content";
 import { PHASE19_PRODUCT_GUIDES } from "./planning-guides-phase19-products";
+import { PHASE19_NEW_PRODUCT_A_GUIDES } from "./planning-guides-phase19-new-products-a";
+import { PHASE19_NEW_HISTORY_A_GUIDES } from "./planning-guides-phase19-new-history-a";
+import { PHASE19_NEW_HOUSEHOLD_A_GUIDES } from "./planning-guides-phase19-new-household-a";
+import { PHASE19_NEW_WITHDRAWAL_A_GUIDES } from "./planning-guides-phase19-new-withdrawal-a";
+import { PHASE19_NEW_PRODUCT_B_GUIDES } from "./planning-guides-phase19-new-products-b";
+import { PHASE19_NEW_HISTORY_B_GUIDES } from "./planning-guides-phase19-new-history-b";
+import { PHASE19_NEW_HOUSEHOLD_B_GUIDES } from "./planning-guides-phase19-new-household-b";
+import { PHASE19_NEW_WITHDRAWAL_B_GUIDES } from "./planning-guides-phase19-new-withdrawal-b";
 import { enrichPhase19Guide } from "./planning-guides-phase19-enrich";
 import { enrichPhase19PlanGuide } from "./planning-guides-phase19-plan-examples";
 import { enrichPhase19HistoryGuide } from "./planning-guides-phase19-history-examples";
@@ -136,6 +144,14 @@ export interface GuidePage {
 }
 
 export const GUIDE_PAGES: GuidePage[] = [
+  ...PHASE19_NEW_PRODUCT_A_GUIDES,
+  ...PHASE19_NEW_HISTORY_A_GUIDES,
+  ...PHASE19_NEW_HOUSEHOLD_A_GUIDES,
+  ...PHASE19_NEW_WITHDRAWAL_A_GUIDES,
+  ...PHASE19_NEW_PRODUCT_B_GUIDES,
+  ...PHASE19_NEW_HISTORY_B_GUIDES,
+  ...PHASE19_NEW_HOUSEHOLD_B_GUIDES,
+  ...PHASE19_NEW_WITHDRAWAL_B_GUIDES,
   ...PHASE19_PRODUCT_GUIDES,
   ...PHASE14_CONTENT_GUIDES,
   ...PHASE13_HOUSEHOLD_GUIDES.map(deepenPhase14Guide).map(enrichPhase19Guide),
