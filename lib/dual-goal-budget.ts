@@ -108,3 +108,71 @@ export function compareThreeGoalBudget(input: ThreeGoalBudgetInputs) {
     thirdPeriod: [0, 0, input.monthlyBudgetYen],
   };
 }
+
+export type ThreeGoalBudgetChange = {
+  /** 0 disables a household budget change; otherwise change at this year. */
+  changeAfterYears: number; changedBudgetYen: number;
+  pauseAfterYears: number; pauseMonths: number;
+  /** One extra expense, separate from all three target amounts. Month is 1-based. */
+  expenseMonth: number; expenseYen: number; expenseGoal: "early" | "middle" | "later";
+};
+
+/** Recompute the same three independent pots after an optional household budget
+ * change, contribution pause, and one separate expense. A changed household
+ * budget scales the then-active allocations proportionally; integer remainders
+ * stay in the late pot. No goal's invested balance is transferred to another.
+ */
+export function compareThreeGoalBudgetChange(input: ThreeGoalBudgetInputs, change: ThreeGoalBudgetChange) {
+  const baseline = compareThreeGoalBudget(input); // also validates goals and the original allocation
+  const horizonMonths = input.laterYears * 12;
+  if (![change.changeAfterYears, change.changedBudgetYen, change.pauseAfterYears, change.pauseMonths, change.expenseMonth, change.expenseYen].every(Number.isSafeInteger) ||
+      change.changeAfterYears < 0 || change.changeAfterYears >= input.laterYears ||
+      change.changedBudgetYen < 0 || change.changedBudgetYen > 10_000_000 ||
+      change.pauseAfterYears < 0 || change.pauseAfterYears >= input.laterYears ||
+      change.pauseMonths < 0 || change.pauseMonths > horizonMonths ||
+      change.pauseAfterYears * 12 + change.pauseMonths > horizonMonths ||
+      change.expenseMonth < 0 || change.expenseMonth > horizonMonths ||
+      change.expenseYen < 0 || change.expenseYen > 1_000_000_000 ||
+      (change.expenseYen > 0 && change.expenseMonth < 1) ||
+      !(["early", "middle", "later"] as const).includes(change.expenseGoal)) {
+    throw new RangeError("家計変更・停止・一時支出の年月と金額を確認してください");
+  }
+  if (change.changeAfterYears > 0 && input.monthlyBudgetYen === 0 && change.changedBudgetYen > 0) {
+    throw new RangeError("元の月予算が0円の場合、増額後の三目標配分を決めてから計算してください");
+  }
+  if (change.expenseYen > 0 && change.expenseMonth > input[`${change.expenseGoal === "early" ? "early" : change.expenseGoal === "middle" ? "middle" : "later"}Years`] * 12) {
+    throw new RangeError("一時支出は選んだ目標の支払期限までの月を指定してください");
+  }
+  const multiplier = Math.pow((1 + input.grossAnnualPercent / 100) * (1 - input.annualFeePercent / 100), 1 / 12);
+  const goals = ["early", "middle", "later"] as const;
+  const initial = [baseline.early.initialYen, baseline.middle.initialYen, baseline.later.initialYen];
+  const balances = [...initial], contributed = [0, 0, 0], spent = [0, 0, 0], unfunded = [0, 0, 0];
+  const deadlines = [input.earlyYears * 12, input.middleYears * 12, horizonMonths];
+  for (let month = 0; month < horizonMonths; month++) {
+    const budget = change.changeAfterYears && month >= change.changeAfterYears * 12 ? change.changedBudgetYen : input.monthlyBudgetYen;
+    const paused = change.pauseMonths > 0 && month >= change.pauseAfterYears * 12 && month < change.pauseAfterYears * 12 + change.pauseMonths;
+    const phase = month < deadlines[0] ? baseline.firstPeriod : month < deadlines[1] ? baseline.secondPeriod : baseline.thirdPeriod;
+    const earlyMonthly = paused || !input.monthlyBudgetYen ? 0 : Math.floor(phase[0] * budget / input.monthlyBudgetYen);
+    const middleMonthly = paused || !input.monthlyBudgetYen ? 0 : Math.floor(phase[1] * budget / input.monthlyBudgetYen);
+    const monthly = [earlyMonthly, middleMonthly, paused ? 0 : budget - earlyMonthly - middleMonthly];
+    for (let index = 0; index < goals.length; index++) {
+      if (month >= deadlines[index]) continue; // paid goal pot no longer grows or receives contributions
+      if (change.expenseYen && change.expenseMonth === month + 1 && change.expenseGoal === goals[index]) {
+        const actual = Math.min(balances[index], change.expenseYen);
+        balances[index] -= actual; spent[index] += actual; unfunded[index] += change.expenseYen - actual;
+      }
+      balances[index] = (balances[index] + monthly[index]) * multiplier;
+      contributed[index] += monthly[index];
+    }
+  }
+  const result = goals.map((goal, index) => {
+    const projectedYen = Math.round(balances[index]);
+    const targetYen = baseline[goal].targetYen;
+    return { initialYen: initial[index], contributedYen: contributed[index], extraExpensePaidYen: spent[index], extraExpenseUnfundedYen: unfunded[index],
+      targetYen, projectedYen, shortfallYen: Math.max(0, targetYen - projectedYen) };
+  });
+  return { baseline, early: result[0], middle: result[1], later: result[2],
+    firstPeriod: baseline.firstPeriod, secondPeriod: baseline.secondPeriod, thirdPeriod: baseline.thirdPeriod,
+    changedBudgetYen: change.changeAfterYears > 0 ? change.changedBudgetYen : null,
+    pausedContributionMonths: change.pauseMonths };
+}

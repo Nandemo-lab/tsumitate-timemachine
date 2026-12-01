@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { build } from "esbuild";
 
 const result = await build({ entryPoints: ["lib/dual-goal-budget.ts"], bundle: true, format: "esm", platform: "node", write: false });
-const { compareDualGoalBudget, compareThreeGoalBudget } = await import(`data:text/javascript;base64,${Buffer.from(result.outputFiles[0].text).toString("base64")}`);
+const { compareDualGoalBudget, compareThreeGoalBudget, compareThreeGoalBudgetChange } = await import(`data:text/javascript;base64,${Buffer.from(result.outputFiles[0].text).toString("base64")}`);
 const input = { earlyTargetToday: 1_200_000, earlyYears: 2, laterTargetToday: 2_400_000, laterYears: 4, monthlyBudgetYen: 100_000, earlyAllocationYen: 50_000, grossAnnualPercent: 0, annualFeePercent: 0, inflationAnnualPercent: 0 };
 const both = compareDualGoalBudget(input);
 assert.equal(both.early.projectedYen, 1_200_000);
@@ -51,4 +51,32 @@ assert.throws(() => compareThreeGoalBudget({ ...three, middleYears: 2 }), /期�
 assert.throws(() => compareThreeGoalBudget({ ...three, middleYears: 6 }), /期限/);
 assert.throws(() => compareThreeGoalBudget({ ...three, middleAllocationYen: 90_000 }), /配分合計/);
 assert.throws(() => compareThreeGoalBudget({ ...three, middleInitialYen: 250_000 }), /資産総額/);
+const noChange = { changeAfterYears: 0, changedBudgetYen: 0, pauseAfterYears: 0, pauseMonths: 0,
+  expenseMonth: 0, expenseYen: 0, expenseGoal: 'middle' };
+const unchanged = compareThreeGoalBudgetChange({ ...three, grossAnnualPercent: 0, annualFeePercent: 0 }, noChange);
+for (const goal of ['early', 'middle', 'later']) {
+  assert.equal(unchanged[goal].projectedYen, triple[goal].projectedYen, `baseline for ${goal}`);
+  assert.equal(unchanged[goal].contributedYen, triple[goal].contributedYen);
+}
+const withFee = compareThreeGoalBudget(three);
+const unchangedWithFee = compareThreeGoalBudgetChange(three, noChange);
+for (const goal of ['early', 'middle', 'later']) assert.equal(unchangedWithFee[goal].projectedYen, withFee[goal].projectedYen, `fee applied once for ${goal}`);
+const changed = compareThreeGoalBudgetChange({ ...three, grossAnnualPercent: 0, annualFeePercent: 0 }, {
+  changeAfterYears: 1, changedBudgetYen: 50_000, pauseAfterYears: 1, pauseMonths: 3,
+  expenseMonth: 13, expenseYen: 100_000, expenseGoal: 'middle',
+});
+assert.equal(changed.early.initialYen + changed.middle.initialYen + changed.later.initialYen, 300_000);
+assert.equal(changed.early.contributedYen + changed.middle.contributedYen + changed.later.contributedYen,
+  12 * 100_000 + (60 - 3) * 50_000, 'household monthly budget counted once, paused months excluded');
+assert.equal(changed.middle.extraExpensePaidYen, 100_000);
+assert.equal(changed.middle.extraExpenseUnfundedYen, 0);
+assert.equal(changed.early.extraExpensePaidYen + changed.later.extraExpensePaidYen, 0, 'expense subtracted from exactly one pot');
+assert.equal(changed.middle.projectedYen, changed.middle.initialYen + changed.middle.contributedYen - 100_000);
+const unavailable = compareThreeGoalBudgetChange({ ...three, grossAnnualPercent: 0, annualFeePercent: 0 }, {
+  ...noChange, expenseMonth: 1, expenseYen: 250_000, expenseGoal: 'early',
+});
+assert.equal(unavailable.early.extraExpensePaidYen, 100_000, 'expense before that month contribution');
+assert.equal(unavailable.early.extraExpenseUnfundedYen, 150_000);
+assert.throws(() => compareThreeGoalBudgetChange(three, { ...noChange, expenseMonth: 30, expenseYen: 1, expenseGoal: 'early' }), /支払期限/);
+assert.throws(() => compareThreeGoalBudgetChange(three, { ...noChange, changeAfterYears: 1, changedBudgetYen: 10_000_001 }), /年月と金額/);
 console.log("Dual goal budget arithmetic: passed");

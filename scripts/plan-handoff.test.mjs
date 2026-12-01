@@ -52,3 +52,12 @@ test('goal budget return discards invalid values, false mode and excessive paylo
   assert.equal(url, '/tools/two-goals?monthlyBudgetYen=50000');
   assert.equal(goalBudgetReturnHref(null), '/tools/two-goals');
 });
+
+test('three-goal household changes survive local-history detour without historical rows', () => {
+  const source = new URLSearchParams({ threeGoals: '1', scenario: '1', changeAfterYears: '5', changedBudgetYen: '40000', pauseAfterYears: '6', pauseMonths: '12', expenseMonth: '85', expenseYen: '500000', expenseGoal: 'middle', ownReturns: '2025-01,10' });
+  const url = new URL(goalBudgetReturnHref(source.toString()), 'https://example.test');
+  for (const key of ['scenario', 'changeAfterYears', 'changedBudgetYen', 'pauseAfterYears', 'pauseMonths', 'expenseMonth', 'expenseYen', 'expenseGoal']) assert.equal(url.searchParams.get(key), source.get(key));
+  assert.equal(url.searchParams.has('ownReturns'), false);
+  assert.equal(new URL(goalBudgetReturnHref('scenario=0&expenseGoal=private&expenseYen=100'), 'https://example.test').searchParams.has('scenario'), false);
+  assert.equal(new URL(goalBudgetReturnHref('expenseGoal=private'), 'https://example.test').searchParams.has('expenseGoal'), false);
+});

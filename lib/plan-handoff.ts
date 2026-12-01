@@ -41,6 +41,7 @@ const budgetGoalKeys = new Set([
   "middleTargetToday", "middleYears", "monthlyBudgetYen", "earlyAllocationYen", "middleAllocationYen",
   "initialYen", "earlyInitialYen", "middleInitialYen",
   "grossAnnualPercent", "annualFeePercent", "inflationAnnualPercent",
+  "changeAfterYears", "changedBudgetYen", "pauseAfterYears", "pauseMonths", "expenseMonth", "expenseYen",
 ]);
 
 export function goalBudgetReturnHref(goalBudgetConditions: string | null): string {
@@ -49,6 +50,8 @@ export function goalBudgetReturnHref(goalBudgetConditions: string | null): strin
     for (const [key, value] of new URLSearchParams(goalBudgetConditions)) {
       if (budgetGoalKeys.has(key) && value.length <= 20 && /^-?\d+(?:\.\d+)?$/.test(value)) params.set(key, value);
       if (key === "threeGoals" && value === "1") params.set(key, "1");
+      if (key === "scenario" && value === "1") params.set(key, "1");
+      if (key === "expenseGoal" && ["early", "middle", "later"].includes(value)) params.set(key, value);
     }
   }
   return params.size ? `/tools/two-goals?${params}` : "/tools/two-goals";
