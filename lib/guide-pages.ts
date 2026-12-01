@@ -5,6 +5,10 @@ import { PHASE11_PLANNING_GUIDES } from "./planning-guides-phase11";
 import { PHASE12_PLANNING_GUIDES } from "./planning-guides-phase12";
 import { PHASE12_HISTORY_GUIDES } from "./planning-guides-phase12-history";
 import { PHASE12_INDEX_MORE_GUIDES } from "./planning-guides-phase12-index-more";
+import { PHASE13_HISTORY_GUIDES } from "./planning-guides-phase13-history";
+import { PHASE13_PRODUCT_GUIDES } from "./planning-guides-phase13-products";
+import { PHASE13_HOUSEHOLD_GUIDES } from "./planning-guides-phase13-household";
+import { enrichPhase13Guide } from "./planning-guides-phase13-enrich";
 import { enrichPhase12Guide } from "./planning-guides-phase12-enrich";
 import { PHASE6_PLANNING_GUIDES } from "./planning-guides-phase6";
 import { PHASE5_PLANNING_GUIDES } from "./planning-guides-phase5";
@@ -127,12 +131,15 @@ export interface GuidePage {
 }
 
 export const GUIDE_PAGES: GuidePage[] = [
+  ...PHASE13_HOUSEHOLD_GUIDES,
+  ...PHASE13_PRODUCT_GUIDES,
+  ...PHASE13_HISTORY_GUIDES,
   ...PHASE12_PLANNING_GUIDES,
   ...PHASE12_HISTORY_GUIDES,
   ...PHASE12_INDEX_MORE_GUIDES,
-  ...PHASE11_PLANNING_GUIDES.map(enrichPhase12Guide),
-  ...PHASE10_PLANNING_GUIDES.map(enrichPhase12Guide),
-  ...PHASE9_PLANNING_GUIDES,
+  ...PHASE11_PLANNING_GUIDES.map(enrichPhase12Guide).map(enrichPhase13Guide),
+  ...PHASE10_PLANNING_GUIDES.map(enrichPhase12Guide).map(enrichPhase13Guide),
+  ...PHASE9_PLANNING_GUIDES.map(enrichPhase13Guide),
   ...PHASE8_PLANNING_GUIDES,
   ...PHASE6_PLANNING_GUIDES,
   ...PHASE5_PLANNING_GUIDES,
