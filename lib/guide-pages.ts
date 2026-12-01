@@ -1,4 +1,5 @@
 import { PHASE8_PLANNING_GUIDES } from "./planning-guides-phase8";
+import { PHASE9_PLANNING_GUIDES } from "./planning-guides-phase9";
 import { PHASE6_PLANNING_GUIDES } from "./planning-guides-phase6";
 import { PHASE5_PLANNING_GUIDES } from "./planning-guides-phase5";
 import { PHASE4_PLANNING_GUIDES } from "./planning-guides-phase4";
@@ -120,6 +121,7 @@ export interface GuidePage {
 }
 
 export const GUIDE_PAGES: GuidePage[] = [
+  ...PHASE9_PLANNING_GUIDES,
   ...PHASE8_PLANNING_GUIDES,
   ...PHASE6_PLANNING_GUIDES,
   ...PHASE5_PLANNING_GUIDES,
@@ -2846,7 +2848,7 @@ export const GUIDE_PAGES: GuidePage[] = [
       },
       {
         title: "2022年開始の積立実績で確認できること",
-        body: "下の試算は2022年1月から毎月3万円を買い付けた積立結果です。同額を初日に一括投資した結果は表示していないため、この数値だけで一括投資との優劣は判定できません。確認できるのは月ごとの拠出元本と期間末評価額です。",
+        body: "下の試算は2022年1月から毎月3万円を買い付けた積立結果です。同額を初日に一括投資した結果は表示していないため、この数値だけで一括投資との優劣は判定できません。権利を確認した月次系列が手元にある場合は[端末内の一括・積立比較](/tools/own-data)で同じ元本と期末を固定できます。一括案は全額を初月に用意する仮定であり、給与からの将来入金や待機資金の利息は含みません。",
       },
     ],
     fundCards: [

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { build } from 'esbuild';
 
 const bundle = await build({ entryPoints: ['lib/own-return-simulation.ts'], bundle: true, format: 'esm', platform: 'node', write: false });
-const { compareOwnReturns, compareOwnReturnsOnOverlap, compareOwnStartMonths, compareOwnStartMonthsEqualPrincipal, parseOwnReturns, simulateOwnReturns } = await import(`data:text/javascript;base64,${Buffer.from(bundle.outputFiles[0].text).toString('base64')}`);
+const { compareOwnLumpSumVsMonthly, compareOwnReturns, compareOwnReturnsOnOverlap, compareOwnStartMonths, compareOwnStartMonthsEqualPrincipal, parseOwnReturns, simulateOwnReturns } = await import(`data:text/javascript;base64,${Buffer.from(bundle.outputFiles[0].text).toString('base64')}`);
 
 test('month-start contribution and rounding match existing simulator semantics', () => {
   const rows = parseOwnReturns('2025-01,10\n2025-02,-10');
@@ -82,4 +82,30 @@ test('later entry can match principal with different monthly cash flow and exact
   assert.equal(remainder.extraOneYenMonths, 2);
   assert.equal(remainder.later.principal, 8);
   assert.throws(() => compareOwnStartMonthsEqualPrincipal(parseOwnReturns('2025-01,0\n2025-02,0'), 1_000_000, 1), /100万円/);
+});
+test('one-off and monthly use the same capital but different payment timing', () => {
+  const rows = parseOwnReturns('2025-01,10\n2025-02,-10');
+  const compared = compareOwnLumpSumVsMonthly(rows, 10_000);
+  assert.equal(compared.monthly.principal, 20_000);
+  assert.equal(compared.lumpSum.principal, 20_000);
+  assert.equal(compared.monthly.finalValue, 18_900);
+  assert.equal(compared.lumpSum.finalValue, 19_800);
+  assert.equal(compared.finalDifferenceYen, 900);
+  assert.deepEqual(compared.lumpSum.points.map(p => p.principal), [20_000, 20_000]);
+  assert.equal(compareOwnLumpSumVsMonthly(parseOwnReturns('2025-01,0'), 500).finalDifferenceYen, 0);
+  assert.equal(compareOwnLumpSumVsMonthly(Array.from({length:600}, (_,i)=>({month:`${2025+Math.floor(i/12)}-${String(i%12+1).padStart(2,'0')}`,rate:0})), 1_000_000).lumpSum.principal, 600_000_000);
+});
+test('monthly closing drawdown recovery and below-cost streak have different definitions', () => {
+  const rows = parseOwnReturns('2025-01,-10\n2025-02,20\n2025-03,-20\n2025-04,30');
+  const result = simulateOwnReturns(rows, 100);
+  assert.equal(result.underwaterMonths, 2);
+  assert.equal(result.longestUnderwaterStreakMonths, 1);
+  assert.equal(result.ongoingUnderwaterStreakMonths, 0);
+  assert.equal(result.maxDrawdownPeakMonth, '2025-02');
+  assert.equal(result.maxDrawdownTroughMonth, '2025-03');
+  assert.equal(result.maxDrawdownRecoveryMonth, '2025-04');
+  const unrecovered = simulateOwnReturns(parseOwnReturns('2025-01,-20\n2025-02,5'), 100);
+  assert.equal(unrecovered.maxDrawdownRecoveryMonth, null);
+  assert.equal(unrecovered.ongoingUnderwaterStreakMonths, 2);
+  assert.equal(simulateOwnReturns(parseOwnReturns('2025-01,0'), 100).maxDrawdownTroughMonth, null);
 });

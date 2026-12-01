@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { compareOwnReturns, compareOwnReturnsOnOverlap, compareOwnStartMonths, compareOwnStartMonthsEqualPrincipal, parseOwnReturns, simulateOwnReturns } from "@/lib/own-return-simulation";
-import { planReturnHref } from "@/lib/plan-handoff";
+import { compareOwnLumpSumVsMonthly, compareOwnReturns, compareOwnReturnsOnOverlap, compareOwnStartMonths, compareOwnStartMonthsEqualPrincipal, parseOwnReturns, simulateOwnReturns } from "@/lib/own-return-simulation";
+import { goalCostFromPlanHref, planReturnHref } from "@/lib/plan-handoff";
 
 const yen = (amount: number) => `${amount.toLocaleString("ja-JP")}円`;
 
@@ -13,15 +13,17 @@ export default function OwnDataClient() {
   const [overlapOnly, setOverlapOnly] = useState(false);
   const [delayMonths, setDelayMonths] = useState("0");
   const [equalPrincipal, setEqualPrincipal] = useState(false);
+  const [includeLump, setIncludeLump] = useState(false);
   const [amount, setAmount] = useState("30000");
   const [planConditions, setPlanConditions] = useState<string | null>(null);
   const [result, setResult] = useState<ReturnType<typeof simulateOwnReturns> | null>(null);
   const [comparison, setComparison] = useState<ReturnType<typeof compareOwnReturnsOnOverlap> | null>(null);
   const [startComparison, setStartComparison] = useState<ReturnType<typeof compareOwnStartMonths> | null>(null);
   const [equalStartComparison, setEqualStartComparison] = useState<ReturnType<typeof compareOwnStartMonthsEqualPrincipal> | null>(null);
+  const [lumpComparison, setLumpComparison] = useState<ReturnType<typeof compareOwnLumpSumVsMonthly> | null>(null);
   const [error, setError] = useState("");
   function edit(setter: (value: string) => void, value: string) {
-    setter(value); setResult(null); setComparison(null); setStartComparison(null); setEqualStartComparison(null); setError("");
+    setter(value); setResult(null); setComparison(null); setStartComparison(null); setEqualStartComparison(null); setLumpComparison(null); setError("");
   }
 
   useEffect(() => {
@@ -35,10 +37,11 @@ export default function OwnDataClient() {
 
   function calculate(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setResult(null); setComparison(null); setStartComparison(null); setEqualStartComparison(null); setError("");
+    setResult(null); setComparison(null); setStartComparison(null); setEqualStartComparison(null); setLumpComparison(null); setError("");
     try {
       const first = parseOwnReturns(raw);
       if (!/^\d+$/.test(delayMonths)) throw new RangeError("開始を遅らせる月数は0〜599の整数にしてください");
+      if (includeLump && (comparisonRaw.trim() || Number(delayMonths) > 0)) throw new RangeError("一括と積立の比較は1系列・開始月を遅らせない条件で使ってください");
       if (comparisonRaw.trim()) {
         if (Number(delayMonths) !== 0) throw new RangeError("2系列比較と開始月比較は同時に使えません。どちらか一方を選んでください");
         const second = parseOwnReturns(comparisonRaw);
@@ -51,7 +54,8 @@ export default function OwnDataClient() {
         const equalCompared = equalPrincipal ? compareOwnStartMonthsEqualPrincipal(first, Number(amount), Number(delayMonths)) : null;
         setStartComparison(compared); setResult(compared.early);
         setEqualStartComparison(equalCompared);
-      } else setResult(simulateOwnReturns(first, Number(amount)));
+      } else if (includeLump) { const compared = compareOwnLumpSumVsMonthly(first, Number(amount)); setResult(compared.monthly); setLumpComparison(compared); }
+      else setResult(simulateOwnReturns(first, Number(amount)));
     }
     catch (cause) { setError(cause instanceof Error ? cause.message : "入力を確認してください"); }
   }
@@ -75,6 +79,8 @@ export default function OwnDataClient() {
         <p className="text-xs leading-6 text-slate-600">2系列目が空欄のときだけ使えます。同じ終了月で、元の開始月と遅らせた開始月を比較します。遅い案は拠出回数と元本が少ないため、評価額差を商品の優劣や将来の開始時期の予測と読まないでください。</p>
         {Number(delayMonths) > 0 && <label className="flex items-start gap-3 text-sm leading-6"><input type="checkbox" checked={equalPrincipal} onChange={e => { setEqualPrincipal(e.target.checked); setResult(null); setComparison(null); setStartComparison(null); setEqualStartComparison(null); setError(""); }} className="mt-1 size-5 shrink-0" />遅い開始も積立元本を同額にそろえた案を追加</label>}
         {Number(delayMonths) > 0 && <p className="text-xs leading-6 text-slate-600">同じ期末・同じ元本にするため、遅い案の月額を増やします。端数は早い月から1円ずつ加えます。必要月額が100万円を超える場合は計算できません。元本が同じでも入金時期と運用期間は異なります。</p>}
+        <label className="flex items-start gap-3 text-sm leading-6"><input type="checkbox" checked={includeLump} onChange={e => { setIncludeLump(e.target.checked); setResult(null); setComparison(null); setStartComparison(null); setEqualStartComparison(null); setLumpComparison(null); setError(""); }} className="mt-1 size-5 shrink-0" />同じ元本の一括投資と毎月積立を比較する（1系列のみ）</label>
+        <p className="text-xs leading-6 text-slate-600">一括案は全期間分の積立元本を初月に用意して月初に投入します。積立案は各月初に入金します。将来の給与から積み立てる場合、初月に同額を持っているという仮定は成立しません。2系列比較・開始月を遅らせる案と同時には使えません。</p>
         <p className="text-xs leading-6 text-slate-600">1〜600か月、連続した月のみ対応。積立は月初、当月の騰落率を適用。税金・信託報酬・為替・分配金は入力系列に反映された範囲のみで、別途加算しません。数値は整数円へ表示時に丸めます。</p>
         <button type="submit" className="min-h-12 w-full rounded-xl bg-indigo-700 px-4 py-3 font-bold text-white">端末内で計算</button>
       </form>
@@ -83,6 +89,15 @@ export default function OwnDataClient() {
         <dl className="mt-4 grid grid-cols-2 gap-4 text-sm"><div><dt>積立元本</dt><dd className="mt-1 font-bold">{yen(result.principal)}</dd></div><div><dt>最終評価額</dt><dd className="mt-1 font-bold">{yen(result.finalValue)}</dd></div><div><dt>損益</dt><dd className="mt-1 font-bold">{yen(result.profit)}</dd></div><div><dt>元本割れ月数</dt><dd className="mt-1 font-bold">{result.underwaterMonths}か月</dd></div></dl>
         <p className="mt-3 text-xs leading-6 text-slate-600">入力した月次率を順に掛け、追加拠出なしで1単位を保有した場合の期間変化は{result.unitGrowthPercent.toFixed(1)}%です。積立損益率や年率ではありません。各月に入金する積立結果と区別してください。</p>
         <p className="mt-4 text-xs text-slate-600">最大下落率（入力騰落率から計算した単位投資の過去ピーク比。積立残高の下落率ではありません）: {(result.maxDrawdown * 100).toFixed(1)}%。将来の値動きを示すものではありません。</p>
+        <p className="mt-2 text-xs leading-6 text-slate-600">元本割れ月数は、各月末の評価額がその月までの累計拠出額を下回った回数です。連続の最長は{result.longestUnderwaterStreakMonths}か月、最終月まで続く期間は{result.ongoingUnderwaterStreakMonths}か月。実際の購入日・税・売却損益ではありません。</p>
+        <p className="mt-2 text-xs leading-6 text-slate-600">単位投資の最大下落は{result.maxDrawdownPeakMonth ?? "該当なし"}の月末（開始直前を含む）から{result.maxDrawdownTroughMonth ?? "該当なし"}の月末まで。{result.maxDrawdownTroughMonth ? result.maxDrawdownRecoveryMonth ? `${result.maxDrawdownRecoveryMonth}の月末に以前の高値以上へ回復しました。` : "入力終了月まで月末高値に回復していません。" : "下落した月はありません。"} 月中の安値や積立残高の回復時期ではありません。</p>
+        <p className="mt-2 text-xs leading-6 text-slate-600"><Link href="/guide/monthly-close-drawdown-limit" className="underline underline-offset-4">月末下落率の限界</Link>、<Link href="/guide/index-recovery-vs-savings-breakeven" className="underline underline-offset-4">高値回復と元本回復の違い</Link>、<Link href="/guide/underwater-months-total-vs-streak" className="underline underline-offset-4">元本割れ合計と連続期間</Link>を確認できます。</p>
+        {lumpComparison && <div className="mt-6 border-t border-slate-200 pt-5"><h3 className="font-bold">同額元本の一括投資と毎月積立</h3>
+          <p className="mt-2 text-sm leading-7">両案とも{lumpComparison.firstMonth}〜{lumpComparison.endMonth}、期末と投資元本は同じ{yen(lumpComparison.monthly.principal)}。一括案は全額を初月の月初に投入し、毎月案は{lumpComparison.monthly.points.length}回に分けて月初に投入します。</p>
+          <div className="mt-3 overflow-x-auto"><table className="w-full min-w-[390px] text-left text-sm"><caption className="pb-2 text-left text-xs text-slate-600">一括案は初月に全額を保有する仮定</caption><thead><tr className="border-b"><th scope="col" className="py-2">案</th><th scope="col">元本</th><th scope="col">期末評価額</th><th scope="col">損益</th></tr></thead><tbody>{([["一括", lumpComparison.lumpSum], ["毎月", lumpComparison.monthly]] as const).map(([label, row]) => <tr key={label} className="border-b"><th scope="row" className="py-2">{label}</th><td>{yen(row.principal)}</td><td>{yen(row.finalValue)}</td><td>{yen(row.profit)}</td></tr>)}</tbody></table></div>
+          <p className="mt-3 text-sm leading-7">期末評価額差（一括−毎月）は{yen(lumpComparison.finalDifferenceYen)}。積立を待つ資金の利息・運用・税は含まず、後から有利な期間を選んだ結果を将来の予測へ使えません。</p>
+          <p className="mt-2 text-xs leading-6 text-slate-600">まとまった資金が初月にある場合の判断は<Link href="/guide/ikkatsu-vs-tsumitate-booraku" className="ml-1 underline underline-offset-4">一括と積立を暴落時に比べる条件</Link>も確認してください。</p>
+        </div>}
         {comparison && <div className="mt-6 border-t border-slate-200 pt-5"><h3 className="font-bold">同じ年月・同じ積立額で比較</h3>
           <p className="mt-2 text-sm leading-7">期間：{comparison.points[0].month}〜{comparison.points.at(-1)?.month}。両系列とも追加元本は{yen(comparison.a.principal)}です。</p>
           {overlapOnly && <p className="mt-2 text-sm leading-7">共通期間の採用を選択：系列Aから{comparison.excludedA}か月、系列Bから{comparison.excludedB}か月を除外しました。除外した月の値動きや積立元本は結果に含みません。</p>}
@@ -105,7 +120,7 @@ export default function OwnDataClient() {
           </div>}
         </div>}
         <p className="mt-5 text-sm leading-7"><Link href={planReturnHref(planConditions, amount)} className="underline underline-offset-4">{planConditions ? "計画Aの月額を更新して、元の3計画へ戻る" : "同じ毎月額を将来の3計画比較へ渡す"}</Link>。元の計画から来た場合は既存の数値条件を維持します。貼り付けた月次実績は共有せず、将来年率へ転用しません。URLに含まれる資産額は共有前に確認してください。</p>
-        <p className="text-sm leading-7"><Link href={`/tools/goal-cost?${new URLSearchParams({ monthlyBudget: amount })}`} className="underline underline-offset-4">同じ月額で将来の費用差・目標額を試す</Link>。渡すのは月額だけです。目標額、想定年率、物価、年率費用は移動先で確認・変更してください。過去の期末評価額を今ある資産として扱いません。</p>
+        <p className="text-sm leading-7"><Link href={goalCostFromPlanHref(planConditions, amount)} className="underline underline-offset-4">同じ月額で将来の費用差・目標額を試す</Link>。元の3計画から来た場合は目標額、期間、想定年率、物価、低い方の年率費用の数値条件も引き継ぎます。移動先で仮定を確認・変更してください。過去の期末評価額を今ある資産として扱いません。</p>
         <p className="text-sm leading-7"><Link href="/tools/withdrawal" className="underline underline-offset-4">実際の手元残高から取り崩しを試す</Link>。過去の仮定計算から開始資産を自動設定しないため、実際に利用できる額と必要支出を入力してください。</p>
       </section>}
       <p className="text-sm leading-7 text-slate-700">比較条件を確かめるには<Link href="/guide/past-returns-same-months" className="ml-1 underline underline-offset-4">開始月と終了月をそろえる手順</Link>、<Link href="/guide/best-start-month-hindsight-bias" className="ml-1 underline underline-offset-4">有利な開始月だけを選ばない方法</Link>、<Link href="/guide/acwi-vs-acwi-ex-japan" className="ml-1 underline underline-offset-4">全世界株式の日本株の扱い</Link>、<Link href="/guide/nav-fee-double-count" className="ml-1 underline underline-offset-4">基準価額と費用の扱い</Link>、<Link href="/guide/fund-annual-return-vs-monthly-savings-result" className="ml-1 underline underline-offset-4">商品年率と積立損益の違い</Link>を参照してください。</p>

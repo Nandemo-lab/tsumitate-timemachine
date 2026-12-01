@@ -33,12 +33,15 @@ export function parseOwnReturns(raw: string): ReturnMonth[] {
 function simulateContributions(rows: ReturnMonth[], contributionAt: (index: number) => number) {
   if (!rows.length || rows.length > MAX_MONTHS) throw new RangeError("1〜600か月のデータが必要です");
   let principal = 0, value = 0, growthIndex = 1, peakIndex = 1, maxDrawdown = 0, underwaterMonths = 0;
+  let underwaterStreak = 0, longestUnderwaterStreakMonths = 0;
+  let peakMonth = "開始直前", maxDrawdownPeakMonth: string | null = null;
+  let maxDrawdownTroughMonth: string | null = null, maxDrawdownRecoveryMonth: string | null = null, drawdownPeakIndex = 1;
   const points: OwnReturnPoint[] = [];
   rows.forEach(({ month, rate }, index) => {
     if (!monthPattern.test(month) || !Number.isFinite(rate) || rate < -1 || rate > 10) throw new RangeError("月次データが不正です");
     const contribution = contributionAt(index);
-    if (!Number.isSafeInteger(contribution) || contribution < 1 || contribution > MAX_MONTHLY_AMOUNT) {
-      throw new RangeError("毎月の積立額は1円〜100万円の整数にしてください");
+    if (!Number.isSafeInteger(contribution) || contribution < 0 || contribution > MAX_MONTHS * MAX_MONTHLY_AMOUNT) {
+      throw new RangeError("拠出額が安全な計算範囲を超えました");
     }
     principal += contribution;
     value = (value + contribution) * (1 + rate); // contribute before that month's return
@@ -47,9 +50,17 @@ function simulateContributions(rows: ReturnMonth[], contributionAt: (index: numb
     if (!Number.isFinite(value) || !Number.isFinite(growthIndex) || value > Number.MAX_SAFE_INTEGER) {
       throw new RangeError("入力系列の計算額が安全な表示範囲を超えました。期間か騰落率を確認してください");
     }
-    peakIndex = Math.max(peakIndex, growthIndex);
-    maxDrawdown = Math.max(maxDrawdown, (peakIndex - growthIndex) / peakIndex);
-    if (value < principal) underwaterMonths++;
+    if (growthIndex > peakIndex) { peakIndex = growthIndex; peakMonth = month; }
+    const drawdown = (peakIndex - growthIndex) / peakIndex;
+    if (drawdown > maxDrawdown) {
+      maxDrawdown = drawdown; maxDrawdownPeakMonth = peakMonth; maxDrawdownTroughMonth = month;
+      maxDrawdownRecoveryMonth = null; drawdownPeakIndex = peakIndex;
+    } else if (maxDrawdownTroughMonth && !maxDrawdownRecoveryMonth && month > maxDrawdownTroughMonth && growthIndex >= drawdownPeakIndex) {
+      maxDrawdownRecoveryMonth = month;
+    }
+    if (value < principal) { underwaterMonths++; underwaterStreak++; }
+    else underwaterStreak = 0;
+    longestUnderwaterStreakMonths = Math.max(longestUnderwaterStreakMonths, underwaterStreak);
     points.push({ month, principal, value: Math.round(value), profit: Math.round(value - principal) });
   });
   return {
@@ -57,7 +68,9 @@ function simulateContributions(rows: ReturnMonth[], contributionAt: (index: numb
     // One unit held throughout the input period, without the monthly deposits.
     // This is a cumulative change, never an annualized investor return.
     unitGrowthPercent: (growthIndex - 1) * 100,
-    maxDrawdown, underwaterMonths, points,
+    maxDrawdown, underwaterMonths, longestUnderwaterStreakMonths,
+    ongoingUnderwaterStreakMonths: underwaterStreak,
+    maxDrawdownPeakMonth, maxDrawdownTroughMonth, maxDrawdownRecoveryMonth, points,
   };
 }
 
@@ -66,6 +79,19 @@ export function simulateOwnReturns(rows: ReturnMonth[], monthlyAmount: number) {
     throw new RangeError("毎月の積立額は1円〜100万円の整数にしてください");
   }
   return simulateContributions(rows, () => monthlyAmount);
+}
+
+/** Both plans invest exactly the same nominal principal, on the same input
+ * months and at the same month-end. The lump sum must already be available in
+ * the first month; the monthly plan's future cash is not assigned interest.
+ */
+export function compareOwnLumpSumVsMonthly(rows: ReturnMonth[], monthlyAmount: number) {
+  const monthly = simulateOwnReturns(rows, monthlyAmount);
+  const lumpSum = simulateContributions(rows, index => index === 0 ? monthly.principal : 0);
+  return {
+    monthly, lumpSum, firstMonth: rows[0].month, endMonth: rows.at(-1)!.month,
+    finalDifferenceYen: lumpSum.finalValue - monthly.finalValue,
+  };
 }
 
 /** Compare two user-supplied series over identical calendar months and deposits.
