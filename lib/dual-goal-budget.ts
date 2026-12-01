@@ -1,4 +1,4 @@
-import { evaluateMonthlyBudget, projectContributionSchedule, projectGoal, type GoalInputs } from "./goal-fee-simulation";
+import { projectGoal, type GoalInputs } from "./goal-fee-simulation";
 
 export type DualGoalBudgetInputs = {
   earlyTargetToday: number; earlyYears: number;
@@ -31,25 +31,31 @@ export function compareDualGoalBudget(input: DualGoalBudgetInputs) {
   const later: GoalInputs = { ...shared, targetToday: input.laterTargetToday, years: input.laterYears };
   const earlyGoal = projectGoal(early);
   const laterGoal = projectGoal(later);
-  const earlyResult = evaluateMonthlyBudget(early, input.earlyAllocationYen);
-  const laterResult = projectContributionSchedule(later, {
-    initialMonthlyYen: input.monthlyBudgetYen - input.earlyAllocationYen,
-    laterMonthlyYen: input.monthlyBudgetYen,
-    changeAfterYears: input.earlyYears, pauseAfterYears: 0, pauseMonths: 0,
-  });
   const annualMultiplier = (1 + input.grossAnnualPercent / 100) * (1 - input.annualFeePercent / 100);
   const monthlyMultiplier = Math.pow(annualMultiplier, 1 / 12);
+  const projectedBalance = (initial: number, years: number, monthlyAt: (month: number) => number) => {
+    let balance = initial;
+    for (let month = 0; month < years * 12; month++) balance = (balance + monthlyAt(month)) * monthlyMultiplier;
+    return Math.round(balance);
+  };
   const initialFuture = (amount: number, years: number) => amount * Math.pow(annualMultiplier, years);
+  const exactNominalTarget = (targetToday: number, years: number) =>
+    targetToday * Math.pow(1 + input.inflationAnnualPercent / 100, years);
   const requiredMonthly = (target: number, existing: number, years: number) => {
     let factor = 0;
     for (let month = 0; month < years * 12; month++) factor = (factor + 1) * monthlyMultiplier;
     return Math.max(0, Math.ceil((target - initialFuture(existing, years)) / factor));
   };
-  const earlyProjectedYen = Math.round(earlyResult.projectedA + initialFuture(earlyInitialYen, input.earlyYears));
-  const laterProjectedYen = Math.round(laterResult.nominalYen + initialFuture(laterInitialYen, input.laterYears));
+  // Start with the assigned asset in each independent pot and round only once
+  // at the deadline; rounding deposits before adding assets loses a yen at some boundaries.
+  const earlyProjectedYen = projectedBalance(earlyInitialYen, input.earlyYears, () => input.earlyAllocationYen);
+  const laterProjectedYen = projectedBalance(laterInitialYen, input.laterYears, month =>
+    month < input.earlyYears * 12 ? input.monthlyBudgetYen - input.earlyAllocationYen : input.monthlyBudgetYen);
   return {
-    early: { initialYen: earlyInitialYen, targetYen: earlyGoal.nominalTarget, requiredMonthlyYen: requiredMonthly(earlyGoal.nominalTarget, earlyInitialYen, input.earlyYears), projectedYen: earlyProjectedYen, shortfallYen: Math.max(0, earlyGoal.nominalTarget - earlyProjectedYen) },
-    later: { initialYen: laterInitialYen, targetYen: laterGoal.nominalTarget, requiredMonthlyIfConstantYen: requiredMonthly(laterGoal.nominalTarget, laterInitialYen, input.laterYears), projectedYen: laterProjectedYen, shortfallYen: Math.max(0, laterGoal.nominalTarget - laterProjectedYen) },
+    // The yen-rounded goal is for display; solve the monthly amount against the
+    // same unrounded inflation-adjusted target used by projectGoal.
+    early: { initialYen: earlyInitialYen, targetYen: earlyGoal.nominalTarget, requiredMonthlyYen: requiredMonthly(exactNominalTarget(input.earlyTargetToday, input.earlyYears), earlyInitialYen, input.earlyYears), projectedYen: earlyProjectedYen, shortfallYen: Math.max(0, earlyGoal.nominalTarget - earlyProjectedYen) },
+    later: { initialYen: laterInitialYen, targetYen: laterGoal.nominalTarget, requiredMonthlyIfConstantYen: requiredMonthly(exactNominalTarget(input.laterTargetToday, input.laterYears), laterInitialYen, input.laterYears), projectedYen: laterProjectedYen, shortfallYen: Math.max(0, laterGoal.nominalTarget - laterProjectedYen) },
     firstPeriodMonthlyYen: input.monthlyBudgetYen,
     laterPeriodMonthlyYen: input.monthlyBudgetYen,
   };
