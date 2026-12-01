@@ -6,7 +6,7 @@ import PlannerSteps from "../PlannerSteps";
 import { compareWithdrawalShockTiming, projectWithdrawal, sustainableMonthlyWithdrawal, type WithdrawalInputs } from "@/lib/withdrawal-simulation";
 import { localHistoryWithdrawalFields } from "@/lib/withdrawal-handoff";
 
-const defaults: WithdrawalInputs = { initialYen: 30_000_000, monthlyYen: 100_000, years: 30, annualReturnPercent: 2, annualInflationPercent: 2 };
+const defaults: Required<WithdrawalInputs> = { initialYen: 30_000_000, monthlyYen: 100_000, years: 30, annualReturnPercent: 2, annualInflationPercent: 2, expenseYear: 0, expenseYen: 0 };
 const keys = Object.keys(defaults) as (keyof WithdrawalInputs)[];
 const yen = (n: number) => `${n.toLocaleString("ja-JP")}円`;
 const examples = [
@@ -19,6 +19,8 @@ const inputs: { key: keyof WithdrawalInputs; label: string; max: number; min: nu
   { key: "years", label: "取り崩す期間", min: 1, max: 50, step: "1", unit: "年" },
   { key: "annualReturnPercent", label: "費用控除後の想定年率", min: -20, max: 20, step: "any", unit: "%" },
   { key: "annualInflationPercent", label: "取崩額に反映する物価上昇率", min: -2, max: 10, step: "0.1", unit: "%" },
+  { key: "expenseYear", label: "別の一時支出の年（0ならなし）", min: 0, max: 50, step: "1", unit: "年目" },
+  { key: "expenseYen", label: "別の一時支出額", min: 0, max: 1_000_000_000, step: "1", unit: "円" },
 ];
 
 export default function WithdrawalClient() {
@@ -41,7 +43,7 @@ export default function WithdrawalClient() {
       if (localHistoryFields) {
         // Do not accept a historical ending balance or observed return as a
         // future-plan starting asset or annual assumption, even if appended.
-        setFields(localHistoryFields);
+        setFields({ ...localHistoryFields, expenseYear: "0", expenseYen: "0" });
         setResult(null); setSustainable(null);
         setError("過去の月次データと計算結果は引き継ぎません。実際に使える開始資産と、将来用の費用控除後の想定年率を入力して再計算してください。");
         return;
@@ -95,7 +97,7 @@ export default function WithdrawalClient() {
     <PlannerSteps current="withdrawal" />
     <header className="space-y-3"><p className="text-xs text-slate-600">実績データを使わない試算</p>
       <h1 className="text-2xl font-semibold leading-snug sm:text-3xl">資産取り崩しシミュレーション</h1>
-      <p className="text-sm leading-7 text-slate-700">最初の月額を物価上昇率に合わせて毎月調整し、何年持つかを確認します。老後資金の計画など、条件を変えて比較するための概算です。</p></header>
+      <p className="text-sm leading-7 text-slate-700">最初の月額を物価上昇率に合わせて毎月調整し、何年持つかを確認します。別の一時支出は指定年の最初の月に一度だけ引く概算です。</p></header>
     <div className="flex flex-wrap items-center gap-2" aria-label="入力例"><span className="mr-1 text-sm text-slate-600">入力例</span>
       {examples.map(example => <button key={example.label} type="button" className="min-h-11 rounded-md border border-slate-400 bg-white px-3 text-sm" onClick={() => updateFields({ initialYen: String(example.initialYen), monthlyYen: String(example.monthlyYen), years: String(example.years) })}>{example.label}</button>)}
     </div>
@@ -111,13 +113,14 @@ export default function WithdrawalClient() {
         <div className="border-l-2 border-[#526D82] pl-4"><h3 className="font-medium">期間末の資産残高</h3><p className="mt-2 text-2xl font-semibold tabular-nums">{yen(result.endingBalance)}</p></div>
         <div className="border-l-2 border-slate-400 pl-4"><h3 className="font-medium">期間中に取り崩した総額</h3><p className="mt-2 text-2xl font-semibold tabular-nums">{yen(result.totalWithdrawn)}</p></div>
       </div>
+      <p className="text-sm">別の一時支出：{Number(fields.expenseYear) > 0 ? `${fields.expenseYear}年目の最初の月に${yen(Number(fields.expenseYen))}を請求し、実際に${yen(result.expensePaidYen)}を支払い、不足は${yen(result.expenseUnfundedYen)}` : "なし"}。通常の月額には含めず、実際に支払えた分だけを累計取崩額に一度加えます。</p>
       <p className="text-sm font-bold">資金不足：{result.shortfallMonth === null ? "指定期間中は発生しない計算" : `${Math.ceil(result.shortfallMonth / 12)}年目の${(result.shortfallMonth - 1) % 12 + 1}か月目`}</p>
-      <p className="text-sm">同じ条件で期間中に不足しない最初の月額の上限（1円単位）：<strong>{sustainable === null ? "計算中" : yen(sustainable)}</strong></p>
+      <p className="text-sm">同じ条件で期間中に不足しない最初の月額の上限（1円単位）：<strong>{sustainable === null ? "一時支出だけでも不足" : yen(sustainable)}</strong></p>
       {sustainable !== null && <button type="button" onClick={() => updateFields({ monthlyYen: String(sustainable) })} className="min-h-11 rounded-md border border-[#526D82] bg-white px-4 py-2 text-sm font-semibold text-[#263A53]">この月額を入力して再計算</button>}
-      <p className="text-xs leading-6 text-slate-600">この上限は入力した一定年率・物価上昇率の下だけで成立します。月額を変えたら再計算して結果を確認してください。</p>
+      <p className="text-xs leading-6 text-slate-600">この上限は入力した一定年率・物価上昇率と一時支出の下だけで成立します。月額を変えたら再計算して結果を確認してください。積立計画の目標へ含めた同じ費用を再入力すると二重計上になります。</p>
       {shockResults && <section className="space-y-2 border-t border-slate-200 pt-4" aria-label="下落年の順序比較">
         <h3 className="font-semibold">下落が早い年か遅い年かを比較</h3>
-        <p className="text-sm leading-6">入力した年率を通常年に置き、1年だけ費用控除後の想定年率を−20%にした仮定です。初年と最終年を入れ替え、同じ年率の組でも取り崩し中の残高と不足時期が変わるかを確かめます。</p>
+        <p className="text-sm leading-6">入力した年率を通常年に置き、1年だけ費用控除後の想定年率を−20%にした仮定です。初年と最終年を入れ替え、同じ毎月額・物価調整・別の一時支出を使います。</p>
         <div className="overflow-x-auto"><table className="w-full min-w-[420px] text-right text-sm"><caption className="pb-2 text-left">毎月初めに同額を取り崩し、物価による月額変更も共通</caption><thead><tr className="border-b"><th scope="col" className="py-2 text-left">下落年</th><th scope="col">期間末残高</th><th scope="col">実際に取り崩せた額</th><th scope="col">初めて不足する月</th></tr></thead><tbody>{([
           ["初年", shockResults.early], ["最終年", shockResults.late],
         ] as const).map(([name, row]) => <tr className="border-b border-slate-100" key={name}><th scope="row" className="py-2 text-left">{name}</th><td>{yen(row.endingBalance)}</td><td>{yen(row.totalWithdrawn)}</td><td>{shortage(row.shortfallMonth)}</td></tr>)}</tbody></table></div>
@@ -138,7 +141,7 @@ export default function WithdrawalClient() {
       <button type="button" onClick={share} className="min-h-11 rounded-lg border border-indigo-700 px-4 py-2 text-sm font-bold text-indigo-800">この条件のURLをコピー</button><p role="status" className="text-sm">{shareStatus}</p>
     </section>}
     <section className="space-y-2 text-xs leading-6 text-slate-700"><h2 className="text-base font-bold">計算条件と限界</h2>
-      <p>毎月初めに取り崩し、残高へ想定年率を月率換算して適用します。取崩額は物価上昇率で毎月変化します。途中の資産不足後も残高0円として期間末まで表示します。年率は費用控除後の仮定で、値動き、税金、売却費用、年金・追加収入は含みません。実際の運用には変動や元本割れがあり、試算は将来の結果や安全な取崩率を保証しません。</p>
+      <p>毎月初めに通常の月額を取り崩し、指定年の初月に別の一時支出を引き、残高へ想定年率を月率換算して適用します。取崩額は物価上昇率で毎月変化しますが、別の一時支出額は入力した将来の名目額のままで物価を再加算しません。残高不足の費用は将来月へ自動繰越せず、期末残高もマイナスにしません。年率は費用控除後の仮定で、値動き、税金、売却費用、年金・追加収入は含みません。実際の運用には変動や元本割れがあり、試算は将来の結果や安全な取崩率を保証しません。</p>
       <p>月額の上限は指定した一定年率が続くと仮定した数学上の値です。生活費全体や個別の金融商品への推奨ではありません。<a href="https://www.fsa.go.jp/policy/nisa2/invest/" className="underline">金融庁の資産形成の説明</a>もご確認ください。</p>
     </section>
   </div></main>;

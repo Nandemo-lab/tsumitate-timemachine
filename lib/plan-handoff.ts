@@ -4,6 +4,7 @@
 const sharedKeys = ["targetToday", "years", "grossAnnualPercent", "inflationAnnualPercent", "annualFeeLowPercent", "initialYen"];
 const planKeys = ["Monthly", "Later", "ChangeYear", "PauseYear", "PauseMonths", "Bonus", "BonusMonth", "SpendingMonth", "Spending"];
 const allowed = new Set([...sharedKeys, ...(["a", "b", "c"] as const).flatMap(prefix => planKeys.map(key => `${prefix}${key}`))]);
+const validMonthlyAmount = (value: string) => /^\d{1,7}$/.test(value) && Number(value) >= 1 && Number(value) <= 1_000_000;
 
 export function planReturnHref(planConditions: string | null, monthlyAmount: string): string {
   const params = new URLSearchParams();
@@ -12,15 +13,19 @@ export function planReturnHref(planConditions: string | null, monthlyAmount: str
       if (allowed.has(key) && value.length <= 20 && /^-?\d+(?:\.\d+)?$/.test(value)) params.set(key, value);
     }
   }
-  params.set("aMonthly", monthlyAmount);
-  return `/tools/compare-plans?${params}`;
+  // A monthly amount is an override from the private local-data calculator.
+  // Reject malformed values at this URL boundary and do not restore a stale override.
+  if (validMonthlyAmount(monthlyAmount)) params.set("aMonthly", monthlyAmount);
+  else params.delete("aMonthly");
+  return params.size ? `/tools/compare-plans?${params}` : "/tools/compare-plans";
 }
 
 /** Hand off only explicit future-plan assumptions to the goal/fee calculator.
  * The pasted historical series and its computed balance never enter a URL.
  */
 export function goalCostFromPlanHref(planConditions: string | null, monthlyAmount: string): string {
-  const params = new URLSearchParams({ monthlyBudget: monthlyAmount });
+  const params = new URLSearchParams();
+  if (validMonthlyAmount(monthlyAmount)) params.set("monthlyBudget", monthlyAmount);
   if (planConditions && planConditions.length <= 4_000) {
     for (const [key, value] of new URLSearchParams(planConditions)) {
       if (["targetToday", "years", "grossAnnualPercent", "inflationAnnualPercent", "annualFeeLowPercent"].includes(key) && value.length <= 20 && /^-?\d+(?:\.\d+)?$/.test(value)) {
@@ -28,7 +33,7 @@ export function goalCostFromPlanHref(planConditions: string | null, monthlyAmoun
       }
     }
   }
-  return `/tools/goal-cost?${params}`;
+  return params.size ? `/tools/goal-cost?${params}` : "/tools/goal-cost";
 }
 
 /** Restore numeric two/three-goal inputs after a local historical check.

@@ -225,6 +225,14 @@ export default async function FundLandingPage({ params }: Props) {
                 <dt className="font-bold text-slate-700">この結果では分からないこと</dt>
                 <dd className="mt-1 text-slate-600">{page.evidenceReading.limitation}</dd>
               </div>
+              {page.decisionCheck && <div>
+                <dt className="font-bold text-[#236B8E]">{page.decisionCheck.heading}</dt>
+                <dd className="mt-1 text-slate-700">{page.decisionCheck.body}</dd>
+                <dd className="mt-2 flex flex-wrap gap-x-5 gap-y-1">
+                  <a href={page.decisionCheck.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 text-[#236B8E]">{page.decisionCheck.sourceLabel}</a>
+                  <Link href={page.decisionCheck.compareHref} className="underline underline-offset-4 text-[#236B8E]">{page.decisionCheck.compareLabel}</Link>
+                </dd>
+              </div>}
             </dl>
           </section>
 

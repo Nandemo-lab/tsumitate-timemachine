@@ -33,6 +33,15 @@ export interface FundSeoPage {
     risk: string;
     limitation: string;
   };
+  /** 主要ページで、指数・実商品・家計条件を混同しないための固有の確認手順。 */
+  decisionCheck?: {
+    heading: string;
+    body: string;
+    sourceLabel: string;
+    sourceUrl: string;
+    compareHref: string;
+    compareLabel: string;
+  };
   /** 商品の過去データと混ぜず、仮定だけで目標額を考える入口。 */
   planningPrompt?: string;
 }
@@ -66,6 +75,12 @@ export const FUND_SEO_PAGES: FundSeoPage[] = [
       focus: "全世界株式でも、時価総額に応じて米国の比率が大きくなります。期間末評価額だけでなく、世界同時株安や円高の局面で元本を下回った月も確認します。",
       risk: "国・地域を分散しても株式という資産への集中は残ります。教育費など使用時期が決まった資金では、必要な時点の価格下落を別に考える必要があります。",
       limitation: "この結果はeMAXIS Slim 全世界株式の設定後データです。MSCI ACWI指数の設定前実績をつないだ長期結果ではありません。",
+    },
+    decisionCheck: {
+      heading: "全世界株と米国株を重ねる前に",
+      body: `参照するMSCI ACWIは先進国・新興国の大型・中型株で、米国株も含みます。S&P500商品を追加するなら、その全額を新しい地域への投資と数えず、運用会社の同日付の国別比率で米国への合計配分を計算します。この商品の信託報酬は${formatExpenseRatio("orcan")}。円建ての分配金再投資基準価額には商品費用と為替の影響が反映されるため、MSCIの米ドル建て指数値を同じ実績として足しません。`,
+      sourceLabel: "MSCI ACWIの公式対象範囲", sourceUrl: "https://www.msci.com/indexes/index/892400/msci-acwi-index",
+      compareHref: "/compare/orukan-vs-sp500", compareLabel: "同じ期間と月額でS&P500商品と比較",
     },
     faqs: [
       { q: "オルカンとS&P500はどう違いますか？", a: "オルカンは全世界、eMAXIS Slim 米国株式（S&P500）は米国大型株へ投資します。当サイトの実績比較は、両商品の公式月次データがそろう共通期間に限定しています。" },
@@ -106,6 +121,12 @@ export const FUND_SEO_PAGES: FundSeoPage[] = [
       risk: "約500社へ分散していても投資地域は米国です。上位企業の構成比、円高、米国株式市場全体の下落を分けて確認します。",
       limitation: "国内投信の商品設定後の円建て基準価額を使用します。S&P 500指数の長期ドル建て実績とは期間・通貨・費用が異なります。",
     },
+    decisionCheck: {
+      heading: "指数の比率と投信の損益を分ける",
+      body: `S&P500は浮動株調整時価総額で加重されるため、500社へ均等に投資する指数ではありません。全世界株と二本持つ場合は共通する米国大型株を商品別の保有額で合算します。この国内投信の信託報酬は${formatExpenseRatio("sp500")}。当サイトの円建て・分配金再投資込みの月次結果を、費用や通貨条件の異なる米ドル建て価格指数の長期実績へ置き換えません。`,
+      sourceLabel: "S&P DJIの公式指数資料", sourceUrl: "https://www.spglobal.com/spdji/en/indices/equity/sp-500/",
+      compareHref: "/compare/orukan-vs-sp500", compareLabel: "オルカンとの共通期間比較",
+    },
     faqs: [
       { q: "S&P500とオルカンはどう違いますか？", a: "eMAXIS Slim 米国株式（S&P500）は米国大型株、オルカンは全世界の株式へ投資します。当サイトの実績比較は、両商品の公式月次データがそろう共通期間に限定しています。" },
       { q: "S&P500は新NISAで買えますか？", a: "eMAXIS Slim 米国株式（S&P500）は新NISAのつみたて投資枠・成長投資枠の対象として確認できます。対象区分は変更される可能性があるため、金融庁と利用する金融機関の最新一覧も確認してください。" },
@@ -124,8 +145,8 @@ export const FUND_SEO_PAGES: FundSeoPage[] = [
     metaTitle: "NASDAQ100とは？特徴・実績・積立シミュレーション",
     metaDescription: "NASDAQ100（iFreeNEXT NASDAQ100）の特徴や過去実績をわかりやすく解説。2020年から毎月3万円積み立てた場合のシミュレーション結果も確認できます。",
     heroTitle: "NASDAQ100とは？",
-    heroSubtitle: "GAFAM・AIをリードする米国テック100社",
-    heroDescription: "米国ナスダック市場の非金融上位100銘柄を対象とします。業種・上位銘柄への集中度と、年ごとに大きく異なる値動きを確認する必要があります。",
+    heroSubtitle: "Nasdaq上場の大型非金融企業を対象とする国内投信",
+    heroDescription: "Nasdaq市場に上場する国内外の大型非金融企業100社を対象とします。情報技術だけの指数ではなく、業種・上位銘柄への集中度を確認する必要があります。",
     features: [
       { icon: "💻", title: "非金融上位100銘柄", description: "ナスダック市場の非金融上位銘柄を対象とし、情報技術など特定業種の比率が高くなることがあります。" },
       { icon: "📈", title: "年ごとに大きく異なる実績", description: "上昇した年と下落した年があり、暦年リターンは将来の優位を示しません。" },
@@ -144,6 +165,12 @@ export const FUND_SEO_PAGES: FundSeoPage[] = [
       focus: "非金融の大型100銘柄を対象とし、S&P500より銘柄数と業種の範囲が狭い商品です。期間末の伸びと、途中の値動きの大きさを分けて見ます。",
       risk: "情報技術など上位業種・上位銘柄の影響を受けやすく、少数の大きな値動きが商品全体へ反映されます。",
       limitation: "iFreeNEXT NASDAQ100インデックスの設定後実績です。NASDAQ100指数の設定前データや別の連動商品は補完していません。",
+    },
+    decisionCheck: {
+      heading: "100社の採用条件と商品費用を確認",
+      body: `Nasdaq-100はNasdaq上場の国内外の大型非金融企業を対象とし、情報技術以外の業種も含みます。S&P500や全世界株と二本持つなら上位企業の共通保有額を合算します。iFreeNEXT NASDAQ100インデックスの信託報酬は${formatExpenseRatio("nasdaq100")}。このページの円建て・分配金再投資込みの実績は商品設定後に限定し、ドル建て指数値や別のNASDAQ100投信の費用条件と混ぜません。`,
+      sourceLabel: "Nasdaq-100の公式指数説明", sourceUrl: "https://indexes.nasdaq.com/Index/Overview/NDX",
+      compareHref: "/compare/sp500-vs-nasdaq100", compareLabel: "S&P500との共通期間比較",
     },
     faqs: [
       { q: "NASDAQ100とS&P500の違いは何ですか？", a: "NASDAQ100はナスダック上場の非金融上位100銘柄、S&P500は米国大型株約500銘柄を対象とします。対象取引所、金融業の扱い、銘柄数、業種構成が異なり、過去の順位から将来の優劣は決められません。" },
@@ -183,6 +210,12 @@ export const FUND_SEO_PAGES: FundSeoPage[] = [
       focus: "米国の大型株から小型株までを含むETFです。S&P500との差は、米国以外への分散ではなく、米国内の対象範囲にあります。",
       risk: "米国市場全体へ広げても地域集中と為替変動は残ります。ETFの分配・外貨売買・税務は国内投信と同じではありません。",
       limitation: "VTIの公式NAV Total Returnを月末為替で円換算した系列です。実際の約定価格、為替手数料、税金は個別計算していません。",
+    },
+    decisionCheck: {
+      heading: "米国全市場でも売買と分配は別",
+      body: `VTIはMorningstar US Total Market Indexへの連動を目指し、大型株から小型株までを対象にします。米国上場ETFとして市場価格で売買し、四半期分配の受取・再投資と為替換算が必要です。経費率は${formatExpenseRatio("vti")}ですが、売買時の価格とNAVの差、為替手数料、税は別です。当サイトの公式NAV Total Returnを円換算した積立結果は、実際に注文した円支払額や受取分配金の税引後残高ではありません。`,
+      sourceLabel: "VanguardのVTI公式商品資料", sourceUrl: "https://advisors.vanguard.com/investments/products/vti/vanguard-total-stock-market-etf",
+      compareHref: "/compare/vti-vs-sp500", compareLabel: "S&P500商品との共通期間比較",
     },
     faqs: [
       { q: "VTIとS&P500の違いは何ですか？", a: `S&P500は米国の大型株500社、VTIは大型株から中小型株まで${FUNDS.vti.shareCount}をカバーします。VTIは米国内での投資対象がより広いETFです。` },
@@ -259,6 +292,12 @@ export const FUND_SEO_PAGES: FundSeoPage[] = [
       focus: "全世界株式を対象とする米国ETFです。オルカンとは投資地域が近くても、指数、商品形式、通貨、分配、税務が異なります。",
       risk: "全世界へ分散しても株式市場全体の下落と為替の影響を受けます。ETFの取引価格はNAVと完全には一致しません。",
       limitation: "VTの公式NAV Total Returnを月末為替で円換算した系列です。国内投信の楽天VTやオルカンの実績ではありません。",
+    },
+    decisionCheck: {
+      heading: "同じ全世界株でも小型株と商品形式が違う",
+      body: `VTが追うFTSE Global All Capは先進国・新興国の大型・中型・小型株を含みます。オルカンの参照するMSCI ACWIは大型・中型株が対象です。VTの経費率は${formatExpenseRatio("vt")}。米国上場ETFの分配、外貨注文と売買価格は国内投信の円建て基準価額と同じ条件ではありません。当サイトの円換算NAV Total Returnは実際の約定価格・為替手数料・税引後受取額を示しません。`,
+      sourceLabel: "VanguardのVT公式商品資料", sourceUrl: "https://advisors.vanguard.com/investments/products/vt/vanguard-total-world-stock-etf",
+      compareHref: "/compare/vt-vs-orukan", compareLabel: "オルカンとの共通期間比較",
     },
     faqs: [
       { q: "VTとオルカンの違いは何ですか？", a: `どちらも全世界株式を対象としますが、VTは米国上場ETF、オルカンは国内投信です。構成銘柄数はVTが${FUNDS.vt.shareCount}、オルカンが${FUNDS.orcan.shareCount}で、指数、通貨、注文方法、分配、費用、税務も異なります。銘柄数だけで優劣は決まりません。` },

@@ -9,6 +9,20 @@ assert.equal(both.early.projectedYen, 1_200_000);
 assert.equal(both.later.projectedYen, 3_600_000); // 2y at 50k, 2y at 100k
 assert.equal(both.early.shortfallYen, 0);
 assert.equal(both.later.shortfallYen, 0);
+const singleRounding = compareDualGoalBudget({ ...input, earlyTargetToday: 120_000, earlyYears: 2,
+  laterTargetToday: 200_000, laterYears: 4, monthlyBudgetYen: 2, earlyAllocationYen: 1,
+  initialYen: 26, earlyInitialYen: 13, grossAnnualPercent: 1, annualFeePercent: 0 });
+assert.equal(singleRounding.early.projectedYen, 38, 'initial asset and deposits compound together before rounding');
+const laterRounding = compareDualGoalBudget({ ...input, earlyTargetToday: 120_000, earlyYears: 2,
+  laterTargetToday: 200_000, laterYears: 4, monthlyBudgetYen: 2, earlyAllocationYen: 1,
+  initialYen: 200_000, earlyInitialYen: 100_000, grossAnnualPercent: 1, annualFeePercent: 0 });
+assert.equal(laterRounding.later.projectedYen, 104_134, 'late pot keeps the fractional growth of deposits and assets until its deadline');
+const precision = compareDualGoalBudget({ ...input, earlyTargetToday: 100_012, earlyYears: 2,
+  laterTargetToday: 100_044, laterYears: 3, grossAnnualPercent: 1, annualFeePercent: 0.1,
+  inflationAnnualPercent: 1.7, monthlyBudgetYen: 10_000, earlyAllocationYen: 5_000 });
+assert.equal(precision.early.targetYen, 103_441);
+assert.equal(precision.early.requiredMonthlyYen, 4_271, 'display rounding must not understate the actual monthly requirement');
+assert.equal(precision.later.requiredMonthlyIfConstantYen, 2_884, 'the later deadline uses its own unrounded target');
 const allocated = compareDualGoalBudget({ ...input, initialYen: 300_000, earlyInitialYen: 100_000 });
 assert.equal(allocated.early.initialYen, 100_000);
 assert.equal(allocated.later.initialYen, 200_000);
@@ -18,7 +32,8 @@ assert.equal(allocated.early.projectedYen + allocated.later.projectedYen - both.
 const growing = compareDualGoalBudget({ ...input, grossAnnualPercent: 4, initialYen: 300_000, earlyInitialYen: 100_000 });
 const noAssetsGrowing = compareDualGoalBudget({ ...input, grossAnnualPercent: 4 });
 assert.equal(growing.early.projectedYen - noAssetsGrowing.early.projectedYen, Math.round(100_000 * 1.04 ** 2));
-assert.equal(growing.later.projectedYen - noAssetsGrowing.later.projectedYen, Math.round(200_000 * 1.04 ** 4));
+assert.ok(Math.abs(growing.later.projectedYen - noAssetsGrowing.later.projectedYen - Math.round(200_000 * 1.04 ** 4)) <= 1,
+  'subtracting two independently rounded final balances can differ by one yen');
 const shortage = compareDualGoalBudget({ ...input, monthlyBudgetYen: 50_000, earlyAllocationYen: 40_000 });
 assert.equal(shortage.early.shortfallYen, 240_000);
 assert.equal(shortage.later.shortfallYen, 960_000); // 2y at 10k, 2y at 50k = 1.44m
