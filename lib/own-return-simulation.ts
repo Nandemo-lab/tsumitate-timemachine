@@ -192,3 +192,25 @@ export function compareOwnContributionEnd(rows: ReturnMonth[], monthlyAmount: nu
     profitDifferenceYen: full.profit - stopped.profit,
   };
 }
+
+/** Match the full schedule's nominal deposits before stopping. This isolates
+ * contribution timing but requires a larger early monthly budget. Uninvested
+ * cash after stopping remains outside the simulation.
+ */
+export function compareOwnContributionEndEqualPrincipal(rows: ReturnMonth[], monthlyAmount: number, stoppedMonths: number) {
+  const baseline = compareOwnContributionEnd(rows, monthlyAmount, stoppedMonths);
+  const activeMonths = rows.length - stoppedMonths;
+  const monthlyFloorYen = Math.floor(baseline.full.principal / activeMonths);
+  const extraOneYenMonths = baseline.full.principal % activeMonths;
+  const monthlyCeilingYen = monthlyFloorYen + Number(extraOneYenMonths > 0);
+  if (monthlyCeilingYen > MAX_MONTHLY_AMOUNT) {
+    throw new RangeError("同じ元本に必要な停止前の月額が100万円を超えます。停止月数か元の月額を減らしてください");
+  }
+  const stopped = simulateContributions(rows, index => index < activeMonths ? monthlyFloorYen + Number(index < extraOneYenMonths) : 0);
+  return {
+    ...baseline, stopped, monthlyFloorYen, monthlyCeilingYen, extraOneYenMonths,
+    principalDifferenceYen: baseline.full.principal - stopped.principal,
+    finalDifferenceYen: baseline.full.finalValue - stopped.finalValue,
+    profitDifferenceYen: baseline.full.profit - stopped.profit,
+  };
+}

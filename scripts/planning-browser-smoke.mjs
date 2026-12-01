@@ -105,6 +105,11 @@ try {
     assert.match(await page.locator("main").innerText(), /期末評価額差（全期間−停止）は45,000円/);
     assert.match(await page.locator("main").innerText(), /積立元本差50,000円と損益差-5,000円/);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth <= 1), `own-data stop comparison overflow ${width}px`);
+    await page.getByLabel(/停止前の月額を増やし、全期間案と積立元本をそろえる/).check();
+    await page.getByRole("button", { name: "端末内で計算" }).click();
+    await page.getByRole("heading", { name: "積立元本を同額にそろえた停止案" }).waitFor();
+    assert.match(await page.locator("main").innerText(), /停止前の月額は100,000円/);
+    assert.match(await page.locator("main").innerText(), /差（全期間−停止）は-4,500円/);
     await page.getByLabel(/比較する2系列目/).fill("2025-01,0\n2025-02,0");
     await page.getByRole("button", { name: "端末内で計算" }).click();
     assert.match(await page.locator("main [role='alert']").innerText(), /積立停止比較は1系列/);

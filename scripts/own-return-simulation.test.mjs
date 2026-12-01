@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { build } from 'esbuild';
 
 const bundle = await build({ entryPoints: ['lib/own-return-simulation.ts'], bundle: true, format: 'esm', platform: 'node', write: false });
-const { compareOwnContributionEnd, compareOwnLumpSumVsMonthly, compareOwnReturns, compareOwnReturnsOnOverlap, compareOwnStartMonths, compareOwnStartMonthsEqualPrincipal, parseOwnReturns, simulateOwnReturns } = await import(`data:text/javascript;base64,${Buffer.from(bundle.outputFiles[0].text).toString('base64')}`);
+const { compareOwnContributionEnd, compareOwnContributionEndEqualPrincipal, compareOwnLumpSumVsMonthly, compareOwnReturns, compareOwnReturnsOnOverlap, compareOwnStartMonths, compareOwnStartMonthsEqualPrincipal, parseOwnReturns, simulateOwnReturns } = await import(`data:text/javascript;base64,${Buffer.from(bundle.outputFiles[0].text).toString('base64')}`);
 
 test('month-start contribution and rounding match existing simulator semantics', () => {
   const rows = parseOwnReturns('2025-01,10\n2025-02,-10');
@@ -125,4 +125,17 @@ test('stopping deposits retains prior holdings to a common final month', () => {
   assert.throws(() => compareOwnContributionEnd(rows, 100, rows.length), /停止する月数/);
   assert.throws(() => compareOwnContributionEnd(rows, 100, 1.5), /停止する月数/);
   assert.throws(() => compareOwnContributionEnd(rows, 0, 1), /積立額/);
+});
+test('an earlier stop can match principal with a higher early cash requirement', () => {
+  const rows = parseOwnReturns('2025-01,10\n2025-02,0\n2025-03,-10\n2025-04,20');
+  const compared = compareOwnContributionEndEqualPrincipal(rows, 100, 1);
+  assert.equal(compared.monthlyFloorYen, 133);
+  assert.equal(compared.monthlyCeilingYen, 134);
+  assert.equal(compared.extraOneYenMonths, 1);
+  assert.deepEqual(compared.stopped.points.map(row => row.principal), [134, 267, 400, 400]);
+  assert.equal(compared.full.principal, compared.stopped.principal);
+  assert.equal(compared.stopped.finalValue, 446);
+  assert.equal(compared.principalDifferenceYen, 0);
+  assert.equal(compared.finalDifferenceYen, compared.profitDifferenceYen);
+  assert.throws(() => compareOwnContributionEndEqualPrincipal(parseOwnReturns('2025-01,0\n2025-02,0'), 1_000_000, 1), /100万円/);
 });
