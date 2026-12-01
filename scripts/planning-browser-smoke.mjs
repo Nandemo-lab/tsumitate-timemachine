@@ -28,6 +28,10 @@ try {
     const twoGoalHandoff = await page.getByRole("link", { name: "月予算と長期目標を二つの目標へ渡す" }).getAttribute("href");
     assert.match(twoGoalHandoff, /monthlyBudgetYen=50000/);
     assert.match(twoGoalHandoff, /initialYen=100000&earlyInitialYen=0/);
+    const threeFromPlan = await page.getByRole("link", { name: "同じ月予算と資産を三つの目標へ渡す" }).getAttribute("href");
+    assert.match(threeFromPlan, /threeGoals=1/);
+    assert.match(threeFromPlan, /monthlyBudgetYen=50000/);
+    assert.match(threeFromPlan, /initialYen=100000/);
     assert.equal(await page.locator("table tbody tr").count(), 3);
     const handoff = await page.getByRole("link", { name: "期末残高を渡す" }).first().getAttribute("href");
     assert.match(handoff, /^\/tools\/withdrawal\?initialYen=\d+/);
@@ -96,6 +100,10 @@ try {
     await page.goto(`${origin}${handoff}`, { waitUntil: "networkidle" });
     await page.getByRole("heading", { name: "試算結果" }).waitFor();
     assert.equal(await page.locator("input[type=number]").first().inputValue(), new URL(handoff, origin).searchParams.get("initialYen"));
+    const shockTable = page.getByRole("region", { name: "下落年の順序比較" });
+    assert.equal(await shockTable.locator("tbody tr").count(), 2);
+    assert.match(await shockTable.innerText(), /過去の指数や投資商品の実績ではなく/);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth <= 1), `withdrawal sequence overflow ${width}px`);
     await page.goto(`${origin}/tools/compare-plans/`, { waitUntil: "networkidle" });
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     assert.ok(overflow <= 1, `compare page overflow ${overflow}px at ${width}px`);
@@ -121,8 +129,23 @@ try {
     await page.getByRole("button", { name: "二つの期限で計算する" }).click();
     await page.locator("p[role='alert']").waitFor();
     assert.match(await page.locator("p[role='alert']").innerText(), /総額以内/);
+    await page.getByLabel("現在資産のうち早い目標へ配分").fill("0");
+    await page.getByLabel("教育・住宅・老後など三つの期限を同時に試す").check();
+    await page.getByRole("button", { name: "三つの期限で計算する" }).click();
+    await page.getByRole("heading", { name: "三つの目標の不足額" }).waitFor();
+    assert.equal(await page.locator("section[role='status'] table").first().locator("tbody tr").count(), 3);
+    assert.equal(await page.locator("section[role='status'] table").nth(1).locator("tbody tr").count(), 3);
+    const threeGoalHandoff = await page.getByRole("link", { name: "三目標の数値条件の共有URLを開く" }).getAttribute("href");
+    assert.match(threeGoalHandoff, /threeGoals=1/);
+    assert.match(threeGoalHandoff, /initialYen=100000/);
+    await page.goto(`${origin}/tools/two-goals/${threeGoalHandoff}`, { waitUntil: "networkidle" });
+    await page.getByRole("heading", { name: "三つの目標の不足額" }).waitFor();
+    assert.equal(await page.getByLabel("中間目標の期限").inputValue(), "15");
+    await page.getByLabel("最初の期間に中間目標へ配分").fill("50001");
+    await page.getByRole("button", { name: "三つの期限で計算する" }).click();
+    assert.match(await page.locator("p[role='alert']").innerText(), /配分合計/);
     const twoGoalOverflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
-    assert.ok(twoGoalOverflow <= 1, `two-goal page overflow ${twoGoalOverflow}px at ${width}px`);
+    assert.ok(twoGoalOverflow <= 1, `three-goal page overflow ${twoGoalOverflow}px at ${width}px`);
     for (const route of ["scenario/equal-principal-timing", "scenario/expense-peak-pause", "scenario/negative-rate-stress", "scenario/two-education-deadlines"]) {
       await page.goto(`${origin}/tools/${route}/`, { waitUntil: "networkidle" });
       assert.ok((await page.locator("h1").innerText()).length > 15);
