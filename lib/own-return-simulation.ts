@@ -6,6 +6,13 @@ const monthPattern = /^(\d{4})-(0[1-9]|1[0-2])$/;
 const MAX_MONTHS = 600;
 const MAX_MONTHLY_AMOUNT = 1_000_000;
 
+/** Linear interpolation at (n - 1) × p, rounded only for displayed yen. */
+function percentileYen(sorted: number[], p: number): number {
+  const position = (sorted.length - 1) * p;
+  const lower = Math.floor(position), upper = Math.ceil(position);
+  return Math.round(sorted[lower] + (sorted[upper] - sorted[lower]) * (position - lower));
+}
+
 function nextMonth(month: string): string {
   const [, year, part] = monthPattern.exec(month) ?? [];
   const y = Number(year), m = Number(part);
@@ -38,6 +45,8 @@ function simulateContributions(rows: ReturnMonth[], contributionAt: (index: numb
   let firstUnderwaterIndex = -1, monthsToFirstSavingsRecovery: number | null = null;
   let peakMonth = "開始直前", maxDrawdownPeakMonth: string | null = null;
   let maxDrawdownTroughMonth: string | null = null, maxDrawdownRecoveryMonth: string | null = null, drawdownPeakIndex = 1;
+  let savingsPeakYen = 0, savingsPeakMonth: string | null = null, savingsBalanceMaxDrawdown = 0;
+  let savingsBalanceDrawdownPeakMonth: string | null = null, savingsBalanceDrawdownTroughMonth: string | null = null;
   const points: OwnReturnPoint[] = [];
   rows.forEach(({ month, rate }, index) => {
     if (!monthPattern.test(month) || !Number.isFinite(rate) || rate < -1 || rate > 10) throw new RangeError("月次データが不正です");
@@ -52,6 +61,12 @@ function simulateContributions(rows: ReturnMonth[], contributionAt: (index: numb
     growthIndex *= 1 + rate;
     if (!Number.isFinite(value) || !Number.isFinite(growthIndex) || value > Number.MAX_SAFE_INTEGER) {
       throw new RangeError("入力系列の計算額が安全な表示範囲を超えました。期間か騰落率を確認してください");
+    }
+    if (value > savingsPeakYen) { savingsPeakYen = value; savingsPeakMonth = month; }
+    else if (savingsPeakYen > 0 && (savingsPeakYen - value) / savingsPeakYen > savingsBalanceMaxDrawdown) {
+      savingsBalanceMaxDrawdown = (savingsPeakYen - value) / savingsPeakYen;
+      savingsBalanceDrawdownPeakMonth = savingsPeakMonth;
+      savingsBalanceDrawdownTroughMonth = month;
     }
     if (growthIndex > peakIndex) { peakIndex = growthIndex; peakMonth = month; }
     const drawdown = (peakIndex - growthIndex) / peakIndex;
@@ -80,6 +95,9 @@ function simulateContributions(rows: ReturnMonth[], contributionAt: (index: numb
     // This is a cumulative change, never an annualized investor return.
     unitGrowthPercent: (growthIndex - 1) * 100,
     maxDrawdown, underwaterMonths, longestUnderwaterStreakMonths,
+    // This is the observed balance path INCLUDING new cash contributions. It
+    // can hide a price fall and must not be labeled as the fund's drawdown.
+    savingsBalanceMaxDrawdown, savingsBalanceDrawdownPeakMonth, savingsBalanceDrawdownTroughMonth,
     ongoingUnderwaterStreakMonths: underwaterStreak,
     firstUnderwaterMonth, firstSavingsRecoveryMonth, monthsToFirstSavingsRecovery,
     maxDrawdownPeakMonth, maxDrawdownTroughMonth, maxDrawdownRecoveryMonth, points,
@@ -188,26 +206,35 @@ export function summarizeOwnRollingStarts(rows: ReturnMonth[], monthlyAmount: nu
       // A unit held from this window's first month, not the changing savings balance.
       unitMaxDrawdownPercent: result.maxDrawdown * 100,
       unitDrawdownRecoveryMonth: result.maxDrawdownRecoveryMonth,
+      savingsBalanceMaxDrawdownPercent: result.savingsBalanceMaxDrawdown * 100,
     };
   });
   const ordered = [...windows].sort((a, b) => a.finalValueYen - b.finalValueYen || a.startMonth.localeCompare(b.startMonth));
   const middle = Math.floor(ordered.length / 2);
-  const medianFinalValueYen = Math.round(ordered.length % 2
-    ? ordered[middle].finalValueYen
-    : (ordered[middle - 1].finalValueYen + ordered[middle].finalValueYen) / 2);
+  const finalValues = ordered.map(window => window.finalValueYen);
+  const medianFinalValueYen = percentileYen(finalValues, 0.5);
   const streaks = [...windows].sort((a, b) => a.longestUnderwaterStreakMonths - b.longestUnderwaterStreakMonths);
+  const sortedUnitDrawdowns = windows.map(window => window.unitMaxDrawdownPercent).sort((a, b) => a - b);
+  const sortedBalanceDrawdowns = windows.map(window => window.savingsBalanceMaxDrawdownPercent).sort((a, b) => a - b);
   const medianLongestUnderwaterStreakMonths = streaks.length % 2
     ? streaks[middle].longestUnderwaterStreakMonths
     : (streaks[middle - 1].longestUnderwaterStreakMonths + streaks[middle].longestUnderwaterStreakMonths) / 2;
   return {
     windowMonths, windows, count: windows.length, principalYen: windows[0].principalYen,
     worst: ordered[0], best: ordered.at(-1)!, medianFinalValueYen,
+    lowerQuartileFinalValueYen: percentileYen(finalValues, 0.25),
+    upperQuartileFinalValueYen: percentileYen(finalValues, 0.75),
+    // The principal is identical for every fixed-duration window.
+    lowerQuartileProfitYen: percentileYen(finalValues, 0.25) - windows[0].principalYen,
+    upperQuartileProfitYen: percentileYen(finalValues, 0.75) - windows[0].principalYen,
     spreadYen: ordered.at(-1)!.finalValueYen - ordered[0].finalValueYen,
     lossCount: windows.filter(window => window.profitYen < 0).length,
     anyUnderwaterCount: windows.filter(window => window.underwaterMonths > 0).length,
     noFirstSavingsRecoveryCount: windows.filter(window => window.firstUnderwaterMonth && !window.firstSavingsRecoveryMonth).length,
     unrecoveredUnitDrawdownCount: windows.filter(window => window.unitMaxDrawdownPercent > 0 && !window.unitDrawdownRecoveryMonth).length,
     medianLongestUnderwaterStreakMonths,
+    medianUnitMaxDrawdownPercent: sortedUnitDrawdowns.length % 2 ? sortedUnitDrawdowns[middle] : (sortedUnitDrawdowns[middle - 1] + sortedUnitDrawdowns[middle]) / 2,
+    medianSavingsBalanceMaxDrawdownPercent: sortedBalanceDrawdowns.length % 2 ? sortedBalanceDrawdowns[middle] : (sortedBalanceDrawdowns[middle - 1] + sortedBalanceDrawdowns[middle]) / 2,
     longestUnderwater: [...windows].sort((a, b) => b.longestUnderwaterStreakMonths - a.longestUnderwaterStreakMonths || a.startMonth.localeCompare(b.startMonth))[0],
   };
 }
@@ -231,12 +258,16 @@ export function compareOwnRollingSeries(first: ReturnMonth[], second: ReturnMont
     aFinalValueYen: window.finalValueYen, bFinalValueYen: b.windows[index].finalValueYen,
     differenceYen: window.finalValueYen - b.windows[index].finalValueYen,
   }));
+  const differences = pairs.map(pair => pair.differenceYen).sort((left, right) => left - right);
   return {
     a, b, pairs, count: pairs.length, firstMonth, lastMonth,
     excludedA: common.excludedA, excludedB: common.excludedB,
     aHigherCount: pairs.filter(pair => pair.differenceYen > 0).length,
     bHigherCount: pairs.filter(pair => pair.differenceYen < 0).length,
     equalCount: pairs.filter(pair => pair.differenceYen === 0).length,
+    lowerQuartileDifferenceYen: percentileYen(differences, 0.25),
+    medianDifferenceYen: percentileYen(differences, 0.5),
+    upperQuartileDifferenceYen: percentileYen(differences, 0.75),
   };
 }
 
@@ -251,6 +282,42 @@ export function compareOwnRollingDurations(rows: ReturnMonth[], monthlyAmount: n
   return {
     shorter: summarizeOwnRollingStarts(rows, monthlyAmount, shorterMonths),
     longer: summarizeOwnRollingStarts(rows, monthlyAmount, longerMonths),
+  };
+}
+
+/** Illustrative sensitivity only. The caller must supply gross-of-fee returns
+ * before subtracting a hypothetical additional fee; a net NAV series already
+ * includes its fund fee. Inflation is a constant assumption, not historical CPI.
+ */
+export function compareOwnRollingFeeInflation(rows: ReturnMonth[], monthlyAmount: number, windowMonths: number,
+  additionalAnnualFeePercent: number, assumedAnnualInflationPercent: number) {
+  if (!Number.isFinite(additionalAnnualFeePercent) || additionalAnnualFeePercent < 0 || additionalAnnualFeePercent > 3 ||
+      !Number.isFinite(assumedAnnualInflationPercent) || assumedAnnualInflationPercent < 0 || assumedAnnualInflationPercent > 15) {
+    throw new RangeError("追加費用は年0〜3%、仮定する物価上昇は年0〜15%にしてください");
+  }
+  const baseline = summarizeOwnRollingStarts(rows, monthlyAmount, windowMonths);
+  const monthlyFeeMultiplier = Math.pow(1 - additionalAnnualFeePercent / 100, 1 / 12);
+  const withFee = summarizeOwnRollingStarts(rows.map(row => ({
+    month: row.month, rate: (1 + row.rate) * monthlyFeeMultiplier - 1,
+  })), monthlyAmount, windowMonths);
+  const inflationFactor = Math.pow(1 + assumedAnnualInflationPercent / 100, windowMonths / 12);
+  const windows = baseline.windows.map((window, index) => ({
+    startMonth: window.startMonth, endMonth: window.endMonth,
+    beforeFeeYen: window.finalValueYen,
+    afterFeeNominalYen: withFee.windows[index].finalValueYen,
+    // Purchasing power is expressed in the money value of each window's start.
+    afterFeeStartMonthValueYen: Math.round(withFee.windows[index].finalValueYen / inflationFactor),
+    additionalFeeDifferenceYen: window.finalValueYen - withFee.windows[index].finalValueYen,
+  }));
+  const orderedReal = windows.map(row => row.afterFeeStartMonthValueYen).sort((a, b) => a - b);
+  return {
+    baseline, withFee, windows,
+    additionalAnnualFeePercent, assumedAnnualInflationPercent, inflationFactor,
+    medianAfterFeeStartMonthValueYen: percentileYen(orderedReal, 0.5),
+    lowerQuartileAfterFeeStartMonthValueYen: percentileYen(orderedReal, 0.25),
+    upperQuartileAfterFeeStartMonthValueYen: percentileYen(orderedReal, 0.75),
+    // Compare medians of the same calendar windows, not forecast outcomes.
+    medianAdditionalFeeDifferenceYen: percentileYen(windows.map(row => row.additionalFeeDifferenceYen).sort((a, b) => a - b), 0.5),
   };
 }
 

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { build } from 'esbuild';
 
 const bundle = await build({ entryPoints: ['lib/own-return-simulation.ts'], bundle: true, format: 'esm', platform: 'node', write: false });
-const { compareOwnContributionEnd, compareOwnContributionEndEqualPrincipal, compareOwnLumpSumVsMonthly, compareOwnReturns, compareOwnReturnsOnOverlap, compareOwnRollingDurations, compareOwnRollingSeries, compareOwnStartMonths, compareOwnStartMonthsEqualPrincipal, compareOwnWithdrawalStarts, parseOwnReturns, simulateOwnReturns, summarizeOwnRollingStarts } = await import(`data:text/javascript;base64,${Buffer.from(bundle.outputFiles[0].text).toString('base64')}`);
+const { compareOwnContributionEnd, compareOwnContributionEndEqualPrincipal, compareOwnLumpSumVsMonthly, compareOwnReturns, compareOwnReturnsOnOverlap, compareOwnRollingDurations, compareOwnRollingFeeInflation, compareOwnRollingSeries, compareOwnStartMonths, compareOwnStartMonthsEqualPrincipal, compareOwnWithdrawalStarts, parseOwnReturns, simulateOwnReturns, summarizeOwnRollingStarts } = await import(`data:text/javascript;base64,${Buffer.from(bundle.outputFiles[0].text).toString('base64')}`);
 
 test('rolling starts keep duration and principal fixed, with distinct end months', () => {
   const rows = parseOwnReturns('2025-01,0\n2025-02,10\n2025-03,-10\n2025-04,0');
@@ -17,6 +17,8 @@ test('rolling starts keep duration and principal fixed, with distinct end months
   assert.equal(summary.worst.startMonth, '2025-02');
   assert.equal(summary.best.startMonth, '2025-01');
   assert.equal(summary.medianFinalValueYen, 190);
+  assert.deepEqual([summary.lowerQuartileFinalValueYen, summary.upperQuartileFinalValueYen], [190, 205]);
+  assert.deepEqual([summary.lowerQuartileProfitYen, summary.upperQuartileProfitYen], [-10, 5]);
   assert.equal(summary.lossCount, 2);
   assert.equal(summary.spreadYen, 31);
   assert.equal(summary.anyUnderwaterCount, 2);
@@ -27,6 +29,8 @@ test('rolling starts keep duration and principal fixed, with distinct end months
   assert.equal(summary.longestUnderwater.startMonth, '2025-03');
   assert.ok(Math.abs(summary.windows[1].unitMaxDrawdownPercent - 10) < 1e-10);
   assert.equal(summary.unrecoveredUnitDrawdownCount, 2);
+  assert.ok(Math.abs(summary.medianUnitMaxDrawdownPercent - 10) < 1e-10);
+  assert.equal(summary.medianSavingsBalanceMaxDrawdownPercent, 0);
   assert.equal(summary.noFirstSavingsRecoveryCount, 2);
   assert.equal(summary.windows[0].firstUnderwaterMonth, null);
   assert.equal(summary.windows[1].firstSavingsRecoveryMonth, null);
@@ -44,6 +48,7 @@ test('paired rolling comparisons match both calendar endpoints and the same prin
     ['2025-01', '2025-02', 20], ['2025-02', '2025-03', -11], ['2025-03', '2025-04', -10],
   ]);
   assert.deepEqual([r.aHigherCount, r.bHigherCount, r.equalCount], [1, 2, 0]);
+  assert.deepEqual([r.lowerQuartileDifferenceYen, r.medianDifferenceYen, r.upperQuartileDifferenceYen], [-10, -10, 5]);
   assert.equal(r.a.principalYen, r.b.principalYen);
   assert.equal(r.a.lossCount, 2);
   assert.equal(r.b.lossCount, 0);
@@ -63,6 +68,25 @@ test('duration comparison exposes different deposits and observation counts, nev
   assert.throws(() => compareOwnRollingDurations(rows, 100, 2, 4), /比較期間/);
 });
 
+test('additional fee and hypothetical inflation are separate from nominal principal', () => {
+  const rows = parseOwnReturns(Array.from({ length: 24 }, (_, index) =>
+    `${2025 + Math.floor(index / 12)}-${String(index % 12 + 1).padStart(2, '0')},0`).join('\n'));
+  const zero = compareOwnRollingFeeInflation(rows, 100, 12, 0, 0);
+  assert.equal(zero.baseline.count, 13);
+  assert.equal(zero.baseline.principalYen, 1200);
+  assert.equal(zero.withFee.medianFinalValueYen, 1200);
+  assert.equal(zero.medianAfterFeeStartMonthValueYen, 1200);
+  assert.equal(zero.medianAdditionalFeeDifferenceYen, 0);
+  const changed = compareOwnRollingFeeInflation(rows, 100, 12, 1.2, 2);
+  assert.equal(changed.windows.length, 13);
+  assert.ok(changed.withFee.medianFinalValueYen < 1200);
+  assert.ok(changed.medianAfterFeeStartMonthValueYen < changed.withFee.medianFinalValueYen);
+  assert.ok(changed.medianAdditionalFeeDifferenceYen > 0);
+  assert.equal(changed.baseline.principalYen, changed.withFee.principalYen);
+  assert.throws(() => compareOwnRollingFeeInflation(rows, 100, 12, -1, 2), /追加費用/);
+  assert.throws(() => compareOwnRollingFeeInflation(rows, 100, 12, 1, 16), /物価/);
+});
+
 test('month-start contribution and rounding match existing simulator semantics', () => {
   const rows = parseOwnReturns('2025-01,10\n2025-02,-10');
   const r = simulateOwnReturns(rows, 30000);
@@ -72,6 +96,11 @@ test('month-start contribution and rounding match existing simulator semantics',
   assert.equal(r.underwaterMonths, 1);
   assert.ok(Math.abs(r.unitGrowthPercent + 1) < 1e-12, 'unit holding loses 1%, monthly deposits lose 5.5%');
   assert.ok(Math.abs(r.maxDrawdown - 0.1) < 1e-12);
+  assert.equal(r.savingsBalanceMaxDrawdown, 0, 'new contributions can hide a falling unit price in the balance path');
+  const severe = simulateOwnReturns(parseOwnReturns('2025-01,0\n2025-02,-90'), 100);
+  assert.ok(Math.abs(severe.maxDrawdown - 0.9) < 1e-12);
+  assert.ok(Math.abs(severe.savingsBalanceMaxDrawdown - 0.8) < 1e-12);
+  assert.deepEqual([severe.savingsBalanceDrawdownPeakMonth, severe.savingsBalanceDrawdownTroughMonth], ['2025-01', '2025-02']);
 });
 test('amount and date gaps are rejected, not silently filled', () => {
   assert.throws(() => parseOwnReturns('2025-01,1\n2025-03,2'), /連続/);

@@ -57,6 +57,7 @@ const unchanged = compareThreeGoalBudgetChange({ ...three, grossAnnualPercent: 0
 for (const goal of ['early', 'middle', 'later']) {
   assert.equal(unchanged[goal].projectedYen, triple[goal].projectedYen, `baseline for ${goal}`);
   assert.equal(unchanged[goal].contributedYen, triple[goal].contributedYen);
+  assert.deepEqual([unchanged[goal].projectedDifferenceYen, unchanged[goal].shortfallDifferenceYen, unchanged[goal].contributedDifferenceYen], [0, 0, 0]);
 }
 const withFee = compareThreeGoalBudget(three);
 const unchangedWithFee = compareThreeGoalBudgetChange(three, noChange);
@@ -72,6 +73,12 @@ assert.equal(changed.middle.extraExpensePaidYen, 100_000);
 assert.equal(changed.middle.extraExpenseUnfundedYen, 0);
 assert.equal(changed.early.extraExpensePaidYen + changed.later.extraExpensePaidYen, 0, 'expense subtracted from exactly one pot');
 assert.equal(changed.middle.projectedYen, changed.middle.initialYen + changed.middle.contributedYen - 100_000);
+for (const goal of ['early', 'middle', 'later']) {
+  assert.equal(changed[goal].projectedDifferenceYen, changed[goal].projectedYen - triple[goal].projectedYen);
+  assert.equal(changed[goal].shortfallDifferenceYen, changed[goal].shortfallYen - triple[goal].shortfallYen);
+}
+assert.equal(['early', 'middle', 'later'].reduce((sum, goal) => sum + changed[goal].projectedDifferenceYen, 0),
+  -3_250_000, 'budget reductions, pause and one expense are counted once across separate pots');
 const unavailable = compareThreeGoalBudgetChange({ ...three, grossAnnualPercent: 0, annualFeePercent: 0 }, {
   ...noChange, expenseMonth: 1, expenseYen: 250_000, expenseGoal: 'early',
 });
@@ -79,4 +86,5 @@ assert.equal(unavailable.early.extraExpensePaidYen, 100_000, 'expense before tha
 assert.equal(unavailable.early.extraExpenseUnfundedYen, 150_000);
 assert.throws(() => compareThreeGoalBudgetChange(three, { ...noChange, expenseMonth: 30, expenseYen: 1, expenseGoal: 'early' }), /支払期限/);
 assert.throws(() => compareThreeGoalBudgetChange(three, { ...noChange, changeAfterYears: 1, changedBudgetYen: 10_000_001 }), /年月と金額/);
+assert.throws(() => compareThreeGoalBudgetChange(three, { ...noChange, changedBudgetYen: 50_000 }), /年月と金額/, 'year zero cannot silently ignore a changed budget');
 console.log("Dual goal budget arithmetic: passed");

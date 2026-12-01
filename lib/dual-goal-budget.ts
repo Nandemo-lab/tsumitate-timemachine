@@ -133,6 +133,7 @@ export function compareThreeGoalBudgetChange(input: ThreeGoalBudgetInputs, chang
       change.pauseAfterYears * 12 + change.pauseMonths > horizonMonths ||
       change.expenseMonth < 0 || change.expenseMonth > horizonMonths ||
       change.expenseYen < 0 || change.expenseYen > 1_000_000_000 ||
+      (change.changeAfterYears === 0 && change.changedBudgetYen !== 0) ||
       (change.expenseYen > 0 && change.expenseMonth < 1) ||
       !(["early", "middle", "later"] as const).includes(change.expenseGoal)) {
     throw new RangeError("家計変更・停止・一時支出の年月と金額を確認してください");
@@ -168,8 +169,12 @@ export function compareThreeGoalBudgetChange(input: ThreeGoalBudgetInputs, chang
   const result = goals.map((goal, index) => {
     const projectedYen = Math.round(balances[index]);
     const targetYen = baseline[goal].targetYen;
+    const shortfallYen = Math.max(0, targetYen - projectedYen);
     return { initialYen: initial[index], contributedYen: contributed[index], extraExpensePaidYen: spent[index], extraExpenseUnfundedYen: unfunded[index],
-      targetYen, projectedYen, shortfallYen: Math.max(0, targetYen - projectedYen) };
+      targetYen, projectedYen, shortfallYen,
+      projectedDifferenceYen: projectedYen - baseline[goal].projectedYen,
+      shortfallDifferenceYen: shortfallYen - baseline[goal].shortfallYen,
+      contributedDifferenceYen: contributed[index] - baseline[goal].contributedYen };
   });
   return { baseline, early: result[0], middle: result[1], later: result[2],
     firstPeriod: baseline.firstPeriod, secondPeriod: baseline.secondPeriod, thirdPeriod: baseline.thirdPeriod,
