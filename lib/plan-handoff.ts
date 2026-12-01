@@ -56,3 +56,40 @@ export function goalBudgetReturnHref(goalBudgetConditions: string | null): strin
   }
   return params.size ? `/tools/two-goals?${params}` : "/tools/two-goals";
 }
+
+/** Transfer only a three-goal household budget schedule, never pasted returns or
+ * a historical balance. The future tool uses whole years for change and pause
+ * starts; refuse a link when its month boundaries cannot represent the input.
+ * A one-off expense is omitted: the future tool must assign it to one of the
+ * three separate goal pots, and its payment order differs from the local tool.
+ */
+export function goalBudgetCashflowHref(goalBudgetConditions: string | null, monthlyBudget: number, change: {
+  changeAfterMonth: number; monthlyAfterYen: number; pauseStartMonth: number; pauseMonths: number;
+}): string | null {
+  const restored = goalBudgetReturnHref(goalBudgetConditions);
+  const params = new URLSearchParams(restored.split("?")[1] ?? "");
+  if (params.get("threeGoals") !== "1" ||
+    !["laterYears", "earlyAllocationYen", "middleAllocationYen"].every(key => params.has(key))) return null;
+  const laterYears = Number(params.get("laterYears"));
+  const allocation = Number(params.get("earlyAllocationYen")) + Number(params.get("middleAllocationYen"));
+  if (!Number.isSafeInteger(monthlyBudget) || monthlyBudget < 1 || monthlyBudget > 1_000_000 ||
+    !Number.isSafeInteger(laterYears) || laterYears < 2 || laterYears > 40 ||
+    !Number.isSafeInteger(allocation) || allocation > monthlyBudget || allocation < 0 ||
+    !Number.isSafeInteger(change.changeAfterMonth) || change.changeAfterMonth < 0 ||
+    change.changeAfterMonth % 12 !== 0 || change.changeAfterMonth >= laterYears * 12 ||
+    !Number.isSafeInteger(change.monthlyAfterYen) || change.monthlyAfterYen < 0 || change.monthlyAfterYen > 1_000_000 ||
+    !Number.isSafeInteger(change.pauseStartMonth) || !Number.isSafeInteger(change.pauseMonths) || change.pauseMonths < 0 ||
+    (change.pauseMonths === 0) !== (change.pauseStartMonth === 0) ||
+    (change.pauseMonths > 0 && ((change.pauseStartMonth - 1) % 12 !== 0 || change.pauseStartMonth + change.pauseMonths - 1 > laterYears * 12))) return null;
+
+  params.set("monthlyBudgetYen", String(monthlyBudget));
+  params.set("scenario", "1");
+  params.set("changeAfterYears", String(change.changeAfterMonth / 12));
+  params.set("changedBudgetYen", String(change.changeAfterMonth ? change.monthlyAfterYen : 0));
+  params.set("pauseAfterYears", String(change.pauseMonths ? (change.pauseStartMonth - 1) / 12 : 0));
+  params.set("pauseMonths", String(change.pauseMonths));
+  params.set("expenseMonth", "0");
+  params.set("expenseYen", "0");
+  params.set("expenseGoal", "later");
+  return `/tools/two-goals?${params}`;
+}

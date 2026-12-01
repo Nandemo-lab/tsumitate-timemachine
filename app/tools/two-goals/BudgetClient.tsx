@@ -111,7 +111,7 @@ export default function BudgetClient() {
     { label: "早い目標", amount: Number(fields.earlyAllocationYen) },
     { label: "遅い目標", amount: Number(fields.monthlyBudgetYen) - Number(fields.earlyAllocationYen) },
   ] : [];
-  const ownDataHref = (amount: number) => `/tools/own-data?${new URLSearchParams({ monthlyAmount: String(amount), goalBudgetConditions: scenarioQuery.toString() })}`;
+  const ownDataHref = (amount: number, scope?: "total") => `/tools/own-data?${new URLSearchParams({ monthlyAmount: String(amount), goalBudgetConditions: scenarioQuery.toString(), ...(scope ? { goalBudgetScope: scope } : {}) })}`;
   const availableForReallocation = Number(fields.monthlyBudgetYen) - Number(fields.earlyAllocationYen) - Number(fields.middleAllocationYen);
   const shiftYen = threeResults ? Math.min(10_000, availableForReallocation) : 0;
   const alternatives = threeResults && shiftYen > 0 ? [
@@ -155,6 +155,8 @@ export default function BudgetClient() {
     {initialMonthlyOptions.length > 0 && <section className="space-y-2 border-t border-slate-200 pt-4"><h2 className="font-medium">初期月額を手元の月次データで確かめる</h2>
       <p>各目標へ最初に割り当てた月額だけを渡します。先の期限後の月額振替や将来の想定年率、目標の期末残高は手元データの計算に反映しません。</p>
       <div className="flex flex-wrap gap-4">{initialMonthlyOptions.filter(({ amount }) => Number.isSafeInteger(amount) && amount >= 1 && amount <= 1_000_000).map(({ label, amount }) => <Link className="inline-flex min-h-11 items-center underline underline-offset-4" key={label} href={ownDataHref(amount)}>{label}の初期月額 {yen(amount)}で確認</Link>)}</div>
+      {threeResults && Number(fields.monthlyBudgetYen) >= 1 && Number(fields.monthlyBudgetYen) <= 1_000_000 && <p><Link className="inline-flex min-h-11 items-center underline underline-offset-4" href={ownDataHref(Number(fields.monthlyBudgetYen), "total")}>三目標の合計月予算 {yen(Number(fields.monthlyBudgetYen))} を手元の月次データで確認</Link></p>}
+      {threeResults && <p className="text-xs leading-6 text-slate-600">合計月予算から調べた場合、家計変更の月額と積立停止の開始月が三目標計算機の年単位の入力に一致すれば、数値条件を戻して比べられます。手元系列と過去の残高は引き継ぎません。</p>}
       <p className="text-xs text-slate-600">0円と100万円を超える月額は、手元データ計算の入力範囲外です。戻り先の数値条件には現在資産などが含まれ、URLを共有すると相手に見えます。貼り付ける月次系列と計算結果はURLへ入れません。</p>
     </section>}
   </section>;

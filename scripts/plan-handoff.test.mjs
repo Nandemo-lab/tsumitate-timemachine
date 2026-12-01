@@ -3,7 +3,60 @@ import assert from 'node:assert/strict';
 import { build } from 'esbuild';
 
 const bundle = await build({ entryPoints: ['lib/plan-handoff.ts'], bundle: true, format: 'esm', platform: 'node', write: false });
-const { goalBudgetReturnHref, goalCostFromPlanHref, planReturnHref } = await import(`data:text/javascript;base64,${Buffer.from(bundle.outputFiles[0].text).toString('base64')}`);
+const { goalBudgetCashflowHref, goalBudgetReturnHref, goalCostFromPlanHref, planReturnHref } = await import(`data:text/javascript;base64,${Buffer.from(bundle.outputFiles[0].text).toString('base64')}`);
+
+test('local household budget conditions hand off only exact year boundaries to three goals', () => {
+  const source = new URLSearchParams({ threeGoals: '1', laterYears: '25', earlyAllocationYen: '20000', middleAllocationYen: '20000', monthlyBudgetYen: '60000', annualFeePercent: '0.1', inflationAnnualPercent: '2', initialYen: '300000', scenario: '1', expenseGoal: 'early', expenseMonth: '13', expenseYen: '200000', ownReturns: '2025-01,10', historyBalance: '99999' });
+  const change = { changeAfterMonth: 12, monthlyAfterYen: 90000, pauseStartMonth: 25, pauseMonths: 3 };
+  const href = goalBudgetCashflowHref(source.toString(), 60000, change);
+  assert.ok(href);
+  const params = new URL(href, 'https://example.test').searchParams;
+  assert.equal(params.get('monthlyBudgetYen'), '60000');
+  assert.equal(params.get('changeAfterYears'), '1');
+  assert.equal(params.get('changedBudgetYen'), '90000');
+  assert.equal(params.get('pauseAfterYears'), '2');
+  assert.equal(params.get('pauseMonths'), '3');
+  assert.equal(params.get('expenseMonth'), '0', 'local expense is not assigned to an arbitrary goal');
+  assert.equal(params.get('expenseYen'), '0', 'preexisting future expense is not silently doubled');
+  assert.equal(params.get('initialYen'), '300000', 'assets are passed once, not historical ending balance');
+  assert.equal(params.get('annualFeePercent'), '0.1');
+  assert.equal(params.get('inflationAnnualPercent'), '2');
+  assert.equal(params.has('ownReturns'), false);
+  assert.equal(params.has('historyBalance'), false);
+  assert.equal(goalBudgetCashflowHref(source.toString(), 60000, { ...change, changeAfterMonth: 13 }), null);
+  assert.equal(goalBudgetCashflowHref(source.toString(), 60000, { ...change, pauseStartMonth: 24 }), null);
+  assert.equal(goalBudgetCashflowHref(source.toString(), 30000, change), null, 'existing goal allocations exceed revised budget');
+  assert.equal(goalBudgetCashflowHref(source.toString().replace('threeGoals=1', 'threeGoals=0'), 60000, change), null);
+  assert.equal(goalBudgetCashflowHref(source.toString(), 60000, { ...change, pauseStartMonth: 301 }), null);
+  const unchanged = goalBudgetCashflowHref(source.toString(), 60000, { changeAfterMonth: 0, monthlyAfterYen: 0, pauseStartMonth: 0, pauseMonths: 0 });
+  assert.equal(new URL(unchanged, 'https://example.test').searchParams.get('changedBudgetYen'), '0');
+});
+
+test('mapped three-goal budget uses the same monthly contribution timing as the local scenario', async () => {
+  const [{ compareOwnCashflowChange, parseOwnReturns }, { compareThreeGoalBudgetChange }] = await Promise.all([
+    build({ entryPoints: ['lib/own-return-simulation.ts'], bundle: true, format: 'esm', platform: 'node', write: false }).then(result => import(`data:text/javascript;base64,${Buffer.from(result.outputFiles[0].text).toString('base64')}`)),
+    build({ entryPoints: ['lib/dual-goal-budget.ts'], bundle: true, format: 'esm', platform: 'node', write: false }).then(result => import(`data:text/javascript;base64,${Buffer.from(result.outputFiles[0].text).toString('base64')}`)),
+  ]);
+  const years = 3;
+  const input = { earlyTargetToday: 1_000_000, earlyYears: 1, middleTargetToday: 1_000_000, middleYears: 2,
+    laterTargetToday: 1_000_000, laterYears: years, monthlyBudgetYen: 60000,
+    earlyAllocationYen: 20000, middleAllocationYen: 20000, initialYen: 0, earlyInitialYen: 0, middleInitialYen: 0,
+    grossAnnualPercent: 0, annualFeePercent: 0, inflationAnnualPercent: 0 };
+  const localChange = { changeAfterMonth: 12, monthlyAfterYen: 90000, pauseStartMonth: 25, pauseMonths: 3, spendingMonth: 0, spendingYen: 0 };
+  const source = new URLSearchParams({ threeGoals: '1', laterYears: String(years), earlyAllocationYen: '20000', middleAllocationYen: '20000' });
+  const href = goalBudgetCashflowHref(source.toString(), 60000, localChange);
+  assert.ok(href);
+  const params = new URL(href, 'https://example.test').searchParams;
+  const future = compareThreeGoalBudgetChange(input, {
+    changeAfterYears: Number(params.get('changeAfterYears')), changedBudgetYen: Number(params.get('changedBudgetYen')),
+    pauseAfterYears: Number(params.get('pauseAfterYears')), pauseMonths: Number(params.get('pauseMonths')),
+    expenseMonth: 0, expenseYen: 0, expenseGoal: 'later',
+  });
+  const months = Array.from({ length: years * 12 }, (_, index) => `${2025 + Math.floor(index / 12)}-${String(index % 12 + 1).padStart(2, '0')},0`).join('\n');
+  const historical = compareOwnCashflowChange(parseOwnReturns(months), 60000, localChange);
+  assert.equal(future.early.contributedYen + future.middle.contributedYen + future.later.contributedYen, historical.scenario.contributedYen);
+  assert.equal(historical.scenario.contributedYen, 2_610_000);
+});
 
 test('return link keeps numeric plan conditions but never a pasted return series', () => {
   const source = new URLSearchParams({ initialYen: '100000', bSpending: '50000', aMonthly: '30000', grossAnnualPercent: '4', ownReturns: '2025-01,10', source: 'https://outside.example' });
