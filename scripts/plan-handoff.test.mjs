@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { build } from 'esbuild';
 
 const bundle = await build({ entryPoints: ['lib/plan-handoff.ts'], bundle: true, format: 'esm', platform: 'node', write: false });
-const { goalCostFromPlanHref, planReturnHref } = await import(`data:text/javascript;base64,${Buffer.from(bundle.outputFiles[0].text).toString('base64')}`);
+const { goalBudgetReturnHref, goalCostFromPlanHref, planReturnHref } = await import(`data:text/javascript;base64,${Buffer.from(bundle.outputFiles[0].text).toString('base64')}`);
 
 test('return link keeps numeric plan conditions but never a pasted return series', () => {
   const source = new URLSearchParams({ initialYen: '100000', bSpending: '50000', aMonthly: '30000', grossAnnualPercent: '4', ownReturns: '2025-01,10', source: 'https://outside.example' });
@@ -35,4 +35,20 @@ test('goal-cost handoff keeps future assumptions and budget but no historical ro
   assert.equal(url.searchParams.has('bSpending'), false);
   assert.equal(url.searchParams.has('ownReturns'), false);
   assert.equal(goalCostFromPlanHref('x'.repeat(4001), '50000'), '/tools/goal-cost?monthlyBudget=50000');
+});
+
+test('goal budget return restores numeric three-goal conditions without a pasted return series', () => {
+  const source = new URLSearchParams({ threeGoals: '1', monthlyBudgetYen: '60000', earlyAllocationYen: '20000', middleAllocationYen: '20000', middleYears: '15', initialYen: '300000', annualFeePercent: '0.1', ownReturns: '2025-01,10', historyBalance: '99999', redirect: 'https://outside.example' });
+  const url = new URL(goalBudgetReturnHref(source.toString()), 'https://example.test');
+  assert.equal(url.pathname, '/tools/two-goals');
+  for (const key of ['threeGoals', 'monthlyBudgetYen', 'earlyAllocationYen', 'middleAllocationYen', 'middleYears', 'initialYen', 'annualFeePercent']) assert.equal(url.searchParams.get(key), source.get(key));
+  for (const key of ['ownReturns', 'historyBalance', 'redirect']) assert.equal(url.searchParams.has(key), false);
+  assert.doesNotMatch(url.href, /2025-01|outside\.example/);
+});
+
+test('goal budget return discards invalid values, false mode and excessive payload', () => {
+  assert.equal(goalBudgetReturnHref('x'.repeat(4001)), '/tools/two-goals');
+  const url = goalBudgetReturnHref('threeGoals=0&initialYen=private&monthlyBudgetYen=50000&raw=2025-01%2C10');
+  assert.equal(url, '/tools/two-goals?monthlyBudgetYen=50000');
+  assert.equal(goalBudgetReturnHref(null), '/tools/two-goals');
 });

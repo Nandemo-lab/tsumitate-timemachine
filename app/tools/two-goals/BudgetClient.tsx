@@ -73,6 +73,15 @@ export default function BudgetClient() {
   };
   const query = new URLSearchParams((threeGoals ? keys : baseKeys).map(key => [key, fields[key]]));
   if (threeGoals) query.set("threeGoals", "1");
+  const initialMonthlyOptions = threeResults ? [
+    { label: "早い目標", amount: Number(fields.earlyAllocationYen) },
+    { label: "中間目標", amount: Number(fields.middleAllocationYen) },
+    { label: "遅い目標", amount: Number(fields.monthlyBudgetYen) - Number(fields.earlyAllocationYen) - Number(fields.middleAllocationYen) },
+  ] : results ? [
+    { label: "早い目標", amount: Number(fields.earlyAllocationYen) },
+    { label: "遅い目標", amount: Number(fields.monthlyBudgetYen) - Number(fields.earlyAllocationYen) },
+  ] : [];
+  const ownDataHref = (amount: number) => `/tools/own-data?${new URLSearchParams({ monthlyAmount: String(amount), goalBudgetConditions: query.toString() })}`;
   const availableForReallocation = Number(fields.monthlyBudgetYen) - Number(fields.earlyAllocationYen) - Number(fields.middleAllocationYen);
   const shiftYen = threeResults ? Math.min(10_000, availableForReallocation) : 0;
   const alternatives = threeResults && shiftYen > 0 ? [
@@ -98,6 +107,11 @@ export default function BudgetClient() {
       <p>期限後に振り替えるのは毎月の予算だけです。実際の支出後に余った残高を次の目標へ移す計算ではありません。振替案の不足額が0でも、価格変動、税金、近い支払いの現金確保を保証しません。</p>
       <a href={`?${query}`} className="inline-flex min-h-11 items-center underline underline-offset-4">三目標の数値条件の共有URLを開く</a>
       {threeResults.later.projectedYen <= 1_000_000_000 && <p>遅い目標の期末資産を使う時期は<Link href={`/tools/withdrawal?${new URLSearchParams({ initialYen: String(threeResults.later.projectedYen), monthlyYen: "100000", years: "30", annualReturnPercent: String(Math.round((((1 + Number(fields.grossAnnualPercent) / 100) * (1 - Number(fields.annualFeePercent) / 100)) - 1) * 100 * 1e6) / 1e6), annualInflationPercent: fields.inflationAnnualPercent })}`} className="underline underline-offset-4">取り崩しへ期末名目額を渡す</Link>。実際の支出額と年率は移動先で確認してください。</p>}
+    </section>}
+    {initialMonthlyOptions.length > 0 && <section className="space-y-2 border-t border-slate-200 pt-4"><h2 className="font-medium">初期月額を手元の月次データで確かめる</h2>
+      <p>各目標へ最初に割り当てた月額だけを渡します。先の期限後の月額振替や将来の想定年率、目標の期末残高は手元データの計算に反映しません。</p>
+      <div className="flex flex-wrap gap-4">{initialMonthlyOptions.filter(({ amount }) => Number.isSafeInteger(amount) && amount >= 1 && amount <= 1_000_000).map(({ label, amount }) => <Link className="inline-flex min-h-11 items-center underline underline-offset-4" key={label} href={ownDataHref(amount)}>{label}の初期月額 {yen(amount)}で確認</Link>)}</div>
+      <p className="text-xs text-slate-600">0円と100万円を超える月額は、手元データ計算の入力範囲外です。戻り先の数値条件には現在資産などが含まれ、URLを共有すると相手に見えます。貼り付ける月次系列と計算結果はURLへ入れません。</p>
     </section>}
   </section>;
 }
