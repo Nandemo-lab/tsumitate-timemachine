@@ -39,6 +39,11 @@ export default function WithdrawalClient() {
       if (!keys.some(key => params.has(key))) return;
       const next = Object.fromEntries(keys.map(key => [key, params.get(key) ?? String(defaults[key])])) as Record<keyof WithdrawalInputs, string>;
       setFields(next);
+      if (params.has("annualReturnPercent") && next.annualReturnPercent === "") {
+        setResult(null); setSustainable(null);
+        setError("引き継ぎ元の費用控除後年率は、この計算機の入力範囲（−20〜20%）外です。年率を自分の仮定で入力し、再計算してください。");
+        return;
+      }
       try {
         const values = Object.fromEntries(keys.map(key => [key, Number(next[key])])) as WithdrawalInputs;
         if (keys.some(key => next[key].trim() === "")) throw new RangeError();

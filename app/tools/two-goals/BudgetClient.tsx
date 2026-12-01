@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { compareDualGoalBudget, compareThreeGoalBudget, compareThreeGoalBudgetChange, type DualGoalBudgetInputs, type ThreeGoalBudgetInputs } from "@/lib/dual-goal-budget";
+import { withdrawalHandoff } from "@/lib/withdrawal-handoff";
 
 const initial = {
   earlyTargetToday: "3000000", earlyYears: "10", laterTargetToday: "20000000", laterYears: "25",
@@ -114,6 +115,7 @@ export default function BudgetClient() {
   const ownDataHref = (amount: number, scope?: "total") => `/tools/own-data?${new URLSearchParams({ monthlyAmount: String(amount), goalBudgetConditions: scenarioQuery.toString(), ...(scope ? { goalBudgetScope: scope } : {}) })}`;
   const availableForReallocation = Number(fields.monthlyBudgetYen) - Number(fields.earlyAllocationYen) - Number(fields.middleAllocationYen);
   const shiftYen = threeResults ? Math.min(10_000, availableForReallocation) : 0;
+  const withdrawalFor = (nominalYen: number) => withdrawalHandoff(nominalYen, Number(fields.grossAnnualPercent), Number(fields.annualFeePercent), Number(fields.inflationAnnualPercent));
   const alternatives = threeResults && shiftYen > 0 ? [
     { name: "現在の配分", result: threeResults },
     { name: `早い目標へ月${yen(shiftYen)}振替`, result: compareThreeGoalBudget({ ...Object.fromEntries(keys.map(key => [key, Number(fields[key])])) as ThreeGoalBudgetInputs, earlyAllocationYen: Number(fields.earlyAllocationYen) + shiftYen }) },
@@ -128,7 +130,7 @@ export default function BudgetClient() {
       <div className="overflow-x-auto"><table className="w-full min-w-[500px] text-left text-xs"><caption className="pb-2 text-left">独立した二つの資金。現在資産は分割して一度だけ計上し、相互の残高移転はしません</caption><thead><tr className="border-b border-slate-400"><th scope="col">期限</th><th scope="col">現在資産の配分</th><th scope="col">物価反映後の目標</th><th scope="col">期末名目残高</th><th scope="col">不足額</th></tr></thead><tbody>{[{ year: fields.earlyYears, value: results.early }, { year: fields.laterYears, value: results.later }].map(({year, value}) => <tr key={year} className="border-b border-slate-200"><th scope="row" className="py-3">{year}年後</th><td>{yen(value.initialYen)}</td><td>{yen(value.targetYen)}</td><td>{yen(value.projectedYen)}</td><td>{yen(value.shortfallYen)}</td></tr>)}</tbody></table></div>
       <p>予算配分を変えて一方の不足が解消しても、もう一方を自動的に満たすとは限りません。早い目標の資金を実際に支払うことと、遅い目標へ月額を振り替えることは別の操作です。</p>
       <a href={`?${query}`} className="inline-flex min-h-11 items-center underline underline-offset-4">数値条件の共有URLを開く</a>
-      {results.later.projectedYen <= 1_000_000_000 ? <p>遅い目標の期末資産を使い始めるときは<Link href={`/tools/withdrawal?${new URLSearchParams({ initialYen: String(results.later.projectedYen), monthlyYen: "100000", years: "30", annualReturnPercent: String(Math.round((((1 + Number(fields.grossAnnualPercent) / 100) * (1 - Number(fields.annualFeePercent) / 100)) - 1) * 100 * 1e6) / 1e6), annualInflationPercent: fields.inflationAnnualPercent })}`} className="underline underline-offset-4">取り崩し試算へ期末名目額を渡す</Link>。支出月額と運用仮定は引き継ぎ先で再確認してください。</p> : <p>期末残高が取り崩し計算機の入力上限を超えています。別の条件で確認してください。</p>}
+      {results.later.projectedYen <= 1_000_000_000 ? <p>遅い目標の期末資産を使い始めるときは<Link href={withdrawalFor(results.later.projectedYen).href} className="underline underline-offset-4">取り崩し試算へ期末名目額を渡す</Link>。{withdrawalFor(results.later.projectedYen).rateNeedsInput ? "元の年率と費用から求めた費用控除後年率が移動先の入力範囲外です。年率を移動先で設定してください。" : "費用控除後の年率を一度だけ渡します。"}支出月額と運用仮定は引き継ぎ先で再確認してください。</p> : <p>期末残高が取り崩し計算機の入力上限を超えています。別の条件で確認してください。</p>}
     </section>}
     {threeResults && <section role="status" className="space-y-4"><h2 className="text-lg font-medium">三つの目標の不足額</h2>
       <p>早い目標・中間目標・遅い目標は独立した資金です。現在資産は{yen(Number(fields.initialYen))}を一度だけ配分し、未配分分は遅い目標に置きます。最初の{fields.earlyYears}年は月額を{threeResults.firstPeriod.map(yen).join("／")}、次の{Number(fields.middleYears) - Number(fields.earlyYears)}年は{threeResults.secondPeriod.map(yen).join("／")}、残りは{threeResults.thirdPeriod.map(yen).join("／")}（早い／中間／遅い順）に配分します。</p>
@@ -136,7 +138,7 @@ export default function BudgetClient() {
       {alternatives.length > 0 && <div className="overflow-x-auto"><table className="w-full min-w-[460px] text-left text-xs"><caption className="pb-2 text-left">同じ合計月予算・現在資産・年率仮定で、遅い目標の初期月額から振り替えた場合</caption><thead><tr className="border-b border-slate-400"><th scope="col">配分案</th><th scope="col">早い不足額</th><th scope="col">中間不足額</th><th scope="col">遅い不足額</th></tr></thead><tbody>{alternatives.map(({name, result}) => <tr key={name} className="border-b border-slate-200"><th scope="row" className="py-3">{name}</th><td>{yen(result.early.shortfallYen)}</td><td>{yen(result.middle.shortfallYen)}</td><td>{yen(result.later.shortfallYen)}</td></tr>)}</tbody></table></div>}
       <p>期限後に振り替えるのは毎月の予算だけです。実際の支出後に余った残高を次の目標へ移す計算ではありません。振替案の不足額が0でも、価格変動、税金、近い支払いの現金確保を保証しません。</p>
       <a href={`?${query}`} className="inline-flex min-h-11 items-center underline underline-offset-4">三目標の数値条件の共有URLを開く</a>
-      {threeResults.later.projectedYen <= 1_000_000_000 && <p>遅い目標の期末資産を使う時期は<Link href={`/tools/withdrawal?${new URLSearchParams({ initialYen: String(threeResults.later.projectedYen), monthlyYen: "100000", years: "30", annualReturnPercent: String(Math.round((((1 + Number(fields.grossAnnualPercent) / 100) * (1 - Number(fields.annualFeePercent) / 100)) - 1) * 100 * 1e6) / 1e6), annualInflationPercent: fields.inflationAnnualPercent })}`} className="underline underline-offset-4">取り崩しへ期末名目額を渡す</Link>。実際の支出額と年率は移動先で確認してください。</p>}
+      {threeResults.later.projectedYen <= 1_000_000_000 && <p>遅い目標の期末資産を使う時期は<Link href={withdrawalFor(threeResults.later.projectedYen).href} className="underline underline-offset-4">取り崩しへ期末名目額を渡す</Link>。{withdrawalFor(threeResults.later.projectedYen).rateNeedsInput ? "元の年率と費用から求めた費用控除後年率が移動先の入力範囲外です。年率を移動先で設定してください。" : "費用控除後の年率を一度だけ渡します。"}実際の支出額と年率は移動先で確認してください。</p>}
     </section>}
     {threeResults && <section className="space-y-3 border-t border-slate-200 pt-4"><h2 className="font-medium">家計が変わった場合の三目標</h2>
       <p className="text-sm leading-7">上の配分を基準に、将来の月予算変更、積立停止、目標と別の一時支出を一緒に試します。月予算を変更した後は、その時点で有効な三目標への配分比率を保ち、1円未満の端数は遅い目標へ割り当てます。停止中は三目標とも拠出0円です。</p>
