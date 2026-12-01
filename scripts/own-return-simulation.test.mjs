@@ -3,7 +3,32 @@ import assert from 'node:assert/strict';
 import { build } from 'esbuild';
 
 const bundle = await build({ entryPoints: ['lib/own-return-simulation.ts'], bundle: true, format: 'esm', platform: 'node', write: false });
-const { compareOwnContributionEnd, compareOwnContributionEndEqualPrincipal, compareOwnLumpSumVsMonthly, compareOwnReturns, compareOwnReturnsOnOverlap, compareOwnRollingDurations, compareOwnRollingFeeInflation, compareOwnRollingSeries, compareOwnStartMonths, compareOwnStartMonthsEqualPrincipal, compareOwnWithdrawalStarts, parseOwnReturns, simulateOwnReturns, summarizeOwnRollingStarts } = await import(`data:text/javascript;base64,${Buffer.from(bundle.outputFiles[0].text).toString('base64')}`);
+const { compareOwnCashflowChange, compareOwnContributionEnd, compareOwnContributionEndEqualPrincipal, compareOwnLumpSumVsMonthly, compareOwnReturns, compareOwnReturnsOnOverlap, compareOwnRollingDurations, compareOwnRollingFeeInflation, compareOwnRollingSeries, compareOwnStartMonths, compareOwnStartMonthsEqualPrincipal, compareOwnWithdrawalStarts, parseOwnReturns, simulateOwnReturns, summarizeOwnRollingStarts } = await import(`data:text/javascript;base64,${Buffer.from(bundle.outputFiles[0].text).toString('base64')}`);
+
+test('local cash-flow changes apply deposits and expense before each observed monthly return', () => {
+  const rows = parseOwnReturns('2025-01,10\n2025-02,0\n2025-03,-10\n2025-04,20');
+  const change = { changeAfterMonth: 2, monthlyAfterYen: 50, pauseStartMonth: 2, pauseMonths: 1, spendingMonth: 3, spendingYen: 100 };
+  const compared = compareOwnCashflowChange(rows, 100, change);
+  assert.deepEqual(compared.scenario.points.map(p => [p.contributedYen, p.withdrawnYen, p.nominalYen]), [
+    [100, 0, 110], [100, 0, 110], [150, 100, 54], [200, 100, 125],
+  ]);
+  assert.equal(compared.scenario.endingBalanceYen, 125);
+  assert.equal(compared.scenario.unfundedYen, 0);
+  assert.equal(compared.differenceInContributionsYen, -200);
+  assert.equal(compared.differenceInEndingBalanceYen, 125 - compared.baseline.finalValue);
+  const noChange = { changeAfterMonth: 0, monthlyAfterYen: 0, pauseStartMonth: 0, pauseMonths: 0, spendingMonth: 0, spendingYen: 0 };
+  assert.equal(compareOwnCashflowChange(rows, 100, noChange).scenario.endingBalanceYen, simulateOwnReturns(rows, 100).finalValue);
+  const shortfall = compareOwnCashflowChange(rows, 100, { ...noChange, spendingMonth: 1, spendingYen: 1000 });
+  assert.equal(shortfall.scenario.unfundedYen, 900);
+  assert.equal(shortfall.scenario.withdrawnYen, 100);
+  assert.equal(shortfall.scenario.firstShortfallMonth, '2025-01');
+  assert.equal(shortfall.scenario.endingBalanceYen, 336);
+  assert.throws(() => compareOwnCashflowChange(rows, 100, { ...noChange, pauseStartMonth: 3, pauseMonths: 2 }), /入力期間内/);
+  assert.throws(() => compareOwnCashflowChange(rows, 100, { ...noChange, spendingMonth: 2 }), /両方指定/);
+  assert.throws(() => compareOwnCashflowChange(rows, 100, { ...noChange, changeAfterMonth: 1.5 }), /整数/);
+  assert.throws(() => compareOwnCashflowChange(rows, 100, { ...noChange, monthlyAfterYen: 1_000_001 }), /1000000/);
+  assert.throws(() => compareOwnCashflowChange(rows, 100, { ...noChange, pauseStartMonth: 2, pauseMonths: 0 }), /両方指定/);
+});
 
 test('rolling starts keep duration and principal fixed, with distinct end months', () => {
   const rows = parseOwnReturns('2025-01,0\n2025-02,10\n2025-03,-10\n2025-04,0');

@@ -111,6 +111,60 @@ export function simulateOwnReturns(rows: ReturnMonth[], monthlyAmount: number) {
   return simulateContributions(rows, () => monthlyAmount);
 }
 
+export type OwnCashflowChange = {
+  changeAfterMonth: number;
+  monthlyAfterYen: number;
+  pauseStartMonth: number;
+  pauseMonths: number;
+  spendingMonth: number;
+  spendingYen: number;
+};
+
+/** Apply a household cash-flow change to a user-owned series, in the browser.
+ * Deposits and a one-time expense occur at the start of each month, then the
+ * input return applies. A shortfall is reported, never borrowed from the fund.
+ * The outcome is historical arithmetic, not an estimate of future returns.
+ */
+export function compareOwnCashflowChange(rows: ReturnMonth[], monthlyAmount: number, change: OwnCashflowChange) {
+  const baseline = simulateOwnReturns(rows, monthlyAmount); // validates rows, dates and the original amount
+  const integerIn = (value: number, lower: number, upper: number, name: string) => {
+    if (!Number.isSafeInteger(value) || value < lower || value > upper) throw new RangeError(`${name}は${lower}〜${upper}の整数にしてください`);
+  };
+  integerIn(change.changeAfterMonth, 0, rows.length - 1, "月額変更時期");
+  integerIn(change.monthlyAfterYen, 0, MAX_MONTHLY_AMOUNT, "変更後月額");
+  integerIn(change.pauseStartMonth, 0, rows.length, "停止開始時期");
+  integerIn(change.pauseMonths, 0, rows.length, "停止月数");
+  if ((change.pauseStartMonth === 0) !== (change.pauseMonths === 0) || change.pauseStartMonth + change.pauseMonths > rows.length) {
+    throw new RangeError("停止開始月と停止月数を両方指定し、入力期間内に収めてください");
+  }
+  integerIn(change.spendingMonth, 0, rows.length, "一時支出月");
+  integerIn(change.spendingYen, 0, 100_000_000, "一時支出額");
+  if ((change.spendingMonth === 0) !== (change.spendingYen === 0)) throw new RangeError("一時支出月と金額を両方指定してください");
+
+  let balance = 0, contributedYen = 0, withdrawnYen = 0, unfundedYen = 0;
+  let firstShortfallMonth: string | null = null;
+  const points = rows.map(({ month, rate }, index) => {
+    const monthNumber = index + 1;
+    const paused = change.pauseMonths > 0 && monthNumber >= change.pauseStartMonth && monthNumber < change.pauseStartMonth + change.pauseMonths;
+    const deposit = paused ? 0 : change.changeAfterMonth > 0 && monthNumber > change.changeAfterMonth ? change.monthlyAfterYen : monthlyAmount;
+    const requested = monthNumber === change.spendingMonth ? change.spendingYen : 0;
+    const paid = Math.min(balance + deposit, requested);
+    if (paid < requested) { unfundedYen += requested - paid; firstShortfallMonth = month; }
+    contributedYen += deposit;
+    withdrawnYen += paid;
+    balance = (balance + deposit - paid) * (1 + rate);
+    if (!Number.isFinite(balance) || balance > Number.MAX_SAFE_INTEGER) throw new RangeError("計算額が安全な表示範囲を超えました");
+    return { month, contributedYen, withdrawnYen, nominalYen: Math.round(balance) };
+  });
+  const endingBalanceYen = Math.round(balance);
+  return {
+    baseline,
+    scenario: { endingBalanceYen, contributedYen, withdrawnYen, unfundedYen, firstShortfallMonth, points },
+    differenceInEndingBalanceYen: endingBalanceYen - baseline.finalValue,
+    differenceInContributionsYen: contributedYen - baseline.principal,
+  };
+}
+
 /** Both plans invest exactly the same nominal principal, on the same input
  * months and at the same month-end. The lump sum must already be available in
  * the first month; the monthly plan's future cash is not assigned interest.

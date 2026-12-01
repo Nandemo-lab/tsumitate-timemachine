@@ -41,8 +41,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const monthlyAmount = 30000;
   if (!isVerifiedReturnSeries(fund)) {
     return {
-      title: `${fundData.shortName}のデータ品質と商品情報`,
-      description: `${fundData.shortName}は参考系列（G品質）のため、未検証の評価額・利益・リターンは表示しません。確認済みの商品属性とデータ品質をご案内します。`,
+      title: `${startYear}年開始の${fundData.shortName}積立実績は未検証`,
+      description: `${startYear}年1月開始の${fundData.shortName}は月次原典が未検証のため評価額・利益を表示しません。商品属性とデータ品質を確認できます。`,
       robots: { index: false, follow: true },
       alternates: { canonical: null },
     };
@@ -50,8 +50,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!isReturnMonthAvailable(fund, startYear, 1)) {
     const available = getAvailableStartMonth(fund);
     return {
-      title: `${fundData.shortName}の公式実績は${available.replace("-", "年")}月から`,
-      description: `${fundData.shortName}の検証済み実績を利用できる開始時期をご案内します。商品設定前の架空実績は表示しません。`,
+      title: `${startYear}年開始の${fundData.shortName}積立実績は対象外`,
+      description: `${startYear}年1月は${fundData.shortName}の検証済み実績がありません。利用できる最初の月は${available.replace("-", "年")}月。設定前の架空実績は表示しません。`,
       robots: { index: false, follow: true },
       alternates: { canonical: null },
     };
