@@ -148,6 +148,7 @@ try {
     await page.getByRole("heading", { name: "二つの目標の不足額" }).waitFor();
     assert.equal(await page.locator("table tbody tr").count(), 2);
     assert.match(await page.getByRole("link", { name: "数値条件の共有URLを開く" }).getAttribute("href"), /earlyAllocationYen=20000/);
+    assert.match(await page.getByRole("link", { name: /早い目標の初期月額/ }).getAttribute("href"), /monthlyAmount=20000/);
     await page.goto(`${origin}${twoGoalHandoff}`, { waitUntil: "networkidle" });
     await page.getByRole("heading", { name: "二つの目標の不足額" }).waitFor();
     assert.equal(await page.getByLabel("現在の運用資産（合計）").inputValue(), "100000");
@@ -169,6 +170,20 @@ try {
     await page.goto(`${origin}/tools/two-goals/${threeGoalHandoff}`, { waitUntil: "networkidle" });
     await page.getByRole("heading", { name: "三つの目標の不足額" }).waitFor();
     assert.equal(await page.getByLabel("中間目標の期限").inputValue(), "15");
+    const middleGoalHistory = await page.getByRole("link", { name: /中間目標の初期月額/ }).getAttribute("href");
+    assert.match(middleGoalHistory, /monthlyAmount=20000/);
+    assert.doesNotMatch(middleGoalHistory, /2025-01/);
+    await page.goto(`${origin}${middleGoalHistory}`, { waitUntil: "networkidle" });
+    assert.equal(await page.getByLabel("毎月の積立額（円）").inputValue(), "20000");
+    await page.getByLabel(/月次騰落率（%）/).fill("2025-01,10\n2025-02,-10");
+    await page.getByRole("button", { name: "端末内で計算" }).click();
+    const backToGoals = await page.getByRole("link", { name: "元の二・三目標の予算配分へ戻る" }).getAttribute("href");
+    assert.match(backToGoals, /threeGoals=1/);
+    assert.match(backToGoals, /middleAllocationYen=20000/);
+    assert.doesNotMatch(backToGoals, /2025-01|ownReturns|historyBalance/);
+    await page.goto(`${origin}${backToGoals}`, { waitUntil: "networkidle" });
+    await page.getByRole("heading", { name: "三つの目標の不足額" }).waitFor();
+    assert.equal(await page.getByLabel("最初の期間に中間目標へ配分").inputValue(), "20000");
     await page.getByLabel("最初の期間に中間目標へ配分").fill("50001");
     await page.getByRole("button", { name: "三つの期限で計算する" }).click();
     assert.match(await page.locator("p[role='alert']").innerText(), /配分合計/);
