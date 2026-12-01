@@ -1,4 +1,4 @@
-import type { GuidePage } from "./guide-pages";
+import type { GuidePage, GuideSection } from "./guide-pages";
 
 /** Planning-only guides. Numerical returns are reader-supplied assumptions, never historical series. */
 const SOURCE = { label: "金融庁：資産形成の基本（元本割れ・長期積立分散）", href: "https://www.fsa.go.jp/policy/nisa2/invest/" };
@@ -134,6 +134,62 @@ const decisions: Decision[] = [
   },
 ];
 
+// Each example is household arithmetic under stated assumptions, never a
+// historical return series or a forecast. The primary links support the
+// underlying household or index definitions, not the hypothetical amounts.
+const decisionExamples: Record<string, GuideSection> = {
+  "education-retirement-budget-allocation": {
+    h2: "入学金の支払後も授業料が残る場合",
+    body: `架空の家計で共有予算を月6万円とし、教育4万円・老後2万円に分けます。入学金を4月に払っても9月の授業料に教育用の月2万円が必要なら、5〜9月は教育2万円・老後4万円です。老後へ移せる追加元本は5か月×2万円＝10万円で、教育4万円を全額移す計算の20万円ではありません。[二つの目標](${goals})で教育の最終支払月を置き、再配分が可能な月を家計の支払表と照合します。`,
+    sourceLinks: [SOURCE],
+  },
+  "income-drop-contribution-reset": {
+    h2: "収入減が短期か長期かで拠出元本が変わる",
+    body: `月4万円を続ける案に対し、3か月休止なら元本は12万円、9か月休止なら36万円少なくなります。両案の差24万円は運用損益ではなく拠出の差です。復帰時期が未定なら、3か月後に再開できる案だけを基準にしません。[三計画比較](${plan})で休止月と再開月を変え、家計の最低生活費を確保できるかは別の現金表で確認します。`,
+    sourceLinks: [SOURCE],
+  },
+  "temporary-expense-investment-plan": {
+    h2: "修繕費の現金部分を投資から二度引かない",
+    body: `架空の修繕費120万円のうち80万円を現金で確保済みなら、投資から賄う額は40万円です。[三計画比較](${plan})の一時支出に120万円を入れ、別の家計表でも現金80万円を減らすと同じ80万円を二重に支払った計算になります。支払予定月の投資残高が40万円に届かなければ、不足分を翌月以降の将来収益で自動補填したものとは見なしません。`,
+    sourceLinks: [SOURCE],
+  },
+  "goal-gap-monthly-budget": {
+    h2: "期限を動かせない費用の不足を先に数える",
+    body: `10か月後に教育費100万円を払う架空例で、使える現金60万円と毎月3万円の確保なら、期日の現金は90万円で10万円不足します。利回りを高く設定して[予算不足の試算](/tools/budget-shortfall)の期末額を100万円に見せても、支払日に確保した現金ではありません。期限を動かせない案は支出の内訳、追加現金、別の支払方法を先に確認し、老後向けの長期試算と混ぜません。`,
+    sourceLinks: [SOURCE],
+  },
+  "bonus-variable-investing": {
+    h2: "賞与の受取月より先の支払を後払い収入で埋めない",
+    body: `6月の学費30万円と12月の手取り賞与40万円という架空例では、賞与を年額としてならしても6月の現金不足は消えません。12月に年払い費用15万円を払うなら、その年の追加投資に使える賞与は最大25万円です。[三計画比較](${plan})の年一回追加が実際の賞与月とずれるときは、元本総額だけでなく支払順も月次の現金表で確認します。`,
+    sourceLinks: [SOURCE],
+  },
+  "withdrawal-transition-check": {
+    h2: "積立終了時点の残高と生活費の現金を分ける",
+    body: `積立期末の金融資産500万円から生活費と税のため60万円を現金に分ける架空例では、[取り崩し](${withdrawal})に渡す投資初期額は440万円です。500万円を入力し、現金60万円も別に保有する計画にすると同じ資産を二度使います。毎月10万円の支出を全額投資から引く案と、現金を先に使う案は売却開始月が違うため、同じ支出を両方の計算へ重複入力しません。`,
+    sourceLinks: [SOURCE],
+  },
+  "inflation-target-and-withdrawal": {
+    h2: "退職初月へ換算した支出を再換算しない",
+    body: `今の購買力で月20万円を5年後の退職初月に使う架空例で、年2％の物価上昇を仮定するなら、初月の名目支出は20万円×1.02の5乗＝約22.08万円です。[取り崩し](${withdrawal})に22.08万円を入力した後、積立期5年分の物価係数をもう一度掛けません。取り崩し期の物価率は退職初月以降の支出にだけ適用し、実際の物価や運用成果の予測とは区別します。`,
+    sourceLinks: [SOURCE],
+  },
+  "fee-gap-with-same-contributions": {
+    h2: "費用だけを動かす比較の検算",
+    body: "値動きをゼロと置く説明用の単純計算で、評価額100万円を一年保有し、年率費用0.2％と0.1％なら差は約1,000円です。実際には基準価額と保有残高が日々変わり、その他費用もあります。[費用差の試算](/tools/fee-impact)では元本・入金月・仮定年率を固定して費用だけ変え、対象商品の交付目論見書で両方の費用の基準日と対象を確認します。異なる指数の過去成績差を費用差として扱いません。",
+    sourceLinks: [SOURCE],
+  },
+  "global-us-japan-overlap": {
+    h2: "米国株への実質配分を式で確認する",
+    body: "説明用に全世界株式60％とS&P500連動商品40％を保有し、全世界株式内の米国比率を最新資料で確認した値wとすると、米国株の概算比率は0.6×w＋0.4です。wを未確認のまま具体的な保有比率として公表しません。全世界株式側の指数と投信の追跡対象を照合し、[商品比較](/tools/product-check)で対象と費用を見た後、[計画比較](/tools/compare-plans)では配分を過去実績の確定年率へ置換しないでください。",
+    sourceLinks: INDEX_SOURCES["global-us-japan-overlap"],
+  },
+  "nasdaq-fang-concentration": {
+    h2: "同じ企業を二商品で買う額を分けて数える",
+    body: "ICEのFANG+指数は10銘柄の等ウェイトを基本とします。説明用にFANG+連動商品へ20万円を投じると指数上の一銘柄分は約2万円相当ですが、投信の追跡誤差や費用を除いた概算です。さらにNASDAQ100連動商品を持つ場合、同一企業が含まれるかはその時点の両指数の構成資料で照合します。重複が未確認なのに二商品を完全に独立した分散先として数えず、[商品比較](/tools/product-check)で対象と配分を整理します。",
+    sourceLinks: INDEX_SOURCES["nasdaq-fang-concentration"],
+  },
+};
+
 export const PHASE4_PLANNING_GUIDES: GuidePage[] = decisions.map((item) => ({
   slug: item.slug,
   metaTitle: item.title,
@@ -143,7 +199,7 @@ export const PHASE4_PLANNING_GUIDES: GuidePage[] = decisions.map((item) => ({
   lastUpdated: "2026年11月",
   conclusion: [item.points[0], item.points[1], item.points[2]],
   points: item.points.map((title, index) => ({ title, body: item.sections[index * 2 + 1] })),
-  sections: [0, 2, 4].map((offset, index) => ({ h2: item.sections[offset], body: `${item.sections[offset + 1]} ${index === 2 ? `試算条件は各ツールで変更できます。[この判断を試算する](${item.tool})。` : ""}`, sourceLinks: index === 2 ? [SOURCE, ...(INDEX_SOURCES[item.slug] ?? [])] : undefined })),
+  sections: [...[0, 2, 4].map((offset, index) => ({ h2: item.sections[offset], body: `${item.sections[offset + 1]} ${index === 2 ? `試算条件は各ツールで変更できます。[この判断を試算する](${item.tool})。` : ""}`, sourceLinks: index === 2 ? [SOURCE, ...(INDEX_SOURCES[item.slug] ?? [])] : undefined })), ...(decisionExamples[item.slug] ? [decisionExamples[item.slug]] : [])],
   fundCards: [], simRows: [],
   faqs: [{ q: item.faq[0], a: item.faq[1] }, { q: "将来の金額が保証されますか？", a: "いいえ。一定年率、費用、物価上昇率は利用者が入力する仮定です。価格変動、税金、個別商品や口座の条件は別途確認してください。" }],
   relatedGuides: item.related,

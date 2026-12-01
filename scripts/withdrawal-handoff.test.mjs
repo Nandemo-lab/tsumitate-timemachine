@@ -6,7 +6,7 @@ const [handoffBundle, withdrawalBundle] = await Promise.all([
   build({ entryPoints: ['lib/withdrawal-handoff.ts'], bundle: true, format: 'esm', platform: 'node', write: false }),
   build({ entryPoints: ['lib/withdrawal-simulation.ts'], bundle: true, format: 'esm', platform: 'node', write: false }),
 ]);
-const { withdrawalHandoff, LOCAL_HISTORY_WITHDRAWAL_HREF, localHistoryWithdrawalFields } = await import(`data:text/javascript;base64,${Buffer.from(handoffBundle.outputFiles[0].text).toString('base64')}`);
+const { withdrawalHandoff, LOCAL_HISTORY_WITHDRAWAL_HREF, localHistoryWithdrawalHref, localHistoryWithdrawalFields } = await import(`data:text/javascript;base64,${Buffer.from(handoffBundle.outputFiles[0].text).toString('base64')}`);
 const { projectWithdrawal } = await import(`data:text/javascript;base64,${Buffer.from(withdrawalBundle.outputFiles[0].text).toString('base64')}`);
 
 test('nominal assets, net return and inflation transfer without charging fee twice', () => {
@@ -43,4 +43,20 @@ test('local history handoff requires actual balance and a new rate, ignoring eve
     initialYen: '', monthlyYen: '100000', years: '30', annualReturnPercent: '', annualInflationPercent: '2',
   });
   assert.equal(localHistoryWithdrawalFields('?initialYen=5000000', { monthlyYen: 100000, years: 30, annualInflationPercent: 2 }), null);
+});
+
+test('only future plan inflation survives the private history to withdrawal route', () => {
+  const plan = new URLSearchParams({ inflationAnnualPercent: '3.5', initialYen: '9000000', grossAnnualPercent: '7', raw: '2025-01,0.1' });
+  const url = new URL(localHistoryWithdrawalHref(plan.toString(), null), 'https://example.test');
+  assert.deepEqual([...url.searchParams.keys()], ['fromLocalHistory', 'futureInflationPercent']);
+  assert.equal(url.searchParams.get('futureInflationPercent'), '3.5');
+  assert.deepEqual(localHistoryWithdrawalFields(url.search, { monthlyYen: 100000, years: 30, annualInflationPercent: 2 }), {
+    initialYen: '', monthlyYen: '100000', years: '30', annualReturnPercent: '', annualInflationPercent: '3.5',
+  });
+  const household = new URLSearchParams({ inflationAnnualPercent: '-1', initialYen: '4000000', ownReturns: '2025-02,0.2' });
+  assert.equal(new URL(localHistoryWithdrawalHref(plan.toString(), household.toString()), 'https://example.test').searchParams.get('futureInflationPercent'), '-1');
+  for (const invalid of ['-2.1', '10.1', 'NaN', '2025-01,0.1']) {
+    assert.equal(localHistoryWithdrawalHref(`inflationAnnualPercent=${encodeURIComponent(invalid)}`, null), LOCAL_HISTORY_WITHDRAWAL_HREF);
+    assert.equal(localHistoryWithdrawalFields(`?fromLocalHistory=1&futureInflationPercent=${encodeURIComponent(invalid)}&initialYen=9999&annualReturnPercent=8`, { monthlyYen: 100000, years: 30, annualInflationPercent: 2 })?.annualInflationPercent, '2');
+  }
 });
