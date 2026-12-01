@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { compareOwnCashflowChange, compareOwnContributionEnd, compareOwnContributionEndEqualPrincipal, compareOwnLumpSumVsMonthly, compareOwnReturns, compareOwnReturnsOnOverlap, compareOwnRollingDurations, compareOwnRollingFeeInflation, compareOwnRollingSeries, compareOwnStartMonths, compareOwnStartMonthsEqualPrincipal, compareOwnWithdrawalStarts, parseOwnReturns, simulateOwnReturns, summarizeOwnRollingStarts } from "@/lib/own-return-simulation";
-import { goalBudgetReturnHref, goalCostFromPlanHref, planReturnHref } from "@/lib/plan-handoff";
+import { goalBudgetCashflowHref, goalBudgetReturnHref, goalCostFromPlanHref, planReturnHref } from "@/lib/plan-handoff";
 
 const yen = (amount: number) => `${amount.toLocaleString("ja-JP")}円`;
 
@@ -36,6 +36,7 @@ export default function OwnDataClient() {
   const [cashflowComparison, setCashflowComparison] = useState<ReturnType<typeof compareOwnCashflowChange> | null>(null);
   const [planConditions, setPlanConditions] = useState<string | null>(null);
   const [goalBudgetConditions, setGoalBudgetConditions] = useState<string | null>(null);
+  const [goalBudgetScope, setGoalBudgetScope] = useState<string | null>(null);
   const [result, setResult] = useState<ReturnType<typeof simulateOwnReturns> | null>(null);
   const [comparison, setComparison] = useState<ReturnType<typeof compareOwnReturnsOnOverlap> | null>(null);
   const [startComparison, setStartComparison] = useState<ReturnType<typeof compareOwnStartMonths> | null>(null);
@@ -58,6 +59,7 @@ export default function OwnDataClient() {
     const fromPlan = search.get("monthlyAmount");
     queueMicrotask(() => setPlanConditions(search.get("planConditions")));
     queueMicrotask(() => setGoalBudgetConditions(search.get("goalBudgetConditions")));
+    queueMicrotask(() => setGoalBudgetScope(search.get("goalBudgetScope")));
     if (fromPlan && /^\d+$/.test(fromPlan) && Number(fromPlan) >= 1 && Number(fromPlan) <= 1_000_000) {
       queueMicrotask(() => setAmount(fromPlan));
     }
@@ -128,6 +130,12 @@ export default function OwnDataClient() {
     catch (cause) { setError(cause instanceof Error ? cause.message : "入力を確認してください"); }
   }
 
+  const threeGoalHandoff = cashflowComparison && goalBudgetScope === "total"
+    ? goalBudgetCashflowHref(goalBudgetConditions, Number(amount), {
+      changeAfterMonth: Number(changeAfterMonth), monthlyAfterYen: Number(monthlyAfterYen),
+      pauseStartMonth: Number(pauseStartMonth), pauseMonths: Number(pauseMonths),
+    }) : null;
+
   return <main className="min-h-dvh bg-[#FAFAF7] px-4 py-10 text-[#263A53]">
     <div className="mx-auto max-w-2xl space-y-6">
       <Link href="/" className="text-sm underline underline-offset-4">トップへ戻る</Link>
@@ -194,7 +202,9 @@ export default function OwnDataClient() {
           <div className="mt-3 overflow-x-auto"><table className="w-full min-w-[480px] text-left text-sm"><caption className="pb-2 text-left text-xs text-slate-600">同じ月次騰落率。元本と一時支出が異なるため残高差を運用益の差とは呼びません</caption><thead><tr className="border-b"><th scope="col">案</th><th scope="col">累計積立額</th><th scope="col">引き出した額</th><th scope="col">最終残高</th></tr></thead><tbody><tr className="border-b"><th scope="row" className="py-2">元の月額</th><td>{yen(cashflowComparison.baseline.principal)}</td><td>0円</td><td>{yen(cashflowComparison.baseline.finalValue)}</td></tr><tr><th scope="row" className="py-2">家計変更</th><td>{yen(cashflowComparison.scenario.contributedYen)}</td><td>{yen(cashflowComparison.scenario.withdrawnYen)}</td><td>{yen(cashflowComparison.scenario.endingBalanceYen)}</td></tr></tbody></table></div>
           <p className="mt-3 text-sm leading-7">変更案の元本差は{yen(cashflowComparison.differenceInContributionsYen)}、最終残高差は{yen(cashflowComparison.differenceInEndingBalanceYen)}です。一時支出の不足額は{yen(cashflowComparison.scenario.unfundedYen)}{cashflowComparison.scenario.firstShortfallMonth && `（${cashflowComparison.scenario.firstShortfallMonth}）`}。不足分は支払われていません。</p>
           <details className="mt-3 text-sm"><summary className="cursor-pointer underline underline-offset-4">年末と最終月の積立額・支出・残高</summary><div className="mt-3 max-h-80 overflow-auto"><table className="w-full min-w-[480px] text-left"><thead><tr className="border-b"><th scope="col">年月</th><th scope="col">累計積立</th><th scope="col">累計支出</th><th scope="col">月末残高</th></tr></thead><tbody>{cashflowComparison.scenario.points.filter((point, index, points) => point.month.endsWith("-12") || index === points.length - 1).map(point => <tr key={point.month} className="border-b"><th scope="row" className="py-2">{point.month}</th><td>{yen(point.contributedYen)}</td><td>{yen(point.withdrawnYen)}</td><td>{yen(point.nominalYen)}</td></tr>)}</tbody></table></div></details>
-          <p className="mt-3 text-xs leading-6 text-slate-600">資産残高は支出後の金額です。過去データを将来利回りに使わず、この条件はURL・ブラウザ保存領域・サーバーへ送りません。別の計算機に移る際は必要な条件を入力し直してください。</p>
+          <p className="mt-3 text-xs leading-6 text-slate-600">資産残高は支出後の金額です。手元の月次騰落率と過去の計算結果はURL・ブラウザ保存領域・サーバーへ送りません。条件を引き継ぐリンクには入力した月予算や現在資産が含まれます。共有前に数値を確認してください。</p>
+          {threeGoalHandoff && <p className="mt-3 text-sm leading-7"><Link href={threeGoalHandoff} className="underline underline-offset-4">月予算変更・停止条件を三目標の将来計画へ渡す</Link>。元の目標額・現在資産の配分・年率費用・物価の仮定を保ち、月予算と家計変更の条件を確認し直せます。過去の月次率・期末残高は渡しません。一時支出は目標資金の指定と支払い順序が異なるため転記せず、移動先で別の支出として設定してください。既存の家計変更案があれば、この比較案の条件に置き換わります。</p>}
+          {cashflowComparison && goalBudgetScope === "total" && !threeGoalHandoff && <p className="mt-3 text-xs leading-6 text-slate-600">三目標計算機の家計変更は年単位で開始月を設定します。今の変更月・停止開始月を同じ月に表せない場合、または合計月予算と元の配分条件が合わない場合は自動転記しません。元の三目標計画へ戻り、条件を手入力で確認してください。</p>}
         </div>}
         {rollingSummary && <div className="mt-6 border-t border-slate-200 pt-5"><h3 className="font-bold">開始月ごとの積立結果の分布</h3>
           {rollingPair && <p className="mt-2 text-xs leading-6 text-slate-600">以下の分布は系列Aです。系列Bとの同じ窓の差は続く表で確認してください。</p>}
