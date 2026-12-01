@@ -9,6 +9,10 @@ import { PHASE13_HISTORY_GUIDES } from "./planning-guides-phase13-history";
 import { PHASE13_PRODUCT_GUIDES } from "./planning-guides-phase13-products";
 import { PHASE13_HOUSEHOLD_GUIDES } from "./planning-guides-phase13-household";
 import { PHASE14_CONTENT_GUIDES, deepenPhase14Guide } from "./planning-guides-phase14-content";
+import { PHASE19_PRODUCT_GUIDES } from "./planning-guides-phase19-products";
+import { enrichPhase19Guide } from "./planning-guides-phase19-enrich";
+import { enrichPhase19PlanGuide } from "./planning-guides-phase19-plan-examples";
+import { enrichPhase19HistoryGuide } from "./planning-guides-phase19-history-examples";
 import { enrichPhase13Guide } from "./planning-guides-phase13-enrich";
 import { enrichPhase12Guide } from "./planning-guides-phase12-enrich";
 import { PHASE6_PLANNING_GUIDES } from "./planning-guides-phase6";
@@ -132,19 +136,20 @@ export interface GuidePage {
 }
 
 export const GUIDE_PAGES: GuidePage[] = [
+  ...PHASE19_PRODUCT_GUIDES,
   ...PHASE14_CONTENT_GUIDES,
-  ...PHASE13_HOUSEHOLD_GUIDES.map(deepenPhase14Guide),
+  ...PHASE13_HOUSEHOLD_GUIDES.map(deepenPhase14Guide).map(enrichPhase19Guide),
   ...PHASE13_PRODUCT_GUIDES.map(deepenPhase14Guide),
   ...PHASE13_HISTORY_GUIDES.map(deepenPhase14Guide),
   ...PHASE12_PLANNING_GUIDES,
   ...PHASE12_HISTORY_GUIDES.map(deepenPhase14Guide),
   ...PHASE12_INDEX_MORE_GUIDES,
-  ...PHASE11_PLANNING_GUIDES.map(enrichPhase12Guide).map(enrichPhase13Guide),
+  ...PHASE11_PLANNING_GUIDES.map(enrichPhase12Guide).map(enrichPhase13Guide).map(enrichPhase19Guide),
   ...PHASE10_PLANNING_GUIDES.map(enrichPhase12Guide).map(enrichPhase13Guide),
   ...PHASE9_PLANNING_GUIDES.map(enrichPhase13Guide),
   ...PHASE8_PLANNING_GUIDES.map(deepenPhase14Guide),
-  ...PHASE6_PLANNING_GUIDES,
-  ...PHASE5_PLANNING_GUIDES,
+  ...PHASE6_PLANNING_GUIDES.map(enrichPhase19HistoryGuide),
+  ...PHASE5_PLANNING_GUIDES.map(enrichPhase19PlanGuide),
   ...PHASE4_PLANNING_GUIDES,
   // ─── 新NISAの商品比較 ────────────────────────────────────────────────────
   {

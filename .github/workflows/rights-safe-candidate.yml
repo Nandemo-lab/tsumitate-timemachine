@@ -41,6 +41,8 @@ jobs:
         env:
           RIGHTS_SAFE_CANDIDATE: '1'
         run: npm run qa
+      - name: Verify structured-data warning scope
+        run: node --test scripts/qa-structured-data-policy.test.mjs
       - name: Verify advanced simulation event rollover
         run: node scripts/advanced-simulation-audit.mjs
       - name: Verify funding timing assumptions
@@ -50,7 +52,7 @@ jobs:
       - name: Verify two-plan timeline arithmetic
         run: node scripts/plan-comparison.test.mjs
       - name: Verify numeric handoff without historical rows in URLs
-        run: node --test scripts/plan-handoff.test.mjs scripts/own-return-simulation.test.mjs
+        run: node --test scripts/plan-handoff.test.mjs scripts/own-return-simulation.test.mjs scripts/own-portfolio-simulation.test.mjs
       - name: Verify two-deadline budget arithmetic
         run: node scripts/dual-goal-budget.test.mjs
       - name: Verify withdrawal sequence assumptions and funding bounds

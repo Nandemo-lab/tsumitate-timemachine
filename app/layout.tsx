@@ -10,6 +10,11 @@ export const metadata: Metadata = rightsSafeCandidate ? {
   metadataBase: new URL(BASE_URL),
   title: { default: "資産計画 | 積立タイムマシン", template: "%s | 積立タイムマシン" },
   description: "目標額から必要な積立額を逆算し、物価・費用率と取り崩しを、自分で設定した条件で試算します。過去の投資実績は使いません。",
+  // This static brand asset remains available when the dynamic /api/og route
+  // is intentionally omitted from the independent calculator candidate.
+  openGraph: {
+    images: [{ url: `${BASE_URL}/icon-512.png`, width: 512, height: 512, alt: "積立タイムマシン" }],
+  },
   alternates: { canonical: `${BASE_URL}/tools/plan` },
   robots: { index: false, follow: false },
   verification: { google: "cRn8VxxoWtUthqHWNPZRw8NNbK813gzFn70_S7gw9oQ" },

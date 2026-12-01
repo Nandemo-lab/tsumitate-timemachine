@@ -173,6 +173,10 @@ export default function ArticleContent({ meta }: { meta: ArticleMeta }) {
         </div>
         <p className="text-xs text-slate-500 leading-relaxed">
             ※SCHDは米国ETFの経費率、S&amp;P500はeMAXIS Slim米国株式（S&amp;P500）の信託報酬です。楽天SCHDは別商品です。
+          円資金でSCHDを購入する場合の為替交換・売買費用・分配金の税金はETF経費率に含みません。S&amp;P500投信の信託報酬も売買や運用に伴うすべての費用ではありません。両商品は米国株の保有銘柄が重なり得るため、同じ基準日の組入明細と保有割合を照合します。
+        </p>
+        <p className="text-xs text-slate-600 leading-relaxed">
+          対象指数と商品条件：<a href="https://www.schwabassetmanagement.com/products/schd" target="_blank" rel="noopener noreferrer" className="underline">Schwab SCHD商品資料</a>／<a href="https://www.am.mufg.jp/pdf/seimokuromi/253266/253266_20250725.pdf" target="_blank" rel="noopener noreferrer" className="underline">三菱UFJアセットマネジメントのS&amp;P500投信目論見書</a>。費用は改定され得るため、購入前に最新版を確認してください。
         </p>
       </section>
 
@@ -402,6 +406,7 @@ export default function ArticleContent({ meta }: { meta: ArticleMeta }) {
         <p className="text-sm text-slate-700 leading-relaxed">
           比較ページでは、投資対象や費用、データ品質の違いを確認できます。SCHDの検証済み実績が揃うまでは、積立結果の数値比較は表示しません。
           表示できる項目と、未検証のため表示しない項目を区別しています。
+          <Link href="/tools/fee-impact" className="ml-1 underline">費用差の仮定計算</Link>を使う場合も、SCHDの未検証実績を将来利回りに転用しません。
         </p>
         <Link
           href="/compare/schd-vs-sp500"

@@ -19,3 +19,19 @@ export function withdrawalHandoff(nominalEndYen: number, grossAnnualPercent: num
   });
   return { href: `/tools/withdrawal?${params}`, rateNeedsInput };
 }
+
+/** A local historical calculation cannot supply an actual withdrawal balance
+ * or an assumed future rate. The generated link has no result or return rows;
+ * even appended numeric query fields are ignored when opening the planner.
+ */
+export const LOCAL_HISTORY_WITHDRAWAL_HREF = "/tools/withdrawal?fromLocalHistory=1";
+
+export function localHistoryWithdrawalFields(query: string, defaults: {
+  monthlyYen: number; years: number; annualInflationPercent: number;
+}) {
+  if (new URLSearchParams(query).get("fromLocalHistory") !== "1") return null;
+  return {
+    initialYen: "", monthlyYen: String(defaults.monthlyYen), years: String(defaults.years),
+    annualReturnPercent: "", annualInflationPercent: String(defaults.annualInflationPercent),
+  };
+}

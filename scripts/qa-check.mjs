@@ -29,6 +29,7 @@
 import fs from "fs";
 import path from "path";
 import { execSync } from "child_process";
+import { requiresStructuredData } from "./qa-structured-data-policy.mjs";
 
 const BASE_URL = "https://tsumitate-timemachine.com";
 
@@ -284,7 +285,7 @@ async function main() {
         /* dangerouslySetInnerHTML経由でエスケープされているケースは簡易チェックのみ */
       }
     }
-    if (jsonLdBlocks.length === 0 && rawJsonLdMatches.length === 0) {
+    if (requiresStructuredData(url, isNoindex) && jsonLdBlocks.length === 0 && rawJsonLdMatches.length === 0) {
       report("WARNING", url, `ld+json ブロックが検出できません`);
     }
     for (const block of jsonLdBlocks) {
