@@ -5,7 +5,7 @@ import Link from "next/link";
 import { compareOwnCashflowChange, compareOwnContributionEnd, compareOwnContributionEndEqualPrincipal, compareOwnLumpSumVsMonthly, compareOwnReturns, compareOwnReturnsOnOverlap, compareOwnRollingDurations, compareOwnRollingFeeInflation, compareOwnRollingSeries, compareOwnStartMonths, compareOwnStartMonthsEqualPrincipal, compareOwnWithdrawalStarts, parseOwnReturns, simulateOwnReturns, summarizeOwnRollingStarts } from "@/lib/own-return-simulation";
 import { goalBudgetCashflowHref, goalBudgetReturnHref, goalCostFromPlanHref, planReturnHref } from "@/lib/plan-handoff";
 import { compareOwnPortfolio, summarizeOwnPortfolioRolling } from "@/lib/own-portfolio-simulation";
-import { LOCAL_HISTORY_WITHDRAWAL_HREF } from "@/lib/withdrawal-handoff";
+import { localHistoryWithdrawalHref } from "@/lib/withdrawal-handoff";
 
 const yen = (amount: number) => `${amount.toLocaleString("ja-JP")}円`;
 
@@ -153,6 +153,7 @@ export default function OwnDataClient() {
       changeAfterMonth: Number(changeAfterMonth), monthlyAfterYen: Number(monthlyAfterYen),
       pauseStartMonth: Number(pauseStartMonth), pauseMonths: Number(pauseMonths),
     }) : null;
+  const withdrawalHref = localHistoryWithdrawalHref(planConditions, goalBudgetConditions);
 
   return <main className="min-h-dvh bg-[#FAFAF7] px-4 py-10 text-[#263A53]">
     <div className="mx-auto max-w-2xl space-y-6">
@@ -244,7 +245,7 @@ export default function OwnDataClient() {
             <p className="mt-2 text-xs leading-6 text-slate-600">窓は重なり、独立した試行ではありません。過去に観測された窓の件数や中央値を将来の収益率、元本割れ確率、配分の推奨に使いません。</p>
           </div>}
           <p className="mt-3 text-xs leading-6 text-slate-600">同じ通貨・分配金・費用・為替の扱いにそろえた月次系列か、計算前に確認してください。月末の配分調整は実際には売買費用や課税が生じる場合があります。単一商品や組合せを推奨する表ではなく、結果は過去の入力期間だけの値です。手元系列と結果は端末内だけで計算し、共有URLや将来利回りへ転用しません。</p>
-          <p className="mt-2 text-sm leading-7"><Link href={LOCAL_HISTORY_WITHDRAWAL_HREF} className="underline underline-offset-4">実際の残高から取り崩し計画を始める</Link>。過去の評価額、月次騰落率、組合せ結果は持ち出しません。移動先で実際に利用できる資産と将来用の費用控除後年率を入力してください。</p>
+          <p className="mt-2 text-sm leading-7"><Link href={withdrawalHref} className="underline underline-offset-4">実際の残高から取り崩し計画を始める</Link>。過去の評価額、月次騰落率、組合せ結果は持ち出しません。元の将来計画から来た場合は物価上昇率の仮定だけ引き継ぎます。移動先で実際に利用できる資産と将来用の費用控除後年率を入力してください。</p>
         </div>}
         {rollingSummary && <div className="mt-6 border-t border-slate-200 pt-5"><h3 className="font-bold">開始月ごとの積立結果の分布</h3>
           {rollingPair && <p className="mt-2 text-xs leading-6 text-slate-600">以下の分布は系列Aです。系列Bとの同じ窓の差は続く表で確認してください。</p>}
@@ -314,7 +315,7 @@ export default function OwnDataClient() {
         <p className="mt-5 text-sm leading-7"><Link href={planReturnHref(planConditions, amount)} className="underline underline-offset-4">{planConditions ? "計画Aの月額を更新して、元の3計画へ戻る" : "同じ毎月額を将来の3計画比較へ渡す"}</Link>。元の計画から来た場合は既存の数値条件を維持します。貼り付けた月次実績は共有せず、将来年率へ転用しません。URLに含まれる資産額は共有前に確認してください。</p>
         {goalBudgetConditions && <p className="text-sm leading-7"><Link href={goalBudgetReturnHref(goalBudgetConditions)} className="underline underline-offset-4">元の二・三目標の予算配分へ戻る</Link>。家計予算、期限、現在資産の数値条件を復元します。この画面で月額を変えても元の配分を自動変更しません。貼り付けた月次系列や過去の期末額は戻り先URLに含めません。</p>}
         <p className="text-sm leading-7"><Link href={goalCostFromPlanHref(planConditions, amount)} className="underline underline-offset-4">同じ月額で将来の費用差・目標額を試す</Link>。元の3計画から来た場合は目標額、期間、想定年率、物価、低い方の年率費用の数値条件も引き継ぎます。移動先で仮定を確認・変更してください。過去の期末評価額を今ある資産として扱いません。</p>
-        <p className="text-sm leading-7"><Link href={LOCAL_HISTORY_WITHDRAWAL_HREF} className="underline underline-offset-4">実際の手元残高から取り崩しを試す</Link>。過去の仮定計算から開始資産を自動設定しないため、実際に利用できる額と必要支出を入力してください。</p>
+        <p className="text-sm leading-7"><Link href={withdrawalHref} className="underline underline-offset-4">実際の手元残高から取り崩しを試す</Link>。元の将来計画から来た場合は物価上昇率の仮定だけ引き継ぎます。過去の仮定計算から開始資産を自動設定しないため、実際に利用できる額と必要支出を入力してください。</p>
       </section>}
       <p className="text-sm leading-7 text-slate-700">比較条件を確かめるには<Link href="/guide/past-returns-same-months" className="ml-1 underline underline-offset-4">開始月と終了月をそろえる手順</Link>、<Link href="/guide/best-start-month-hindsight-bias" className="ml-1 underline underline-offset-4">有利な開始月だけを選ばない方法</Link>、<Link href="/guide/acwi-vs-acwi-ex-japan" className="ml-1 underline underline-offset-4">全世界株式の日本株の扱い</Link>、<Link href="/guide/nav-fee-double-count" className="ml-1 underline underline-offset-4">基準価額と費用の扱い</Link>、<Link href="/guide/fund-annual-return-vs-monthly-savings-result" className="ml-1 underline underline-offset-4">商品年率と積立損益の違い</Link>を参照してください。</p>
     </div>

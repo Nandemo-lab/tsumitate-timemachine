@@ -177,6 +177,10 @@ if (fs.existsSync(path.join(root, ".next/server/app/guide/nisa-tsumitate-ikura.h
 
 if (fs.existsSync(path.join(root, ".next/server/app/about/data-sources.html"))) {
   const built = read(".next/server/app/about/data-sources.html");
+  // Route slugs also appear in links and React's serialized payload. Check
+  // readable page copy so an English word inside a related article URL cannot
+  // masquerade as untranslated data-source guidance.
+  const visibleCopy = built.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, " ").replace(/<[^>]+>/g, " ");
   assert(built.includes("現在の収録最終月は2026年9月です"), "Data Sourcesの生成HTMLにA品質系列の最新終端がない");
   assert(built.includes("G：参考データ・原典未検証") && built.includes("原典未検証の年次参考系列"), "Data Sourcesの生成HTMLでSCHDのG品質境界が不明確");
   assert(built.includes("参考系列") && built.includes("原典検証待ち（公開計算の対象外）"), "Data Sourcesの生成HTMLがSCHDの参考期間と公開計算対象外を区別していない");
@@ -188,7 +192,7 @@ if (fs.existsSync(path.join(root, ".next/server/app/about/data-sources.html"))) 
     "converted with BOJ month-end USD/JPY",
     "product observations only; no pre-inception backfill",
   ]) {
-    assert(!built.toLowerCase().includes(phrase.toLowerCase()), `Data Sourcesの生成HTMLに内部向け英語が残る: ${phrase}`);
+    assert(!visibleCopy.toLowerCase().includes(phrase.toLowerCase()), `Data Sourcesの生成HTMLに内部向け英語が残る: ${phrase}`);
   }
 }
 
