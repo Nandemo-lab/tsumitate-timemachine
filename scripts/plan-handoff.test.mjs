@@ -78,6 +78,18 @@ test('non-numeric fields and excessive return payload are discarded', () => {
   assert.equal(planReturnHref('x'.repeat(4001), '40000'), '/tools/compare-plans?aMonthly=40000');
 });
 
+test('monthly handoff rejects malformed or out-of-range values before forming shareable URLs', () => {
+  for (const amount of ['2025-01,10', '-1', '0', '1000001', '1e5', '1&ownReturns=private']) {
+    const plan = new URL(planReturnHref('aMonthly=30000&years=20', amount), 'https://example.test');
+    const goal = new URL(goalCostFromPlanHref('years=20', amount), 'https://example.test');
+    assert.equal(plan.searchParams.has('aMonthly'), false);
+    assert.equal(goal.searchParams.has('monthlyBudget'), false);
+    assert.doesNotMatch(plan.href + goal.href, /2025-01|private|ownReturns/);
+  }
+  assert.equal(planReturnHref(null, 'private'), '/tools/compare-plans');
+  assert.equal(goalCostFromPlanHref(null, 'private'), '/tools/goal-cost');
+});
+
 test('goal-cost handoff keeps future assumptions and budget but no historical rows or balances', () => {
   const source = new URLSearchParams({ targetToday: '8000000', years: '15', grossAnnualPercent: '4', inflationAnnualPercent: '2', annualFeeLowPercent: '0.1', initialYen: '900000', bSpending: '50000', ownReturns: '2025-01,10' });
   const url = new URL(goalCostFromPlanHref(source.toString(), '30000'), 'https://example.test');

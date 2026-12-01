@@ -164,7 +164,7 @@ export const FUNDS: Record<FundId, Fund> = {
     name: "iFreeNEXT NASDAQ100 インデックス",
     shortName: "NASDAQ100", ticker: "^ndx",
     color: "#8b5cf6", riskLevel: 4,
-    description: "アメリカの主要テック企業100社に投資できる",
+    description: "Nasdaq上場の国内外の大型非金融企業を対象とする",
     shareCount: "約100銘柄",
     annualReturns: VERIFIED_ANNUAL_JPY_RETURNS.nasdaq100,
     encyclopedia: {
@@ -173,7 +173,7 @@ export const FUNDS: Record<FundId, Fund> = {
       catchCopy: "NASDAQ市場の大型非金融企業100社を対象とする商品",
       forWhom: "米国大型非金融株への集中度と値動きを確認したい人",
       features: ["💻 非金融大型株", "📊 約100銘柄", "⚡ 値動き大"],
-      pros: ["米国の非金融大型株100社へ投資", "米国の主要テクノロジー・成長企業が主力", "イノベーション分野の比率が高い"],
+      pros: ["Nasdaq上場の国内外の大型非金融企業を対象", "情報技術以外の業種も含む", "構成企業と比率は指数の見直しで変わる"],
       cons: ["テクノロジーセクターへの集中リスク", "下落相場では大幅下落する局面もある"],
       managementFee: "0.495%（年率）",
       beginnerScore: 2,

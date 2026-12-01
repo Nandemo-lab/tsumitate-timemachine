@@ -5,14 +5,22 @@ export type WithdrawalInputs = {
   years: number;
   annualReturnPercent: number;
   annualInflationPercent: number;
+  /** One separate payment at the beginning of the first month of this year. 0 disables it. */
+  expenseYear?: number;
+  expenseYen?: number;
 };
 
-function validate({ initialYen, monthlyYen, years, annualReturnPercent, annualInflationPercent }: WithdrawalInputs) {
+function validate({ initialYen, monthlyYen, years, annualReturnPercent, annualInflationPercent, expenseYear = 0, expenseYen = 0 }: WithdrawalInputs) {
   if (!Number.isSafeInteger(initialYen) || initialYen < 0 || initialYen > 1_000_000_000) throw new RangeError("開始時の資産は0〜10億円の整数で入力してください");
   if (!Number.isSafeInteger(monthlyYen) || monthlyYen < 0 || monthlyYen > 10_000_000) throw new RangeError("最初の月の取崩額は0〜1,000万円の整数で入力してください");
   if (!Number.isSafeInteger(years) || years < 1 || years > 50) throw new RangeError("期間は1〜50年の整数で入力してください");
   if (!Number.isFinite(annualReturnPercent) || annualReturnPercent < -20 || annualReturnPercent > 20) throw new RangeError("想定年率は-20〜20%で入力してください");
   if (!Number.isFinite(annualInflationPercent) || annualInflationPercent < -2 || annualInflationPercent > 10) throw new RangeError("物価上昇率は-2〜10%で入力してください");
+  if (!Number.isSafeInteger(expenseYear) || expenseYear < 0 || expenseYear > years ||
+      !Number.isSafeInteger(expenseYen) || expenseYen < 0 || expenseYen > 1_000_000_000 ||
+      (expenseYear === 0) !== (expenseYen === 0)) {
+    throw new RangeError("一時支出の年と金額をともに指定してください。支出年は期間内、金額は10億円以内です");
+  }
 }
 
 function runWithdrawal(inputs: WithdrawalInputs, annualReturnForYear: (year: number) => number) {
@@ -21,19 +29,25 @@ function runWithdrawal(inputs: WithdrawalInputs, annualReturnForYear: (year: num
   let balance = inputs.initialYen;
   let withdrawal = inputs.monthlyYen;
   let totalWithdrawn = 0;
+  let expensePaid = 0;
   let shortfallMonth: number | null = null;
   const yearly: { year: number; balance: number; withdrawn: number }[] = [];
   for (let month = 1; month <= inputs.years * 12; month++) {
     const monthlyGrowth = Math.pow(1 + annualReturnForYear(Math.ceil(month / 12)) / 100, 1 / 12);
     // Each month begins with a withdrawal; the remainder earns the assumed return.
-    const actual = Math.min(balance, withdrawal);
-    if (actual + 0.000001 < withdrawal && shortfallMonth === null) shortfallMonth = month;
-    balance = (balance - actual) * monthlyGrowth;
-    totalWithdrawn += actual;
+    const monthlyPaid = Math.min(balance, withdrawal);
+    const expense = month === ((inputs.expenseYear ?? 0) - 1) * 12 + 1 ? inputs.expenseYen ?? 0 : 0;
+    const paidExpense = Math.min(balance - monthlyPaid, expense);
+    if ((monthlyPaid + 0.000001 < withdrawal || paidExpense + 0.000001 < expense) && shortfallMonth === null) shortfallMonth = month;
+    balance = (balance - monthlyPaid - paidExpense) * monthlyGrowth;
+    totalWithdrawn += monthlyPaid + paidExpense;
+    expensePaid += paidExpense;
     withdrawal *= monthlyInflation;
     if (month % 12 === 0) yearly.push({ year: month / 12, balance: Math.floor(balance), withdrawn: Math.floor(totalWithdrawn) });
   }
-  return { endingBalance: Math.floor(balance), totalWithdrawn: Math.floor(totalWithdrawn), shortfallMonth, yearly };
+  return { endingBalance: Math.floor(balance), totalWithdrawn: Math.floor(totalWithdrawn),
+    expensePaidYen: Math.floor(expensePaid), expenseUnfundedYen: Math.ceil((inputs.expenseYen ?? 0) - expensePaid),
+    shortfallMonth, yearly };
 }
 
 export function projectWithdrawal(inputs: WithdrawalInputs) {
@@ -58,6 +72,8 @@ export function compareWithdrawalShockTiming(inputs: WithdrawalInputs, shockAnnu
 
 /** Highest integer starting monthly withdrawal that avoids any shortfall. */
 export function sustainableMonthlyWithdrawal(inputs: Omit<WithdrawalInputs, "monthlyYen">) {
+  // An expense that cannot be paid even with no regular withdrawal has no feasible monthly ceiling.
+  if (projectWithdrawal({ ...inputs, monthlyYen: 0 }).shortfallMonth !== null) return null;
   let low = 0;
   let high = 10_000_000;
   while (low < high) {

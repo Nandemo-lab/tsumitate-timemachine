@@ -25,6 +25,8 @@ assert.equal(delayed.monthlyDelayed, 20_000);
 assert.equal(delayed.increasePerMonth, 10_000);
 assert.equal(compareStartDelay(base), null);
 assert.throws(() => compareStartDelay(base, 0));
+const preciseDelay = compareStartDelay({ ...base, targetToday: 100_072, years: 2, grossAnnualPercent: 4, inflationAnnualPercent: 2.7, annualFeeLowPercent: 0.1 }, 1);
+assert.equal(preciseDelay.monthlyDelayed, 8_615, 'display rounding must not increase the required contribution by a yen');
 const budget = evaluateMonthlyBudget({ ...base, years: 10, targetToday: 1_200_000 }, 9_000);
 assert.equal(budget.projectedA, 1_080_000);
 assert.equal(budget.shortfallA, 120_000);

@@ -56,7 +56,10 @@ export function compareStartDelay(inputs: GoalInputs, delayYears = 5) {
   const monthMultiplier = Math.pow(annualMultiplier, 1 / 12);
   let factor = 0;
   for (let month = 0; month < remainingMonths; month++) factor = (factor + 1) * monthMultiplier;
-  const monthlyDelayed = Math.ceil(baseline.nominalTarget / factor);
+  // The displayed nominal target is rounded to yen. Keep the unrounded target
+  // used by projectGoal when solving the delayed monthly contribution as well.
+  const preciseNominalTarget = inputs.targetToday * Math.pow(1 + inputs.inflationAnnualPercent / 100, inputs.years);
+  const monthlyDelayed = Math.ceil(preciseNominalTarget / factor);
   if (!Number.isFinite(monthlyDelayed) || monthlyDelayed > 10_000_000) return null;
   return {
     delayYears,
