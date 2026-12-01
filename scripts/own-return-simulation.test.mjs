@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { build } from 'esbuild';
 
 const bundle = await build({ entryPoints: ['lib/own-return-simulation.ts'], bundle: true, format: 'esm', platform: 'node', write: false });
-const { compareOwnContributionEnd, compareOwnContributionEndEqualPrincipal, compareOwnLumpSumVsMonthly, compareOwnReturns, compareOwnReturnsOnOverlap, compareOwnStartMonths, compareOwnStartMonthsEqualPrincipal, compareOwnWithdrawalStarts, parseOwnReturns, simulateOwnReturns, summarizeOwnRollingStarts } = await import(`data:text/javascript;base64,${Buffer.from(bundle.outputFiles[0].text).toString('base64')}`);
+const { compareOwnContributionEnd, compareOwnContributionEndEqualPrincipal, compareOwnLumpSumVsMonthly, compareOwnReturns, compareOwnReturnsOnOverlap, compareOwnRollingDurations, compareOwnRollingSeries, compareOwnStartMonths, compareOwnStartMonthsEqualPrincipal, compareOwnWithdrawalStarts, parseOwnReturns, simulateOwnReturns, summarizeOwnRollingStarts } = await import(`data:text/javascript;base64,${Buffer.from(bundle.outputFiles[0].text).toString('base64')}`);
 
 test('rolling starts keep duration and principal fixed, with distinct end months', () => {
   const rows = parseOwnReturns('2025-01,0\n2025-02,10\n2025-03,-10\n2025-04,0');
@@ -25,9 +25,42 @@ test('rolling starts keep duration and principal fixed, with distinct end months
     [0, 0, 0], [1, 1, 1], [2, 2, 2],
   ]);
   assert.equal(summary.longestUnderwater.startMonth, '2025-03');
+  assert.ok(Math.abs(summary.windows[1].unitMaxDrawdownPercent - 10) < 1e-10);
+  assert.equal(summary.unrecoveredUnitDrawdownCount, 2);
+  assert.equal(summary.noFirstSavingsRecoveryCount, 2);
+  assert.equal(summary.windows[0].firstUnderwaterMonth, null);
+  assert.equal(summary.windows[1].firstSavingsRecoveryMonth, null);
   assert.throws(() => summarizeOwnRollingStarts(rows, 100, 4), /比較期間/);
   assert.throws(() => summarizeOwnRollingStarts(rows, 100, 1.5), /比較期間/);
   assert.throws(() => summarizeOwnRollingStarts(rows, 0, 2), /積立額/);
+});
+
+test('paired rolling comparisons match both calendar endpoints and the same principal', () => {
+  const a = parseOwnReturns('2025-01,0\n2025-02,10\n2025-03,-10\n2025-04,0');
+  const b = parseOwnReturns('2025-01,0\n2025-02,0\n2025-03,0\n2025-04,0');
+  const r = compareOwnRollingSeries(a, b, 100, 2);
+  assert.equal(r.count, 3);
+  assert.deepEqual(r.pairs.map(p => [p.startMonth, p.endMonth, p.differenceYen]), [
+    ['2025-01', '2025-02', 20], ['2025-02', '2025-03', -11], ['2025-03', '2025-04', -10],
+  ]);
+  assert.deepEqual([r.aHigherCount, r.bHigherCount, r.equalCount], [1, 2, 0]);
+  assert.equal(r.a.principalYen, r.b.principalYen);
+  assert.equal(r.a.lossCount, 2);
+  assert.equal(r.b.lossCount, 0);
+  assert.throws(() => compareOwnRollingSeries(a, b.slice(1), 100, 2), /同じ月/);
+  const overlap = compareOwnRollingSeries(a, parseOwnReturns('2025-02,0\n2025-03,0\n2025-04,0\n2025-05,99'), 100, 2, true);
+  assert.deepEqual([overlap.excludedA, overlap.excludedB, overlap.count], [1, 1, 2]);
+  assert.deepEqual(overlap.pairs.map(p => p.startMonth), ['2025-02', '2025-03']);
+  assert.throws(() => compareOwnRollingSeries(a, parseOwnReturns('2026-01,0\n2026-02,0'), 100, 2, true), /共通する年月/);
+});
+
+test('duration comparison exposes different deposits and observation counts, never a matched-end claim', () => {
+  const rows = parseOwnReturns('2025-01,0\n2025-02,10\n2025-03,-10\n2025-04,0');
+  const r = compareOwnRollingDurations(rows, 100, 2, 3);
+  assert.deepEqual([r.shorter.count, r.longer.count], [3, 2]);
+  assert.deepEqual([r.shorter.principalYen, r.longer.principalYen], [200, 300]);
+  assert.throws(() => compareOwnRollingDurations(rows, 100, 3, 2), /より長い/);
+  assert.throws(() => compareOwnRollingDurations(rows, 100, 2, 4), /比較期間/);
 });
 
 test('month-start contribution and rounding match existing simulator semantics', () => {
@@ -44,6 +77,7 @@ test('amount and date gaps are rejected, not silently filled', () => {
   assert.throws(() => parseOwnReturns('2025-01,1\n2025-03,2'), /連続/);
   assert.throws(() => parseOwnReturns('2025-01,not-a-number'), /形式/);
   assert.throws(() => simulateOwnReturns([{month:'2025-01',rate:0}], 0), /積立額/);
+  assert.throws(() => summarizeOwnRollingStarts([{month:'2025-01',rate:0},{month:'2025-03',rate:0},{month:'2025-04',rate:0}], 100, 2), /年月が連続/);
   assert.throws(() => simulateOwnReturns(Array.from({ length: 30 }, (_, index) => ({ month: `${2025 + Math.floor(index / 12)}-${String(index % 12 + 1).padStart(2, '0')}`, rate: 10 })), 1_000_000), /安全な表示範囲/);
 });
 test('two series use the same deposits and reject different calendar windows', () => {
@@ -129,9 +163,13 @@ test('monthly closing drawdown recovery and below-cost streak have different def
   assert.equal(result.maxDrawdownPeakMonth, '2025-02');
   assert.equal(result.maxDrawdownTroughMonth, '2025-03');
   assert.equal(result.maxDrawdownRecoveryMonth, '2025-04');
+  assert.equal(result.firstUnderwaterMonth, '2025-01');
+  assert.equal(result.firstSavingsRecoveryMonth, '2025-02');
+  assert.equal(result.monthsToFirstSavingsRecovery, 1);
   const unrecovered = simulateOwnReturns(parseOwnReturns('2025-01,-20\n2025-02,5'), 100);
   assert.equal(unrecovered.maxDrawdownRecoveryMonth, null);
   assert.equal(unrecovered.ongoingUnderwaterStreakMonths, 2);
+  assert.equal(unrecovered.firstSavingsRecoveryMonth, null);
   assert.equal(simulateOwnReturns(parseOwnReturns('2025-01,0'), 100).maxDrawdownTroughMonth, null);
 });
 test('stopping deposits retains prior holdings to a common final month', () => {

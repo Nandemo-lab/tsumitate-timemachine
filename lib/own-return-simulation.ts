@@ -34,11 +34,14 @@ function simulateContributions(rows: ReturnMonth[], contributionAt: (index: numb
   if (!rows.length || rows.length > MAX_MONTHS) throw new RangeError("1〜600か月のデータが必要です");
   let principal = 0, value = 0, growthIndex = 1, peakIndex = 1, maxDrawdown = 0, underwaterMonths = 0;
   let underwaterStreak = 0, longestUnderwaterStreakMonths = 0;
+  let firstUnderwaterMonth: string | null = null, firstSavingsRecoveryMonth: string | null = null;
+  let firstUnderwaterIndex = -1, monthsToFirstSavingsRecovery: number | null = null;
   let peakMonth = "開始直前", maxDrawdownPeakMonth: string | null = null;
   let maxDrawdownTroughMonth: string | null = null, maxDrawdownRecoveryMonth: string | null = null, drawdownPeakIndex = 1;
   const points: OwnReturnPoint[] = [];
   rows.forEach(({ month, rate }, index) => {
     if (!monthPattern.test(month) || !Number.isFinite(rate) || rate < -1 || rate > 10) throw new RangeError("月次データが不正です");
+    if (index && month !== nextMonth(rows[index - 1].month)) throw new RangeError("月次データの年月が連続していません");
     const contribution = contributionAt(index);
     if (!Number.isSafeInteger(contribution) || contribution < 0 || contribution > MAX_MONTHS * MAX_MONTHLY_AMOUNT) {
       throw new RangeError("拠出額が安全な計算範囲を超えました");
@@ -58,8 +61,16 @@ function simulateContributions(rows: ReturnMonth[], contributionAt: (index: numb
     } else if (maxDrawdownTroughMonth && !maxDrawdownRecoveryMonth && month > maxDrawdownTroughMonth && growthIndex >= drawdownPeakIndex) {
       maxDrawdownRecoveryMonth = month;
     }
-    if (value < principal) { underwaterMonths++; underwaterStreak++; }
-    else underwaterStreak = 0;
+    if (value < principal) {
+      underwaterMonths++; underwaterStreak++;
+      if (firstUnderwaterIndex < 0) { firstUnderwaterIndex = index; firstUnderwaterMonth = month; }
+    } else {
+      underwaterStreak = 0;
+      if (firstUnderwaterIndex >= 0 && firstSavingsRecoveryMonth === null) {
+        firstSavingsRecoveryMonth = month;
+        monthsToFirstSavingsRecovery = index - firstUnderwaterIndex;
+      }
+    }
     longestUnderwaterStreakMonths = Math.max(longestUnderwaterStreakMonths, underwaterStreak);
     points.push({ month, principal, value: Math.round(value), profit: Math.round(value - principal) });
   });
@@ -70,6 +81,7 @@ function simulateContributions(rows: ReturnMonth[], contributionAt: (index: numb
     unitGrowthPercent: (growthIndex - 1) * 100,
     maxDrawdown, underwaterMonths, longestUnderwaterStreakMonths,
     ongoingUnderwaterStreakMonths: underwaterStreak,
+    firstUnderwaterMonth, firstSavingsRecoveryMonth, monthsToFirstSavingsRecovery,
     maxDrawdownPeakMonth, maxDrawdownTroughMonth, maxDrawdownRecoveryMonth, points,
   };
 }
@@ -170,6 +182,12 @@ export function summarizeOwnRollingStarts(rows: ReturnMonth[], monthlyAmount: nu
       underwaterMonths: result.underwaterMonths,
       longestUnderwaterStreakMonths: result.longestUnderwaterStreakMonths,
       ongoingUnderwaterStreakMonths: result.ongoingUnderwaterStreakMonths,
+      firstUnderwaterMonth: result.firstUnderwaterMonth,
+      firstSavingsRecoveryMonth: result.firstSavingsRecoveryMonth,
+      monthsToFirstSavingsRecovery: result.monthsToFirstSavingsRecovery,
+      // A unit held from this window's first month, not the changing savings balance.
+      unitMaxDrawdownPercent: result.maxDrawdown * 100,
+      unitDrawdownRecoveryMonth: result.maxDrawdownRecoveryMonth,
     };
   });
   const ordered = [...windows].sort((a, b) => a.finalValueYen - b.finalValueYen || a.startMonth.localeCompare(b.startMonth));
@@ -187,8 +205,52 @@ export function summarizeOwnRollingStarts(rows: ReturnMonth[], monthlyAmount: nu
     spreadYen: ordered.at(-1)!.finalValueYen - ordered[0].finalValueYen,
     lossCount: windows.filter(window => window.profitYen < 0).length,
     anyUnderwaterCount: windows.filter(window => window.underwaterMonths > 0).length,
+    noFirstSavingsRecoveryCount: windows.filter(window => window.firstUnderwaterMonth && !window.firstSavingsRecoveryMonth).length,
+    unrecoveredUnitDrawdownCount: windows.filter(window => window.unitMaxDrawdownPercent > 0 && !window.unitDrawdownRecoveryMonth).length,
     medianLongestUnderwaterStreakMonths,
     longestUnderwater: [...windows].sort((a, b) => b.longestUnderwaterStreakMonths - a.longestUnderwaterStreakMonths || a.startMonth.localeCompare(b.startMonth))[0],
+  };
+}
+
+/** Compare all paired entry dates over the same calendar windows and deposits.
+ * If overlap is requested, months outside the intersection are discarded before
+ * creating any windows. Counts describe overlapping historical observations,
+ * never independent trials or a probability of future outperformance.
+ */
+export function compareOwnRollingSeries(first: ReturnMonth[], second: ReturnMonth[], monthlyAmount: number, windowMonths: number, overlapOnly = false) {
+  const common = overlapOnly
+    ? compareOwnReturnsOnOverlap(first, second, monthlyAmount)
+    : { ...compareOwnReturns(first, second, monthlyAmount), excludedA: 0, excludedB: 0 };
+  const firstMonth = common.points[0].month, lastMonth = common.points.at(-1)!.month;
+  const aRows = first.filter(row => row.month >= firstMonth && row.month <= lastMonth);
+  const bRows = second.filter(row => row.month >= firstMonth && row.month <= lastMonth);
+  const a = summarizeOwnRollingStarts(aRows, monthlyAmount, windowMonths);
+  const b = summarizeOwnRollingStarts(bRows, monthlyAmount, windowMonths);
+  const pairs = a.windows.map((window, index) => ({
+    startMonth: window.startMonth, endMonth: window.endMonth,
+    aFinalValueYen: window.finalValueYen, bFinalValueYen: b.windows[index].finalValueYen,
+    differenceYen: window.finalValueYen - b.windows[index].finalValueYen,
+  }));
+  return {
+    a, b, pairs, count: pairs.length, firstMonth, lastMonth,
+    excludedA: common.excludedA, excludedB: common.excludedB,
+    aHigherCount: pairs.filter(pair => pair.differenceYen > 0).length,
+    bHigherCount: pairs.filter(pair => pair.differenceYen < 0).length,
+    equalCount: pairs.filter(pair => pair.differenceYen === 0).length,
+  };
+}
+
+/** Two durations are separate historical distributions. Principal, end dates,
+ * and the number of overlapping windows differ; compare their conditions,
+ * not the raw median balances as if they were matched investment outcomes.
+ */
+export function compareOwnRollingDurations(rows: ReturnMonth[], monthlyAmount: number, shorterMonths: number, longerMonths: number) {
+  if (!Number.isSafeInteger(shorterMonths) || !Number.isSafeInteger(longerMonths) || shorterMonths >= longerMonths) {
+    throw new RangeError("二つ目の積立期間は最初の期間より長い整数にしてください");
+  }
+  return {
+    shorter: summarizeOwnRollingStarts(rows, monthlyAmount, shorterMonths),
+    longer: summarizeOwnRollingStarts(rows, monthlyAmount, longerMonths),
   };
 }
 

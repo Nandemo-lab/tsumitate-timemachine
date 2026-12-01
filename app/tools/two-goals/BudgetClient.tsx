@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { compareDualGoalBudget, compareThreeGoalBudget, type DualGoalBudgetInputs, type ThreeGoalBudgetInputs } from "@/lib/dual-goal-budget";
+import { compareDualGoalBudget, compareThreeGoalBudget, compareThreeGoalBudgetChange, type DualGoalBudgetInputs, type ThreeGoalBudgetInputs } from "@/lib/dual-goal-budget";
 
 const initial = {
   earlyTargetToday: "3000000", earlyYears: "10", laterTargetToday: "20000000", laterYears: "25",
@@ -12,6 +12,17 @@ const initial = {
   middleTargetToday: "10000000", middleYears: "15", middleAllocationYen: "20000", middleInitialYen: "0",
 };
 type Fields = typeof initial;
+type ScenarioFields = { changeAfterYears: string; changedBudgetYen: string; pauseAfterYears: string; pauseMonths: string; expenseMonth: string; expenseYen: string; expenseGoal: "early" | "middle" | "later" };
+const scenarioInitial: ScenarioFields = { changeAfterYears: "0", changedBudgetYen: "0", pauseAfterYears: "0", pauseMonths: "0", expenseMonth: "0", expenseYen: "0", expenseGoal: "later" };
+const scenarioNumbers = ["changeAfterYears", "changedBudgetYen", "pauseAfterYears", "pauseMonths", "expenseMonth", "expenseYen"] as const;
+const scenarioLabels: { key: typeof scenarioNumbers[number]; label: string; unit: string }[] = [
+  { key: "changeAfterYears", label: "家計月予算を変える時期（0なら変更なし）", unit: "年後" },
+  { key: "changedBudgetYen", label: "変更後の毎月合計予算", unit: "円" },
+  { key: "pauseAfterYears", label: "積立を停止する時期", unit: "年後" },
+  { key: "pauseMonths", label: "積立停止の長さ（0なら停止なし）", unit: "か月" },
+  { key: "expenseMonth", label: "別の一時支出月（0なら支出なし）", unit: "か月目" },
+  { key: "expenseYen", label: "別の一時支出額", unit: "円" },
+];
 const keys = Object.keys(initial) as (keyof Fields)[];
 const baseKeys = keys.filter(key => !key.startsWith("middle"));
 const labels: { key: keyof Fields; name: string; min: number; max: number; step: string; unit: string }[] = [
@@ -39,12 +50,20 @@ function calculate(fields: Fields, threeGoals: boolean) {
   const values = Object.fromEntries(activeKeys.map(key => [key, Number(fields[key])])) as ThreeGoalBudgetInputs;
   return threeGoals ? compareThreeGoalBudget(values) : compareDualGoalBudget(values as DualGoalBudgetInputs);
 }
+function calculateScenario(fields: Fields, scenario: ScenarioFields) {
+  if (scenarioNumbers.some(key => scenario[key].trim() === "")) throw new RangeError("家計変更の空欄を埋めてください");
+  const values = Object.fromEntries(keys.map(key => [key, Number(fields[key])])) as ThreeGoalBudgetInputs;
+  return compareThreeGoalBudgetChange(values, { ...Object.fromEntries(scenarioNumbers.map(key => [key, Number(scenario[key])])), expenseGoal: scenario.expenseGoal } as Parameters<typeof compareThreeGoalBudgetChange>[1]);
+}
 
 export default function BudgetClient() {
   const [fields, setFields] = useState<Fields>(initial);
   const [results, setResults] = useState<ReturnType<typeof compareDualGoalBudget> | null>(null);
   const [threeResults, setThreeResults] = useState<ReturnType<typeof compareThreeGoalBudget> | null>(null);
   const [threeGoals, setThreeGoals] = useState(false);
+  const [scenario, setScenario] = useState<ScenarioFields>(scenarioInitial);
+  const [scenarioResult, setScenarioResult] = useState<ReturnType<typeof compareThreeGoalBudgetChange> | null>(null);
+  const [scenarioError, setScenarioError] = useState("");
   const [error, setError] = useState("");
   useEffect(() => {
     const params = new URLSearchParams(location.search);
@@ -52,19 +71,24 @@ export default function BudgetClient() {
     const useThreeGoals = params.get("threeGoals") === "1";
     const loaded = { ...initial };
     for (const key of keys) if (params.has(key)) loaded[key] = params.get(key) ?? "";
+    const loadedScenario = { ...scenarioInitial };
+    for (const key of scenarioNumbers) if (params.has(key)) loadedScenario[key] = params.get(key) ?? "";
+    if (["early", "middle", "later"].includes(params.get("expenseGoal") ?? "")) loadedScenario.expenseGoal = params.get("expenseGoal") as ScenarioFields["expenseGoal"];
     queueMicrotask(() => {
       setFields(loaded);
       setThreeGoals(useThreeGoals);
+      setScenario(loadedScenario);
       try {
         const output = calculate(loaded, useThreeGoals);
         if (useThreeGoals) setThreeResults(output as ReturnType<typeof compareThreeGoalBudget>);
         else setResults(output as ReturnType<typeof compareDualGoalBudget>);
+        if (useThreeGoals && params.get("scenario") === "1") setScenarioResult(calculateScenario(loaded, loadedScenario));
       } catch { setError("共有URLの数値を確認してください"); }
     });
   }, []);
-  const update = (key: keyof Fields, value: string) => { setFields(previous => ({ ...previous, [key]: value })); setResults(null); setThreeResults(null); setError(""); };
+  const update = (key: keyof Fields, value: string) => { setFields(previous => ({ ...previous, [key]: value })); setResults(null); setThreeResults(null); setScenarioResult(null); setError(""); };
   const submit = (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault(); setResults(null); setThreeResults(null); setError("");
+    event.preventDefault(); setResults(null); setThreeResults(null); setScenarioResult(null); setError("");
     try {
       const output = calculate(fields, threeGoals);
       if (threeGoals) setThreeResults(output as ReturnType<typeof compareThreeGoalBudget>);
@@ -73,6 +97,12 @@ export default function BudgetClient() {
   };
   const query = new URLSearchParams((threeGoals ? keys : baseKeys).map(key => [key, fields[key]]));
   if (threeGoals) query.set("threeGoals", "1");
+  const scenarioQuery = new URLSearchParams(query);
+  if (threeGoals && scenarioResult) {
+    scenarioQuery.set("scenario", "1");
+    for (const key of scenarioNumbers) scenarioQuery.set(key, scenario[key]);
+    scenarioQuery.set("expenseGoal", scenario.expenseGoal);
+  }
   const initialMonthlyOptions = threeResults ? [
     { label: "早い目標", amount: Number(fields.earlyAllocationYen) },
     { label: "中間目標", amount: Number(fields.middleAllocationYen) },
@@ -81,7 +111,7 @@ export default function BudgetClient() {
     { label: "早い目標", amount: Number(fields.earlyAllocationYen) },
     { label: "遅い目標", amount: Number(fields.monthlyBudgetYen) - Number(fields.earlyAllocationYen) },
   ] : [];
-  const ownDataHref = (amount: number) => `/tools/own-data?${new URLSearchParams({ monthlyAmount: String(amount), goalBudgetConditions: query.toString() })}`;
+  const ownDataHref = (amount: number) => `/tools/own-data?${new URLSearchParams({ monthlyAmount: String(amount), goalBudgetConditions: scenarioQuery.toString() })}`;
   const availableForReallocation = Number(fields.monthlyBudgetYen) - Number(fields.earlyAllocationYen) - Number(fields.middleAllocationYen);
   const shiftYen = threeResults ? Math.min(10_000, availableForReallocation) : 0;
   const alternatives = threeResults && shiftYen > 0 ? [
@@ -90,7 +120,7 @@ export default function BudgetClient() {
     { name: `中間目標へ月${yen(shiftYen)}振替`, result: compareThreeGoalBudget({ ...Object.fromEntries(keys.map(key => [key, Number(fields[key])])) as ThreeGoalBudgetInputs, middleAllocationYen: Number(fields.middleAllocationYen) + shiftYen }) },
   ] : [];
   return <section className="space-y-5 border-t border-slate-300 pt-5"><h2 className="text-lg font-medium">期限と予算を入力</h2>
-    <label className="flex items-center gap-3"><input type="checkbox" checked={threeGoals} onChange={event => { setThreeGoals(event.target.checked); setResults(null); setThreeResults(null); setError(""); }} className="size-5" />教育・住宅・老後など三つの期限を同時に試す</label>
+    <label className="flex items-center gap-3"><input type="checkbox" checked={threeGoals} onChange={event => { setThreeGoals(event.target.checked); setResults(null); setThreeResults(null); setScenarioResult(null); setError(""); }} className="size-5" />教育・住宅・老後など三つの期限を同時に試す</label>
     <form onSubmit={submit} className="grid gap-3 sm:grid-cols-2">{labels.filter(field => threeGoals || !field.key.startsWith("middle")).map(field => <label key={field.key} className="block font-medium">{field.name}<span className="mt-1 flex items-center gap-2"><input type="number" inputMode="decimal" min={field.min} max={field.max} step={field.step} value={fields[field.key]} onChange={event => update(field.key, event.target.value)} className="min-h-11 min-w-0 w-full rounded-md border border-slate-400 bg-white px-3 text-base" />{field.unit}</span></label>)}<button type="submit" className="min-h-12 rounded-md bg-[#263A53] px-4 py-3 text-white sm:col-span-2">{threeGoals ? "三つの期限で計算する" : "二つの期限で計算する"}</button></form>
     {error && <p role="alert" className="text-red-800">{error}</p>}
     {results && <section role="status" className="space-y-4"><h2 className="text-lg font-medium">二つの目標の不足額</h2>
@@ -107,6 +137,19 @@ export default function BudgetClient() {
       <p>期限後に振り替えるのは毎月の予算だけです。実際の支出後に余った残高を次の目標へ移す計算ではありません。振替案の不足額が0でも、価格変動、税金、近い支払いの現金確保を保証しません。</p>
       <a href={`?${query}`} className="inline-flex min-h-11 items-center underline underline-offset-4">三目標の数値条件の共有URLを開く</a>
       {threeResults.later.projectedYen <= 1_000_000_000 && <p>遅い目標の期末資産を使う時期は<Link href={`/tools/withdrawal?${new URLSearchParams({ initialYen: String(threeResults.later.projectedYen), monthlyYen: "100000", years: "30", annualReturnPercent: String(Math.round((((1 + Number(fields.grossAnnualPercent) / 100) * (1 - Number(fields.annualFeePercent) / 100)) - 1) * 100 * 1e6) / 1e6), annualInflationPercent: fields.inflationAnnualPercent })}`} className="underline underline-offset-4">取り崩しへ期末名目額を渡す</Link>。実際の支出額と年率は移動先で確認してください。</p>}
+    </section>}
+    {threeResults && <section className="space-y-3 border-t border-slate-200 pt-4"><h2 className="font-medium">家計が変わった場合の三目標</h2>
+      <p className="text-sm leading-7">上の配分を基準に、将来の月予算変更、積立停止、目標と別の一時支出を一緒に試します。月予算を変更した後は、その時点で有効な三目標への配分比率を保ち、1円未満の端数は遅い目標へ割り当てます。停止中は三目標とも拠出0円です。</p>
+      <form onSubmit={event => { event.preventDefault(); setScenarioResult(null); setScenarioError(""); try { setScenarioResult(calculateScenario(fields, scenario)); } catch (cause) { setScenarioError(cause instanceof Error ? cause.message : "家計変更の条件を確認してください"); } }} className="grid gap-3 sm:grid-cols-2">
+        {scenarioLabels.map(field => <label key={field.key} className="block text-sm font-medium">{field.label}<span className="mt-1 flex items-center gap-2"><input type="number" min="0" step="1" inputMode="numeric" value={scenario[field.key]} onChange={event => { setScenario(previous => ({ ...previous, [field.key]: event.target.value })); setScenarioResult(null); setScenarioError(""); }} className="min-h-11 min-w-0 w-full rounded-md border border-slate-400 bg-white px-3 text-base" />{field.unit}</span></label>)}
+        <label className="block text-sm font-medium">一時支出を引く資金<select className="mt-1 min-h-11 w-full rounded-md border border-slate-400 bg-white px-3" value={scenario.expenseGoal} onChange={event => { setScenario(previous => ({ ...previous, expenseGoal: event.target.value as ScenarioFields["expenseGoal"] })); setScenarioResult(null); }}><option value="early">早い目標</option><option value="middle">中間目標</option><option value="later">遅い目標</option></select></label>
+        <button type="submit" className="min-h-12 rounded-md bg-[#263A53] px-4 py-3 text-white sm:col-span-2">家計変更後の不足額を計算する</button>
+      </form>
+      {scenarioError && <p role="alert" className="text-sm text-red-800">{scenarioError}</p>}
+      {scenarioResult && <div role="status" className="space-y-3"><div className="overflow-x-auto"><table className="w-full min-w-[560px] text-left text-xs"><caption className="pb-2 text-left">同じ目標額と年率。支出は指定した一つの資金だけから引く</caption><thead><tr className="border-b border-slate-400"><th scope="col">目標</th><th scope="col">変更前の不足額</th><th scope="col">変更後の追加元本</th><th scope="col">別の支出・不足</th><th scope="col">変更後の不足額</th></tr></thead><tbody>{(["early", "middle", "later"] as const).map((goal, index) => <tr key={goal} className="border-b border-slate-200"><th scope="row" className="py-3">{["早い", "中間", "遅い"][index]}</th><td>{yen(threeResults[goal].shortfallYen)}</td><td>{yen(scenarioResult[goal].contributedYen)}</td><td>{yen(scenarioResult[goal].extraExpensePaidYen)}・{yen(scenarioResult[goal].extraExpenseUnfundedYen)}</td><td>{yen(scenarioResult[goal].shortfallYen)}</td></tr>)}</tbody></table></div>
+        <p className="text-xs leading-6 text-slate-600">一時支出は指定月の月初、当月の積立前にその目標の残高から支払います。残高不足分は別に表示し、負の資産にはしません。この支出を元の目標額に含めて入力した場合は二重計上になるため、別の支出として確かめるときだけ設定してください。年率は一定の仮定で、実際の過去系列や将来予測ではありません。</p>
+        <a href={`?${scenarioQuery}`} className="inline-flex min-h-11 items-center underline underline-offset-4">家計変更も含む数値条件の共有URL</a>
+      </div>}
     </section>}
     {initialMonthlyOptions.length > 0 && <section className="space-y-2 border-t border-slate-200 pt-4"><h2 className="font-medium">初期月額を手元の月次データで確かめる</h2>
       <p>各目標へ最初に割り当てた月額だけを渡します。先の期限後の月額振替や将来の想定年率、目標の期末残高は手元データの計算に反映しません。</p>
