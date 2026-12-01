@@ -80,6 +80,16 @@ try {
     assert.match(await page.locator("main").innerText(), /遅い開始の月額は100,000円/);
     assert.match(await page.locator("main").innerText(), /元本差0円/);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth <= 1), `own-data entry comparison overflow ${width}px`);
+    await page.getByLabel(/1系列で開始を遅らせる月数/).fill("0");
+    await page.getByLabel(/同じ元本の一括投資と毎月積立を比較する/).check();
+    await page.getByRole("button", { name: "端末内で計算" }).click();
+    assert.match(await page.getByRole("heading", { name: "同額元本の一括投資と毎月積立" }).innerText(), /一括投資/);
+    assert.match(await page.locator("main").innerText(), /期末評価額差（一括−毎月）/);
+    assert.match(await page.locator("main").innerText(), /連続の最長は/);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth <= 1), `own-data lump comparison overflow ${width}px`);
+    await page.getByLabel(/1系列で開始を遅らせる月数/).fill("1");
+    await page.getByRole("button", { name: "端末内で計算" }).click();
+    assert.match(await page.locator("main [role='alert']").innerText(), /一括と積立の比較は1系列/);
     await page.goto(`${origin}${handoff}`, { waitUntil: "networkidle" });
     await page.getByRole("heading", { name: "試算結果" }).waitFor();
     assert.equal(await page.locator("input[type=number]").first().inputValue(), new URL(handoff, origin).searchParams.get("initialYen"));
