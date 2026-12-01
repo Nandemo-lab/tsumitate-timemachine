@@ -15,3 +15,18 @@ export function planReturnHref(planConditions: string | null, monthlyAmount: str
   params.set("aMonthly", monthlyAmount);
   return `/tools/compare-plans?${params}`;
 }
+
+/** Hand off only explicit future-plan assumptions to the goal/fee calculator.
+ * The pasted historical series and its computed balance never enter a URL.
+ */
+export function goalCostFromPlanHref(planConditions: string | null, monthlyAmount: string): string {
+  const params = new URLSearchParams({ monthlyBudget: monthlyAmount });
+  if (planConditions && planConditions.length <= 4_000) {
+    for (const [key, value] of new URLSearchParams(planConditions)) {
+      if (["targetToday", "years", "grossAnnualPercent", "inflationAnnualPercent", "annualFeeLowPercent"].includes(key) && value.length <= 20 && /^-?\d+(?:\.\d+)?$/.test(value)) {
+        params.set(key, value);
+      }
+    }
+  }
+  return `/tools/goal-cost?${params}`;
+}

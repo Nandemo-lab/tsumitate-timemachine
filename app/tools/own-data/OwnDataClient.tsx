@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { compareOwnLumpSumVsMonthly, compareOwnReturns, compareOwnReturnsOnOverlap, compareOwnStartMonths, compareOwnStartMonthsEqualPrincipal, parseOwnReturns, simulateOwnReturns } from "@/lib/own-return-simulation";
-import { planReturnHref } from "@/lib/plan-handoff";
+import { goalCostFromPlanHref, planReturnHref } from "@/lib/plan-handoff";
 
 const yen = (amount: number) => `${amount.toLocaleString("ja-JP")}円`;
 
@@ -120,7 +120,7 @@ export default function OwnDataClient() {
           </div>}
         </div>}
         <p className="mt-5 text-sm leading-7"><Link href={planReturnHref(planConditions, amount)} className="underline underline-offset-4">{planConditions ? "計画Aの月額を更新して、元の3計画へ戻る" : "同じ毎月額を将来の3計画比較へ渡す"}</Link>。元の計画から来た場合は既存の数値条件を維持します。貼り付けた月次実績は共有せず、将来年率へ転用しません。URLに含まれる資産額は共有前に確認してください。</p>
-        <p className="text-sm leading-7"><Link href={`/tools/goal-cost?${new URLSearchParams({ monthlyBudget: amount })}`} className="underline underline-offset-4">同じ月額で将来の費用差・目標額を試す</Link>。渡すのは月額だけです。目標額、想定年率、物価、年率費用は移動先で確認・変更してください。過去の期末評価額を今ある資産として扱いません。</p>
+        <p className="text-sm leading-7"><Link href={goalCostFromPlanHref(planConditions, amount)} className="underline underline-offset-4">同じ月額で将来の費用差・目標額を試す</Link>。元の3計画から来た場合は目標額、期間、想定年率、物価、低い方の年率費用の数値条件も引き継ぎます。移動先で仮定を確認・変更してください。過去の期末評価額を今ある資産として扱いません。</p>
         <p className="text-sm leading-7"><Link href="/tools/withdrawal" className="underline underline-offset-4">実際の手元残高から取り崩しを試す</Link>。過去の仮定計算から開始資産を自動設定しないため、実際に利用できる額と必要支出を入力してください。</p>
       </section>}
       <p className="text-sm leading-7 text-slate-700">比較条件を確かめるには<Link href="/guide/past-returns-same-months" className="ml-1 underline underline-offset-4">開始月と終了月をそろえる手順</Link>、<Link href="/guide/best-start-month-hindsight-bias" className="ml-1 underline underline-offset-4">有利な開始月だけを選ばない方法</Link>、<Link href="/guide/acwi-vs-acwi-ex-japan" className="ml-1 underline underline-offset-4">全世界株式の日本株の扱い</Link>、<Link href="/guide/nav-fee-double-count" className="ml-1 underline underline-offset-4">基準価額と費用の扱い</Link>、<Link href="/guide/fund-annual-return-vs-monthly-savings-result" className="ml-1 underline underline-offset-4">商品年率と積立損益の違い</Link>を参照してください。</p>

@@ -82,4 +82,54 @@ export const PHASE9_PLANNING_GUIDES: GuidePage[] = [
       { h2: "一括案との比較でも基準を固定する", body: "[一括と積立の同額元本比較](/tools/own-data)で一括案は全額を初月に投入し、積立案は毎月投入します。累計元本の増え方が異なるため、両案の元本割れ月数だけで有利不利を決めません。生活資金の支払日と現在の現金余力を別に考えます。", sourceLinks: [{ label: "米国SEC：投資成績の表示を読む", href: "https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-bulletins-47" }] },
     ], fundCards: [], simRows: [], faqs: [{ q: "元本割れが続いた最長月数は将来の回復待ち時間ですか？", a: "いいえ。入力した過去の月末系列の観測結果です。次の価格経路や購入日を予測しません。" }], relatedGuides: ["index-recovery-vs-savings-breakeven", "monthly-close-drawdown-limit", "monthly-return-order-and-savings"], recommendHeading: "元本割れの読み分け", recommendFor: ["合計月数", "連続した最長月数", "最終月まで続く月数"],
   },
+  {
+    slug: "ftse-all-world-vs-global-all-cap", metaTitle: "FTSE All-WorldとGlobal All Capの違い｜小型株を含むか", metaDescription: "FTSE公式指数資料でAll-Worldの大型・中型株とGlobal All Capの小型株を含む範囲を確認。全世界株式商品の指数名と過去積立条件を整理。",
+    h1: "FTSEの全世界株式はAll-WorldとGlobal All Capで何が違う？", intro: "同じFTSEの全世界株式でも、All-Worldは大型・中型株、Global All Capは大型・中型・小型株を対象とします。国の対象だけではなく企業規模の範囲も商品選択の条件です。", lastUpdated: "2026年12月",
+    conclusion: ["両指数は先進国と新興国を対象とします。", "Global All Capには小型株も含まれます。", "商品名より交付目論見書の参照指数を確認します。"], points: [],
+    sections: [
+      { h2: "FTSEのサイズ区分を読む", body: "FTSE RussellはAll-Worldを大型・中型株、Global All Capを大型・中型・小型株と区別します。Global Total Capにはさらに超小型株も含まれる別の対象があります。「全世界」「オールキャップ」という略称だけでは商品がどの範囲を採用するか確定しません。", sourceLinks: [{ label: "LSEG：FTSE All-World Index", href: "https://www.lseg.com/en/ftse-russell/indices/ftseall-world" }, { label: "LSEG：Global Equity Index Series", href: "https://www.lseg.com/en/ftse-russell/indices/global-equity-index-series" }] },
+      { h2: "小型株を足す意味を分ける", body: "All-World保有者が小型株商品を追加するなら対象地域と既存の大型・中型株の重複を確認します。Global All Capを保有する人はすでに小型株を含むため、同じ目的でも追加効果が異なります。[MSCI WorldとIMI](/guide/msci-world-vs-world-imi-small-cap)は先進国だけの別指数系列であり、指数提供元を横断して構成が完全一致すると扱いません。" },
+      { h2: "商品実績と指数履歴を区別する", body: "権利が確認できた商品の月次率を[端末内の二系列比較](/tools/own-data)で同じ期間へそろえます。指数の過去の値を購入可能だった投信の実績に読み替えず、費用、配当、円建て評価を交付目論見書と公式商品資料で確認してください。対象範囲が広い方の成果が必ず高いとは言えません。" },
+    ], fundCards: [], simRows: [], faqs: [{ q: "All-Worldには小型株も入りますか？", a: "FTSEのAll-Worldは大型・中型株、Global All Capは小型株も対象です。実際の商品がどちらを採用するか確認してください。" }], relatedGuides: ["msci-world-vs-world-imi-small-cap", "acwi-imi-small-cap-scope", "benchmark-and-fund-tracking"], recommendHeading: "対象規模の確認項目", recommendFor: ["指数の正式名称", "小型株の有無", "商品の通貨・費用"],
+  },
+  {
+    slug: "jpx-nikkei400-vs-topix-selection", metaTitle: "JPX日経400とTOPIXの違い｜企業の選び方と重なり", metaDescription: "JPX公式資料でJPX日経400のROE・利益等の選定とTOPIXの市場範囲を比較。日本株投信の重複、費用、過去実績を確認。",
+    h1: "TOPIXにJPX日経400を足すと、日本株の種類は広がる？", intro: "TOPIXは日本株市場を広く捉える指数、JPX日経400は資本効率や利益などで銘柄を選ぶ指数です。二つの商品を持つ場合、銘柄や投資先の市場が完全に独立するとは限りません。", lastUpdated: "2026年12月",
+    conclusion: ["JPX日経400はROE・利益・時価総額等を用いて銘柄を選びます。", "TOPIXは市場を広く捉える浮動株時価総額加重の指数です。", "重複する企業への合計投資額と商品費用を確認します。"], points: [],
+    sections: [
+      { h2: "選抜の目的を比較する", body: "JPXの公式ルールでは、JPX日経400は適格性・流動性で絞った後、3年平均ROE、3年累積営業利益、時価総額などをスコアに使って400銘柄を選びます。TOPIXは日本株市場を広範に網羅する指標です。どちらも浮動株調整後の時価総額を重みに使いますが、採用銘柄と選別の目的は異なります。", sourceLinks: [{ label: "JPX：JPX日経インデックス400", href: "https://www.jpx.co.jp/markets/indices/jpx-nikkei400/index.html" }, { label: "JPX：TOPIX", href: "https://www.jpx.co.jp/markets/indices/topix/" }] },
+      { h2: "利益の条件と将来収益を混同しない", body: "過去のROEや利益を使った選別は今後の株価上昇を保証しません。TOPIX保有者がJPX日経400商品を追加するなら最新の構成銘柄、既存保有との重なり、信託報酬と分配方針を確認します。[TOPIXと日経平均](/guide/topix-vs-nikkei225-weighting)は株価平均型との重み付けに着目した別の比較です。" },
+      { h2: "商品同士を同じ条件で試す", body: "商品の月次データの権利がある場合だけ[手元の月次比較](/tools/own-data)に二系列を貼り、同じ暦月と月額で計算します。指数値やバックテストを投信の購入結果と呼ばず、選抜ルールだけで過去成果差の原因を一つに断定しません。" },
+    ], fundCards: [], simRows: [], faqs: [{ q: "JPX日経400とTOPIXを両方買えば日本株の分散は必ず増えますか？", a: "構成銘柄が重なる可能性があります。商品ごとの最新の保有銘柄と比率を合算して確認してください。" }], relatedGuides: ["topix-vs-nikkei225-weighting", "topix-vs-global-allocation", "benchmark-and-fund-tracking"], recommendHeading: "日本株指数の確認項目", recommendFor: ["銘柄選定", "保有銘柄の重なり", "商品費用"],
+  },
+  {
+    slug: "sp500-dividend-aristocrats-vs-sp500", metaTitle: "S&P500配当貴族とS&P500の違い｜増配条件と分配金", metaDescription: "S&P500 Dividend Aristocratsの25年連続増配条件を公式資料で確認。通常S&P500との重複、配当実績と投信の分配金を分けて読む。",
+    h1: "S&P500配当貴族なら、毎年同じように分配金が増える？", intro: "S&P500 Dividend AristocratsはS&P500構成企業のうち、過去に長く増配を続けた企業を対象にする指数です。企業が増配した履歴と、投信・ETFの分配金が今後増えるという約束は別です。", lastUpdated: "2026年12月",
+    conclusion: ["指数はS&P500構成企業から増配履歴で選びます。", "過去25年連続の増配条件は将来配当を保証しません。", "商品の分配方針と税・費用を別に確認します。"], points: [],
+    sections: [
+      { h2: "連続増配の条件は過去の選別", body: "S&P Dow Jones Indicesの公式説明では、S&P500 Dividend AristocratsはS&P500企業のうち少なくとも25年連続で増配した企業の指数です。通常のS&P500全体と対象数や重み付けが異なります。既存のS&P500商品に追加すれば、同じ企業に投資する部分が含まれます。", sourceLinks: [{ label: "S&P DJI：S&P 500 Dividend Aristocrats", href: "https://www.spglobal.com/spdji/en/indices/dividends-factors/sp-500-dividend-aristocrats/" }, { label: "S&P DJI：S&P 500", href: "https://www.spglobal.com/spdji/en/indices/equity/sp-500/" }] },
+      { h2: "企業配当と商品の現金受取を分ける", body: "分配金を出さない投信、再投資する商品、分配するETFでは投資家が受け取る現金の扱いが異なります。企業の過去の増配条件から毎月の現金収入額を推定しません。目論見書の分配方針、費用、課税と実際の受取時期を確認します。" },
+      { h2: "過去の積立を比べる", body: "二商品に利用権限のある月次率があれば[端末内の二系列比較](/tools/own-data)へ同じ暦月と月額を入れます。配当込み系列と価格のみの系列を混在させず、分配金を別途加算して二重計上しないでください。過去に配当が続いた事実から今後の取り崩し財源を保証しません。" },
+    ], fundCards: [], simRows: [], faqs: [{ q: "配当貴族の投信は今後も必ず増配しますか？", a: "いいえ。指数の採用条件は企業の過去の増配履歴です。投資商品の分配方針と将来の受取額は別に確認します。" }], relatedGuides: ["price-return-vs-total-return", "sp500-growth-vs-sp500-parent", "withdrawal-cash-buffer"], recommendHeading: "配当の確認項目", recommendFor: ["指数の採用条件", "投信の分配方針", "配当込み実績と費用"],
+  },
+  {
+    slug: "msci-emerging-vs-acwi-allocation", metaTitle: "新興国株式と全世界株式の違い｜ACWIに追加する場合の重複", metaDescription: "MSCI Emerging MarketsとACWIの公式対象範囲を確認。全世界株式に新興国投信を上乗せする意味、商品費用、過去月次比較を整理。",
+    h1: "全世界株式に新興国株式を追加すると、新しい国だけが増える？", intro: "MSCI ACWIは先進国と新興国を含み、MSCI Emerging Marketsは新興国の大型・中型株を対象にします。全世界株式商品に新興国商品を加えると、既存の新興国部分への配分を厚くする場合があります。", lastUpdated: "2026年12月",
+    conclusion: ["ACWIは新興国をすでに含みます。", "新興国商品を追加すると地域配分が変わります。", "商品の採用指数と実際の新興国比率を最新資料で確認します。"], points: [],
+    sections: [
+      { h2: "対象国と企業規模", body: "MSCIの公式説明ではACWIは先進国と新興国の大型・中型株、Emerging Marketsは新興国の大型・中型株を対象とします。組み合わせれば国の数が単純に足し算されるわけではありません。日本を除くか、小型株まで含むかは各指数の正式名称を見ます。", sourceLinks: [{ label: "MSCI：ACWI Index", href: "https://www.msci.com/indexes/index/892400/msci-acwi-index" }, { label: "MSCI：Emerging Markets Index", href: "https://www.msci.com/indexes/index/891800/msci-emerging-markets-index" }] },
+      { h2: "上乗せした後の家計配分", body: "全世界株式と新興国株式を毎月別額で積み立てるなら、総額に対して新興国へいくら向かうかを最新の商品資料で点検します。[ACWIと先進国株式の違い](/guide/acwi-vs-msci-world-emerging-markets)は新興国を含むかどうか、ここではすでに含む全世界株式への上乗せ額が論点です。特定地域が将来有利という結論は出しません。" },
+      { h2: "二商品の積立成果の条件", body: "権利を確認できた二商品月次率のみ[手元比較](/tools/own-data)へ入力します。通貨、費用、配当込みの定義、共通期間外を除外した月数を確認してください。全世界株式の一部である指数と単独の新興国指数を並べても、将来の優劣や分散効果を数値だけで決められません。" },
+    ], fundCards: [], simRows: [], faqs: [{ q: "ACWIに新興国株は含まれませんか？", a: "MSCI ACWIの公式説明では新興国を含みます。上乗せ時は既存部分と合算した地域比率を確認してください。" }], relatedGuides: ["acwi-vs-msci-world-emerging-markets", "acwi-ex-usa-vs-world-ex-usa", "global-us-japan-overlap"], recommendHeading: "上乗せの確認項目", recommendFor: ["元の新興国部分", "追加後の月額配分", "商品の費用と通貨"],
+  },
+  {
+    slug: "russell1000-growth-vs-value-overlap", metaTitle: "Russell 1000 GrowthとValueは完全に別銘柄？重複する理由", metaDescription: "FTSE Russell公式のスタイル指数構築方法を確認。GrowthとValueに同じ企業が現れる意味、二商品を持つ場合の比率、過去比較を整理。",
+    h1: "米国大型株のGrowthとValueを二本持てば、企業は重ならない？", intro: "Russell 1000 GrowthとValueは同じ大型株指数を母体にします。FTSE Russellの公式説明では、一部の中間的な企業は両方のスタイル指数に含まれます。二本の名前だけで投資先を完全に分けたと考えないための確認です。", lastUpdated: "2026年12月",
+    conclusion: ["両指数はRussell 1000の企業をスタイルで分けます。", "一部企業はGrowthとValueの双方に現れます。", "別の商品でも保有企業と比率を合算して見ます。"], points: [],
+    sections: [
+      { h2: "同じ企業が双方に現れる仕組み", body: "FTSE Russellは、銘柄の成長と割安の指標を使ってスタイルを判断し、中間的な企業の重みの一部をGrowthとValueへ配分すると説明します。二指数の銘柄数を足してRussell 1000より多く見えても、独立した投資先がその数だけ増えるわけではありません。スタイル分類は見直され得ます。", sourceLinks: [{ label: "LSEG：Russellスタイル指数の構築", href: "https://www.lseg.com/en/ftse-russell/index-ideas/how-we-build-the-russell-style-indexes" }, { label: "LSEG：Russell US Indexes", href: "https://www.lseg.com/en/ftse-russell/indices/russell-us" }] },
+      { h2: "商品の選び方は費用・比率も含む", body: "Growth商品とValue商品の保有比率は家計の追加投資額と既存の米国株で決まります。どちらも「米国大型株」であって別の国への分散ではありません。商品の採用指数、信託報酬、為替、分配方針を各目論見書で確認します。[S&P500 Growth](/guide/sp500-growth-vs-sp500-parent)は別の指数提供元と選別基準です。" },
+      { h2: "過去順位の意味", body: "利用権限のある二商品月次率を[端末内比較](/tools/own-data)で同じ期間・月額にそろえても、差にはスタイルだけでなく費用と通貨が入ります。過去にGrowthが勝った期間やValueが勝った期間を選んで将来の順序を決めず、目標額には将来仮定を別に置きます。" },
+    ], fundCards: [], simRows: [], faqs: [{ q: "GrowthとValueを半分ずつならRussell 1000に必ず一致しますか？", a: "二商品の指数の比率、費用、通貨、入金時点によって異なります。単純に半分ずつ持っても指数そのものの配分と一致すると限りません。" }], relatedGuides: ["sp500-growth-vs-sp500-parent", "growth-index-overlap-with-core", "benchmark-and-fund-tracking"], recommendHeading: "スタイル指数の確認項目", recommendFor: ["中間銘柄の重複", "現在の構成比率", "実際の商品の費用"],
+  },
 ];
