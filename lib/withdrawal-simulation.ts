@@ -15,9 +15,8 @@ function validate({ initialYen, monthlyYen, years, annualReturnPercent, annualIn
   if (!Number.isFinite(annualInflationPercent) || annualInflationPercent < -2 || annualInflationPercent > 10) throw new RangeError("物価上昇率は-2〜10%で入力してください");
 }
 
-export function projectWithdrawal(inputs: WithdrawalInputs) {
+function runWithdrawal(inputs: WithdrawalInputs, annualReturnForYear: (year: number) => number) {
   validate(inputs);
-  const monthlyGrowth = Math.pow(1 + inputs.annualReturnPercent / 100, 1 / 12);
   const monthlyInflation = Math.pow(1 + inputs.annualInflationPercent / 100, 1 / 12);
   let balance = inputs.initialYen;
   let withdrawal = inputs.monthlyYen;
@@ -25,6 +24,7 @@ export function projectWithdrawal(inputs: WithdrawalInputs) {
   let shortfallMonth: number | null = null;
   const yearly: { year: number; balance: number; withdrawn: number }[] = [];
   for (let month = 1; month <= inputs.years * 12; month++) {
+    const monthlyGrowth = Math.pow(1 + annualReturnForYear(Math.ceil(month / 12)) / 100, 1 / 12);
     // Each month begins with a withdrawal; the remainder earns the assumed return.
     const actual = Math.min(balance, withdrawal);
     if (actual + 0.000001 < withdrawal && shortfallMonth === null) shortfallMonth = month;
@@ -34,6 +34,26 @@ export function projectWithdrawal(inputs: WithdrawalInputs) {
     if (month % 12 === 0) yearly.push({ year: month / 12, balance: Math.floor(balance), withdrawn: Math.floor(totalWithdrawn) });
   }
   return { endingBalance: Math.floor(balance), totalWithdrawn: Math.floor(totalWithdrawn), shortfallMonth, yearly };
+}
+
+export function projectWithdrawal(inputs: WithdrawalInputs) {
+  return runWithdrawal(inputs, () => inputs.annualReturnPercent);
+}
+
+/** Illustrative ordering of the same annual assumptions, never a historical series.
+ * One chosen year uses the stress rate; all other years use the input rate.
+ * The expense-adjusted rate and inflation assumptions must be entered by the user.
+ */
+export function compareWithdrawalShockTiming(inputs: WithdrawalInputs, shockAnnualPercent = -20) {
+  validate(inputs);
+  if (inputs.years < 2) throw new RangeError("比較には2年以上の期間を入力してください");
+  if (!Number.isFinite(shockAnnualPercent) || shockAnnualPercent < -20 || shockAnnualPercent > 20) {
+    throw new RangeError("下落年の想定年率は-20〜20%で入力してください");
+  }
+  return {
+    early: runWithdrawal(inputs, year => year === 1 ? shockAnnualPercent : inputs.annualReturnPercent),
+    late: runWithdrawal(inputs, year => year === inputs.years ? shockAnnualPercent : inputs.annualReturnPercent),
+  };
 }
 
 /** Highest integer starting monthly withdrawal that avoids any shortfall. */

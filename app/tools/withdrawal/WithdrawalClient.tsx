@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import PlannerSteps from "../PlannerSteps";
-import { projectWithdrawal, sustainableMonthlyWithdrawal, type WithdrawalInputs } from "@/lib/withdrawal-simulation";
+import { compareWithdrawalShockTiming, projectWithdrawal, sustainableMonthlyWithdrawal, type WithdrawalInputs } from "@/lib/withdrawal-simulation";
 
 const defaults: WithdrawalInputs = { initialYen: 30_000_000, monthlyYen: 100_000, years: 30, annualReturnPercent: 2, annualInflationPercent: 2 };
 const keys = Object.keys(defaults) as (keyof WithdrawalInputs)[];
@@ -70,6 +70,11 @@ export default function WithdrawalClient() {
     catch { setShareStatus("コピーできませんでした。ブラウザの共有機能をご利用ください"); }
   }
 
+  const shockResults = result && Number(fields.years) >= 2 ? compareWithdrawalShockTiming(
+    Object.fromEntries(keys.map(key => [key, Number(fields[key])])) as WithdrawalInputs,
+  ) : null;
+  const shortage = (month: number | null) => month === null ? "期間中は不足なし" : `${Math.ceil(month / 12)}年目${(month - 1) % 12 + 1}か月目`;
+
   return <main className="min-h-dvh bg-[#FAFAF7] px-4 py-8 text-[#263A53]"><div className="mx-auto max-w-3xl space-y-6">
     <Link href="/tools/plan" className="text-sm underline underline-offset-4">資産計画の入口へ戻る</Link>
     <PlannerSteps current="withdrawal" />
@@ -95,6 +100,14 @@ export default function WithdrawalClient() {
       <p className="text-sm">同じ条件で期間中に不足しない最初の月額の上限（1円単位）：<strong>{sustainable === null ? "計算中" : yen(sustainable)}</strong></p>
       {sustainable !== null && <button type="button" onClick={() => updateFields({ monthlyYen: String(sustainable) })} className="min-h-11 rounded-md border border-[#526D82] bg-white px-4 py-2 text-sm font-semibold text-[#263A53]">この月額を入力して再計算</button>}
       <p className="text-xs leading-6 text-slate-600">この上限は入力した一定年率・物価上昇率の下だけで成立します。月額を変えたら再計算して結果を確認してください。</p>
+      {shockResults && <section className="space-y-2 border-t border-slate-200 pt-4" aria-label="下落年の順序比較">
+        <h3 className="font-semibold">下落が早い年か遅い年かを比較</h3>
+        <p className="text-sm leading-6">入力した年率を通常年に置き、1年だけ費用控除後の想定年率を−20%にした仮定です。初年と最終年を入れ替え、同じ年率の組でも取り崩し中の残高と不足時期が変わるかを確かめます。</p>
+        <div className="overflow-x-auto"><table className="w-full min-w-[420px] text-right text-sm"><caption className="pb-2 text-left">毎月初めに同額を取り崩し、物価による月額変更も共通</caption><thead><tr className="border-b"><th scope="col" className="py-2 text-left">下落年</th><th scope="col">期間末残高</th><th scope="col">実際に取り崩せた額</th><th scope="col">初めて不足する月</th></tr></thead><tbody>{([
+          ["初年", shockResults.early], ["最終年", shockResults.late],
+        ] as const).map(([name, row]) => <tr className="border-b border-slate-100" key={name}><th scope="row" className="py-2 text-left">{name}</th><td>{yen(row.endingBalance)}</td><td>{yen(row.totalWithdrawn)}</td><td>{shortage(row.shortfallMonth)}</td></tr>)}</tbody></table></div>
+        <p className="text-xs leading-6 text-slate-600">これは過去の指数や投資商品の実績ではなく、二つの順序を置いた感度確認です。−20%の発生確率や将来の値動きは示しません。年率、税金、現金の確保、年金・追加収入はご自身の条件に合わせて別途確認してください。</p>
+      </section>}
       <figure className="border-t border-slate-200 pt-4">
         <figcaption className="mb-2 text-sm font-semibold">年末残高の推移（一定年率の仮定）</figcaption>
         <svg role="img" aria-label={`開始時${yen(Number(fields.initialYen))}、${result.yearly.length}年目の年末残高${yen(result.endingBalance)}。${result.shortfallMonth === null ? "期間中の資金不足なし" : `${Math.ceil(result.shortfallMonth / 12)}年目に資金不足`}`} viewBox="0 0 600 180" preserveAspectRatio="none" className="h-44 w-full rounded-sm bg-[#F3F5F4]">

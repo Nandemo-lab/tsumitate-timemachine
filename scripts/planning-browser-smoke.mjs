@@ -100,6 +100,10 @@ try {
     await page.goto(`${origin}${handoff}`, { waitUntil: "networkidle" });
     await page.getByRole("heading", { name: "試算結果" }).waitFor();
     assert.equal(await page.locator("input[type=number]").first().inputValue(), new URL(handoff, origin).searchParams.get("initialYen"));
+    const shockTable = page.getByRole("region", { name: "下落年の順序比較" });
+    assert.equal(await shockTable.locator("tbody tr").count(), 2);
+    assert.match(await shockTable.innerText(), /過去の指数や投資商品の実績ではなく/);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth <= 1), `withdrawal sequence overflow ${width}px`);
     await page.goto(`${origin}/tools/compare-plans/`, { waitUntil: "networkidle" });
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     assert.ok(overflow <= 1, `compare page overflow ${overflow}px at ${width}px`);
