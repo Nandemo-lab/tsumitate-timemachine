@@ -24,7 +24,7 @@ export const meta: ArticleMeta = {
   metaTitle: "オルカンとNASDAQ100どっち？違い・過去実績・確認点を比較",
   metaDescription:
     "オルカン（全世界株）とNASDAQ100の投資範囲・銘柄集中・費用・新NISAでの取扱いを整理。過去シミュレーションの条件と結果の読み方を確認できます。",
-  lastUpdated: "2026年7月",
+  lastUpdated: "2026年12月",
   publishedAt: "2026-07-03",
   category: "比較コラム",
   ogFundA: "orcan",
@@ -35,6 +35,7 @@ export const meta: ArticleMeta = {
   relatedFunds: ["orcan", "nasdaq100"],
   relatedGuides: [
     "orukan-ippon-de-ii",
+    "three-stock-indexes-company-overlap-ledger",
     "nisa-beginner",
     "sp500-booraku-taisho",
     "nisa-wariate-osusume",
@@ -102,17 +103,17 @@ export default function ArticleContent({ meta }: { meta: ArticleMeta }) {
       <section id="section-1" className="space-y-4">
         <SectionHeading index={1} title="オルカンとは？特徴と仕組み" />
         <p className="text-sm text-slate-700 leading-relaxed">
-          「オルカン」は<strong className="text-[#263A53]">「eMAXIS Slim全世界株式（オール・カントリー）」</strong>の愛称で、MSCI ACWI（All Country World Index）に連動する投資信託です。先進国23カ国・新興国24カ国を合わせた約47カ国・約3,000銘柄をカバーし、時価総額の比率に応じて世界全体に分散投資できます。
+          「オルカン」は<strong className="text-[#263A53]">「eMAXIS Slim全世界株式（オール・カントリー）」</strong>の愛称で、MSCI ACWI（All Country World Index）に連動する投資信託です。先進国・新興国の大型・中型株を対象とするMSCI ACWIに連動を目指します。国や企業の構成は見直されるため、対象範囲と実際の投信組入を同じ基準日で確認します。
         </p>
         <SpecCard rows={[
-          ["対象", "先進国23カ国＋新興国24カ国（約47カ国）"],
+          ["対象", "先進国・新興国の大型・中型株"],
           ["銘柄数", FUNDS.orcan.shareCount],
           ["米国比率", "構成国で最大（比率は月次で変動）"],
           ["信託報酬", formatExpenseRatio("orcan")],
           ["新NISA対応", "つみたて投資枠・成長投資枠ともに対象"],
         ]} />
         <p className="text-sm text-slate-600 leading-relaxed">
-          世界中の企業へ時価総額比率で投資する商品です。NASDAQ100と比べて対象地域・業種が広い一方、株式市場や為替の影響は受けます。
+          対象地域・業種はNASDAQ100より広い一方、株式市場や為替の影響は受けます。<a href="https://www.msci.com/indexes/index/892400/msci-acwi-index" className="underline">MSCIの指数範囲</a>と運用会社の同じ基準日の組入明細を分けて確認してください。
         </p>
       </section>
 
@@ -152,7 +153,7 @@ export default function ArticleContent({ meta }: { meta: ArticleMeta }) {
             </thead>
             <tbody className="divide-y divide-white/[0.05]">
               {[
-                ["対象国",     "約47カ国（全世界）",     "米国のみ"],
+                ["対象国",     "先進国・新興国",     "米国のみ"],
                 ["銘柄数",     FUNDS.orcan.shareCount,    FUNDS.nasdaq100.shareCount],
                 ["分散度",     "◎ 地域・業種とも分散",   "△ テック業種に集中"],
                 ["実績の確認", "共通条件で再計算",       "共通条件で再計算"],
@@ -217,6 +218,11 @@ export default function ArticleContent({ meta }: { meta: ArticleMeta }) {
           ※両系列とも「A：公式月次データ」です。商品設定後の実績を使用しており、将来の成果を示すものではありません。
         </p>
       </section>
+
+      <p className="text-sm text-slate-700 leading-relaxed">
+        二商品を併用するなら、同じ企業をどちらにも持つことがあります。たとえば各商品を50万円ずつ保有し、同一企業の比率をそれぞれ仮に4％・6％とすると、その企業への投資は2万円＋3万円＝5万円です。比率は説明用の仮定であり、実際の組入ではありません。
+        <Link href="/guide/three-stock-indexes-company-overlap-ledger" className="underline">三商品まで広げた企業別持分の数え方</Link>では、資料の基準日と家計の支払月も一緒に確認できます。
+      </p>
 
       {/* 5. 暴落時 */}
       <section id="section-5" className="space-y-4">

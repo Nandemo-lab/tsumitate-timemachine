@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { compareOwnContributionEnd, compareOwnContributionEndEqualPrincipal, compareOwnLumpSumVsMonthly, compareOwnReturns, compareOwnReturnsOnOverlap, compareOwnRollingDurations, compareOwnRollingFeeInflation, compareOwnRollingSeries, compareOwnStartMonths, compareOwnStartMonthsEqualPrincipal, compareOwnWithdrawalStarts, parseOwnReturns, simulateOwnReturns, summarizeOwnRollingStarts } from "@/lib/own-return-simulation";
+import { compareOwnCashflowChange, compareOwnContributionEnd, compareOwnContributionEndEqualPrincipal, compareOwnLumpSumVsMonthly, compareOwnReturns, compareOwnReturnsOnOverlap, compareOwnRollingDurations, compareOwnRollingFeeInflation, compareOwnRollingSeries, compareOwnStartMonths, compareOwnStartMonthsEqualPrincipal, compareOwnWithdrawalStarts, parseOwnReturns, simulateOwnReturns, summarizeOwnRollingStarts } from "@/lib/own-return-simulation";
 import { goalBudgetReturnHref, goalCostFromPlanHref, planReturnHref } from "@/lib/plan-handoff";
 
 const yen = (amount: number) => `${amount.toLocaleString("ja-JP")}円`;
@@ -26,6 +26,14 @@ export default function OwnDataClient() {
   const [additionalAnnualFee, setAdditionalAnnualFee] = useState("0");
   const [assumedInflation, setAssumedInflation] = useState("0");
   const [amount, setAmount] = useState("30000");
+  const [cashflowMode, setCashflowMode] = useState(false);
+  const [changeAfterMonth, setChangeAfterMonth] = useState("0");
+  const [monthlyAfterYen, setMonthlyAfterYen] = useState("30000");
+  const [pauseStartMonth, setPauseStartMonth] = useState("0");
+  const [pauseMonths, setPauseMonths] = useState("0");
+  const [spendingMonth, setSpendingMonth] = useState("0");
+  const [spendingYen, setSpendingYen] = useState("0");
+  const [cashflowComparison, setCashflowComparison] = useState<ReturnType<typeof compareOwnCashflowChange> | null>(null);
   const [planConditions, setPlanConditions] = useState<string | null>(null);
   const [goalBudgetConditions, setGoalBudgetConditions] = useState<string | null>(null);
   const [result, setResult] = useState<ReturnType<typeof simulateOwnReturns> | null>(null);
@@ -42,7 +50,7 @@ export default function OwnDataClient() {
   const [feeSensitivity, setFeeSensitivity] = useState<ReturnType<typeof compareOwnRollingFeeInflation> | null>(null);
   const [error, setError] = useState("");
   function edit<T>(setter: (value: T) => void, value: T) {
-    setter(value); setResult(null); setComparison(null); setStartComparison(null); setEqualStartComparison(null); setLumpComparison(null); setEndComparison(null); setEqualEndComparison(null); setWithdrawComparison(null); setRollingSummary(null); setRollingPair(null); setRollingDurations(null); setFeeSensitivity(null); setError("");
+    setter(value); setResult(null); setComparison(null); setStartComparison(null); setEqualStartComparison(null); setLumpComparison(null); setEndComparison(null); setEqualEndComparison(null); setWithdrawComparison(null); setRollingSummary(null); setRollingPair(null); setRollingDurations(null); setFeeSensitivity(null); setCashflowComparison(null); setError("");
   }
 
   useEffect(() => {
@@ -57,9 +65,21 @@ export default function OwnDataClient() {
 
   function calculate(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setResult(null); setComparison(null); setStartComparison(null); setEqualStartComparison(null); setLumpComparison(null); setEndComparison(null); setEqualEndComparison(null); setWithdrawComparison(null); setRollingSummary(null); setRollingPair(null); setRollingDurations(null); setFeeSensitivity(null); setError("");
+    setResult(null); setComparison(null); setStartComparison(null); setEqualStartComparison(null); setLumpComparison(null); setEndComparison(null); setEqualEndComparison(null); setWithdrawComparison(null); setRollingSummary(null); setRollingPair(null); setRollingDurations(null); setFeeSensitivity(null); setCashflowComparison(null); setError("");
     try {
       const first = parseOwnReturns(raw);
+      if (cashflowMode) {
+        if (comparisonRaw.trim() || rollingStarts || Number(delayMonths) > 0 || Number(stoppedMonths) > 0 || includeLump) throw new RangeError("家計変更は1系列の全期間で比較します。2系列・開始月分布・開始遅延・停止比較・一括比較を解除してください");
+        const fields = [changeAfterMonth, monthlyAfterYen, pauseStartMonth, pauseMonths, spendingMonth, spendingYen];
+        if (fields.some(value => !/^\d+$/.test(value))) throw new RangeError("家計変更の月数と金額は0以上の整数で入力してください");
+        const compared = compareOwnCashflowChange(first, Number(amount), {
+          changeAfterMonth: Number(changeAfterMonth), monthlyAfterYen: Number(monthlyAfterYen),
+          pauseStartMonth: Number(pauseStartMonth), pauseMonths: Number(pauseMonths),
+          spendingMonth: Number(spendingMonth), spendingYen: Number(spendingYen),
+        });
+        setCashflowComparison(compared); setResult(compared.baseline);
+        return;
+      }
       if (rollingStarts) {
         if (Number(delayMonths) > 0 || Number(stoppedMonths) > 0 || includeLump) throw new RangeError("開始月の分布では開始遅延・積立停止・一括比較を解除してください");
         if (!/^\d+$/.test(rollingMonths)) throw new RangeError("比較期間は2か月以上の整数にしてください");
@@ -143,6 +163,19 @@ export default function OwnDataClient() {
         {compareWithdraw && <p className="text-xs leading-6 text-slate-600">二案とも積立終了月と評価終了月は同じです。すぐ取り崩す案は回数が多く、遅らせた案は回数が少なくなります。受取総額・不足額・残高を一緒に確認してください。月初に引き出した残高へ入力した月次率を適用します。</p>}
         <label className="flex items-start gap-3 text-sm leading-6"><input type="checkbox" checked={includeLump} onChange={e => { setIncludeLump(e.target.checked); setResult(null); setComparison(null); setStartComparison(null); setEqualStartComparison(null); setLumpComparison(null); setEndComparison(null); setError(""); }} className="mt-1 size-5 shrink-0" />同じ元本の一括投資と毎月積立を比較する（1系列のみ）</label>
         <p className="text-xs leading-6 text-slate-600">一括案は全期間分の積立元本を初月に用意して月初に投入します。積立案は各月初に入金します。将来の給与から積み立てる場合、初月に同額を持っているという仮定は成立しません。2系列比較・開始月を遅らせる案と同時には使えません。</p>
+        <label className="flex items-start gap-3 text-sm leading-6"><input type="checkbox" checked={cashflowMode} onChange={e => edit(setCashflowMode, e.target.checked)} className="mt-1 size-5 shrink-0" />家計変更（月額変更・一時停止・一時支出）を通常の積立と比較する</label>
+        {cashflowMode && <div className="space-y-3 border-t border-slate-200 pt-4 text-sm">
+          <p className="leading-7">手元の1系列を同じ開始月・終了月で使います。月は入力の最初を1か月目として数え、0は変更なしです。</p>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label>何か月目まで元の月額にするか<input aria-label="月額変更までの月数" type="number" inputMode="numeric" min="0" max="599" step="1" value={changeAfterMonth} onChange={e => edit(setChangeAfterMonth, e.target.value)} className="mt-1 min-h-11 w-full rounded-lg border border-slate-400 px-3" /></label>
+            <label>変更後の月額（円）<input aria-label="変更後の月額" type="number" inputMode="numeric" min="0" max="1000000" step="1" value={monthlyAfterYen} onChange={e => edit(setMonthlyAfterYen, e.target.value)} className="mt-1 min-h-11 w-full rounded-lg border border-slate-400 px-3" /></label>
+            <label>積立停止の開始月<input aria-label="積立停止の開始月" type="number" inputMode="numeric" min="0" max="600" step="1" value={pauseStartMonth} onChange={e => edit(setPauseStartMonth, e.target.value)} className="mt-1 min-h-11 w-full rounded-lg border border-slate-400 px-3" /></label>
+            <label>停止する月数<input aria-label="停止する月数" type="number" inputMode="numeric" min="0" max="600" step="1" value={pauseMonths} onChange={e => edit(setPauseMonths, e.target.value)} className="mt-1 min-h-11 w-full rounded-lg border border-slate-400 px-3" /></label>
+            <label>一時支出の月<input aria-label="一時支出の月" type="number" inputMode="numeric" min="0" max="600" step="1" value={spendingMonth} onChange={e => edit(setSpendingMonth, e.target.value)} className="mt-1 min-h-11 w-full rounded-lg border border-slate-400 px-3" /></label>
+            <label>一時支出の希望額（円）<input aria-label="一時支出の希望額" type="number" inputMode="numeric" min="0" max="100000000" step="1" value={spendingYen} onChange={e => edit(setSpendingYen, e.target.value)} className="mt-1 min-h-11 w-full rounded-lg border border-slate-400 px-3" /></label>
+          </div>
+          <p className="text-xs leading-6 text-slate-600">月初に積立・支出を行い、残高へ当月の騰落率を適用します。積立停止中も保有分は値動きします。支出時点の残高が足りない分は不足額として表示し、借入や別の目標の資産を計上しません。変更後月額は変更月が0のとき使いません。</p>
+        </div>}
         <p className="text-xs leading-6 text-slate-600">1〜600か月、連続した月のみ対応。積立は月初、当月の騰落率を適用。税金・信託報酬・為替・分配金は入力系列に反映された範囲のみで、別途加算しません。数値は整数円へ表示時に丸めます。</p>
         <button type="submit" className="min-h-12 w-full rounded-xl bg-indigo-700 px-4 py-3 font-bold text-white">端末内で計算</button>
       </form>
@@ -157,6 +190,12 @@ export default function OwnDataClient() {
         {result.firstUnderwaterMonth && <p className="mt-2 text-xs leading-6 text-slate-600">初めて月末の累計元本を下回ったのは{result.firstUnderwaterMonth}。{result.firstSavingsRecoveryMonth ? `${result.firstSavingsRecoveryMonth}に最初の元本回復（${result.monthsToFirstSavingsRecovery}か月後）を確認しました。` : "入力終了月まで、その後の月末元本回復は確認できません。"} その後に再び元本割れした月があっても、ここでは最初の回復だけを示します。</p>}
         <p className="mt-2 text-xs leading-6 text-slate-600">単位投資の最大下落は{result.maxDrawdownPeakMonth ?? "該当なし"}の月末（開始直前を含む）から{result.maxDrawdownTroughMonth ?? "該当なし"}の月末まで。{result.maxDrawdownTroughMonth ? result.maxDrawdownRecoveryMonth ? `${result.maxDrawdownRecoveryMonth}の月末に以前の高値以上へ回復しました。` : "入力終了月まで月末高値に回復していません。" : "下落した月はありません。"} 月中の安値や積立残高の回復時期ではありません。</p>
         <p className="mt-2 text-xs leading-6 text-slate-600"><Link href="/guide/monthly-close-drawdown-limit" className="underline underline-offset-4">月末下落率の限界</Link>、<Link href="/guide/index-recovery-vs-savings-breakeven" className="underline underline-offset-4">高値回復と元本回復の違い</Link>、<Link href="/guide/underwater-months-total-vs-streak" className="underline underline-offset-4">元本割れ合計と連続期間</Link>を確認できます。</p>
+        {cashflowComparison && <div className="mt-6 border-t border-slate-200 pt-5"><h3 className="font-bold">同じ入力期間の家計変更案</h3>
+          <div className="mt-3 overflow-x-auto"><table className="w-full min-w-[480px] text-left text-sm"><caption className="pb-2 text-left text-xs text-slate-600">同じ月次騰落率。元本と一時支出が異なるため残高差を運用益の差とは呼びません</caption><thead><tr className="border-b"><th scope="col">案</th><th scope="col">累計積立額</th><th scope="col">引き出した額</th><th scope="col">最終残高</th></tr></thead><tbody><tr className="border-b"><th scope="row" className="py-2">元の月額</th><td>{yen(cashflowComparison.baseline.principal)}</td><td>0円</td><td>{yen(cashflowComparison.baseline.finalValue)}</td></tr><tr><th scope="row" className="py-2">家計変更</th><td>{yen(cashflowComparison.scenario.contributedYen)}</td><td>{yen(cashflowComparison.scenario.withdrawnYen)}</td><td>{yen(cashflowComparison.scenario.endingBalanceYen)}</td></tr></tbody></table></div>
+          <p className="mt-3 text-sm leading-7">変更案の元本差は{yen(cashflowComparison.differenceInContributionsYen)}、最終残高差は{yen(cashflowComparison.differenceInEndingBalanceYen)}です。一時支出の不足額は{yen(cashflowComparison.scenario.unfundedYen)}{cashflowComparison.scenario.firstShortfallMonth && `（${cashflowComparison.scenario.firstShortfallMonth}）`}。不足分は支払われていません。</p>
+          <details className="mt-3 text-sm"><summary className="cursor-pointer underline underline-offset-4">年末と最終月の積立額・支出・残高</summary><div className="mt-3 max-h-80 overflow-auto"><table className="w-full min-w-[480px] text-left"><thead><tr className="border-b"><th scope="col">年月</th><th scope="col">累計積立</th><th scope="col">累計支出</th><th scope="col">月末残高</th></tr></thead><tbody>{cashflowComparison.scenario.points.filter((point, index, points) => point.month.endsWith("-12") || index === points.length - 1).map(point => <tr key={point.month} className="border-b"><th scope="row" className="py-2">{point.month}</th><td>{yen(point.contributedYen)}</td><td>{yen(point.withdrawnYen)}</td><td>{yen(point.nominalYen)}</td></tr>)}</tbody></table></div></details>
+          <p className="mt-3 text-xs leading-6 text-slate-600">資産残高は支出後の金額です。過去データを将来利回りに使わず、この条件はURL・ブラウザ保存領域・サーバーへ送りません。別の計算機に移る際は必要な条件を入力し直してください。</p>
+        </div>}
         {rollingSummary && <div className="mt-6 border-t border-slate-200 pt-5"><h3 className="font-bold">開始月ごとの積立結果の分布</h3>
           {rollingPair && <p className="mt-2 text-xs leading-6 text-slate-600">以下の分布は系列Aです。系列Bとの同じ窓の差は続く表で確認してください。</p>}
           <p className="mt-2 text-sm leading-7">入力した{result.points[0].month}〜{result.points.at(-1)?.month}から、{rollingSummary.windowMonths}か月ずつ{rollingSummary.count}通りを計算。各案の元本は{yen(rollingSummary.principalYen)}です。開始月が違うと終了月も変わります。</p>

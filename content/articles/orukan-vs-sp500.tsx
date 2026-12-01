@@ -8,7 +8,7 @@ import {
   ArrowRight,
 } from "lucide-react";
 import { simulate, formatCurrency, CURRENT_YEAR, CURRENT_MONTH } from "@/lib/simulation";
-import { formatAnnualReturn, formatExpenseRatio } from "@/lib/funds";
+import { FUNDS, formatAnnualReturn, formatExpenseRatio } from "@/lib/funds";
 import { NISA_LIMITS, formatManEn, NISA_SYSTEM_DISCLAIMER } from "@/lib/nisa";
 import GuideEeat from "@/components/guide/GuideEeat";
 import DisclaimerBar from "@/components/common/DisclaimerBar";
@@ -24,7 +24,7 @@ export const meta: ArticleMeta = {
   metaTitle: "オルカンとS&P500どっち？違い・過去実績・判断材料を比較",
   metaDescription:
     "オルカン（全世界株）とS&P500の商品構造・費用・同条件の積立実績を比較し、数値の読み方と確認事項を整理します。",
-  lastUpdated: "2026年10月",
+  lastUpdated: "2026年12月",
   publishedAt: "2025-06-01",
   category: "比較コラム",
   ogFundA: "orcan",
@@ -35,6 +35,7 @@ export const meta: ArticleMeta = {
   relatedFunds: ["orcan", "sp500"],
   relatedGuides: [
     "orukan-ippon-de-ii",
+    "three-stock-indexes-company-overlap-ledger",
     "nisa-beginner",
     "sp500-booraku-taisho",
     "nisa-wariate-osusume",
@@ -102,17 +103,17 @@ export default function ArticleContent({ meta }: { meta: ArticleMeta }) {
       <section id="section-1" className="space-y-4">
         <SectionHeading index={1} title="オルカンとは？特徴と仕組み" />
         <p className="text-sm text-slate-700 leading-relaxed">
-          「オルカン」は<strong className="text-[#263A53]">「eMAXIS Slim全世界株式（オール・カントリー）」</strong>の愛称で、MSCI ACWI（All Country World Index）に連動する投資信託です。先進国23カ国・新興国24カ国を合わせた約47カ国・約3,000銘柄をカバーし、時価総額の比率に応じて世界全体に分散投資できます。
+          「オルカン」は<strong className="text-[#263A53]">「eMAXIS Slim全世界株式（オール・カントリー）」</strong>の愛称で、MSCI ACWI（All Country World Index）に連動する投資信託です。先進国・新興国の大型・中型株を対象とするMSCI ACWIに連動を目指します。国や企業の構成は見直されるため、対象範囲と実際の投信組入を同じ基準日で確認します。
         </p>
         <SpecCard rows={[
-          ["対象", "先進国23カ国＋新興国24カ国（約47カ国）"],
-          ["銘柄数", "約3,000銘柄（2025年時点）"],
+          ["対象", "先進国・新興国の大型・中型株"],
+          ["銘柄数", FUNDS.orcan.shareCount],
           ["米国比率", "構成国で最大（比率は月次で変動）"],
           ["信託報酬", formatExpenseRatio("orcan")],
           ["新NISA対応", "つみたて投資枠・成長投資枠ともに対象"],
         ]} />
         <p className="text-sm text-slate-600 leading-relaxed">
-          米国の比率が最も高いのは、世界の株式時価総額で米国企業が最大の割合を占めるためです。国別比率は市場の値動きに応じて変わるため、最新値は運用会社の月次レポートで確認する必要があります。
+          国別比率や採用企業は変わります。<a href="https://www.msci.com/indexes/index/892400/msci-acwi-index" className="underline">MSCIの指数範囲</a>と運用会社の同じ基準日の組入明細を分けて確認してください。
         </p>
       </section>
 
@@ -152,8 +153,8 @@ export default function ArticleContent({ meta }: { meta: ArticleMeta }) {
             </thead>
             <tbody className="divide-y divide-white/[0.05]">
               {[
-                ["対象国",     "約47カ国（全世界）",     "米国のみ"],
-                ["銘柄数",     "約3,000銘柄",           "約500銘柄"],
+                ["対象国",     "先進国・新興国",     "米国のみ"],
+                ["銘柄数",     FUNDS.orcan.shareCount,  FUNDS.sp500.shareCount],
                 ["分散度",     "◎ 地域・国際分散",      "△ 米国集中"],
                 ["実績の確認", "共通条件で再計算",        "共通条件で再計算"],
                 ["信託報酬",   formatExpenseRatio("orcan"), formatExpenseRatio("sp500")],
@@ -218,6 +219,11 @@ export default function ArticleContent({ meta }: { meta: ArticleMeta }) {
         </p>
       </section>
 
+      <p className="text-sm text-slate-700 leading-relaxed">
+        二商品を併用するなら、同じ企業をどちらにも持つことがあります。たとえば各商品を50万円ずつ保有し、同一企業の比率をそれぞれ仮に4％・6％とすると、その企業への投資は2万円＋3万円＝5万円です。比率は説明用の仮定であり、実際の組入ではありません。
+        <Link href="/guide/three-stock-indexes-company-overlap-ledger" className="underline">三商品まで広げた企業別持分の数え方</Link>では、資料の基準日と家計の支払月も一緒に確認できます。
+      </p>
+
       {/* 5. 暴落時 */}
       <section id="section-5" className="space-y-4">
         <SectionHeading index={5} title="暴落時の動き方の違い" />
@@ -267,7 +273,7 @@ export default function ArticleContent({ meta }: { meta: ArticleMeta }) {
           新NISA（2024年〜）のつみたて投資枠は年間{formatManEn(NISA_LIMITS.tsumitateAnnual)}、成長投資枠と合わせた年間投資枠は{formatManEn(NISA_LIMITS.tsumitateAnnual + NISA_LIMITS.growthAnnual)}、生涯の非課税保有限度額は{formatManEn(NISA_LIMITS.lifetimeTotal)}です。{NISA_SYSTEM_DISCLAIMER}
         </p>
         <p className="text-sm text-slate-700 leading-relaxed">
-          金融庁は長期・積立・分散投資の考え方を案内しています。オルカンは47カ国・約3,000銘柄へ分散し、S&P500は米国大型株へ投資します。どちらか一方を制度が推奨しているわけではないため、投資範囲・費用・値動き・資金を使う時期を分けて確認します。
+          金融庁は長期・積立・分散投資の考え方を案内しています。オルカンの対象は先進国・新興国の大型・中型株で、S&P500は米国大型株を対象とします。どちらか一方を制度が推奨しているわけではないため、投資範囲・費用・値動き・資金を使う時期を分けて確認します。
         </p>
         <div className="rounded-xl bg-white border border-[#DDE6EA] p-4 space-y-3">
           <p className="text-xs font-bold text-slate-700">新NISAで選ぶ際のポイント</p>
