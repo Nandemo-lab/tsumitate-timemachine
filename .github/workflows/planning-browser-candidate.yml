@@ -29,7 +29,9 @@ permissions:
   contents: read
 jobs:
   browser:
-    runs-on: ubuntu-latest
+    # Keep Playwright's system dependencies on a stable image instead of a
+    # rolling apt repository that can fail before browser verification starts.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v7
