@@ -170,3 +170,92 @@ export function compareOwnStartMonthsEqualPrincipal(rows: ReturnMonth[], monthly
     profitDifferenceYen: baseline.early.profit - later.profit,
   };
 }
+
+/** Stop deposits before the common final month and keep the existing units
+ * invested. This uses only the caller's local series; it does not project a
+ * future return or assume the uninvested deposits earn anything.
+ */
+export function compareOwnContributionEnd(rows: ReturnMonth[], monthlyAmount: number, stoppedMonths: number) {
+  if (!Number.isSafeInteger(stoppedMonths) || stoppedMonths < 1 || stoppedMonths >= rows.length) {
+    throw new RangeError("積立を停止する月数は1か月以上、入力期間より短くしてください");
+  }
+  const full = simulateOwnReturns(rows, monthlyAmount);
+  const lastContributionIndex = rows.length - stoppedMonths - 1;
+  const stopped = simulateContributions(rows, index => index <= lastContributionIndex ? monthlyAmount : 0);
+  return {
+    full, stopped, stoppedMonths,
+    lastContributionMonth: rows[lastContributionIndex].month,
+    firstHoldMonth: rows[lastContributionIndex + 1].month,
+    end: rows.at(-1)!.month,
+    principalDifferenceYen: full.principal - stopped.principal,
+    finalDifferenceYen: full.finalValue - stopped.finalValue,
+    profitDifferenceYen: full.profit - stopped.profit,
+  };
+}
+
+/** Match the full schedule's nominal deposits before stopping. This isolates
+ * contribution timing but requires a larger early monthly budget. Uninvested
+ * cash after stopping remains outside the simulation.
+ */
+export function compareOwnContributionEndEqualPrincipal(rows: ReturnMonth[], monthlyAmount: number, stoppedMonths: number) {
+  const baseline = compareOwnContributionEnd(rows, monthlyAmount, stoppedMonths);
+  const activeMonths = rows.length - stoppedMonths;
+  const monthlyFloorYen = Math.floor(baseline.full.principal / activeMonths);
+  const extraOneYenMonths = baseline.full.principal % activeMonths;
+  const monthlyCeilingYen = monthlyFloorYen + Number(extraOneYenMonths > 0);
+  if (monthlyCeilingYen > MAX_MONTHLY_AMOUNT) {
+    throw new RangeError("同じ元本に必要な停止前の月額が100万円を超えます。停止月数か元の月額を減らしてください");
+  }
+  const stopped = simulateContributions(rows, index => index < activeMonths ? monthlyFloorYen + Number(index < extraOneYenMonths) : 0);
+  return {
+    ...baseline, stopped, monthlyFloorYen, monthlyCeilingYen, extraOneYenMonths,
+    principalDifferenceYen: baseline.full.principal - stopped.principal,
+    finalDifferenceYen: baseline.full.finalValue - stopped.finalValue,
+    profitDifferenceYen: baseline.full.profit - stopped.profit,
+  };
+}
+
+/** The locally supplied months continue after deposits stop. Compare a
+ * withdrawal at the first available month with a later start. Withdrawals
+ * occur at month-start, before that month's supplied return. The later plan
+ * necessarily requests fewer withdrawals; both actual and unfunded amounts
+ * must accompany the ending balance.
+ */
+export function compareOwnWithdrawalStarts(rows: ReturnMonth[], monthlyAmount: number, stoppedMonths: number, monthlyWithdrawalYen: number, laterDelayMonths: number) {
+  const accumulation = compareOwnContributionEnd(rows, monthlyAmount, stoppedMonths);
+  if (stoppedMonths < 2 || !Number.isSafeInteger(laterDelayMonths) || laterDelayMonths < 1 || laterDelayMonths >= stoppedMonths) {
+    throw new RangeError("取り崩し開始の差は1か月以上、積立停止後の期間より短くしてください");
+  }
+  if (!Number.isSafeInteger(monthlyWithdrawalYen) || monthlyWithdrawalYen < 1 || monthlyWithdrawalYen > MAX_MONTHLY_AMOUNT) {
+    throw new RangeError("毎月の取崩額は1円〜100万円の整数にしてください");
+  }
+  const activeMonths = rows.length - stoppedMonths;
+  const run = (delay: number) => {
+    let balance = 0, withdrawn = 0, firstShortfallMonth: string | null = null;
+    const firstWithdrawalIndex = activeMonths + delay;
+    rows.forEach(({ month, rate }, index) => {
+      const deposit = index < activeMonths ? monthlyAmount : 0;
+      const requested = index >= firstWithdrawalIndex ? monthlyWithdrawalYen : 0;
+      const actual = Math.min(balance + deposit, requested);
+      if (actual + 0.000001 < requested && firstShortfallMonth === null) firstShortfallMonth = month;
+      withdrawn += actual;
+      balance = (balance + deposit - actual) * (1 + rate);
+      if (!Number.isFinite(balance) || !Number.isFinite(withdrawn) || balance > Number.MAX_SAFE_INTEGER) {
+        throw new RangeError("入力系列の計算額が安全な表示範囲を超えました。期間か騰落率を確認してください");
+      }
+    });
+    const requestedTotalYen = monthlyWithdrawalYen * (rows.length - firstWithdrawalIndex);
+    const actualWithdrawnYen = Math.round(withdrawn);
+    return {
+      firstWithdrawalMonth: rows[firstWithdrawalIndex].month,
+      requestedTotalYen, actualWithdrawnYen,
+      unfundedYen: Math.max(0, requestedTotalYen - actualWithdrawnYen),
+      endingBalanceYen: Math.round(balance), firstShortfallMonth,
+    };
+  };
+  return {
+    immediate: run(0), later: run(laterDelayMonths), laterDelayMonths,
+    lastContributionMonth: accumulation.lastContributionMonth, end: accumulation.end,
+    principalYen: accumulation.stopped.principal,
+  };
+}
