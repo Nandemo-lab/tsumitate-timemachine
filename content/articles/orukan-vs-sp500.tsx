@@ -132,6 +132,7 @@ export default function ArticleContent({ meta }: { meta: ArticleMeta }) {
         ]} />
         <p className="text-sm text-slate-600 leading-relaxed">
           この記事の数値比較は、eMAXIS Slim 米国株式（S&amp;P500）とオルカンの公式月次データがそろう共通期間に限定しています。S&amp;P500は米国大型株へ投資するため、オルカンより投資地域が集中しています。
+          <a href="https://www.spglobal.com/spdji/en/indices/equity/sp-500/" className="ml-1 underline">S&amp;P Dow Jones Indicesの対象範囲</a>と<a href="https://www.am.mufg.jp/pdf/seimokuromi/253266/253266_20250725.pdf" className="ml-1 underline">運用会社の投信目論見書</a>を別々に確認できます。
         </p>
       </section>
 
@@ -155,11 +156,11 @@ export default function ArticleContent({ meta }: { meta: ArticleMeta }) {
               {[
                 ["対象国",     "先進国・新興国",     "米国のみ"],
                 ["銘柄数",     FUNDS.orcan.shareCount,  FUNDS.sp500.shareCount],
-                ["分散度",     "◎ 地域・国際分散",      "△ 米国集中"],
+                ["分散範囲",   "米国を含む複数国・業種", "米国の複数業種"],
                 ["実績の確認", "共通条件で再計算",        "共通条件で再計算"],
                 ["信託報酬",   formatExpenseRatio("orcan"), formatExpenseRatio("sp500")],
                 ["地域集中",   "米国以外も含む",          "米国大型株に集中"],
-                ["シンプルさ", "◎ 1本で世界完結",        "◎ 米国特化で明快"],
+                ["対象外",     "MSCI ACWIの対象外の小型株など", "米国小型株・米国外の株式"],
               ].map(([k, o, s]) => (
                 <tr key={k} className="hover:bg-white transition-colors">
                   <td className="px-4 py-3 text-xs text-slate-600 font-medium">{k}</td>
@@ -171,7 +172,7 @@ export default function ArticleContent({ meta }: { meta: ArticleMeta }) {
           </table>
         </div>
         <p className="text-xs text-slate-500 leading-relaxed">
-          ※信託報酬はサイト共通の商品定義を参照しています。最新値は各運用会社の交付目論見書でも確認してください。
+          ※両方とも円建て国内投信ですが、組入外国株式と為替換算の影響を受けます。信託報酬はサイト共通の商品データを参照し、売買等に伴う費用を含む総費用とは区別します。購入前に運用会社の最新の交付目論見書も確認してください。2本を併用する場合、共通する米国株の組入比率を同じ基準日で照合します。
         </p>
       </section>
 
@@ -356,7 +357,7 @@ export default function ArticleContent({ meta }: { meta: ArticleMeta }) {
         <SectionHeading index={9} title="積立タイムマシンで実際に確かめよう" />
         <p className="text-sm text-slate-700 leading-relaxed">
           「もし○○年から積み立てていたら？」を、オルカン・S&P500それぞれで実際に確かめてみましょう。
-          あなた自身の開始年・毎月の積立額で、リアルな数字を体感できます。
+          あなた自身の開始年・毎月の積立額で、同じ条件の期末評価額と元本を再計算できます。<Link href="/tools/product-check" className="ml-1 underline">指数と投信の対象範囲</Link>を確認し、<Link href="/tools/fee-impact" className="underline">信託報酬差は仮定を明示して計算</Link>できます。
         </p>
         <Link
           href="/compare/orukan-vs-sp500"

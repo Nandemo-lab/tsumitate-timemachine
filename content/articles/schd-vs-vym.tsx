@@ -108,7 +108,8 @@ export default function ArticleContent({ meta }: { meta: ArticleMeta }) {
           ["経費率", formatExpenseRatio("schd")],
         ]} />
         <p className="text-sm text-slate-600 leading-relaxed">
-          銘柄数を絞ることで「配当を増やし続けられる質の高い企業」に的を絞っているのが特徴です。その分、個別銘柄への集中度はVYMよりやや高くなります。
+          SCHDはDow Jones U.S. Dividend 100 Indexへの連動を目指します。財務比率などの選定条件は銘柄を絞るためのルールであり、将来の増配や値下がりしにくさを保証しません。
+          <a href="https://www.schwabassetmanagement.com/products/schd" target="_blank" rel="noopener noreferrer" className="ml-1 underline">Schwabの商品資料で対象指数・費用・組入銘柄を確認</a>
         </p>
       </section>
 
@@ -116,7 +117,7 @@ export default function ArticleContent({ meta }: { meta: ArticleMeta }) {
       <section id="section-2" className="space-y-4">
         <SectionHeading index={2} title="VYMとは？特徴と仕組み" />
         <p className="text-sm text-slate-700 leading-relaxed">
-          VYM（Vanguard High Dividend Yield ETF）は、バンガードが運用する米国高配当ETFです。配当利回りが平均以上の米国株、{FUNDS.vym.shareCount}に幅広く分散投資します。SCHDより銘柄数が多く、1社あたりの影響を受けにくい構造です。
+          VYM（Vanguard High Dividend Yield ETF）は、バンガードが運用するUSD建てETFです。FTSE High Dividend Yield Indexへの連動を目指し、配当利回りで選定した米国株を対象とします。保有銘柄数がSCHDより多くても、各銘柄の組入比率を見ずに1社の影響や値動きの安定性は比較できません。
         </p>
         <SpecCard rows={[
           ["対象", `米国高配当株（${FUNDS.vym.shareCount}）`],
@@ -126,6 +127,7 @@ export default function ArticleContent({ meta }: { meta: ArticleMeta }) {
         ]} />
         <p className="text-sm text-slate-600 leading-relaxed">
           VYMはSCHDより多い銘柄へ分散します。ただし、銘柄数の違いだけで値動きの安定性や将来の成果は決まりません。
+          <a href="https://advisors.vanguard.com/investments/products/vym/vanguard-high-dividend-yield-etf" target="_blank" rel="noopener noreferrer" className="ml-1 underline">Vanguardの商品資料で対象指数・費用・組入銘柄を確認</a>
         </p>
       </section>
 
@@ -164,7 +166,8 @@ export default function ArticleContent({ meta }: { meta: ArticleMeta }) {
           </table>
         </div>
         <p className="text-xs text-slate-500 leading-relaxed">
-          ※分配利回りは市場価格と分配実績により変動します。購入時点の各運用会社公式ページで同じ基準日の値をご確認ください。経費率はSSOTの登録値です。
+          ※分配利回りは市場価格と分配実績により変動します。購入時点の各運用会社公式ページで同じ基準日の値をご確認ください。経費率はサイト共通の商品データを参照しています。
+          いずれもUSD建てETFの経費率で、円資金で購入する場合の為替交換、売買手数料、分配金に関する税金は含みません。併用時は米国高配当株の重複銘柄と組入比率を公式の保有明細で照合してください。
         </p>
       </section>
 
@@ -265,7 +268,7 @@ export default function ArticleContent({ meta }: { meta: ArticleMeta }) {
           <p className="text-xs font-bold text-slate-700">新NISAで選ぶ際のポイント</p>
           <ul className="space-y-2">
             {[
-              "どちらも成長投資枠（ETF）またはそれに連動する投資信託で購入可能",
+              "米国ETF本体の取扱いと成長投資枠の対象可否は証券会社で確認し、連動する国内投信は別の商品として費用と対象枠を調べる",
               "SCHDとVYMでは指数の銘柄選定方法と分散範囲が異なる",
               "両方を保有する場合は、重複銘柄と全体の組入比率を確認する",
               "商品を比較する際は、分配方針だけでなくトータルリターンの定義とデータ品質も確認する",
@@ -343,6 +346,7 @@ export default function ArticleContent({ meta }: { meta: ArticleMeta }) {
         <p className="text-sm text-slate-700 leading-relaxed">
           比較ページでは、投資対象や費用、データ品質の違いを確認できます。SCHDの検証済み実績が揃うまでは、積立結果の数値比較は表示しません。
           表示できる項目と、未検証のため表示しない項目を区別しています。
+          <Link href="/tools/product-check" className="ml-1 underline">商品・指数・通貨と費用を分ける確認表</Link>も併用してください。VYMだけの過去実績をSCHDとの優劣に読み替えません。
         </p>
         <Link
           href="/compare/schd-vs-vym"

@@ -83,7 +83,7 @@ export default function ArticleContent({ meta }: { meta: ArticleMeta }) {
           <ul className="space-y-2">
             {[
               "対象範囲：S&P500は米国大型株の全業種、NASDAQ100は金融を除く大型株が中心",
-              "重複：両指数の上位銘柄には重複があり、2本保有しても地域分散にはならない",
+              "重複：上位銘柄が重なるため、2本の本数だけで地域や業種の分散は判断できない",
               "実績：同じ開始月・月額・終了月にそろえた結果は比較ページで再計算する",
             ].map((t, i) => (
               <li key={i} className="flex items-start gap-2 text-sm text-slate-700">
@@ -93,7 +93,7 @@ export default function ArticleContent({ meta }: { meta: ArticleMeta }) {
             ))}
           </ul>
           <p className="text-xs text-slate-500 leading-relaxed pt-1">
-            ※ どちらも米国株への投資であり、地域分散という意味では同じ制約を持ちます。優劣を断定できるものではありません。
+            ※ S&amp;P500は米国企業、NASDAQ100はナスダック上場の国内外の非金融企業を対象とします。両商品とも米国大型株の重複を調べ、上場市場だけで地域分散を判断しません。
           </p>
         </div>
       </section>
@@ -112,7 +112,7 @@ export default function ArticleContent({ meta }: { meta: ArticleMeta }) {
           ["新NISA対応", "つみたて投資枠・成長投資枠ともに対象"],
         ]} />
         <p className="text-sm text-slate-600 leading-relaxed">
-          金融・ヘルスケアなど非テクノロジー業種も含み、NASDAQ100より対象業種と銘柄数が広い指数です。どちらも米国株式の値動きと為替の影響を受けます。
+          金融・ヘルスケアなど非テクノロジー業種も含み、NASDAQ100より対象業種と銘柄数が広い指数です。NASDAQ100には米国外の上場企業も入り得ます。国内の円建て投信を比較するときは、組入株式の値動きと為替換算の影響を分けて確認します。
         </p>
       </section>
 
@@ -120,12 +120,12 @@ export default function ArticleContent({ meta }: { meta: ArticleMeta }) {
       <section id="section-2" className="space-y-4">
         <SectionHeading index={2} title="NASDAQ100とは？特徴と仕組み" />
         <p className="text-sm text-slate-700 leading-relaxed">
-          NASDAQ100は、米国ナスダック市場に上場する非金融企業のうち時価総額上位100社で構成される株価指数です。情報技術など一部業種と上位銘柄の比率が高く、日本では「iFreeNEXT NASDAQ100インデックス」などが連動を目指します。
+          NASDAQ100は、ナスダック市場に上場する国内外の非金融企業のうち大型の約100社を対象とする指数です。情報技術など一部業種と上位銘柄の比率が高く、日本では「iFreeNEXT NASDAQ100インデックス」などが連動を目指します。
         </p>
         <SpecCard rows={[
-          ["対象", "米国ナスダック非金融上位100社"],
+          ["対象", "ナスダック上場の国内外の非金融大型企業"],
           ["銘柄数", "約100銘柄"],
-          ["業種分散", "IT・ハイテク偏重（約60%）"],
+          ["業種分散", "情報技術など一部業種への比率が高い。構成比は基準日で変動"],
           ["信託報酬", formatExpenseRatio("nasdaq100")],
           ["新NISA対応", "つみたて投資枠・成長投資枠ともに対象"],
         ]} />
@@ -152,10 +152,10 @@ export default function ArticleContent({ meta }: { meta: ArticleMeta }) {
             </thead>
             <tbody className="divide-y divide-white/[0.05]">
               {[
-                ["投資対象",   "米国大型株500社",          "ナスダック上場の非金融100社"],
+                ["投資対象",   "米国大型株500社",          "ナスダック上場の国内外の非金融大型企業"],
                 ["銘柄数",     "500銘柄",                  "100銘柄"],
-                ["業種分散",   "○ 全業種に分散",           "△ IT・ハイテク偏重（約60%）"],
-                ["リスク",     "中",                       "やや高"],
+                ["業種分散",   "金融を含む複数業種",         "金融を除く。情報技術などの比率が高い"],
+                ["リスク",     "株式・為替・集中度を確認",   "株式・為替・上位銘柄集中度を確認"],
                 ["2022年の暦年リターン", formatAnnualReturn("sp500", 2022), formatAnnualReturn("nasdaq100", 2022)],
                 ["信託報酬",   formatExpenseRatio("sp500"), formatExpenseRatio("nasdaq100")],
                 ["NISA対応",   "○ つみたて・成長両対応",    "○ つみたて・成長両対応"],
@@ -171,6 +171,9 @@ export default function ArticleContent({ meta }: { meta: ArticleMeta }) {
         </div>
         <p className="text-xs text-slate-500 leading-relaxed">
           ※暦年リターンは円ベース・分配金再投資込みで、年中の高値から安値までの最大下落率ではありません。信託報酬はサイト共通の商品定義を参照し、最新値は各運用会社の交付目論見書でも確認してください。
+        </p>
+        <p className="text-xs text-slate-600 leading-relaxed">
+          指数の対象範囲は<a href="https://indexes.nasdaq.com/Index/Overview/NDX" target="_blank" rel="noopener noreferrer" className="underline">Nasdaq公式の指数概要</a>、比較対象の国内投信は<a href="https://www.daiwa-am.co.jp/funds/detail/3373/detail_top.html" target="_blank" rel="noopener noreferrer" className="underline">大和アセットマネジメントの商品資料</a>で確認できます。上位銘柄の重複率や業種比率は基準日で変わるため、固定値を置いていません。
         </p>
       </section>
 
@@ -205,8 +208,8 @@ export default function ArticleContent({ meta }: { meta: ArticleMeta }) {
           </p>
           <ul className="space-y-1.5 pl-5">
             {[
-              "この表の2期間ではNASDAQ100の期末評価額がS&P500を上回った",
-              "この表の2期間ではNASDAQ100の期末評価額がS&P500を上回った",
+              "表の数値は同じ積立開始月・月額・終了月で比較する。元本と期末評価額を分けて読む",
+              "2期間だけを根拠に将来の優劣や元本割れ確率を示すことはできない",
               "開始年・期間によって差は大きく変動する（特定の期間が未来を保証しない）",
             ].map((t, i) => (
               <li key={i} className="text-xs text-slate-600 list-disc">{t}</li>
@@ -339,7 +342,7 @@ export default function ArticleContent({ meta }: { meta: ArticleMeta }) {
       <div className="rounded-xl bg-white border border-[#DDE6EA] p-4 space-y-2">
         <p className="text-xs font-bold text-slate-700">まとめ：業種分散と集中度の違い</p>
         <p className="text-xs text-slate-600 leading-relaxed">
-          S&amp;P500とNASDAQ100はいずれも米国大型株が中心ですが、対象業種と銘柄集中度が異なります。過去の結果は開始月と期間で変わるため、<strong className="text-slate-700">重複する上位銘柄、費用、許容できる値動き</strong>を分けて確認します。
+          S&amp;P500は米国大型株、NASDAQ100はナスダック上場の国内外の非金融大型企業が対象で、共通の上位銘柄もあります。過去の結果は開始月と期間で変わるため、<strong className="text-slate-700">重複する上位銘柄、費用、許容できる値動き</strong>を分けて確認します。
         </p>
       </div>
 
@@ -351,6 +354,7 @@ export default function ArticleContent({ meta }: { meta: ArticleMeta }) {
         <p className="text-sm text-slate-700 leading-relaxed">
           「もし○○年から積み立てていたら？」を、S&P500・NASDAQ100それぞれで実際に確かめてみましょう。
           開始年と毎月の積立額を変え、同じ条件で期末評価額と元本を再計算できます。
+          <Link href="/tools/product-check" className="ml-1 underline">指数と投信の対象・通貨・費用を確認</Link>してから、過去の比較条件を揃えてください。
         </p>
         <Link
           href="/compare/sp500-vs-nasdaq100"

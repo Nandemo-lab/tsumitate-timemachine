@@ -83,7 +83,7 @@ export default function ArticleContent({ meta }: { meta: ArticleMeta }) {
           <p className="text-sm font-bold text-[#236B8E]">先に結論をお伝えします。</p>
           <ul className="space-y-2">
             {[
-              "投資範囲：オルカンは全世界、NASDAQ100は米国の非金融大型株が中心",
+              "投資範囲：オルカンは先進国・新興国、NASDAQ100はナスダック上場の国内外の非金融大型企業",
               "集中度：NASDAQ100は業種・上位銘柄への集中が相対的に高い",
               "2本を併用すると米国大型テクノロジー株の重複が増えるため、配分前に重複を確認する",
             ].map((t, i) => (
@@ -94,7 +94,7 @@ export default function ArticleContent({ meta }: { meta: ArticleMeta }) {
             ))}
           </ul>
           <p className="text-xs text-slate-500 leading-relaxed pt-1">
-            ※ NASDAQ100は過去の高リターンで注目されますが、ボラティリティも高い商品です。「必ずNASDAQ100の方が得」とは言えません。
+            ※ 上場市場だけで企業の所在国は決まりません。過去の一部期間での差を、将来の値動きや優劣の予測として扱いません。
           </p>
         </div>
       </section>
@@ -121,10 +121,10 @@ export default function ArticleContent({ meta }: { meta: ArticleMeta }) {
       <section id="section-2" className="space-y-4">
         <SectionHeading index={2} title="NASDAQ100とは？特徴と仕組み" />
         <p className="text-sm text-slate-700 leading-relaxed">
-          NASDAQ100は、米国ナスダック市場に上場する非金融企業のうち時価総額上位100社で構成される株価指数です。情報技術など一部業種と上位銘柄の比率が高く、日本では「iFreeNEXT NASDAQ100インデックス」などが連動を目指します。
+          NASDAQ100は、ナスダック市場に上場する国内外の非金融大型企業およそ100社を対象とする指数です。情報技術など一部業種と上位銘柄の比率が高く、日本では「iFreeNEXT NASDAQ100インデックス」などが連動を目指します。
         </p>
         <SpecCard rows={[
-          ["対象", "米国ナスダック非金融上位100社"],
+          ["対象", "ナスダック上場の国内外の非金融大型企業"],
           ["銘柄数", FUNDS.nasdaq100.shareCount],
           ["セクター比率", "テクノロジー中心（金融除く）"],
           ["信託報酬", formatExpenseRatio("nasdaq100")],
@@ -132,6 +132,7 @@ export default function ArticleContent({ meta }: { meta: ArticleMeta }) {
         ]} />
         <p className="text-sm text-slate-600 leading-relaxed">
           2020年は{formatAnnualReturn("nasdaq100", 2020)}、2023年は{formatAnnualReturn("nasdaq100", 2023)}と高い暦年リターンを記録した一方、2022年は{formatAnnualReturn("nasdaq100", 2022)}でした。いずれも円ベース・分配金再投資込みの暦年リターンであり、年中の最大下落率ではありません。
+          <a href="https://indexes.nasdaq.com/Index/Overview/NDX" className="ml-1 underline">Nasdaq公式の指数対象</a>と<a href="https://www.daiwa-am.co.jp/funds/detail/3373/detail_top.html" className="ml-1 underline">大和アセットマネジメントの商品資料</a>で、指数と投信の条件を分けて確認できます。
         </p>
       </section>
 
@@ -153,9 +154,9 @@ export default function ArticleContent({ meta }: { meta: ArticleMeta }) {
             </thead>
             <tbody className="divide-y divide-white/[0.05]">
               {[
-                ["対象国",     "先進国・新興国",     "米国のみ"],
+                ["対象範囲",   "先進国・新興国の大型・中型株", "ナスダック上場の国内外の非金融大型企業"],
                 ["銘柄数",     FUNDS.orcan.shareCount,    FUNDS.nasdaq100.shareCount],
-                ["分散度",     "◎ 地域・業種とも分散",   "△ テック業種に集中"],
+                ["分散範囲",   "複数国・業種にまたがる", "金融を除き、上位銘柄の比率が高い"],
                 ["実績の確認", "共通条件で再計算",       "共通条件で再計算"],
                 ["信託報酬",   formatExpenseRatio("orcan"), formatExpenseRatio("nasdaq100")],
                 ["2022年の暦年リターン", formatAnnualReturn("orcan", 2022), formatAnnualReturn("nasdaq100", 2022)],
@@ -172,6 +173,7 @@ export default function ArticleContent({ meta }: { meta: ArticleMeta }) {
         </div>
         <p className="text-xs text-slate-500 leading-relaxed">
           ※暦年リターンは円ベース・分配金再投資込みで、年中の高値から安値までの最大下落率ではありません。信託報酬はサイト共通の商品定義を参照し、最新値は各運用会社の交付目論見書でも確認してください。
+          両方とも円建て国内投信として表示していますが、外国株式と為替換算の影響を受けます。信託報酬は両投信の費用で、組入株式の売買等に伴うすべての費用を含むものではありません。
         </p>
       </section>
 
@@ -345,7 +347,7 @@ export default function ArticleContent({ meta }: { meta: ArticleMeta }) {
       <div className="rounded-xl bg-white border border-[#DDE6EA] p-4 space-y-2">
         <p className="text-xs font-bold text-slate-700">まとめ：投資範囲と集中度を確認する</p>
         <p className="text-xs text-slate-600 leading-relaxed">
-          オルカンは全世界株式、NASDAQ100は米国の非金融大型株が中心で、分散範囲と集中度が異なります。過去の結果は開始月と期間で変わるため、<strong className="text-slate-700">保有商品の重複、資金を使う時期、許容できる値動き</strong>を分けて確認します。
+          オルカンは先進国・新興国の大型・中型株、NASDAQ100はナスダック上場の国内外の非金融大型企業を対象とし、分散範囲と集中度が異なります。過去の結果は開始月と期間で変わるため、<strong className="text-slate-700">保有商品の重複、資金を使う時期、許容できる値動き</strong>を分けて確認します。
         </p>
       </div>
 
@@ -357,6 +359,7 @@ export default function ArticleContent({ meta }: { meta: ArticleMeta }) {
         <p className="text-sm text-slate-700 leading-relaxed">
           「もし○○年から積み立てていたら？」を、オルカン・NASDAQ100それぞれで実際に確かめてみましょう。
           開始年と毎月の積立額を変え、同じ条件で期末評価額と元本を再計算できます。
+          <Link href="/tools/product-check" className="ml-1 underline">指数と投信の対象・通貨・費用</Link>を確認し、<Link href="/tools/fee-impact" className="underline">費用差は仮定を明示して計算</Link>できます。
         </p>
         <Link
           href="/compare/orukan-vs-nasdaq100"

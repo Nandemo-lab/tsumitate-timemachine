@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import PlannerSteps from "../PlannerSteps";
 import { compareWithdrawalShockTiming, projectWithdrawal, sustainableMonthlyWithdrawal, type WithdrawalInputs } from "@/lib/withdrawal-simulation";
+import { localHistoryWithdrawalFields } from "@/lib/withdrawal-handoff";
 
 const defaults: WithdrawalInputs = { initialYen: 30_000_000, monthlyYen: 100_000, years: 30, annualReturnPercent: 2, annualInflationPercent: 2 };
 const keys = Object.keys(defaults) as (keyof WithdrawalInputs)[];
@@ -36,6 +37,15 @@ export default function WithdrawalClient() {
   useEffect(() => {
     const read = () => {
       const params = new URLSearchParams(location.search);
+      const localHistoryFields = localHistoryWithdrawalFields(location.search, defaults);
+      if (localHistoryFields) {
+        // Do not accept a historical ending balance or observed return as a
+        // future-plan starting asset or annual assumption, even if appended.
+        setFields(localHistoryFields);
+        setResult(null); setSustainable(null);
+        setError("過去の月次データと計算結果は引き継ぎません。実際に使える開始資産と、将来用の費用控除後の想定年率を入力して再計算してください。");
+        return;
+      }
       if (!keys.some(key => params.has(key))) return;
       const next = Object.fromEntries(keys.map(key => [key, params.get(key) ?? String(defaults[key])])) as Record<keyof WithdrawalInputs, string>;
       setFields(next);

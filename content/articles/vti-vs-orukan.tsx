@@ -112,7 +112,7 @@ export default function ArticleContent({ meta }: { meta: ArticleMeta }) {
           ["対象", "米国上場株式ほぼ全銘柄（1ヵ国）"],
           ["銘柄数", FUNDS.vti.shareCount],
           ["リターン", `2022年 ${formatAnnualReturn("vti", 2022)}`],
-          ["経費率", `${formatExpenseRatio("vti")}（ETFとして世界最低水準）`],
+          ["経費率", formatExpenseRatio("vti")],
           ["新NISA対応", "成長投資枠（ETF）／楽天VTIはつみたて投資枠にも対応"],
         ]} />
         <p className="text-sm text-slate-600 leading-relaxed">
@@ -134,11 +134,12 @@ export default function ArticleContent({ meta }: { meta: ArticleMeta }) {
           ["対象", "先進国・新興国（全世界）"],
           ["銘柄数", FUNDS.orcan.shareCount],
           ["リターン", `2022年 ${formatAnnualReturn("orcan", 2022)}`],
-          ["経費率", `${formatExpenseRatio("orcan")}（投資信託として最安クラス）`],
+          ["信託報酬", formatExpenseRatio("orcan")],
           ["新NISA対応", "つみたて投資枠・成長投資枠ともに対象"],
         ]} />
         <p className="text-sm text-slate-600 leading-relaxed">
           米国だけでなく日本・欧州・新興国も含めて世界全体へ分散されるのが最大の特徴です。証券会社の100円からの自動積立に対応しており、投資信託として購入・売却の手間が少ない設計になっています。
+          <a href="https://www.msci.com/indexes/index/892400/msci-acwi-index" target="_blank" rel="noopener noreferrer" className="ml-1 underline">MSCI公式のACWI対象範囲</a>と<a href="https://www.am.mufg.jp/pdf/koumokuromi/253425/253425_20250725.pdf" target="_blank" rel="noopener noreferrer" className="ml-1 underline">運用会社のオルカン目論見書</a>で対象指数・費用を確認できます。投資国・銘柄数・比率は基準日で変動します。
         </p>
       </section>
 
@@ -178,7 +179,7 @@ export default function ArticleContent({ meta }: { meta: ArticleMeta }) {
           </table>
         </div>
         <p className="text-xs text-slate-500 leading-relaxed">
-          ※経費率・年間リターンはlib/funds.tsのデータに基づく参考値です。ETF本体VTIの経費率は米国上場ETFとしての水準、楽天VTI（投資信託）は別途信託報酬が設定されています。
+          ※VTI本体の経費率とオルカンの信託報酬は異なる商品の費用で、為替交換・売買費用・税金を含む総額ではありません。楽天VTI（国内投信）はここで比較するVTI本体とは別の信託報酬です。いずれも購入前に運用会社の最新版で確認してください。
         </p>
       </section>
 
@@ -213,8 +214,8 @@ export default function ArticleContent({ meta }: { meta: ArticleMeta }) {
           </p>
           <ul className="space-y-1.5 pl-5">
             {[
-              "過去の成績では米国集中のVTIが全世界分散のオルカンを上回っている期間が多い",
-              "両者は値動きの傾向が近く、大きな乖離が続くわけではない",
+              "同じ月額・開始月・終了月の評価額と拠出元本を分けて確認する",
+              "オルカンにも米国株が含まれるため、VTIとの併用では米国部分の重複を保有額の比率で確認する",
               "開始年・期間によって差は変動する（特定の期間が未来を保証しない）",
             ].map((t, i) => (
               <li key={i} className="text-xs text-slate-600 list-disc">{t}</li>
@@ -274,7 +275,7 @@ export default function ArticleContent({ meta }: { meta: ArticleMeta }) {
               "VTI（ETF本体）は米国市場の取引時間中に、株式と同じように口数単位で売買する",
               "オルカンは投資信託のため、証券会社で金額指定・100円から自動積立の設定ができる",
               "楽天VTIのようにVTIを投資信託化した商品であれば、オルカンと同じ感覚で円貨積立ができる",
-              "ETF本体は購入のたびに為替（円→ドル）が発生し、投資信託は基準価格ベースで円建て取引になる",
+              "円資金からVTI本体を購入する場合は為替交換の条件を確認する。保有する外貨で買う場合は交換不要でも、円換算の評価額は為替の影響を受ける",
             ].map((t, i) => (
               <li key={i} className="flex items-start gap-2 text-xs text-slate-600">
                 <CheckCircle2 className="h-3.5 w-3.5 text-[#236B8E] flex-shrink-0 mt-0.5" />
@@ -417,6 +418,7 @@ export default function ArticleContent({ meta }: { meta: ArticleMeta }) {
         <p className="text-sm text-slate-700 leading-relaxed">
           実際にVTIとオルカンを同じ条件で積み立てた場合の結果は、シミュレーションでも確認できます。
           開始年と毎月の積立額を変え、同じ条件で期末評価額と元本を再計算できます。
+          <Link href="/tools/product-check" className="ml-1 underline">指数・ETF・国内投信の違いを確認</Link>し、<Link href="/tools/fee-impact" className="underline">費用差は仮定を明示して計算</Link>できます。VTIとオルカンの過去実績を将来利回りとみなしません。
         </p>
         <Link
           href="/compare/vti-vs-orukan"
