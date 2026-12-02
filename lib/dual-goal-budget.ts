@@ -1,5 +1,9 @@
 import { projectGoal, type GoalInputs } from "./goal-fee-simulation";
 
+/** Check the precise inflation-adjusted deadline, before display rounding. */
+const deadlineShortfallYen = (targetToday: number, years: number, inflationPercent: number, balance: number) =>
+  Math.max(0, Math.ceil(targetToday * Math.pow(1 + inflationPercent / 100, years) - balance - 1e-7));
+
 export type DualGoalBudgetInputs = {
   earlyTargetToday: number; earlyYears: number;
   laterTargetToday: number; laterYears: number;
@@ -36,7 +40,7 @@ export function compareDualGoalBudget(input: DualGoalBudgetInputs) {
   const projectedBalance = (initial: number, years: number, monthlyAt: (month: number) => number) => {
     let balance = initial;
     for (let month = 0; month < years * 12; month++) balance = (balance + monthlyAt(month)) * monthlyMultiplier;
-    return Math.round(balance);
+    return balance;
   };
   const initialFuture = (amount: number, years: number) => amount * Math.pow(annualMultiplier, years);
   const exactNominalTarget = (targetToday: number, years: number) =>
@@ -48,14 +52,15 @@ export function compareDualGoalBudget(input: DualGoalBudgetInputs) {
   };
   // Start with the assigned asset in each independent pot and round only once
   // at the deadline; rounding deposits before adding assets loses a yen at some boundaries.
-  const earlyProjectedYen = projectedBalance(earlyInitialYen, input.earlyYears, () => input.earlyAllocationYen);
-  const laterProjectedYen = projectedBalance(laterInitialYen, input.laterYears, month =>
+  const earlyPrecise = projectedBalance(earlyInitialYen, input.earlyYears, () => input.earlyAllocationYen);
+  const laterPrecise = projectedBalance(laterInitialYen, input.laterYears, month =>
     month < input.earlyYears * 12 ? input.monthlyBudgetYen - input.earlyAllocationYen : input.monthlyBudgetYen);
+  const earlyProjectedYen = Math.round(earlyPrecise), laterProjectedYen = Math.round(laterPrecise);
   return {
     // The yen-rounded goal is for display; solve the monthly amount against the
     // same unrounded inflation-adjusted target used by projectGoal.
-    early: { initialYen: earlyInitialYen, targetYen: earlyGoal.nominalTarget, requiredMonthlyYen: requiredMonthly(exactNominalTarget(input.earlyTargetToday, input.earlyYears), earlyInitialYen, input.earlyYears), projectedYen: earlyProjectedYen, shortfallYen: Math.max(0, earlyGoal.nominalTarget - earlyProjectedYen) },
-    later: { initialYen: laterInitialYen, targetYen: laterGoal.nominalTarget, requiredMonthlyIfConstantYen: requiredMonthly(exactNominalTarget(input.laterTargetToday, input.laterYears), laterInitialYen, input.laterYears), projectedYen: laterProjectedYen, shortfallYen: Math.max(0, laterGoal.nominalTarget - laterProjectedYen) },
+    early: { initialYen: earlyInitialYen, targetYen: earlyGoal.nominalTarget, requiredMonthlyYen: requiredMonthly(exactNominalTarget(input.earlyTargetToday, input.earlyYears), earlyInitialYen, input.earlyYears), projectedYen: earlyProjectedYen, shortfallYen: deadlineShortfallYen(input.earlyTargetToday, input.earlyYears, input.inflationAnnualPercent, earlyPrecise) },
+    later: { initialYen: laterInitialYen, targetYen: laterGoal.nominalTarget, requiredMonthlyIfConstantYen: requiredMonthly(exactNominalTarget(input.laterTargetToday, input.laterYears), laterInitialYen, input.laterYears), projectedYen: laterProjectedYen, shortfallYen: deadlineShortfallYen(input.laterTargetToday, input.laterYears, input.inflationAnnualPercent, laterPrecise) },
     firstPeriodMonthlyYen: input.monthlyBudgetYen,
     laterPeriodMonthlyYen: input.monthlyBudgetYen,
   };
@@ -105,7 +110,7 @@ export function compareThreeGoalBudget(input: ThreeGoalBudgetInputs) {
     }
     const projectedYen = Math.round(balance);
     return { initialYen: initial, contributedYen, targetYen: goal.nominalTarget,
-      projectedYen, shortfallYen: Math.max(0, goal.nominalTarget - projectedYen) };
+      projectedYen, shortfallYen: deadlineShortfallYen([input.earlyTargetToday, input.middleTargetToday, input.laterTargetToday][index], years, input.inflationAnnualPercent, balance) };
   });
   return {
     early: result[0], middle: result[1], later: result[2],
@@ -196,7 +201,7 @@ export function compareThreeGoalBudgetChange(input: ThreeGoalBudgetInputs, chang
   const result = goals.map((goal, index) => {
     const projectedYen = Math.round(balances[index]);
     const targetYen = baseline[goal].targetYen;
-    const shortfallYen = Math.max(0, targetYen - projectedYen);
+    const shortfallYen = deadlineShortfallYen([input.earlyTargetToday, input.middleTargetToday, input.laterTargetToday][index], deadlines[index] / 12, input.inflationAnnualPercent, balances[index]);
     return { initialYen: initial[index], contributedYen: contributed[index], extraExpensePaidYen: spent[index], extraExpenseUnfundedYen: unfunded[index],
       targetYen, projectedYen, shortfallYen,
       projectedDifferenceYen: projectedYen - baseline[goal].projectedYen,

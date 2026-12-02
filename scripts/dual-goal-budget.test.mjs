@@ -23,6 +23,13 @@ const precision = compareDualGoalBudget({ ...input, earlyTargetToday: 100_012, e
 assert.equal(precision.early.targetYen, 103_441);
 assert.equal(precision.early.requiredMonthlyYen, 4_271, 'display rounding must not understate the actual monthly requirement');
 assert.equal(precision.later.requiredMonthlyIfConstantYen, 2_884, 'the later deadline uses its own unrounded target');
+const roundedEqual = compareDualGoalBudget({ ...input, earlyTargetToday: 100_000,
+  laterTargetToday: 100_000, earlyYears: 1, laterYears: 2, monthlyBudgetYen: 0,
+  earlyAllocationYen: 0, initialYen: 100_000, earlyInitialYen: 100_000,
+  inflationAnnualPercent: 0.0001 });
+assert.deepEqual([roundedEqual.early.targetYen, roundedEqual.early.projectedYen,
+  roundedEqual.early.shortfallYen], [100_000, 100_000, 1],
+  'equal rounded labels must not hide a fractional-yen miss of the exact deadline target');
 const allocated = compareDualGoalBudget({ ...input, initialYen: 300_000, earlyInitialYen: 100_000 });
 assert.equal(allocated.early.initialYen, 100_000);
 assert.equal(allocated.later.initialYen, 200_000);
@@ -47,6 +54,18 @@ const three = { ...input, earlyTargetToday: 1_200_000, earlyYears: 2, middleTarg
   earlyAllocationYen: 20_000, middleAllocationYen: 30_000,
   initialYen: 300_000, earlyInitialYen: 100_000, middleInitialYen: 50_000 };
 const triple = compareThreeGoalBudget({ ...three, grossAnnualPercent: 0, annualFeePercent: 0, inflationAnnualPercent: 0 });
+const threeRoundedEqualInput = { ...three, earlyTargetToday: 100_000,
+  middleTargetToday: 100_000, laterTargetToday: 100_000,
+  earlyYears: 1, middleYears: 2, laterYears: 3, monthlyBudgetYen: 0,
+  earlyAllocationYen: 0, middleAllocationYen: 0, initialYen: 100_000,
+  earlyInitialYen: 100_000, middleInitialYen: 0, inflationAnnualPercent: 0.0001 };
+const threeRoundedEqual = compareThreeGoalBudget(threeRoundedEqualInput);
+assert.deepEqual([threeRoundedEqual.early.targetYen, threeRoundedEqual.early.projectedYen,
+  threeRoundedEqual.early.shortfallYen], [100_000, 100_000, 1]);
+assert.equal(compareThreeGoalBudgetChange(threeRoundedEqualInput, {
+  changeAfterYears: 0, changedBudgetYen: 0, pauseAfterYears: 0, pauseMonths: 0,
+  expenseMonth: 0, expenseYen: 0, expenseGoal: 'early',
+}).early.shortfallYen, 1, 'changed-household comparison uses the same unrounded deadline');
 assert.deepEqual(triple.firstPeriod, [20_000, 30_000, 50_000]);
 assert.deepEqual(triple.secondPeriod, [0, 50_000, 50_000]);
 assert.deepEqual(triple.thirdPeriod, [0, 0, 100_000]);
