@@ -334,4 +334,9 @@ test('withdrawal start timing shows cash received and shortfall alongside ending
   assert.deepEqual([retained.immediate.actualWithdrawnYen, retained.immediate.unfundedYen,
     retained.immediate.fullyFundedWithdrawalMonths, retained.immediate.firstShortfallMonth], [1, 2, 1, '2025-02'],
     'half a yen cannot be paid in February but can grow to one yen and be withdrawn in April');
+  const nearOneYen = compareOwnWithdrawalStarts(parseOwnReturns(
+    '2025-01,-0.000005\n2025-02,0\n2025-03,0\n2025-04,0'), 1, 3, 1, 1);
+  assert.deepEqual([nearOneYen.immediate.actualWithdrawnYen, nearOneYen.immediate.unfundedYen,
+    nearOneYen.immediate.fullyFundedWithdrawalMonths, nearOneYen.immediate.firstShortfallMonth],
+    [0, 3, 0, '2025-02'], 'a sub-yen holding cannot fund repeated whole-yen withdrawals');
 });

@@ -489,9 +489,9 @@ export function compareOwnWithdrawalStarts(rows: ReturnMonth[], monthlyAmount: n
     rows.forEach(({ month, rate }, index) => {
       const deposit = index < activeMonths ? monthlyAmount : 0;
       const requested = index >= firstWithdrawalIndex ? monthlyWithdrawalYen : 0;
-      // Monthly cash withdrawals settle in whole yen. A fractional holding
-      // stays invested and can grow enough to fund a later month's request.
-      const actual = Math.min(Math.floor(balance + deposit + 1e-7), requested);
+      // Monthly cash withdrawals settle in whole yen. Deposits are whole yen;
+      // keep fractional holdings invested without rounding them into cash.
+      const actual = Math.min(Math.floor(balance) + deposit, requested);
       if (actual < requested && firstShortfallMonth === null) firstShortfallMonth = month;
       if (requested > 0 && actual === requested) fullyFundedWithdrawalMonths++;
       withdrawn += actual;
