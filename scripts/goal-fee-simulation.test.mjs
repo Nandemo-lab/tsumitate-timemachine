@@ -32,6 +32,13 @@ assert.equal(budget.projectedA, 1_080_000);
 assert.equal(budget.shortfallA, 120_000);
 assert.equal(budget.projectedB, 1_080_000);
 assert.equal(evaluateMonthlyBudget(base, 10_000).shortfallA, 0);
+const fractionalBoundary = { ...base, targetToday: 100_000, grossAnnualPercent: 2.9 };
+const nearGoal = evaluateMonthlyBudget(fractionalBoundary, 8_205);
+assert.equal(nearGoal.projectedA, nearGoal.target, 'rounding the displayed balances makes them appear equal');
+assert.equal(nearGoal.shortfallA, 1, 'the unrounded future balance is still below the unrounded goal');
+assert.equal(nearGoal.subYenShortfallA, true);
+assert.equal(evaluateMonthlyBudget(fractionalBoundary, 8_206).shortfallA, 0,
+  'the next whole-yen monthly amount actually reaches the target');
 assert.throws(() => evaluateMonthlyBudget(base, -1));
 const rates = compareReturnScenarios({ ...base, years: 10, targetToday: 1_200_000, inflationAnnualPercent: 2 }, 10_000);
 assert.deepEqual(Array.from(rates, item => item.grossAnnualPercent), [0, 2, 4]);
@@ -49,7 +56,19 @@ const withFees = compareFeeHorizons({ ...base, years: 20, targetToday: 1_200_000
 assert.ok(withFees.every(row => row.a.nominalYen > row.b.nominalYen && row.b.directFeesYen > row.a.directFeesYen));
 assert.ok(withFees[0].differenceYen < withFees[1].differenceYen && withFees[1].differenceYen < withFees[2].differenceYen);
 assert.ok(withFees[1].a.realYen < withFees[1].a.nominalYen);
-assert.ok(Math.abs(withFees[1].a.totalFeeImpactYen - withFees[1].a.directFeesYen - withFees[1].a.compoundingEffectYen) <= 1);
+assert.equal(withFees[1].a.totalFeeImpactYen,
+  withFees[1].a.directFeesYen + withFees[1].a.compoundingEffectYen);
+const roundingFeeRows = compareFeeHorizons({ ...base, targetToday: 100_000, years: 5,
+  grossAnnualPercent: -20, annualFeeLowPercent: 0, annualFeeHighPercent: 0.5 }, 1, [1, 2, 5]);
+assert.deepEqual([roundingFeeRows[2].a.nominalYen, roundingFeeRows[2].b.nominalYen, roundingFeeRows[2].differenceYen], [36, 35, 1],
+  'displayed fee A minus fee B must equal the displayed difference, even at whole-yen rounding boundaries');
+for (const row of [...withFees, ...roundingFeeRows]) {
+  assert.equal(row.differenceYen, row.a.nominalYen - row.b.nominalYen);
+  for (const scenario of [row.a, row.b]) {
+    assert.equal(scenario.totalFeeImpactYen, row.noFeeYen - scenario.nominalYen);
+    assert.equal(scenario.totalFeeImpactYen, scenario.directFeesYen + scenario.compoundingEffectYen);
+  }
+}
 assert.throws(() => compareFeeHorizons(base, 10_000, [0]));
 assert.throws(() => compareFeeHorizons(base, -1));
 const scheduleBase = { ...base, targetToday: 1_200_000, years: 2 };
@@ -63,11 +82,25 @@ const sameAmount = { ...schedule, laterMonthlyYen: 10_000, pauseMonths: 0 };
 const unchanged = projectContributionSchedule({ ...scheduleBase, grossAnnualPercent: 4, annualFeeLowPercent: 0.1, inflationAnnualPercent: 2 }, sameAmount);
 const existing = evaluateMonthlyBudget({ ...scheduleBase, grossAnnualPercent: 4, annualFeeLowPercent: 0.1, inflationAnnualPercent: 2 }, 10_000);
 assert.equal(unchanged.nominalYen, existing.projectedA);
+const fractionalSchedule = projectContributionSchedule(fractionalBoundary, {
+  initialMonthlyYen: 8_205, laterMonthlyYen: 8_205, changeAfterYears: 0,
+  pauseAfterYears: 0, pauseMonths: 0,
+});
+assert.equal(fractionalSchedule.nominalYen, fractionalSchedule.targetYen,
+  'whole-yen displays can match although the unrounded future value misses the target');
+assert.equal(fractionalSchedule.shortfallYen, nearGoal.shortfallA,
+  'a constant contribution schedule must agree with the monthly budget result at the same boundary');
+assert.equal(fractionalSchedule.shortfallYen, 1);
 assert.equal(projectContributionSchedule(scheduleBase, { ...schedule, changeAfterYears: 0, pauseMonths: 0 }).contributedYen, 240_000);
 assert.ok(unchanged.realYen < unchanged.nominalYen);
 assert.throws(() => projectContributionSchedule(scheduleBase, { ...schedule, pauseAfterYears: 2 }));
 assert.throws(() => projectContributionSchedule(scheduleBase, { ...schedule, initialMonthlyYen: -1 }));
 assert.throws(() => projectContributionSchedule(scheduleBase, { ...schedule, changeAfterYears: 1.5 }));
+assert.throws(() => projectContributionSchedule(scheduleBase, { ...schedule, changeAfterYears: 2 }), /積立終了より前/,
+  'a changed monthly amount cannot start after the final deposit');
+assert.equal(projectContributionSchedule(scheduleBase, { ...sameAmount, changeAfterYears: 2 }).nominalYen,
+  projectContributionSchedule(scheduleBase, { ...sameAmount, changeAfterYears: 0 }).nominalYen,
+  'legacy same-amount plans at the horizon remain valid');
 const yearlyBonus = projectAnnualBonus({ ...base, years: 2, targetToday: 120_000 }, 5_000, 60_000, 12);
 assert.equal(yearlyBonus.contributedYen, 240_000);
 assert.equal(yearlyBonus.nominalYen, 240_000);
@@ -77,6 +110,17 @@ assert.equal(projectAnnualBonus({ ...base, inflationAnnualPercent: 10 }, 10_000,
 const firstMonth = projectAnnualBonus(base, 0, 120_000, 1);
 assert.equal(firstMonth.reachedMonth, 1);
 assert.equal(projectAnnualBonus(base, 0, 120_000, 12).reachedMonth, 12);
+const fractionalBonusGoal = projectAnnualBonus({ ...base, targetToday: 100_000, inflationAnnualPercent: 0.00001 },
+  0, 100_000, 12);
+assert.deepEqual([fractionalBonusGoal.nominalYen, fractionalBonusGoal.targetYen,
+  fractionalBonusGoal.heldFromMonth, fractionalBonusGoal.shortfallYen], [100_000, 100_000, null, 1],
+  'a rounded equal final balance still needs one whole yen to cover the inflation-adjusted goal');
+const crossedThenLost = projectAnnualBonus({ ...base, targetToday: 100_000, years: 40,
+  grossAnnualPercent: -20, inflationAnnualPercent: 10 }, 0, 110_000, 1);
+assert.equal(crossedThenLost.reachedMonth, 1, 'a large early deposit initially reaches the contemporaneous target');
+assert.equal(crossedThenLost.heldFromMonth, null, 'a past crossing is not a deadline achievement');
+assert.ok(crossedThenLost.shortfallYen > 0, 'the period-end shortage is still visible after a past crossing');
+assert.equal(firstMonth.heldFromMonth, 1, 'a maintained target records the beginning of its unbroken streak');
 assert.throws(() => projectAnnualBonus(base, 10_000, -1, 12));
 assert.throws(() => projectAnnualBonus(base, 10_000, 0, 0));
 assert.throws(() => projectAnnualBonus(base, 10_000, 0, 12.5));

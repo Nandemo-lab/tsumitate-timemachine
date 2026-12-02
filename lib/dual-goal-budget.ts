@@ -125,8 +125,9 @@ export type ThreeGoalBudgetChange = {
 
 /** Recompute the same three independent pots after an optional household budget
  * change, contribution pause, and one separate expense. A changed household
- * budget scales the then-active allocations proportionally; integer remainders
- * stay in the late pot. No goal's invested balance is transferred to another.
+ * budget scales the then-active allocations proportionally; fractional-yen
+ * remainders are rotated across active pots over later months. No goal's
+ * invested balance is transferred to another.
  */
 export function compareThreeGoalBudgetChange(input: ThreeGoalBudgetInputs, change: ThreeGoalBudgetChange) {
   const baseline = compareThreeGoalBudget(input); // also validates goals and the original allocation
@@ -140,7 +141,7 @@ export function compareThreeGoalBudgetChange(input: ThreeGoalBudgetInputs, chang
       change.expenseMonth < 0 || change.expenseMonth > horizonMonths ||
       change.expenseYen < 0 || change.expenseYen > 1_000_000_000 ||
       (change.changeAfterYears === 0 && change.changedBudgetYen !== 0) ||
-      (change.expenseYen > 0 && change.expenseMonth < 1) ||
+      (change.expenseMonth === 0) !== (change.expenseYen === 0) ||
       !(["early", "middle", "later"] as const).includes(change.expenseGoal)) {
     throw new RangeError("家計変更・停止・一時支出の年月と金額を確認してください");
   }
@@ -155,18 +156,38 @@ export function compareThreeGoalBudgetChange(input: ThreeGoalBudgetInputs, chang
   const initial = [baseline.early.initialYen, baseline.middle.initialYen, baseline.later.initialYen];
   const balances = [...initial], contributed = [0, 0, 0], spent = [0, 0, 0], unfunded = [0, 0, 0];
   const deadlines = [input.earlyYears * 12, input.middleYears * 12, horizonMonths];
+  let allocationKey = "", allocationMonths = 0, allocatedInPhase = [0, 0, 0];
   for (let month = 0; month < horizonMonths; month++) {
     const budget = change.changeAfterYears && month >= change.changeAfterYears * 12 ? change.changedBudgetYen : input.monthlyBudgetYen;
     const paused = change.pauseMonths > 0 && month >= change.pauseAfterYears * 12 && month < change.pauseAfterYears * 12 + change.pauseMonths;
-    const phase = month < deadlines[0] ? baseline.firstPeriod : month < deadlines[1] ? baseline.secondPeriod : baseline.thirdPeriod;
-    const earlyMonthly = paused || !input.monthlyBudgetYen ? 0 : Math.floor(phase[0] * budget / input.monthlyBudgetYen);
-    const middleMonthly = paused || !input.monthlyBudgetYen ? 0 : Math.floor(phase[1] * budget / input.monthlyBudgetYen);
-    const monthly = [earlyMonthly, middleMonthly, paused ? 0 : budget - earlyMonthly - middleMonthly];
+    const phaseIndex = month < deadlines[0] ? 0 : month < deadlines[1] ? 1 : 2;
+    const phase = [baseline.firstPeriod, baseline.secondPeriod, baseline.thirdPeriod][phaseIndex];
+    const monthly = [0, 0, 0];
+    if (!paused && budget > 0 && input.monthlyBudgetYen > 0) {
+      const key = `${phaseIndex}:${budget}`;
+      if (key !== allocationKey) { allocationKey = key; allocationMonths = 0; allocatedInPhase = [0, 0, 0]; }
+      for (let i = 0; i < 3; i++) monthly[i] = Math.floor(phase[i] * budget / input.monthlyBudgetYen);
+      // Only 0–2 yen remain after three floors. Give each to the pot furthest
+      // below its cumulative proportional target; never overdraw this month.
+      let remainder = budget - monthly.reduce((sum, amount) => sum + amount, 0);
+      while (remainder > 0) {
+        const recipient = [0, 1, 2].filter(i => phase[i] > 0)
+          .sort((a, b) => ((allocationMonths + 1) * phase[b] * budget / input.monthlyBudgetYen - allocatedInPhase[b] - monthly[b]) -
+            ((allocationMonths + 1) * phase[a] * budget / input.monthlyBudgetYen - allocatedInPhase[a] - monthly[a]) || a - b)[0];
+        monthly[recipient]++; remainder--;
+      }
+      for (let i = 0; i < 3; i++) allocatedInPhase[i] += monthly[i];
+      allocationMonths++;
+    }
     for (let index = 0; index < goals.length; index++) {
       if (month >= deadlines[index]) continue; // paid goal pot no longer grows or receives contributions
       if (change.expenseYen && change.expenseMonth === month + 1 && change.expenseGoal === goals[index]) {
-        const actual = Math.min(balances[index], change.expenseYen);
-        balances[index] -= actual; spent[index] += actual; unfunded[index] += change.expenseYen - actual;
+        // A projected holding can contain a fractional yen, but a cash
+        // payment is made in whole yen. Retain the fraction in the pot rather
+        // than reporting a partially paid one-yen expense.
+        const actual = Math.min(Math.floor(balances[index] + 1e-7), change.expenseYen);
+        balances[index] = Math.max(0, balances[index] - actual);
+        spent[index] += actual; unfunded[index] += change.expenseYen - actual;
       }
       balances[index] = (balances[index] + monthly[index]) * multiplier;
       contributed[index] += monthly[index];
@@ -186,4 +207,21 @@ export function compareThreeGoalBudgetChange(input: ThreeGoalBudgetInputs, chang
     firstPeriod: baseline.firstPeriod, secondPeriod: baseline.secondPeriod, thirdPeriod: baseline.thirdPeriod,
     changedBudgetYen: change.changeAfterYears > 0 ? change.changedBudgetYen : null,
     pausedContributionMonths: change.pauseMonths };
+}
+
+/** Compare an initial monthly reallocation from the late pot under the *same*
+ * subsequent household change, pause, and expense. The source budget and
+ * current assets stay fixed; the usual deadline redirects only monthly cash.
+ */
+export function compareThreeGoalBudgetReallocations(input: ThreeGoalBudgetInputs, change: ThreeGoalBudgetChange, shiftYen: number) {
+  const current = compareThreeGoalBudgetChange(input, change);
+  const available = input.monthlyBudgetYen - input.earlyAllocationYen - input.middleAllocationYen;
+  if (!Number.isSafeInteger(shiftYen) || shiftYen <= 0 || shiftYen > available) {
+    throw new RangeError("遅い目標からの月額振替は1円以上、初期配分の残額以内にしてください");
+  }
+  return {
+    current,
+    early: compareThreeGoalBudgetChange({ ...input, earlyAllocationYen: input.earlyAllocationYen + shiftYen }, change),
+    middle: compareThreeGoalBudgetChange({ ...input, middleAllocationYen: input.middleAllocationYen + shiftYen }, change),
+  };
 }
