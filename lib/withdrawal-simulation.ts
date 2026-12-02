@@ -10,6 +10,9 @@ export type WithdrawalInputs = {
   expenseYen?: number;
 };
 
+// Whole-yen shortages use this tolerance to discard only floating point noise.
+const YEN_ROUNDING_TOLERANCE = 1e-7;
+
 function validate({ initialYen, monthlyYen, years, annualReturnPercent, annualInflationPercent, expenseYear = 0, expenseYen = 0 }: WithdrawalInputs) {
   if (!Number.isSafeInteger(initialYen) || initialYen < 0 || initialYen > 1_000_000_000) throw new RangeError("開始時の資産は0〜10億円の整数で入力してください");
   if (!Number.isSafeInteger(monthlyYen) || monthlyYen < 0 || monthlyYen > 10_000_000) throw new RangeError("最初の月の取崩額は0〜1,000万円の整数で入力してください");
@@ -37,21 +40,24 @@ function runWithdrawal(inputs: WithdrawalInputs, annualReturnForYear: (year: num
     const monthlyGrowth = Math.pow(1 + annualReturnForYear(Math.ceil(month / 12)) / 100, 1 / 12);
     // Each month begins with a withdrawal; the remainder earns the assumed return.
     const monthlyPaid = Math.min(balance, withdrawal);
-    regularUnfunded += Math.max(0, withdrawal - monthlyPaid);
+    const regularShortfall = Math.max(0, withdrawal - monthlyPaid);
+    regularUnfunded += regularShortfall;
     const expense = month === ((inputs.expenseYear ?? 0) - 1) * 12 + 1 ? inputs.expenseYen ?? 0 : 0;
     const paidExpense = Math.min(balance - monthlyPaid, expense);
-    if ((monthlyPaid + 0.000001 < withdrawal || paidExpense + 0.000001 < expense) && shortfallMonth === null) shortfallMonth = month;
+    const expenseShortfall = Math.max(0, expense - paidExpense);
+    if ((regularShortfall > YEN_ROUNDING_TOLERANCE || expenseShortfall > YEN_ROUNDING_TOLERANCE) && shortfallMonth === null) shortfallMonth = month;
     balance = (balance - monthlyPaid - paidExpense) * monthlyGrowth;
     totalWithdrawn += monthlyPaid + paidExpense;
     expensePaid += paidExpense;
     withdrawal *= monthlyInflation;
-    if (month % 12 === 0) yearly.push({ year: month / 12, balance: Math.floor(balance), withdrawn: Math.floor(totalWithdrawn) });
+    if (month % 12 === 0) yearly.push({ year: month / 12, balance: Math.floor(balance), withdrawn: Math.floor(totalWithdrawn + YEN_ROUNDING_TOLERANCE) });
   }
-  return { endingBalance: Math.floor(balance), totalWithdrawn: Math.floor(totalWithdrawn),
+  const expensePaidYen = Math.floor(expensePaid + YEN_ROUNDING_TOLERANCE);
+  return { endingBalance: Math.floor(balance), totalWithdrawn: Math.floor(totalWithdrawn + YEN_ROUNDING_TOLERANCE),
     // Keep the unmet regular spending separate from the one-off expense. Both
     // are requests, while totalWithdrawn counts only money actually paid.
-    regularUnfundedYen: Math.ceil(Math.max(0, regularUnfunded - 1e-7)),
-    expensePaidYen: Math.floor(expensePaid), expenseUnfundedYen: Math.ceil((inputs.expenseYen ?? 0) - expensePaid),
+    regularUnfundedYen: Math.ceil(Math.max(0, regularUnfunded - YEN_ROUNDING_TOLERANCE)),
+    expensePaidYen, expenseUnfundedYen: (inputs.expenseYen ?? 0) - expensePaidYen,
     shortfallMonth, yearly };
 }
 

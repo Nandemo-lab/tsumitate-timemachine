@@ -16,6 +16,21 @@ assert.equal(sustainableMonthlyWithdrawal(base), 100_000);
 assert.equal(projectWithdrawal({ ...base, annualInflationPercent: 2 }).shortfallMonth, 12);
 assert.equal(projectWithdrawal({ ...base, initialYen: 0, monthlyYen: 1 }).shortfallMonth, 1);
 assert.equal(projectWithdrawal({ ...base, annualReturnPercent: -10 }).shortfallMonth, 12);
+const fractionalShortfall = { initialYen: 12, monthlyYen: 1, years: 1, annualReturnPercent: 0, annualInflationPercent: 0.00001 };
+assert.equal(projectWithdrawal(fractionalShortfall).regularUnfundedYen, 1, 'fractional yen shortage rounds up to a whole-yen unmet amount');
+assert.equal(projectWithdrawal(fractionalShortfall).shortfallMonth, 12, 'an unmet withdrawal must name its first shortfall month');
+assert.equal(sustainableMonthlyWithdrawal(fractionalShortfall), 0, 'the one-yen starting amount cannot be labeled fully funded');
+const harmlessNoise = { ...fractionalShortfall, annualInflationPercent: 0.000001 };
+assert.equal(projectWithdrawal(harmlessNoise).regularUnfundedYen, 0, 'less than rounding tolerance is not an unpaid yen');
+assert.equal(projectWithdrawal(harmlessNoise).shortfallMonth, null, 'floating point noise does not become a shortfall month');
+const tinyExpenseNoise = projectWithdrawal({ initialYen: 101, monthlyYen: 0, years: 2,
+  annualReturnPercent: -0.00000001, annualInflationPercent: 0, expenseYear: 2, expenseYen: 101 });
+assert.deepEqual([tinyExpenseNoise.expensePaidYen, tinyExpenseNoise.expenseUnfundedYen,
+  tinyExpenseNoise.totalWithdrawn, tinyExpenseNoise.shortfallMonth], [101, 0, 101, null], 'rounding noise cannot display a paid expense as 100 yen without a shortfall');
+const actualExpenseShortfall = projectWithdrawal({ initialYen: 101, monthlyYen: 0, years: 2,
+  annualReturnPercent: -0.000001, annualInflationPercent: 0, expenseYear: 2, expenseYen: 101 });
+assert.deepEqual([actualExpenseShortfall.expensePaidYen, actualExpenseShortfall.expenseUnfundedYen,
+  actualExpenseShortfall.shortfallMonth], [100, 1, 13], 'a real fractional expense shortfall reconciles to the requested yen amount');
 assert.throws(() => projectWithdrawal({ ...base, years: 0 }), RangeError);
 assert.throws(() => projectWithdrawal({ ...base, annualReturnPercent: Number.NaN }), RangeError);
 const stressInputs = { ...base, initialYen: 2_000_000, monthlyYen: 30_000, years: 3, annualReturnPercent: 8 };
