@@ -80,6 +80,7 @@ export const PHASE50_COST_TIMING_GUIDES: GuidePage[] = [
     sections: [
       { h2: "引落し前と利息発生は別", body: "JASSOの返還資料は第二種の貸与終了翌月1日から利子が発生し、初回返還までの期間に据置期間利息がかかると説明します。返還期限猶予や在学猶予など例外の扱いは本人の適用状況によります。引落し開始月だけで計算を始めないでください。", sourceLinks: [{ label: "JASSO：2026年度返還のてびき", href: "https://www.jasso.go.jp/shogakukin/henkan/houhou/flow/__icsFiles/afieldfile/2026/11/20/r8_henkannotebiki_shosai.pdf#page=6" }, { label: "JASSO：据置期間中の繰上返還", href: "https://www.jasso.go.jp/shogakukin/henkan/todokede/kuriage.html" }] },
       { h2: "現金と負債を分ける架空例", body: "架空に卒業後の4～9月は返還口座から毎月1万円が引かれず、10月に初回返還が始まるとします。6か月分6万円を将来の自由な積立増額へ固定せず、据置期間利息と10月以降の正式月額を別の欄に置きます。1万円・6万円はJASSOの返還予定額ではありません。" },
+      { h2: "返還予定表に含まれた利息を二度足さない", body: "JASSOの案内では、据置期間利息は各回の割賦金に含まれます。本人の返還予定表の各回引落額を家計の支出として入力する場合、その同じ据置期間利息を毎月の家計支出へ別にもう一度加えません。一方、初回引落しまでの現金支出が0円でも負債の利息が0円という意味にはなりません。返還予定表と繰上返還の見積りは別条件として照合します。", sourceLinks: [{ label: "JASSO：一部繰上返還通知の据置期間利息", href: "https://www.jasso.go.jp/shogakukin/henkan/houhou/kuriage/ichibu_kuriage_mihon.html" }] },
       { h2: "口座の変化月", body: "[奨学金の引落し失敗と翌月](/guide/jasso-debit-failure-next-month-double-cash)は返還開始後の不足、[固定と見直し利率](/guide/jasso-second-loan-fixed-vs-reset-rate)は利率の選択です。[積立変更](/tools/contribution-changes)へは本人の初回返還月から支出を反映します。" },
     ],
     faqs: [{ q: "初回返還前は第二種の利子も0円ですか？", a: "貸与終了の翌月から据置期間利息が発生する取扱いです。本人の猶予等の適用状況を確認してください。" }],
@@ -96,6 +97,7 @@ export const PHASE50_COST_TIMING_GUIDES: GuidePage[] = [
     sections: [
       { h2: "申込時には値段が未確定の場合", body: "投資信託協会は投信の購入・換金を既知の基準価額では行わないブラインド方式を説明し、外国証券に主に投資する投信では時差により申込日の翌日以降の基準価額が適用され得ると案内します。締切、適用日、受渡日はファンドと販売会社で確認します。古い定刻表示を全商品の共通締切として使いません。", sourceLinks: [{ label: "投資信託協会：投信の申込時刻と基準価額", href: "https://www.toushin.or.jp/static/faq/index.html" }] },
       { h2: "画面表示と受取の架空差", body: "架空に申込時の画面評価が100万円でも、適用日の基準価額で98万円相当となれば、税や換金費用を省いた解約代金は98万円です。学費100万円には2万円足りません。98万円は実商品の予想や市場データではありません。" },
+      { h2: "約定代金から学費に使える円へ", body: "上の98万円が換金費用・税を引く前の仮額で、仮に換金費用が9,800円なら、ほかの控除前の受取見込は97万200円です。学費へ98万円を充てられると見込んだままにせず、受渡明細に費用控除後の額が表示されているならさらに9,800円を差し引きません。実商品にこの費用がかかるとは限らず、課税と出金日も本人の口座・目論見書で確かめます。", sourceLinks: [{ label: "投資信託協会：換金時の費用", href: "https://www.toushin.or.jp/mailmag/backnumber/pages/detail/93" }] },
       { h2: "支払日の先に入金されないか", body: "[投信の換金停止](/guide/fund-purchase-redemption-suspension-school-payment)と[売却の受渡日と家賃](/guide/withdrawal-sale-settlement-before-rent)を確認し、[教育計画](/tools/education)には現金化後の資金だけを用意した案を置きます。" },
     ],
     faqs: [{ q: "解約時の表示残高が確定した受取額ですか？", a: "適用される基準価額が後で決まる商品があります。約定結果と受渡日を確認してください。" }],
