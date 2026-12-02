@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { compareOwnCashflowChange, compareOwnContributionEnd, compareOwnContributionEndEqualPrincipal, compareOwnLumpSumVsMonthly, compareOwnReturns, compareOwnReturnsOnOverlap, compareOwnRollingDurations, compareOwnRollingFeeInflation, compareOwnRollingSeries, compareOwnStartMonths, compareOwnStartMonthsEqualPrincipal, compareOwnWithdrawalStarts, parseOwnReturns, simulateOwnReturns, summarizeOwnRollingStarts } from "@/lib/own-return-simulation";
-import { goalBudgetCashflowHref, goalBudgetReturnHref, goalCostFromPlanHref, localGoalBudgetCashflowPrefill, planReturnHref } from "@/lib/plan-handoff";
+import { goalBudgetCashflowHref, goalBudgetReturnHref, goalCostFromPlanHref, localGoalBudgetCashflowPrefill, localPlanCashflowPrefill, planCashflowReturnHref, planReturnHref } from "@/lib/plan-handoff";
 import { compareOwnPortfolio, summarizeOwnPortfolioRolling } from "@/lib/own-portfolio-simulation";
 import { localHistoryWithdrawalHref } from "@/lib/withdrawal-handoff";
 
@@ -33,7 +33,7 @@ export default function OwnDataClient() {
   const [assumedInflation, setAssumedInflation] = useState("0");
   const [amount, setAmount] = useState("30000");
   const [cashflowMode, setCashflowMode] = useState(false);
-  const [cashflowPrefilled, setCashflowPrefilled] = useState(false);
+  const [cashflowPrefillSource, setCashflowPrefillSource] = useState<"goals" | "plan" | null>(null);
   const [changeAfterMonth, setChangeAfterMonth] = useState("0");
   const [monthlyAfterYen, setMonthlyAfterYen] = useState("30000");
   const [pauseStartMonth, setPauseStartMonth] = useState("0");
@@ -64,13 +64,15 @@ export default function OwnDataClient() {
   useEffect(() => {
     const search = new URLSearchParams(location.search);
     const fromPlan = search.get("monthlyAmount");
-    const prefill = localGoalBudgetCashflowPrefill(search.get("goalBudgetConditions"), search.get("goalBudgetScope"), fromPlan);
+    const fromGoals = localGoalBudgetCashflowPrefill(search.get("goalBudgetConditions"), search.get("goalBudgetScope"), fromPlan);
+    const fromThreePlans = localPlanCashflowPrefill(search.get("planConditions"), fromPlan);
+    const prefill = fromGoals ?? fromThreePlans;
     queueMicrotask(() => setPlanConditions(search.get("planConditions")));
     queueMicrotask(() => setGoalBudgetConditions(search.get("goalBudgetConditions")));
     queueMicrotask(() => setGoalBudgetScope(search.get("goalBudgetScope")));
     if (prefill) queueMicrotask(() => {
       setCashflowMode(true);
-      setCashflowPrefilled(true);
+      setCashflowPrefillSource(fromGoals ? "goals" : "plan");
       setChangeAfterMonth(prefill.changeAfterMonth); setMonthlyAfterYen(prefill.monthlyAfterYen);
       setPauseStartMonth(prefill.pauseStartMonth); setPauseMonths(prefill.pauseMonths);
     });
@@ -161,6 +163,11 @@ export default function OwnDataClient() {
       changeAfterMonth: Number(changeAfterMonth), monthlyAfterYen: Number(monthlyAfterYen),
       pauseStartMonth: Number(pauseStartMonth), pauseMonths: Number(pauseMonths),
     }) : null;
+  const planCashflowHandoff = cashflowComparison && planConditions ? planCashflowReturnHref(planConditions, amount, {
+    changeAfterMonth: Number(changeAfterMonth), monthlyAfterYen: Number(monthlyAfterYen),
+    pauseStartMonth: Number(pauseStartMonth), pauseMonths: Number(pauseMonths),
+    spendingMonth: Number(spendingMonth), spendingYen: Number(spendingYen),
+  }) : null;
   const withdrawalHref = localHistoryWithdrawalHref(planConditions, goalBudgetConditions);
 
   return <main className="min-h-dvh bg-[#FAFAF7] px-4 py-10 text-[#263A53]">
@@ -203,7 +210,7 @@ export default function OwnDataClient() {
         <label className="flex items-start gap-3 text-sm leading-6"><input type="checkbox" checked={cashflowMode} onChange={e => edit(setCashflowMode, e.target.checked)} className="mt-1 size-5 shrink-0" />家計変更（月額変更・一時停止・一時支出）を通常の積立と比較する</label>
         {cashflowMode && <div className="space-y-3 border-t border-slate-200 pt-4 text-sm">
           <p className="leading-7">手元の1系列を同じ開始月・終了月で使います。月は入力の最初を1か月目として数え、0は変更なしです。</p>
-          {cashflowPrefilled && <p className="text-xs leading-6 text-slate-600">三目標の合計月予算から、月額変更と積立停止だけを入力欄へ移しました。貼り付ける系列の初月を計画の1か月目として、変更月と停止期間が系列内に収まるか確認してください。一時支出は資金の指定と支払順序が異なるため転記しません。過去実績や結果はURLへ含めません。</p>}
+          {cashflowPrefillSource && <p className="text-xs leading-6 text-slate-600">{cashflowPrefillSource === "goals" ? "三目標の合計月予算" : "3計画比較の計画A"}から、月額変更と積立停止だけを入力欄へ移しました。貼り付ける系列の初月を計画の1か月目として、変更月と停止期間が系列内に収まるか確認してください。{cashflowPrefillSource === "goals" ? "一時支出は資金の指定と支払順序が異なるため転記しません。" : "賞与・一時支出・現在資産はこの手元実績の計算へ転記しません。"}過去実績や結果はURLへ含めません。</p>}
           <div className="grid gap-3 sm:grid-cols-2">
             <label>何か月目まで元の月額にするか<input aria-label="月額変更までの月数" type="number" inputMode="numeric" min="0" max="599" step="1" value={changeAfterMonth} onChange={e => edit(setChangeAfterMonth, e.target.value)} className="mt-1 min-h-11 w-full rounded-lg border border-slate-400 px-3" /></label>
             <label>変更後の月額（円）<input aria-label="変更後の月額" type="number" inputMode="numeric" min="0" max="1000000" step="1" value={monthlyAfterYen} onChange={e => edit(setMonthlyAfterYen, e.target.value)} className="mt-1 min-h-11 w-full rounded-lg border border-slate-400 px-3" /></label>
@@ -234,6 +241,8 @@ export default function OwnDataClient() {
           <details className="mt-3 text-sm"><summary className="cursor-pointer underline underline-offset-4">年末と最終月の積立額・支出・残高</summary><div className="mt-3 max-h-80 overflow-auto"><table className="w-full min-w-[480px] text-left"><thead><tr className="border-b"><th scope="col">年月</th><th scope="col">累計積立</th><th scope="col">累計支出</th><th scope="col">月末残高</th></tr></thead><tbody>{cashflowComparison.scenario.points.filter((point, index, points) => point.month.endsWith("-12") || index === points.length - 1).map(point => <tr key={point.month} className="border-b"><th scope="row" className="py-2">{point.month}</th><td>{yen(point.contributedYen)}</td><td>{yen(point.withdrawnYen)}</td><td>{yen(point.nominalYen)}</td></tr>)}</tbody></table></div></details>
           <p className="mt-3 text-xs leading-6 text-slate-600">資産残高は支出後の金額です。手元の月次騰落率と過去の計算結果はURL・ブラウザ保存領域・サーバーへ送りません。条件を引き継ぐリンクには入力した月予算や現在資産が含まれます。共有前に数値を確認してください。</p>
           {threeGoalHandoff && <p className="mt-3 text-sm leading-7"><Link href={threeGoalHandoff} className="underline underline-offset-4">月予算変更・停止条件を三目標の将来計画へ渡す</Link>。元の目標額・現在資産の配分・年率費用・物価の仮定を保ち、月予算と家計変更の条件を確認し直せます。過去の月次率・期末残高は渡しません。一時支出は目標資金の指定と支払い順序が異なるため転記せず、移動先で別の支出として設定してください。既存の家計変更案があれば、この比較案の条件に置き換わります。</p>}
+          {planCashflowHandoff && <p className="mt-3 text-sm leading-7"><Link href={planCashflowHandoff} className="underline underline-offset-4">月額変更・停止・一時支出を計画Aの数値条件へ反映する</Link>。元の計画Aの条件を置き換え、計画B・Cと現在資産の入力額を維持します。年単位で表せる変更・停止月に限り利用できます。過去の騰落率や期末残高は渡さず、元の現在資産を含めて移動先で再計算してください。</p>}
+          {cashflowComparison && planConditions && !planCashflowHandoff && <p className="mt-3 text-xs leading-6 text-slate-600">計画Aは変更と停止を年単位で入力します。今の月次条件を同じ時期に表せない場合や一時支出が計画Aの入力上限を超える場合は自動転記しません。元の3計画へ戻って入力条件を確認してください。</p>}
           {cashflowComparison && goalBudgetScope === "total" && !threeGoalHandoff && <p className="mt-3 text-xs leading-6 text-slate-600">三目標計算機の家計変更は年単位で開始月を設定します。今の変更月・停止開始月を同じ月に表せない場合、または合計月予算と元の配分条件が合わない場合は自動転記しません。元の三目標計画へ戻り、条件を手入力で確認してください。</p>}
         </div>}
         {portfolioComparison && <div className="mt-6 border-t border-slate-200 pt-5"><h3 className="font-bold">2系列を組み合わせた過去の積立結果</h3>
@@ -318,6 +327,7 @@ export default function OwnDataClient() {
           {withdrawComparison && <div className="mt-5 border-t border-slate-200 pt-4"><h4 className="font-bold">積立停止後の取り崩し開始月を比較</h4>
             <p className="mt-2 text-sm leading-7">追加元本は両案とも{yen(withdrawComparison.principalYen)}。最後の拠出は{withdrawComparison.lastContributionMonth}、評価終了は{withdrawComparison.end}。希望取崩額は毎月初めに{yen(Number(monthlyWithdrawal))}です。停止前に増額する同額元本案は、この取り崩し比較に含めません。</p>
             <div className="mt-3 overflow-x-auto"><table className="w-full min-w-[580px] text-left text-sm"><caption className="pb-2 text-left text-xs text-slate-600">開始時期が違うため希望取崩回数・総額も異なる</caption><thead><tr className="border-b"><th scope="col" className="py-2">初回月</th><th scope="col">希望総額</th><th scope="col">実際に取り出せた額</th><th scope="col">不足額</th><th scope="col">初めて不足した月</th><th scope="col">期末残高</th></tr></thead><tbody>{([withdrawComparison.immediate, withdrawComparison.later] as const).map(row => <tr key={row.firstWithdrawalMonth} className="border-b"><th scope="row" className="py-2">{row.firstWithdrawalMonth}</th><td>{yen(row.requestedTotalYen)}</td><td>{yen(row.actualWithdrawnYen)}</td><td>{yen(row.unfundedYen)}</td><td>{row.firstShortfallMonth ?? "期間中は不足なし"}</td><td>{yen(row.endingBalanceYen)}</td></tr>)}</tbody></table></div>
+            <p className="mt-2 text-xs leading-6 text-slate-600">実際に取り出せた額は円未満を切り捨て、不足額は希望総額との差を円単位で示します。円未満の不足も、希望額を全額支払えない場合は不足として扱います。</p>
             <p className="mt-2 text-xs leading-6 text-slate-600">遅い案は{withdrawComparison.laterDelayMonths}か月待つ間の生活費を運用資産から支払わない仮定です。どちらがよいかを期末残高だけで判断できません。税・手数料・待機資金・月中の値動きは含まず、この過去入力系列を将来年率や取り崩し計画へ自動転用しません。</p>
           </div>}
         </div>}

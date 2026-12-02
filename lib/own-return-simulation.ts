@@ -466,7 +466,7 @@ export function compareOwnWithdrawalStarts(rows: ReturnMonth[], monthlyAmount: n
       const deposit = index < activeMonths ? monthlyAmount : 0;
       const requested = index >= firstWithdrawalIndex ? monthlyWithdrawalYen : 0;
       const actual = Math.min(balance + deposit, requested);
-      if (actual + 0.000001 < requested && firstShortfallMonth === null) firstShortfallMonth = month;
+      if (actual < requested && firstShortfallMonth === null) firstShortfallMonth = month;
       withdrawn += actual;
       balance = (balance + deposit - actual) * (1 + rate);
       if (!Number.isFinite(balance) || !Number.isFinite(withdrawn) || balance > Number.MAX_SAFE_INTEGER) {
@@ -474,12 +474,15 @@ export function compareOwnWithdrawalStarts(rows: ReturnMonth[], monthlyAmount: n
       }
     });
     const requestedTotalYen = monthlyWithdrawalYen * (rows.length - firstWithdrawalIndex);
-    const actualWithdrawnYen = Math.round(withdrawn);
+    // Rounded-up fractional yen must not make an unmet request look fully paid.
+    // The tiny tolerance only cancels floating point noise around whole yen.
+    const actualWithdrawnYen = Math.floor(withdrawn + 1e-7);
+    const unfundedYen = Math.max(0, requestedTotalYen - actualWithdrawnYen);
     return {
       firstWithdrawalMonth: rows[firstWithdrawalIndex].month,
       requestedTotalYen, actualWithdrawnYen,
-      unfundedYen: Math.max(0, requestedTotalYen - actualWithdrawnYen),
-      endingBalanceYen: Math.round(balance), firstShortfallMonth,
+      unfundedYen,
+      endingBalanceYen: Math.round(balance), firstShortfallMonth: unfundedYen > 0 ? firstShortfallMonth : null,
     };
   };
   return {

@@ -275,4 +275,11 @@ test('withdrawal start timing shows cash received and shortfall alongside ending
   assert.throws(() => compareOwnWithdrawalStarts(rows, 100, 2, 100, 2), /差は1か月/);
   assert.throws(() => compareOwnWithdrawalStarts(rows, 100, 2, 0, 1), /取崩額/);
   assert.throws(() => compareOwnWithdrawalStarts(rows, 100, 2, Number.NaN, 1), /取崩額/);
+  const fractional = compareOwnWithdrawalStarts(parseOwnReturns('2025-01,0\n2025-02,-0.2\n2025-03,0'), 200, 2, 100, 1);
+  assert.deepEqual([fractional.immediate.requestedTotalYen, fractional.immediate.actualWithdrawnYen,
+    fractional.immediate.unfundedYen, fractional.immediate.firstShortfallMonth],
+  [200, 199, 1, '2025-03'], '199.8 yen received cannot round up to 200 yen and erase the unmet request');
+  assert.equal(fractional.immediate.actualWithdrawnYen + fractional.immediate.unfundedYen,
+    fractional.immediate.requestedTotalYen, 'whole-yen paid and unmet amounts reconcile');
+  assert.equal(fractional.later.unfundedYen, 0, 'later withdrawal remains fully funded under the same returns');
 });

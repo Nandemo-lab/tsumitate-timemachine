@@ -58,7 +58,7 @@ const plans = [
     action: "MERGE",
   },
   {
-    match: (path) => /^\/(orukan|sp500|nasdaq100|vti|schd|vt)$/.test(path),
+    match: (path) => /^\/(orukan|sp500|nasdaq100|vti|vt)$/.test(path),
     evidence: ["条件を変えて積立結果を確かめる入口", "検証済み月次実績"],
     delta: 4,
     overlap: "銘柄詳細と商品名が重複。Landingは条件変更と結果確認に限定",
@@ -86,16 +86,25 @@ const plans = [
   },
   {
     match: (path) => path.startsWith("/from/"),
-    evidence: ["元本割れ月数", "月末の最大乖離", "日中の最大下落率や将来の回復期間ではありません"],
+    evidence: ["元本割れ月数", "最大元本割れ率の月・最小含み益", "日中の最大下落率や将来の回復期間ではありません"],
     delta: 8,
     overlap: "開始年だけが異なる共通テンプレート",
     gap: "最終順位だけでは、その年から始めた途中経過や元本割れ期間を把握できなかった",
-    improvement: "検証済み月次系列から年・商品ごとの元本割れ月数、観測期間、最大月末差額を再計算し、日中下落率と区別",
+    improvement: "検証済み月次系列から年・商品ごとの元本割れ月数、観測期間、最大元本割れ率の月とその差額を再計算し、日中下落率と区別",
+    action: "IMPROVE",
+  },
+  {
+    match: (path) => path === "/ranking/high-dividend",
+    evidence: ["期間末評価額", "実績と商品属性の分け方", "数値順位"],
+    delta: 8,
+    overlap: "同じ商品集合を別条件で並べる共通テンプレート",
+    gap: "参考系列の商品属性と検証済み実績の順位が混在しやすかった",
+    improvement: "検証済みの同条件結果だけを数値順位に使い、原典未検証系列は商品属性として分離",
     action: "IMPROVE",
   },
   {
     match: (path) => path === "/ranking" || path.startsWith("/ranking/"),
-    evidence: ["数値順位の計算方法", "期間末評価額の高い順", "順位外の参考情報として分けます"],
+    evidence: ["期間末評価額", "計算方法とデータ品質", "数値順位"],
     delta: 8,
     overlap: "同じ商品集合を別条件で並べる共通テンプレート",
     gap: "静的な編集順位と実績順位が混在し、対象期間、算出条件、除外理由を再現しにくかった",
@@ -201,6 +210,13 @@ for (const row of targets) {
   const path = url.pathname;
   const plan = plans.find((candidate) => candidate.match(path));
   const response = await fetch(`${baseUrl}${path}`);
+  // The old /schd landing now forwards to the sourced product page. Keep it
+  // in the historical denominator, but do not count a redirect as new copy.
+  const retiredSchd = path === "/schd" && response.redirected &&
+    new URL(response.url).pathname.replace(/\/$/, "") === "/fund/schd";
+  if (!response.ok || (path === "/schd" && !retiredSchd)) {
+    throw new Error(`${path}: unexpected response ${response.status} ${response.url}`);
+  }
   const html = await response.text();
   // React may insert empty comments between adjacent text nodes in streamed HTML.
   // Remove only those serialization markers so the audit checks what readers see.
@@ -222,7 +238,7 @@ for (const row of targets) {
     impressions: row["GSC表示回数"],
     links: "内部リンクはQAで検査。被リンクは利用可能なエクスポートなし（未確認）",
     improvement: plan?.improvement ?? "今回は変更せず、個別改善または構造変更の承認候補として継続",
-    structural: plan?.action ?? (["policy", "trust"].includes(row["ページ種別"]) ? "KEEP" : "MERGE / NOINDEX CANDIDATE（承認待ち）"),
+    structural: retiredSchd ? "旧URLは/fund/schdへ恒久転送・サイトマップ除外" : plan?.action ?? (["policy", "trust"].includes(row["ページ種別"]) ? "KEEP" : "MERGE / NOINDEX CANDIDATE（承認待ち）"),
     evidence: evidenceOk ? plan.evidence.join(" / ") : "今回の表示変更なし",
     afterScore,
     afterClass,

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { compareContributionPlans, type PlannedContributions } from "@/lib/plan-comparison";
 import type { GoalInputs } from "@/lib/goal-fee-simulation";
-import { withdrawalHandoff } from "@/lib/withdrawal-handoff";
+import { plannedWithdrawalHandoff } from "@/lib/withdrawal-handoff";
 import { threeGoalFromPlanHref, twoGoalFromPlanHref } from "@/lib/plan-handoff";
 
 const defaults = {
@@ -88,9 +88,10 @@ export default function PlanComparisonClient() {
     catch { setSaveStatus("保存条件を削除できませんでした"); }
   }
   const query = new URLSearchParams(keys.map(key => [key, fields[key]]));
-  const withdrawalLinks = results?.map(row => row.nominalYen <= 1_000_000_000
-    ? withdrawalHandoff(row.nominalYen, Number(fields.grossAnnualPercent), Number(fields.annualFeeLowPercent), Number(fields.inflationAnnualPercent)) : null);
+  const withdrawalLinks = results?.map(row => plannedWithdrawalHandoff(row,
+    Number(fields.grossAnnualPercent), Number(fields.annualFeeLowPercent), Number(fields.inflationAnnualPercent)));
   const twoGoalHref = results && twoGoalFromPlanHref({ years: fields.years, monthlyBudgetYen: fields.aMonthly,
+    monthlyAfterYen: fields.aLater, changeAfterYears: fields.aChangeYear, pauseMonths: fields.aPauseMonths,
     initialYen: fields.initialYen, targetToday: fields.targetToday, grossAnnualPercent: fields.grossAnnualPercent,
     annualFeePercent: fields.annualFeeLowPercent, inflationAnnualPercent: fields.inflationAnnualPercent });
   const threeGoalHref = results && threeGoalFromPlanHref({ years: fields.years, monthlyBudgetYen: fields.aMonthly,
@@ -110,12 +111,13 @@ export default function PlanComparisonClient() {
     <p className="text-xs text-slate-600">保存はこの端末のブラウザ内です。共有URLには入力した金額と年率が含まれ、送信先に見えるため、共有前に確認してください。個人情報は入力しないでください。</p>
     {error && <p role="alert" className="text-red-800">{error}</p>}
     {results && <div role="status" className="space-y-4"><h3 className="text-lg font-medium text-[#263A53]">期間末の比較</h3>
-      <div className="overflow-x-auto"><table className="w-full min-w-[680px] border-collapse text-left text-xs"><caption className="pb-2 text-left">現在の運用資産{yen(Number(fields.initialYen))}は各計画に共通。毎月初めに拠出し、一時支出を引いた残高に月利を適用</caption><thead><tr className="border-b border-slate-400"><th scope="col">計画</th><th scope="col">追加元本</th><th scope="col">一時支出</th><th scope="col">期間末の名目額</th><th scope="col">今の購買力</th><th scope="col">初めて目標に届く月</th><th scope="col">取り崩しへ</th></tr></thead><tbody>{results.map((row, i) => <tr key={i} className="border-b border-slate-200"><th scope="row" className="py-3">{["A", "B", "C"][i]}</th><td>{yen(row.contributedYen)}</td><td>{yen(row.spentYen)}{row.unfundedSpendingYen > 0 && <span className="block text-red-800">残高不足 {yen(row.unfundedSpendingYen)}</span>}</td><td>{yen(row.nominalYen)}</td><td>{yen(row.realYen)}</td><td>{row.reachedMonth === null ? "期間内は未到達" : `開始から${row.reachedMonth}か月目`}</td><td>{withdrawalLinks?.[i] ? <><a className="underline underline-offset-4" href={withdrawalLinks?.[i]?.href}>期末残高を渡す</a>{withdrawalLinks?.[i]?.rateNeedsInput && <span className="block text-red-800">年率は移動先で再設定</span>}</> : "取り崩し計算機の上限超過"}</td></tr>)}</tbody></table></div>
+      <div className="overflow-x-auto"><table className="w-full min-w-[680px] border-collapse text-left text-xs"><caption className="pb-2 text-left">現在の運用資産{yen(Number(fields.initialYen))}は各計画に共通。毎月初めに拠出し、一時支出を引いた残高に月利を適用</caption><thead><tr className="border-b border-slate-400"><th scope="col">計画</th><th scope="col">追加元本</th><th scope="col">一時支出</th><th scope="col">期間末の名目額</th><th scope="col">今の購買力</th><th scope="col">初めて目標に届く月</th><th scope="col">取り崩しへ</th></tr></thead><tbody>{results.map((row, i) => <tr key={i} className="border-b border-slate-200"><th scope="row" className="py-3">{["A", "B", "C"][i]}</th><td>{yen(row.contributedYen)}</td><td>{yen(row.spentYen)}{row.unfundedSpendingYen > 0 && <span className="block text-red-800">残高不足 {yen(row.unfundedSpendingYen)}</span>}</td><td>{yen(row.nominalYen)}</td><td>{yen(row.realYen)}</td><td>{row.reachedMonth === null ? "期間内は未到達" : `開始から${row.reachedMonth}か月目`}</td><td>{withdrawalLinks?.[i] ? <><a className="underline underline-offset-4" href={withdrawalLinks?.[i]?.href}>期末残高を渡す</a>{withdrawalLinks?.[i]?.rateNeedsInput && <span className="block text-red-800">年率は移動先で再設定</span>}</> : row.unfundedSpendingYen > 0 ? "未払の一時支出を確認" : "取り崩し計算機の上限超過"}</td></tr>)}</tbody></table></div>
       {results.slice(1).map((row, index) => <p key={index}>計画{["B", "C"][index]}とAの期間末資産差は{yen(row.nominalYen - results[0].nominalYen)}。うち元本差は{yen(row.contributedYen - results[0].contributedYen)}、支出差は{yen(results[0].spentYen - row.spentYen)}、残りは{yen((row.nominalYen - results[0].nominalYen) - (row.contributedYen - results[0].contributedYen) - (results[0].spentYen - row.spentYen))}です。残りには仮定した複利と費用の影響が含まれます。</p>)}
       <p>目標までの不足額：{results.map((row, index) => `${["A", "B", "C"][index]} ${yen(row.shortfallYen)}`).join("／")}。達成している場合は0円です。</p>
-      <p>取り崩し計算機には期間末の名目額を渡し、同じ費用控除後の一定年率と物価の仮定を初期値にします。開始後の年率や支出条件は変えられます。期末までの物価上昇を取り崩し初月の支出に自動適用するものではありません。</p>
+      <p>一時支出の未払がない案だけ、取り崩し計算機へ期間末の名目額を渡し、同じ費用控除後の一定年率と物価の仮定を初期値にします。未払がある案は、後の積立で期末残高が増えていても資金手当てを確認してから実際に使える開始資産を入力してください。開始後の年率や支出条件は変えられます。期末までの物価上昇を取り崩し初月の支出に自動適用するものではありません。</p>
       <a href={`?${query.toString()}`} className="inline-flex min-h-11 items-center underline underline-offset-4">この数値条件の共有URLを開く</a>
       {twoGoalHref && <a href={twoGoalHref} className="ml-4 inline-flex min-h-11 items-center underline underline-offset-4">月予算と長期目標を二つの目標へ渡す</a>}
+      {!twoGoalHref && Number(fields.years) >= 2 && <p className="text-xs text-slate-600">計画Aの月額変更または積立停止は二目標の計算に引き継げません。変更前月額だけで全期間を再計算しないよう、{threeGoalHref ? "三目標へのリンクで家計変更条件を確認してください。" : "この期間では三目標への引継ぎもできません。元の3計画の結果で家計変更を確認してください。"}</p>}
       {threeGoalHref && <a href={threeGoalHref} className="ml-4 inline-flex min-h-11 items-center underline underline-offset-4">計画Aの月予算・変更・休止を三つの目標へ渡す</a>}
       {Number(fields.aMonthly) >= 1 && Number(fields.aMonthly) <= 1_000_000 && <a href={`/tools/own-data?${new URLSearchParams({ monthlyAmount: fields.aMonthly, planConditions: query.toString() })}`} className="ml-4 inline-flex min-h-11 items-center underline underline-offset-4">計画Aの月額で手元の過去データを検証</a>}
       <p className="text-xs text-slate-600">現在資産は一度だけ引き継ぎ、初期値では全額を遅い目標に配分します。早い目標の金額、期限、現在資産と月予算の配分を再設定してください。一時支出・賞与は引き継ぎません。</p>

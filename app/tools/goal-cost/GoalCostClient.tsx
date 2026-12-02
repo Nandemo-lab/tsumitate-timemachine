@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import PlannerSteps from "../PlannerSteps";
 import { compareFeeHorizons, compareReturnScenarios, compareStartDelay, evaluateMonthlyBudget, projectAnnualBonus, projectContributionSchedule, projectGoal, type ContributionSchedule, type GoalInputs } from "@/lib/goal-fee-simulation";
+import { withdrawalHandoff } from "@/lib/withdrawal-handoff";
 import { NISA_LIMITS, NISA_SYSTEM_DISCLAIMER, formatManEn } from "@/lib/nisa";
 
 const defaults: GoalInputs = {
@@ -117,6 +118,9 @@ export default function GoalCostClient() {
         Number(monthlyBudget), Number(bonusYen), Number(bonusMonth)) };
     } catch (cause) { return { error: cause instanceof Error ? cause.message : "条件を確認してください" }; }
   })();
+  const targetWithdrawal = result && result.nominalTarget <= 1_000_000_000 ? withdrawalHandoff(
+    result.nominalTarget, Number(fields.grossAnnualPercent), Number(fields.annualFeeLowPercent), Number(fields.inflationAnnualPercent),
+  ) : null;
   const planHandoff = result && scheduleOutcome && !("error" in scheduleOutcome) && bonusOutcome && !("error" in bonusOutcome) ? (() => {
     const query = new URLSearchParams({
       targetToday: fields.targetToday, years: fields.years,
@@ -211,7 +215,7 @@ export default function GoalCostClient() {
           {([ ["費用A", result.monthlyA], ["費用B", result.monthlyB] ] as const).map(([label, amount]) =>
             <div key={label} className="grid grid-cols-[4rem_1fr] items-center gap-2"><span>{label}</span><div className="h-5 rounded-sm bg-slate-100"><div className="h-5 rounded-sm bg-[#526D82]" style={{ width: `${Math.max(2, amount / Math.max(result.monthlyA, result.monthlyB) * 100)}%` }} /></div><span className="col-start-2 text-xs">月{yen(amount)}</span></div>)}
         </div>
-        <p className="text-sm leading-7">この目標額を開始資産として、次の取り崩し試算に渡せます。取り崩し時の年率・期間・月額は別途設定してください。</p>
+        <p className="text-sm leading-7">物価を反映した名目目標額を開始資産として、次の取り崩し試算に渡せます。費用Aを一度だけ控除した年率と物価の仮定を初期値にします。実際に使える資産、取り崩し時の年率・期間・月額は移動先で確認してください。</p>
         {planHandoff && <div className="space-y-2 border-l-2 border-[#526D82] bg-white p-4 text-sm leading-7"><h3 className="font-bold">同じ条件で3計画を比較</h3><p>この画面の月予算と年率費用Aを共通に、Aは定額継続、Bは途中変更・休止、Cは途中変更・休止に年一回の追加投資を重ねます。変更時期、休止期間、追加月も渡します。費用Bは別条件のため引き継がず、移動先で共通費用を変更できます。</p><Link href={planHandoff} className="inline-flex min-h-11 items-center underline underline-offset-4">入力条件を3計画比較へ渡す →</Link></div>}
         <aside className="border-t border-slate-200 pt-4 text-sm leading-7" aria-label="NISA枠との照合">
           <h3 className="font-medium">NISA枠と積立元本を照合</h3>
@@ -219,7 +223,7 @@ export default function GoalCostClient() {
           <p>{result.monthlyA * 12 > NISA_LIMITS.tsumitateAnnual || result.contributionA > NISA_LIMITS.lifetimeTotal ? "入力条件のままでは、つみたて投資枠だけに全額を入れる前提は成り立ちません。課税口座等との配分を別途検討してください。" : "元本額だけなら両上限以内です。既に使っている枠、対象商品、枠の再利用は含めていません。"}</p>
           <p>{NISA_SYSTEM_DISCLAIMER} <a className="underline" href="https://www.fsa.go.jp/policy/nisa2/know/index.html">金融庁の制度案内</a></p>
         </aside>
-        <Link href={`/tools/withdrawal${process.env.NEXT_PUBLIC_RIGHTS_SAFE_CANDIDATE === "1" ? "/" : ""}?initialYen=${result.nominalTarget}&annualInflationPercent=${fields.inflationAnnualPercent}`} className="inline-flex min-h-11 items-center rounded-md bg-[#263A53] px-4 py-2 text-sm font-semibold text-white">この目標額で取り崩しを試す →</Link>
+        {targetWithdrawal ? <><Link href={targetWithdrawal.href} className="inline-flex min-h-11 items-center rounded-md bg-[#263A53] px-4 py-2 text-sm font-semibold text-white">この目標額で取り崩しを試す →</Link>{targetWithdrawal.rateNeedsInput && <p className="text-xs text-red-800">費用控除後年率が取り崩し計算機の入力範囲外です。移動先で年率を設定してください。</p>}</> : <p className="text-xs text-slate-600">物価を反映した名目目標額が取り崩し計算機の入力上限（10億円）を超えるため、自動転記できません。</p>}
         <button type="button" onClick={share} className="min-h-11 rounded-lg border border-indigo-700 px-4 py-2 text-sm font-bold text-indigo-800">この条件のURLをコピー</button>
         <p role="status" className="text-sm">{shareStatus}</p>
       </section>}

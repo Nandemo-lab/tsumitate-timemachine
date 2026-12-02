@@ -6,7 +6,7 @@ const [handoffBundle, withdrawalBundle] = await Promise.all([
   build({ entryPoints: ['lib/withdrawal-handoff.ts'], bundle: true, format: 'esm', platform: 'node', write: false }),
   build({ entryPoints: ['lib/withdrawal-simulation.ts'], bundle: true, format: 'esm', platform: 'node', write: false }),
 ]);
-const { withdrawalHandoff, LOCAL_HISTORY_WITHDRAWAL_HREF, localHistoryWithdrawalHref, localHistoryWithdrawalFields } = await import(`data:text/javascript;base64,${Buffer.from(handoffBundle.outputFiles[0].text).toString('base64')}`);
+const { withdrawalHandoff, plannedWithdrawalHandoff, LOCAL_HISTORY_WITHDRAWAL_HREF, localHistoryWithdrawalHref, localHistoryWithdrawalFields } = await import(`data:text/javascript;base64,${Buffer.from(handoffBundle.outputFiles[0].text).toString('base64')}`);
 const { projectWithdrawal } = await import(`data:text/javascript;base64,${Buffer.from(withdrawalBundle.outputFiles[0].text).toString('base64')}`);
 
 test('nominal assets, net return and inflation transfer without charging fee twice', () => {
@@ -21,6 +21,24 @@ test('nominal assets, net return and inflation transfer without charging fee twi
   assert.equal(projectWithdrawal({ initialYen: Number(params.get('initialYen')), monthlyYen: 0, years: 1,
     annualReturnPercent: Number(params.get('annualReturnPercent')), annualInflationPercent: Number(params.get('annualInflationPercent')) }).endingBalance,
     Math.floor(8_000_000 * (1 + 3.896 / 100)));
+});
+
+test('fee calculator target is handed off as future nominal yen with fee A deducted once', async () => {
+  const { projectGoal } = await build({ entryPoints: ['lib/goal-fee-simulation.ts'], bundle: true, format: 'esm', platform: 'node', write: false })
+    .then(result => import(`data:text/javascript;base64,${Buffer.from(result.outputFiles[0].text).toString('base64')}`));
+  const goal = projectGoal({ targetToday: 5_000_000, years: 20, grossAnnualPercent: 4,
+    annualFeeLowPercent: 0.1, annualFeeHighPercent: 1, inflationAnnualPercent: 2 });
+  const handoff = withdrawalHandoff(goal.nominalTarget, 4, 0.1, 2);
+  const p = new URL(handoff.href, 'https://example.test').searchParams;
+  assert.ok(goal.nominalTarget > 5_000_000, 'future nominal goal differs from today’s purchasing power');
+  assert.equal(p.get('initialYen'), String(goal.nominalTarget));
+  assert.equal(p.get('annualReturnPercent'), '3.896', 'withdrawal must not silently use its 2% default');
+  assert.equal(p.get('annualInflationPercent'), '2', 'inflation after retirement is a new period, not compounded into the initial asset again');
+  assert.equal(p.has('annualFeePercent'), false, 'the fee is already reflected in the net rate');
+  const tooLarge = projectGoal({ targetToday: 100_000_000, years: 40, grossAnnualPercent: 4,
+    annualFeeLowPercent: 0.1, annualFeeHighPercent: 1, inflationAnnualPercent: 10 });
+  assert.ok(tooLarge.nominalTarget > 1_000_000_000);
+  assert.throws(() => withdrawalHandoff(tooLarge.nominalTarget, 4, 0.1, 10), /範囲外/);
 });
 
 test('a changed three-goal household hands off its later pot, not the earlier baseline', async () => {
@@ -41,6 +59,24 @@ test('a changed three-goal household hands off its later pot, not the earlier ba
   assert.equal(params.get('annualReturnPercent'), '3.896');
   assert.equal(params.get('annualInflationPercent'), '2');
   for (const key of ['raw', 'ownReturns', 'expenseYen', 'annualFeePercent', 'targetYen']) assert.equal(params.has(key), false);
+});
+
+test('an unfunded early expense blocks a later positive plan balance from automatic withdrawal', async () => {
+  const { compareContributionPlans } = await build({ entryPoints: ['lib/plan-comparison.ts'], bundle: true, format: 'esm', platform: 'node', write: false })
+    .then(result => import(`data:text/javascript;base64,${Buffer.from(result.outputFiles[0].text).toString('base64')}`));
+  const plan = { monthlyBeforeYen: 1000, monthlyAfterYen: 1000, changeAfterMonth: 0,
+    pauseStartMonth: 0, pauseMonths: 0, annualExtraYen: 0, annualExtraMonth: 12,
+    spendingMonth: 1, spendingYen: 5000 };
+  const [unfunded, funded] = compareContributionPlans({ targetToday: 100000, years: 1,
+    grossAnnualPercent: 0, annualFeeLowPercent: 0, annualFeeHighPercent: 0, inflationAnnualPercent: 0 },
+    [plan, { ...plan, spendingMonth: 0, spendingYen: 0 }]);
+  assert.equal(unfunded.unfundedSpendingYen, 4000);
+  assert.equal(unfunded.nominalYen, 11000, 'later contributions can make the balance positive while the bill remains unpaid');
+  assert.equal(plannedWithdrawalHandoff(unfunded, 4, 0.1, 2), null);
+  const mapped = plannedWithdrawalHandoff(funded, 4, 0.1, 2);
+  assert.equal(new URL(mapped.href, 'https://example.test').searchParams.get('initialYen'), String(funded.nominalYen));
+  assert.equal(new URL(mapped.href, 'https://example.test').searchParams.get('annualReturnPercent'), '3.896');
+  assert.equal(plannedWithdrawalHandoff({ nominalYen: 1_000_000_001, unfundedSpendingYen: 0 }, 4, 0.1, 2), null);
 });
 
 test('valid plan can produce a withdrawal-ineligible net rate without silent clipping', () => {
