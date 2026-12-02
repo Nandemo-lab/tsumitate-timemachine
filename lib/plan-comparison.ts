@@ -71,7 +71,8 @@ export function compareContributionPlans(inputs: GoalInputs, plans: PlannedContr
     // one yen, contradicting the exact monthly target-reached calculation.
     const shortfallYen = Math.max(0, Math.ceil(exactTarget - balance - 1e-7));
     return {
-      nominalYen, initialYen, contributedYen, spentYen, unfundedSpendingYen: (plan.spendingYen ?? 0) - spentYen, reachedMonth,
+      nominalYen, initialYen, contributedYen, spentYen, unfundedSpendingYen: (plan.spendingYen ?? 0) - spentYen,
+      metAtStart: initialYen >= inputs.targetToday, reachedMonth,
       // A first crossing may be reversed by an expense or by the target's
       // inflation adjustment. This is the first month of the final unbroken
       // stretch above the month-specific target, or null when the plan ends below it.

@@ -55,6 +55,14 @@ assert.equal(crossedThenFell.heldFromMonth, null, "first crossing does not imply
 assert.equal(crossedThenFell.shortfallYen, 10_000);
 assert.equal(equal[0].heldFromMonth, 12);
 assert.equal(equal[0].atOrAboveTargetMonths, 1);
+const decliningFromTarget = compareContributionPlans({ ...base, grossAnnualPercent: -20 },
+  [{ ...plan, monthlyBeforeYen: 0 }, { ...plan, monthlyBeforeYen: 0 }], 120_000)[0];
+assert.equal(decliningFromTarget.metAtStart, true,
+  'the initial asset already meets the goal before any month-end return');
+assert.equal(decliningFromTarget.reachedMonth, null,
+  'later monthly checks can all fail without erasing the starting achievement');
+assert.equal(decliningFromTarget.heldFromMonth, null);
+assert.equal(equal[0].metAtStart, false);
 assert.throws(() => compareContributionPlans(base, [plan, plan], -1));
 assert.throws(() => compareContributionPlans(base, [plan, plan], 1_000_000_001));
 assert.throws(() => compareContributionPlans(base, [plan, plan], Number.NaN));

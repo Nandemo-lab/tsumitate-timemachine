@@ -23,6 +23,12 @@ test('local cash-flow changes apply deposits and expense before each observed mo
   assert.equal(shortfall.scenario.withdrawnYen, 100);
   assert.equal(shortfall.scenario.firstShortfallMonth, '2025-01');
   assert.equal(shortfall.scenario.endingBalanceYen, 336);
+  const fractionalCash = compareOwnCashflowChange(parseOwnReturns('2025-01,-50\n2025-02,0'), 1,
+    { ...noChange, spendingMonth: 2, spendingYen: 2 });
+  assert.deepEqual([fractionalCash.scenario.withdrawnYen, fractionalCash.scenario.unfundedYen,
+    fractionalCash.scenario.endingBalanceYen, fractionalCash.scenario.firstShortfallMonth],
+    [1, 1, 1, '2025-02'],
+    'a 1.5-yen holding cannot pay a 2-yen cash expense with a fractional yen');
   const finalMonthsPaused = compareOwnCashflowChange(rows, 100, { ...noChange, pauseStartMonth: 3, pauseMonths: 2 });
   assert.deepEqual(finalMonthsPaused.scenario.points.map(point => point.contributedYen), [100, 200, 200, 200],
     'pause through the final month is valid and excludes both contributions');
@@ -107,6 +113,19 @@ test('rolling starts disclose the deepest interim principal deficit even after a
   assert.equal(summary.worstInterimShortfall.peakPrincipalShortfallMonth, '2025-02');
   assert.equal(summary.windows[1].profitYen, 100, 'the worst interim deficit need not be the final loss');
   assert.equal(summary.windows[2].peakPrincipalShortfallMonth, null);
+});
+
+test('a fractional-yen principal loss remains visible before point rounding', () => {
+  const rows = parseOwnReturns('2025-01,-1\n2025-02,0\n2025-03,0');
+  const single = simulateOwnReturns(rows, 1);
+  assert.equal(single.points[0].value, single.points[0].principal,
+    'the displayed January balance rounds up to the one-yen principal');
+  assert.equal(single.underwaterMonths, 3);
+  assert.deepEqual([single.peakPrincipalShortfallYen, single.peakPrincipalShortfallMonth], [1, '2025-01']);
+  const rolling = summarizeOwnRollingStarts(rows, 1, 2);
+  assert.equal(rolling.windows[0].peakPrincipalShortfallYen, 1);
+  assert.equal(rolling.windows[0].peakPrincipalShortfallMonth, '2025-01');
+  assert.equal(rolling.windows[1].peakPrincipalShortfallYen, 0);
 });
 
 test('additional fee and hypothetical inflation are separate from nominal principal', () => {

@@ -144,13 +144,18 @@ export function compareFeeHorizons(inputs: GoalInputs, monthlyBudgetYen: number,
     if (month % 12 === 0 && yearly.has(month / 12)) {
       const years = month / 12;
       const inflationFactor = Math.pow(1 + inputs.inflationAnnualPercent / 100, years);
+      const noFeeYen = Math.round(noFee), aYen = Math.round(a), bYen = Math.round(b);
+      const directA = Math.round(chargedA), directB = Math.round(chargedB);
+      const impactA = noFeeYen - aYen, impactB = noFeeYen - bYen;
       rows.push({ years, contributionsYen: monthlyBudgetYen * month,
-        noFeeYen: Math.round(noFee),
-        a: { nominalYen: Math.round(a), realYen: Math.round(a / inflationFactor), directFeesYen: Math.round(chargedA),
-          totalFeeImpactYen: Math.round(noFee - a), compoundingEffectYen: Math.round(noFee - a - chargedA) },
-        b: { nominalYen: Math.round(b), realYen: Math.round(b / inflationFactor), directFeesYen: Math.round(chargedB),
-          totalFeeImpactYen: Math.round(noFee - b), compoundingEffectYen: Math.round(noFee - b - chargedB) },
-        differenceYen: Math.round(a - b) });
+        noFeeYen,
+        // Reconcile the displayed whole-yen columns. Independently rounding
+        // each difference can show A=36円, B=35円 but a difference of 0円.
+        a: { nominalYen: aYen, realYen: Math.round(a / inflationFactor), directFeesYen: directA,
+          totalFeeImpactYen: impactA, compoundingEffectYen: impactA - directA },
+        b: { nominalYen: bYen, realYen: Math.round(b / inflationFactor), directFeesYen: directB,
+          totalFeeImpactYen: impactB, compoundingEffectYen: impactB - directB },
+        differenceYen: aYen - bYen });
     }
   }
   return rows.sort((x, y) => x.years - y.years);
@@ -234,6 +239,8 @@ export function projectAnnualBonus(inputs: GoalInputs, monthlyYen: number, bonus
     // or the inflation-adjusted goal grows faster than the balance.
     heldFromMonth: lastBelowTargetMonth === goal.months ? null : lastBelowTargetMonth + 1,
     targetYen: goal.nominalTarget,
-    shortfallYen: Math.max(0, goal.nominalTarget - Math.round(balance)),
+    // The displayed target and balance can round to the same yen even when
+    // the last monthly target test correctly classified a fractional deficit.
+    shortfallYen: Math.max(0, Math.ceil(inputs.targetToday * Math.pow(1 + inputs.inflationAnnualPercent / 100, inputs.years) - balance - 1e-7)),
   };
 }

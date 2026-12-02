@@ -123,6 +123,7 @@ function EventRow({
               ))}
             </select>
           )}
+          {event.type === "add_fund" && <p className="text-xs text-slate-600">既存と異なる商品を選択してください。同じ商品の月額変更は積立額変更を使います。</p>}
 
           {/* Monthly amount */}
           {(event.type === "start" || event.type === "change_amount" || event.type === "add_fund") && (

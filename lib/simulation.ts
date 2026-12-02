@@ -152,6 +152,9 @@ export function simulateAdvanced(events: InvestmentEvent[]): AdvancedSimulationR
         case "add_fund": {
           const fundId = ev.fundId!;
           const prev = fundStates.get(fundId);
+          if (ev.type === "add_fund" && prev) {
+            throw new RangeError(`${year}年${month}月の商品はすでに登録されています。既存商品の月額は積立額変更イベントで指定してください`);
+          }
           fundStates.set(fundId, {
             value: prev?.value ?? 0,
             monthlyAmount: ev.monthlyAmount ?? prev?.monthlyAmount ?? 0,

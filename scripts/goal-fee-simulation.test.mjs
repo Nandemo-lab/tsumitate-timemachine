@@ -56,7 +56,19 @@ const withFees = compareFeeHorizons({ ...base, years: 20, targetToday: 1_200_000
 assert.ok(withFees.every(row => row.a.nominalYen > row.b.nominalYen && row.b.directFeesYen > row.a.directFeesYen));
 assert.ok(withFees[0].differenceYen < withFees[1].differenceYen && withFees[1].differenceYen < withFees[2].differenceYen);
 assert.ok(withFees[1].a.realYen < withFees[1].a.nominalYen);
-assert.ok(Math.abs(withFees[1].a.totalFeeImpactYen - withFees[1].a.directFeesYen - withFees[1].a.compoundingEffectYen) <= 1);
+assert.equal(withFees[1].a.totalFeeImpactYen,
+  withFees[1].a.directFeesYen + withFees[1].a.compoundingEffectYen);
+const roundingFeeRows = compareFeeHorizons({ ...base, targetToday: 100_000, years: 5,
+  grossAnnualPercent: -20, annualFeeLowPercent: 0, annualFeeHighPercent: 0.5 }, 1, [1, 2, 5]);
+assert.deepEqual([roundingFeeRows[2].a.nominalYen, roundingFeeRows[2].b.nominalYen, roundingFeeRows[2].differenceYen], [36, 35, 1],
+  'displayed fee A minus fee B must equal the displayed difference, even at whole-yen rounding boundaries');
+for (const row of [...withFees, ...roundingFeeRows]) {
+  assert.equal(row.differenceYen, row.a.nominalYen - row.b.nominalYen);
+  for (const scenario of [row.a, row.b]) {
+    assert.equal(scenario.totalFeeImpactYen, row.noFeeYen - scenario.nominalYen);
+    assert.equal(scenario.totalFeeImpactYen, scenario.directFeesYen + scenario.compoundingEffectYen);
+  }
+}
 assert.throws(() => compareFeeHorizons(base, 10_000, [0]));
 assert.throws(() => compareFeeHorizons(base, -1));
 const scheduleBase = { ...base, targetToday: 1_200_000, years: 2 };
@@ -89,6 +101,11 @@ assert.equal(projectAnnualBonus({ ...base, inflationAnnualPercent: 10 }, 10_000,
 const firstMonth = projectAnnualBonus(base, 0, 120_000, 1);
 assert.equal(firstMonth.reachedMonth, 1);
 assert.equal(projectAnnualBonus(base, 0, 120_000, 12).reachedMonth, 12);
+const fractionalBonusGoal = projectAnnualBonus({ ...base, targetToday: 100_000, inflationAnnualPercent: 0.00001 },
+  0, 100_000, 12);
+assert.deepEqual([fractionalBonusGoal.nominalYen, fractionalBonusGoal.targetYen,
+  fractionalBonusGoal.heldFromMonth, fractionalBonusGoal.shortfallYen], [100_000, 100_000, null, 1],
+  'a rounded equal final balance still needs one whole yen to cover the inflation-adjusted goal');
 const crossedThenLost = projectAnnualBonus({ ...base, targetToday: 100_000, years: 40,
   grossAnnualPercent: -20, inflationAnnualPercent: 10 }, 0, 110_000, 1);
 assert.equal(crossedThenLost.reachedMonth, 1, 'a large early deposit initially reaches the contemporaneous target');

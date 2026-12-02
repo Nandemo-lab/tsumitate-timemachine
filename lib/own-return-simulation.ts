@@ -46,6 +46,7 @@ function simulateContributions(rows: ReturnMonth[], contributionAt: (index: numb
   let peakMonth = "開始直前", maxDrawdownPeakMonth: string | null = null;
   let maxDrawdownTroughMonth: string | null = null, maxDrawdownRecoveryMonth: string | null = null, drawdownPeakIndex = 1;
   let savingsPeakYen = 0, savingsPeakMonth: string | null = null, savingsBalanceMaxDrawdown = 0;
+  let peakPrincipalShortfallYen = 0, peakPrincipalShortfallMonth: string | null = null;
   let savingsBalanceDrawdownPeakMonth: string | null = null, savingsBalanceDrawdownTroughMonth: string | null = null;
   const points: OwnReturnPoint[] = [];
   rows.forEach(({ month, rate }, index) => {
@@ -77,6 +78,12 @@ function simulateContributions(rows: ReturnMonth[], contributionAt: (index: numb
       maxDrawdownRecoveryMonth = month;
     }
     if (value < principal) {
+      // A rounded monthly display can equal principal despite a real
+      // fractional-yen deficit. Round the amount needed to close it upward.
+      const shortfallYen = Math.ceil(principal - value);
+      if (shortfallYen > peakPrincipalShortfallYen) {
+        peakPrincipalShortfallYen = shortfallYen; peakPrincipalShortfallMonth = month;
+      }
       underwaterMonths++; underwaterStreak++;
       if (firstUnderwaterIndex < 0) { firstUnderwaterIndex = index; firstUnderwaterMonth = month; }
     } else {
@@ -95,6 +102,7 @@ function simulateContributions(rows: ReturnMonth[], contributionAt: (index: numb
     // This is a cumulative change, never an annualized investor return.
     unitGrowthPercent: (growthIndex - 1) * 100,
     maxDrawdown, underwaterMonths, longestUnderwaterStreakMonths,
+    peakPrincipalShortfallYen, peakPrincipalShortfallMonth,
     // This is the observed balance path INCLUDING new cash contributions. It
     // can hide a price fall and must not be labeled as the fund's drawdown.
     savingsBalanceMaxDrawdown, savingsBalanceDrawdownPeakMonth, savingsBalanceDrawdownTroughMonth,
@@ -151,11 +159,13 @@ export function compareOwnCashflowChange(rows: ReturnMonth[], monthlyAmount: num
     const paused = change.pauseMonths > 0 && monthNumber >= change.pauseStartMonth && monthNumber < change.pauseStartMonth + change.pauseMonths;
     const deposit = paused ? 0 : change.changeAfterMonth > 0 && monthNumber > change.changeAfterMonth ? change.monthlyAfterYen : monthlyAmount;
     const requested = monthNumber === change.spendingMonth ? change.spendingYen : 0;
-    const paid = Math.min(balance + deposit, requested);
+    // A holding can include fractional yen after a return, but cash spending
+    // is settled in whole yen. Keep the fraction invested for later months.
+    const paid = Math.min(Math.floor(balance + deposit + 1e-7), requested);
     if (paid < requested) { unfundedYen += requested - paid; firstShortfallMonth = month; }
     contributedYen += deposit;
     withdrawnYen += paid;
-    balance = (balance + deposit - paid) * (1 + rate);
+    balance = Math.max(0, balance + deposit - paid) * (1 + rate);
     if (!Number.isFinite(balance) || balance > Number.MAX_SAFE_INTEGER) throw new RangeError("計算額が安全な表示範囲を超えました");
     return { month, contributedYen, withdrawnYen, nominalYen: Math.round(balance) };
   });
@@ -252,20 +262,16 @@ export function summarizeOwnRollingStarts(rows: ReturnMonth[], monthlyAmount: nu
   simulateOwnReturns(rows, monthlyAmount);
   const windows = Array.from({ length: rows.length - windowMonths + 1 }, (_, index) => {
     const result = simulateOwnReturns(rows.slice(index, index + windowMonths), monthlyAmount);
-    // Compare each month's balance against deposits made by that month. The
-    // worst interim cash shortfall can be larger than a window's final loss.
-    const worstInterim = result.points.reduce((worst, point) => {
-      const deficitYen = Math.max(0, point.principal - point.value);
-      return deficitYen > worst.deficitYen ? { deficitYen, month: point.month } : worst;
-    }, { deficitYen: 0, month: null as string | null });
+    // The worst interim cash shortfall is based on the unrounded balance, so
+    // an underwater month cannot disappear when a point rounds to principal.
     return {
       startMonth: rows[index].month,
       endMonth: rows[index + windowMonths - 1].month,
       principalYen: result.principal,
       finalValueYen: result.finalValue,
       profitYen: result.profit,
-      peakPrincipalShortfallYen: worstInterim.deficitYen,
-      peakPrincipalShortfallMonth: worstInterim.month,
+      peakPrincipalShortfallYen: result.peakPrincipalShortfallYen,
+      peakPrincipalShortfallMonth: result.peakPrincipalShortfallMonth,
       underwaterMonths: result.underwaterMonths,
       longestUnderwaterStreakMonths: result.longestUnderwaterStreakMonths,
       ongoingUnderwaterStreakMonths: result.ongoingUnderwaterStreakMonths,

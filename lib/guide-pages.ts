@@ -45,6 +45,10 @@ import { PHASE46_JAPAN_GUIDES } from "./planning-guides-phase46-japan";
 import { PHASE47_JAPAN_GUIDES } from "./planning-guides-phase47-japan";
 import { PHASE48_JAPAN_PRODUCT_GUIDES } from "./planning-guides-phase48-japan-products";
 import { PHASE49_MARKET_DETAIL_GUIDES } from "./planning-guides-phase49-market-details";
+import { PHASE50_COST_TIMING_GUIDES } from "./planning-guides-phase50-costs-timing";
+import { PHASE51_ETF_HOUSING_GUIDES } from "./planning-guides-phase51-etf-housing";
+import { PHASE52_CASH_DECISION_GUIDES } from "./planning-guides-phase52-cash-decisions";
+import { PHASE53_CASH_INSTRUMENT_GUIDES } from "./planning-guides-phase53-cash-instruments";
 import { enrichPhase40 } from "./planning-guides-phase40-enrich";
 import { enrichPhase43 } from "./planning-guides-phase43-enrich";
 import { enrichPhase37 } from "./planning-guides-phase37-enrich";
@@ -178,6 +182,10 @@ export interface GuidePage {
 }
 
 export const GUIDE_PAGES: GuidePage[] = [
+  ...PHASE53_CASH_INSTRUMENT_GUIDES,
+  ...PHASE52_CASH_DECISION_GUIDES,
+  ...PHASE51_ETF_HOUSING_GUIDES,
+  ...PHASE50_COST_TIMING_GUIDES,
   ...PHASE49_MARKET_DETAIL_GUIDES,
   ...PHASE48_JAPAN_PRODUCT_GUIDES,
   ...PHASE47_JAPAN_GUIDES,

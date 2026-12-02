@@ -47,6 +47,11 @@ assert.equal(stopped.monthlyDataPoints.at(-1).value, stopped.totalPrincipal)
 const changed = simulateAdvanced([start, bonus, { ...bonus, id: 'update', year: 2021, month: 1, bonusMonths: [12], bonusAmount: 80_000 }])
 assert.equal(changed.totalPrincipal, 24 * 30_000 + 2 * 50_000 + 80_000)
 const secondFund = { ...start, id: 'other', fundId: 'sp500', monthlyAmount: 20_000 }
+const addedSecondFund = simulateAdvanced([start, { ...secondFund, type: 'add_fund', month: 2 }])
+assert.equal(addedSecondFund.totalPrincipal, 24 * 30_000 + 23 * 20_000,
+  'adding a different fund preserves the original monthly contribution')
+assert.throws(() => simulateAdvanced([start, { ...start, id: 'duplicate', type: 'add_fund', month: 2, monthlyAmount: 20_000 }]),
+  /すでに登録/, 'adding the same fund must not replace its existing monthly amount while appearing additive')
 const stopOrcan = simulateAdvanced([start, secondFund, { id: 'stop-one', type: 'stop', year: 2021, month: 1, fundId: 'orcan' }])
 const stopAll = simulateAdvanced([start, secondFund, { id: 'stop-all', type: 'stop', year: 2021, month: 1 }])
 assert.equal(stopOrcan.totalPrincipal, 12 * 30_000 + 24 * 20_000, 'selected stop must not stop the other fund')
