@@ -202,8 +202,8 @@ export default function GoalCostClient() {
             <label>開始から何か月目に追加<span className="mt-1 flex items-center gap-2"><input type="number" inputMode="numeric" min="1" max="12" step="1" value={bonusMonth} onChange={event => { setBonusMonth(event.target.value); setShareStatus(""); }} className="min-h-11 min-w-0 w-full rounded-md border border-slate-400 bg-white px-3" />か月目</span></label></div>
           {bonusOutcome && ("error" in bonusOutcome ? <p role="alert" className="text-red-800">{bonusOutcome.error}</p> : <div role="status" className="space-y-2 border-l-2 border-[#526D82] bg-white p-4">
             <p>期間末の名目額 <strong>{yen(bonusOutcome.value.nominalYen)}</strong>（今の購買力 {yen(bonusOutcome.value.realYen)}）、積立元本 {yen(bonusOutcome.value.contributedYen)}。</p>
-            <p>{bonusOutcome.value.reachedMonth === null ? `期間内には目標に届かず、期間末の不足額は${yen(bonusOutcome.value.shortfallYen)}です。` : `今の価値で${yen(Number(fields.targetToday))}に相当する額へ初めて届くのは開始から${bonusOutcome.value.reachedMonth}か月目の計算です。`}</p>
-            <p className="text-xs text-slate-600">途中到達は各月末の残高とその時点の物価調整済み目標額を比較します。到達後も期間末まで拠出を続ける仮定です。実際の到達を予測するものではありません。</p>
+            <p>{bonusOutcome.value.reachedMonth === null ? "期間内には目標に届きません。" : `今の価値で${yen(Number(fields.targetToday))}に相当する額へ初めて届くのは開始から${bonusOutcome.value.reachedMonth}か月目の計算です。`}期間末は{bonusOutcome.value.heldFromMonth !== null ? "目標額以上" : bonusOutcome.value.shortfallYen > 0 ? `${yen(bonusOutcome.value.shortfallYen)}不足` : "円未満の不足（表示上は0円）"}です。{bonusOutcome.value.heldFromMonth !== null && `開始から${bonusOutcome.value.heldFromMonth}か月目以降は、入力期間末まで各月の目標額以上です。`}</p>
+            <p className="text-xs text-slate-600">途中到達は各月末の残高とその時点の物価調整済み目標額を比較します。初めて届いた後に再び下回る場合もあるため、期間末の不足額も確認してください。実際の到達や維持を予測するものではありません。</p>
           </div>)}
         </section>
         {delayedStart && <aside className="space-y-2 border-l-2 border-[#236B8E] bg-white px-4 py-4 text-sm leading-7" aria-label="開始時期による必要月額">

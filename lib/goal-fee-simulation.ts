@@ -204,18 +204,24 @@ export function projectAnnualBonus(inputs: GoalInputs, monthlyYen: number, bonus
   let balance = 0;
   let contributedYen = 0;
   let reachedMonth: number | null = null;
+  let lastBelowTargetMonth = 0;
   for (let month = 1; month <= goal.months; month++) {
     const deposit = monthlyYen + ((month - 1) % 12 + 1 === bonusMonth ? bonusYen : 0);
     balance = (balance + deposit) * multiplier;
     contributedYen += deposit;
     const currentTarget = inputs.targetToday * Math.pow(inflationMultiplier, month);
-    if (reachedMonth === null && balance >= currentTarget) reachedMonth = month;
+    if (balance >= currentTarget) {
+      if (reachedMonth === null) reachedMonth = month;
+    } else lastBelowTargetMonth = month;
   }
   return {
     nominalYen: Math.round(balance),
     realYen: Math.round(balance / Math.pow(inflationMultiplier, goal.months)),
     contributedYen,
     reachedMonth,
+    // The first crossing can be reversed when the assumed return is negative
+    // or the inflation-adjusted goal grows faster than the balance.
+    heldFromMonth: lastBelowTargetMonth === goal.months ? null : lastBelowTargetMonth + 1,
     targetYen: goal.nominalTarget,
     shortfallYen: Math.max(0, goal.nominalTarget - Math.round(balance)),
   };

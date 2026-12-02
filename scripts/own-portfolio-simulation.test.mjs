@@ -28,6 +28,14 @@ test("two-series deposit split and end-month rebalancing preserve exactly one mo
   assert.equal(compareOwnPortfolio(a, b, 100, 0).monthlyRebalanced.finalValueYen, compared.singleB.finalValue);
   assert.equal(compareOwnPortfolio(a, b, 100, 0).monthlyRebalanced.tradedYen, 0);
   assert.equal(compareOwnPortfolio(a.slice(0, 1), b.slice(0, 1), 100, 50).monthlyRebalanced.tradedYen, 0, "no closing trade after the final month");
+  const tiny = Array.from({ length: 4 }, (_, index) => ({ month: `2025-0${index + 1}`, rate: 0 }));
+  const split = compareOwnPortfolio(tiny, tiny, 1, 50);
+  assert.deepEqual([split.monthlyDepositAYen, split.monthlyDepositBYen], [0, 1]);
+  assert.deepEqual([split.cumulativeDepositAYen, split.cumulativeDepositBYen], [2, 2]);
+  assert.deepEqual(split.contributionsOnly.checkpoints.map(point => point.contributedYen), [1, 2, 3, 4]);
+  assert.equal(split.contributionsOnly.finalValueYen, 4, "rounding never creates or loses contributed cash");
+  assert.deepEqual([compareOwnPortfolio(tiny, tiny, 1, 0).cumulativeDepositAYen,
+    compareOwnPortfolio(tiny, tiny, 1, 100).cumulativeDepositAYen], [0, 4]);
 });
 
 test("common-window comparison excludes all outside months and resets principal at overlap", () => {

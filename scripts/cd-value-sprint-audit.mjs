@@ -210,11 +210,13 @@ for (const row of targets) {
   const path = url.pathname;
   const plan = plans.find((candidate) => candidate.match(path));
   const response = await fetch(`${baseUrl}${path}`);
-  // The old /schd landing now forwards to the sourced product page. Keep it
-  // in the historical denominator, but do not count a redirect as new copy.
-  const retiredSchd = path === "/schd" && response.redirected &&
-    new URL(response.url).pathname.replace(/\/$/, "") === "/fund/schd";
-  if (!response.ok || (path === "/schd" && !retiredSchd)) {
+  // Retired landing pages remain in the historical denominator. A live
+  // redirect resolves duplicate intent, but earns no new-content score.
+  const retiredDestinations = { "/fang": "/fund/fangplus", "/schd": "/fund/schd" };
+  const retiredDestination = retiredDestinations[path];
+  const retiredLanding = Boolean(retiredDestination && response.redirected &&
+    new URL(response.url).pathname.replace(/\/$/, "") === retiredDestination);
+  if (!response.ok || (retiredDestination && !retiredLanding)) {
     throw new Error(`${path}: unexpected response ${response.status} ${response.url}`);
   }
   const html = await response.text();
@@ -238,7 +240,7 @@ for (const row of targets) {
     impressions: row["GSC表示回数"],
     links: "内部リンクはQAで検査。被リンクは利用可能なエクスポートなし（未確認）",
     improvement: plan?.improvement ?? "今回は変更せず、個別改善または構造変更の承認候補として継続",
-    structural: retiredSchd ? "旧URLは/fund/schdへ恒久転送・サイトマップ除外" : plan?.action ?? (["policy", "trust"].includes(row["ページ種別"]) ? "KEEP" : "MERGE / NOINDEX CANDIDATE（承認待ち）"),
+    structural: retiredLanding ? `旧URLは${retiredDestination}へ転送・サイトマップ除外` : plan?.action ?? (["policy", "trust"].includes(row["ページ種別"]) ? "KEEP" : "MERGE / NOINDEX CANDIDATE（承認待ち）"),
     evidence: evidenceOk ? plan.evidence.join(" / ") : "今回の表示変更なし",
     afterScore,
     afterClass,
@@ -264,6 +266,11 @@ const summary = {
   cdPages: rows.length,
   renderedImprovements: rows.filter((row) => row.evidence !== "今回の表示変更なし").length,
   unchangedCandidates: rows.filter((row) => row.evidence === "今回の表示変更なし").length,
+  // The old baseline's C/D labels still describe content value. Operational
+  // and legal pages are retained for transparency, not given invented scores.
+  retainedSupportPages: rows.filter((row) => row.evidence === "今回の表示変更なし" && row.structural === "KEEP").length,
+  resolvedDuplicateLandings: rows.filter((row) => row.evidence === "今回の表示変更なし" && row.structural.startsWith("旧URLは")).length,
+  unresolvedActionable: rows.filter((row) => row.evidence === "今回の表示変更なし" && row.structural.includes("CANDIDATE")).length,
   beforeCounts,
   afterCounts,
   beforeAverage: Math.round(baselineTotal / baseline.length),

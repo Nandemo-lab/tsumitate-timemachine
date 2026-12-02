@@ -77,6 +77,12 @@ assert.equal(projectAnnualBonus({ ...base, inflationAnnualPercent: 10 }, 10_000,
 const firstMonth = projectAnnualBonus(base, 0, 120_000, 1);
 assert.equal(firstMonth.reachedMonth, 1);
 assert.equal(projectAnnualBonus(base, 0, 120_000, 12).reachedMonth, 12);
+const crossedThenLost = projectAnnualBonus({ ...base, targetToday: 100_000, years: 40,
+  grossAnnualPercent: -20, inflationAnnualPercent: 10 }, 0, 110_000, 1);
+assert.equal(crossedThenLost.reachedMonth, 1, 'a large early deposit initially reaches the contemporaneous target');
+assert.equal(crossedThenLost.heldFromMonth, null, 'a past crossing is not a deadline achievement');
+assert.ok(crossedThenLost.shortfallYen > 0, 'the period-end shortage is still visible after a past crossing');
+assert.equal(firstMonth.heldFromMonth, 1, 'a maintained target records the beginning of its unbroken streak');
 assert.throws(() => projectAnnualBonus(base, 10_000, -1, 12));
 assert.throws(() => projectAnnualBonus(base, 10_000, 0, 0));
 assert.throws(() => projectAnnualBonus(base, 10_000, 0, 12.5));

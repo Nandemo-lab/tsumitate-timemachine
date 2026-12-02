@@ -248,12 +248,20 @@ export function summarizeOwnRollingStarts(rows: ReturnMonth[], monthlyAmount: nu
   simulateOwnReturns(rows, monthlyAmount);
   const windows = Array.from({ length: rows.length - windowMonths + 1 }, (_, index) => {
     const result = simulateOwnReturns(rows.slice(index, index + windowMonths), monthlyAmount);
+    // Compare each month's balance against deposits made by that month. The
+    // worst interim cash shortfall can be larger than a window's final loss.
+    const worstInterim = result.points.reduce((worst, point) => {
+      const deficitYen = Math.max(0, point.principal - point.value);
+      return deficitYen > worst.deficitYen ? { deficitYen, month: point.month } : worst;
+    }, { deficitYen: 0, month: null as string | null });
     return {
       startMonth: rows[index].month,
       endMonth: rows[index + windowMonths - 1].month,
       principalYen: result.principal,
       finalValueYen: result.finalValue,
       profitYen: result.profit,
+      peakPrincipalShortfallYen: worstInterim.deficitYen,
+      peakPrincipalShortfallMonth: worstInterim.month,
       underwaterMonths: result.underwaterMonths,
       longestUnderwaterStreakMonths: result.longestUnderwaterStreakMonths,
       ongoingUnderwaterStreakMonths: result.ongoingUnderwaterStreakMonths,
@@ -273,6 +281,7 @@ export function summarizeOwnRollingStarts(rows: ReturnMonth[], monthlyAmount: nu
   const streaks = [...windows].sort((a, b) => a.longestUnderwaterStreakMonths - b.longestUnderwaterStreakMonths);
   const sortedUnitDrawdowns = windows.map(window => window.unitMaxDrawdownPercent).sort((a, b) => a - b);
   const sortedBalanceDrawdowns = windows.map(window => window.savingsBalanceMaxDrawdownPercent).sort((a, b) => a - b);
+  const sortedInterimShortfalls = windows.map(window => window.peakPrincipalShortfallYen).sort((a, b) => a - b);
   const medianLongestUnderwaterStreakMonths = streaks.length % 2
     ? streaks[middle].longestUnderwaterStreakMonths
     : (streaks[middle - 1].longestUnderwaterStreakMonths + streaks[middle].longestUnderwaterStreakMonths) / 2;
@@ -286,6 +295,8 @@ export function summarizeOwnRollingStarts(rows: ReturnMonth[], monthlyAmount: nu
     upperQuartileProfitYen: percentileYen(finalValues, 0.75) - windows[0].principalYen,
     spreadYen: ordered.at(-1)!.finalValueYen - ordered[0].finalValueYen,
     lossCount: windows.filter(window => window.profitYen < 0).length,
+    medianPeakPrincipalShortfallYen: percentileYen(sortedInterimShortfalls, 0.5),
+    worstInterimShortfall: [...windows].sort((a, b) => b.peakPrincipalShortfallYen - a.peakPrincipalShortfallYen || a.startMonth.localeCompare(b.startMonth))[0],
     anyUnderwaterCount: windows.filter(window => window.underwaterMonths > 0).length,
     noFirstSavingsRecoveryCount: windows.filter(window => window.firstUnderwaterMonth && !window.firstSavingsRecoveryMonth).length,
     unrecoveredUnitDrawdownCount: windows.filter(window => window.unitMaxDrawdownPercent > 0 && !window.unitDrawdownRecoveryMonth).length,

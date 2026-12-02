@@ -98,6 +98,17 @@ test('duration comparison exposes different deposits and observation counts, nev
   assert.throws(() => compareOwnRollingDurations(rows, 100, 2, 4), /比較期間/);
 });
 
+test('rolling starts disclose the deepest interim principal deficit even after a recovery', () => {
+  const rows = parseOwnReturns('2025-01,0\n2025-02,-50\n2025-03,100\n2025-04,0');
+  const summary = summarizeOwnRollingStarts(rows, 100, 2);
+  assert.deepEqual(summary.windows.map(window => window.peakPrincipalShortfallYen), [100, 50, 0]);
+  assert.equal(summary.medianPeakPrincipalShortfallYen, 50);
+  assert.equal(summary.worstInterimShortfall.startMonth, '2025-01');
+  assert.equal(summary.worstInterimShortfall.peakPrincipalShortfallMonth, '2025-02');
+  assert.equal(summary.windows[1].profitYen, 100, 'the worst interim deficit need not be the final loss');
+  assert.equal(summary.windows[2].peakPrincipalShortfallMonth, null);
+});
+
 test('additional fee and hypothetical inflation are separate from nominal principal', () => {
   const rows = parseOwnReturns(Array.from({ length: 24 }, (_, index) =>
     `${2025 + Math.floor(index / 12)}-${String(index % 12 + 1).padStart(2, '0')},0`).join('\n'));
