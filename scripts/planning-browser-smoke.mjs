@@ -28,7 +28,7 @@ try {
     const twoGoalHandoff = await page.getByRole("link", { name: "月予算と長期目標を二つの目標へ渡す" }).getAttribute("href");
     assert.match(twoGoalHandoff, /monthlyBudgetYen=50000/);
     assert.match(twoGoalHandoff, /initialYen=100000&earlyInitialYen=0/);
-    const threeFromPlan = await page.getByRole("link", { name: "同じ月予算と資産を三つの目標へ渡す" }).getAttribute("href");
+    const threeFromPlan = await page.getByRole("link", { name: "計画Aの月予算・変更・休止を三つの目標へ渡す" }).getAttribute("href");
     assert.match(threeFromPlan, /threeGoals=1/);
     assert.match(threeFromPlan, /monthlyBudgetYen=50000/);
     assert.match(threeFromPlan, /initialYen=100000/);
