@@ -218,7 +218,7 @@ try {
     assert.equal(await page.getByLabel("月額変更までの月数").inputValue(), "24");
     assert.equal(await page.getByLabel("変更後の月額").inputValue(), "45000");
     assert.equal(await page.getByLabel("積立停止の開始月").inputValue(), "49");
-    assert.equal(await page.getByLabel("停止する月数").inputValue(), "6");
+    assert.equal(await page.getByLabel("停止する月数", { exact: true }).inputValue(), "6");
     assert.equal(await page.getByLabel("一時支出の希望額（円）").inputValue(), "0");
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth <= 1), `goal history overflow ${width}px`);
     for (const route of ["scenario/equal-principal-timing", "scenario/expense-peak-pause", "scenario/negative-rate-stress", "scenario/two-education-deadlines"]) {
