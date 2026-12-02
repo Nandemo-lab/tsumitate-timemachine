@@ -3,7 +3,28 @@ import assert from 'node:assert/strict';
 import { build } from 'esbuild';
 
 const bundle = await build({ entryPoints: ['lib/plan-handoff.ts'], bundle: true, format: 'esm', platform: 'node', write: false });
-const { goalBudgetCashflowHref, goalBudgetReturnHref, goalCostFromPlanHref, planReturnHref } = await import(`data:text/javascript;base64,${Buffer.from(bundle.outputFiles[0].text).toString('base64')}`);
+const { goalBudgetCashflowHref, goalBudgetReturnHref, goalCostFromPlanHref, planReturnHref, twoGoalFromPlanHref } = await import(`data:text/javascript;base64,${Buffer.from(bundle.outputFiles[0].text).toString('base64')}`);
+
+test('short plan handoff chooses a real early deadline before the original target date', async () => {
+  const { compareDualGoalBudget } = await build({ entryPoints: ['lib/dual-goal-budget.ts'], bundle: true, format: 'esm', platform: 'node', write: false })
+    .then(result => import(`data:text/javascript;base64,${Buffer.from(result.outputFiles[0].text).toString('base64')}`));
+  const input = { years: '5', monthlyBudgetYen: '50000', initialYen: '100000', targetToday: '3000000',
+    grossAnnualPercent: '4', annualFeePercent: '0.1', inflationAnnualPercent: '2' };
+  for (const years of ['2', '5', '10', '20']) {
+    const url = new URL(twoGoalFromPlanHref({ ...input, years }), 'https://example.test');
+    const p = url.searchParams;
+    const earlyYears = Number(p.get('earlyYears'));
+    assert.ok(earlyYears >= 1 && earlyYears < Number(years));
+    assert.equal(p.get('laterYears'), years);
+    assert.doesNotThrow(() => compareDualGoalBudget({ earlyTargetToday: 3000000, earlyYears,
+      laterTargetToday: Number(p.get('laterTargetToday')), laterYears: Number(p.get('laterYears')),
+      monthlyBudgetYen: Number(p.get('monthlyBudgetYen')), earlyAllocationYen: Number(p.get('earlyAllocationYen')),
+      initialYen: Number(p.get('initialYen')), earlyInitialYen: Number(p.get('earlyInitialYen')),
+      grossAnnualPercent: Number(p.get('grossAnnualPercent')), annualFeePercent: Number(p.get('annualFeePercent')),
+      inflationAnnualPercent: Number(p.get('inflationAnnualPercent')) }));
+  }
+  assert.equal(twoGoalFromPlanHref({ ...input, years: '1' }), null, 'one-year plan cannot be split into two distinct years');
+});
 
 test('local household budget conditions hand off only exact year boundaries to three goals', () => {
   const source = new URLSearchParams({ threeGoals: '1', laterYears: '25', earlyAllocationYen: '20000', middleAllocationYen: '20000', monthlyBudgetYen: '60000', annualFeePercent: '0.1', inflationAnnualPercent: '2', initialYen: '300000', scenario: '1', expenseGoal: 'early', expenseMonth: '13', expenseYen: '200000', ownReturns: '2025-01,10', historyBalance: '99999' });

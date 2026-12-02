@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { compareContributionPlans, type PlannedContributions } from "@/lib/plan-comparison";
 import type { GoalInputs } from "@/lib/goal-fee-simulation";
 import { withdrawalHandoff } from "@/lib/withdrawal-handoff";
+import { twoGoalFromPlanHref } from "@/lib/plan-handoff";
 
 const defaults = {
   targetToday: "10000000", years: "20", grossAnnualPercent: "4", inflationAnnualPercent: "2", annualFeeLowPercent: "0.1", initialYen: "0",
@@ -89,6 +90,9 @@ export default function PlanComparisonClient() {
   const query = new URLSearchParams(keys.map(key => [key, fields[key]]));
   const withdrawalLinks = results?.map(row => row.nominalYen <= 1_000_000_000
     ? withdrawalHandoff(row.nominalYen, Number(fields.grossAnnualPercent), Number(fields.annualFeeLowPercent), Number(fields.inflationAnnualPercent)) : null);
+  const twoGoalHref = results && twoGoalFromPlanHref({ years: fields.years, monthlyBudgetYen: fields.aMonthly,
+    initialYen: fields.initialYen, targetToday: fields.targetToday, grossAnnualPercent: fields.grossAnnualPercent,
+    annualFeePercent: fields.annualFeeLowPercent, inflationAnnualPercent: fields.inflationAnnualPercent });
   return <section aria-labelledby="compare-form" className="space-y-5 border-t border-slate-300 pt-5">
     <h2 id="compare-form" className="text-lg font-medium text-[#263A53]">3つの計画を入力</h2>
     <form onSubmit={calculate} className="space-y-5">
@@ -106,7 +110,7 @@ export default function PlanComparisonClient() {
       <p>目標までの不足額：{results.map((row, index) => `${["A", "B", "C"][index]} ${yen(row.shortfallYen)}`).join("／")}。達成している場合は0円です。</p>
       <p>取り崩し計算機には期間末の名目額を渡し、同じ費用控除後の一定年率と物価の仮定を初期値にします。開始後の年率や支出条件は変えられます。期末までの物価上昇を取り崩し初月の支出に自動適用するものではありません。</p>
       <a href={`?${query.toString()}`} className="inline-flex min-h-11 items-center underline underline-offset-4">この数値条件の共有URLを開く</a>
-      <a href={`/tools/two-goals?${new URLSearchParams({ monthlyBudgetYen: fields.aMonthly, earlyAllocationYen: String(Math.floor(Number(fields.aMonthly) / 2)), initialYen: fields.initialYen, earlyInitialYen: "0", laterTargetToday: fields.targetToday, laterYears: fields.years, grossAnnualPercent: fields.grossAnnualPercent, annualFeePercent: fields.annualFeeLowPercent, inflationAnnualPercent: fields.inflationAnnualPercent })}`} className="ml-4 inline-flex min-h-11 items-center underline underline-offset-4">月予算と長期目標を二つの目標へ渡す</a>
+      {twoGoalHref && <a href={twoGoalHref} className="ml-4 inline-flex min-h-11 items-center underline underline-offset-4">月予算と長期目標を二つの目標へ渡す</a>}
       {Number(fields.years) >= 3 && <a href={`/tools/two-goals?${new URLSearchParams({ threeGoals: "1", monthlyBudgetYen: fields.aMonthly, earlyAllocationYen: String(Math.floor(Number(fields.aMonthly) / 3)), middleAllocationYen: String(Math.floor(Number(fields.aMonthly) / 3)), initialYen: fields.initialYen, earlyInitialYen: "0", middleInitialYen: "0", laterTargetToday: fields.targetToday, laterYears: fields.years, earlyYears: String(Math.max(1, Math.floor(Number(fields.years) / 3))), middleYears: String(Math.max(2, Math.floor(Number(fields.years) * 2 / 3))), grossAnnualPercent: fields.grossAnnualPercent, annualFeePercent: fields.annualFeeLowPercent, inflationAnnualPercent: fields.inflationAnnualPercent })}`} className="ml-4 inline-flex min-h-11 items-center underline underline-offset-4">同じ月予算と資産を三つの目標へ渡す</a>}
       {Number(fields.aMonthly) >= 1 && Number(fields.aMonthly) <= 1_000_000 && <a href={`/tools/own-data?${new URLSearchParams({ monthlyAmount: fields.aMonthly, planConditions: query.toString() })}`} className="ml-4 inline-flex min-h-11 items-center underline underline-offset-4">計画Aの月額で手元の過去データを検証</a>}
       <p className="text-xs text-slate-600">現在資産は一度だけ引き継ぎ、初期値では全額を遅い目標に配分します。早い目標の金額、期限、現在資産と月予算の配分を再設定してください。一時支出・賞与は引き継ぎません。</p>
