@@ -111,6 +111,12 @@ test('only future plan inflation survives the private history to withdrawal rout
   });
   const household = new URLSearchParams({ inflationAnnualPercent: '-1', initialYen: '4000000', ownReturns: '2025-02,0.2' });
   assert.equal(new URL(localHistoryWithdrawalHref(plan.toString(), household.toString()), 'https://example.test').searchParams.get('futureInflationPercent'), '-1');
+  const staleHousehold = new URLSearchParams({ inflationAnnualPercent: 'NaN', ownReturns: '2025-02,0.2', initialYen: '9999999' });
+  const recovered = new URL(localHistoryWithdrawalHref(plan.toString(), staleHousehold.toString()), 'https://example.test');
+  assert.deepEqual([...recovered.searchParams.keys()], ['fromLocalHistory', 'futureInflationPercent']);
+  assert.equal(recovered.searchParams.get('futureInflationPercent'), '3.5',
+    'a malformed household query must not silently discard the valid future-plan inflation assumption');
+  assert.equal(new URL(localHistoryWithdrawalHref(plan.toString(), ''), 'https://example.test').searchParams.get('futureInflationPercent'), '3.5');
   for (const invalid of ['-2.1', '10.1', 'NaN', '2025-01,0.1']) {
     assert.equal(localHistoryWithdrawalHref(`inflationAnnualPercent=${encodeURIComponent(invalid)}`, null), LOCAL_HISTORY_WITHDRAWAL_HREF);
     assert.equal(localHistoryWithdrawalFields(`?fromLocalHistory=1&futureInflationPercent=${encodeURIComponent(invalid)}&initialYen=9999&annualReturnPercent=8`, { monthlyYen: 100000, years: 30, annualInflationPercent: 2 })?.annualInflationPercent, '2');

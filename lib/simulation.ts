@@ -146,7 +146,8 @@ export function simulateAdvanced(events: InvestmentEvent[]): AdvancedSimulationR
         case "change_amount": {
           const fundId = ev.fundId!;
           const prev = fundStates.get(fundId);
-          if (prev) fundStates.set(fundId, { ...prev, monthlyAmount: ev.monthlyAmount ?? 0 });
+          if (!prev) throw new RangeError(`${year}年${month}月の商品はまだ積立を開始していません。月額変更の前に開始イベントを置いてください`);
+          fundStates.set(fundId, { ...prev, monthlyAmount: ev.monthlyAmount ?? 0 });
           break;
         }
         case "lump_sum": {
@@ -168,10 +169,12 @@ export function simulateAdvanced(events: InvestmentEvent[]): AdvancedSimulationR
           const fundId = ev.fundId;
           if (fundId) {
             const prev = fundStates.get(fundId);
-            if (prev) fundStates.set(fundId, { ...prev, monthlyAmount: 0 });
+            if (!prev) throw new RangeError(`${year}年${month}月の商品はまだ積立を開始していません。停止の対象を確認してください`);
+            fundStates.set(fundId, { ...prev, monthlyAmount: 0 });
             bonusSchedules.delete(fundId);
           } else {
             // Stop all
+            if (!fundStates.size) throw new RangeError("積立開始前に全商品の積立を停止できません");
             for (const [fid, state] of fundStates) {
               fundStates.set(fid, { ...state, monthlyAmount: 0 });
             }

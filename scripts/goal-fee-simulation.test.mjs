@@ -32,6 +32,13 @@ assert.equal(budget.projectedA, 1_080_000);
 assert.equal(budget.shortfallA, 120_000);
 assert.equal(budget.projectedB, 1_080_000);
 assert.equal(evaluateMonthlyBudget(base, 10_000).shortfallA, 0);
+const fractionalBoundary = { ...base, targetToday: 100_000, grossAnnualPercent: 2.9 };
+const nearGoal = evaluateMonthlyBudget(fractionalBoundary, 8_205);
+assert.equal(nearGoal.projectedA, nearGoal.target, 'rounding the displayed balances makes them appear equal');
+assert.equal(nearGoal.shortfallA, 1, 'the unrounded future balance is still below the unrounded goal');
+assert.equal(nearGoal.subYenShortfallA, true);
+assert.equal(evaluateMonthlyBudget(fractionalBoundary, 8_206).shortfallA, 0,
+  'the next whole-yen monthly amount actually reaches the target');
 assert.throws(() => evaluateMonthlyBudget(base, -1));
 const rates = compareReturnScenarios({ ...base, years: 10, targetToday: 1_200_000, inflationAnnualPercent: 2 }, 10_000);
 assert.deepEqual(Array.from(rates, item => item.grossAnnualPercent), [0, 2, 4]);

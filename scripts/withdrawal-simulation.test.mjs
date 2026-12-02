@@ -2,17 +2,38 @@ import assert from "node:assert/strict";
 import { build } from "esbuild";
 
 const built = await build({ entryPoints: ["lib/withdrawal-simulation.ts"], bundle: true, format: "esm", platform: "node", write: false });
-const { compareWithdrawalShockTiming, projectWithdrawal, sustainableMonthlyWithdrawal, sustainableMonthlyWithdrawalUnderShock } = await import(`data:text/javascript;base64,${Buffer.from(built.outputFiles[0].text).toString("base64")}`);
+const { compareWithdrawalShockTiming, projectWithdrawal, requiredStartingAssets, sustainableMonthlyWithdrawal, sustainableMonthlyWithdrawalUnderShock } = await import(`data:text/javascript;base64,${Buffer.from(built.outputFiles[0].text).toString("base64")}`);
 
 const base = { initialYen: 1_200_000, monthlyYen: 100_000, years: 1, annualReturnPercent: 0, annualInflationPercent: 0 };
 assert.deepEqual(projectWithdrawal(base).shortfallMonth, null);
 assert.equal(projectWithdrawal(base).endingBalance, 0);
+assert.equal(projectWithdrawal(base).endingBalanceTodayYen, 0);
 assert.equal(projectWithdrawal(base).totalWithdrawn, 1_200_000);
+const flatBalance = projectWithdrawal({ ...base, initialYen: 1_000_000, monthlyYen: 0, years: 2, annualInflationPercent: 2 });
+assert.equal(flatBalance.endingBalance, 1_000_000);
+assert.equal(flatBalance.endingBalanceTodayYen, Math.floor(1_000_000 / 1.02 ** 2),
+  'the nominal balance is deflated over the selected horizon without changing the cash balance');
+const fallingPrices = projectWithdrawal({ ...base, initialYen: 1_000_000, monthlyYen: 0, years: 2, annualInflationPercent: -2 });
+assert.ok(fallingPrices.endingBalanceTodayYen > fallingPrices.endingBalance,
+  'negative inflation increases purchasing power while leaving nominal balance intact');
 assert.equal(projectWithdrawal(base).regularUnfundedYen, 0);
 assert.deepEqual(projectWithdrawal({ ...base, expenseYear: 0, expenseYen: 0 }), projectWithdrawal(base), 'disabled one-off expense preserves old results');
 assert.equal(projectWithdrawal({ ...base, monthlyYen: 100_001 }).shortfallMonth, 12);
 assert.equal(projectWithdrawal({ ...base, monthlyYen: 100_001 }).regularUnfundedYen, 12);
 assert.equal(sustainableMonthlyWithdrawal(base), 100_000);
+const { initialYen: _unusedInitialYen, ...monthlyPlan } = base;
+assert.equal(requiredStartingAssets(monthlyPlan), 1_200_000, 'zero-return regular withdrawals require exactly the nominal sum');
+assert.equal(requiredStartingAssets({ ...monthlyPlan, expenseYear: 1, expenseYen: 120_000 }), 1_320_000,
+  'an extra payment is funded in addition to twelve regular withdrawals');
+assert.equal(requiredStartingAssets({ ...monthlyPlan, monthlyYen: 0 }), 0);
+assert.equal(requiredStartingAssets({ ...monthlyPlan, monthlyYen: 10_000_000, years: 50 }), null,
+  'the 10億円 input ceiling must not be misreported as sufficient');
+const ratePlan = { ...monthlyPlan, years: 5, annualReturnPercent: 3, annualInflationPercent: 2 };
+const minimum = requiredStartingAssets(ratePlan);
+assert.ok(minimum !== null && minimum > 0);
+assert.equal(projectWithdrawal({ ...ratePlan, initialYen: minimum }).shortfallMonth, null);
+assert.notEqual(projectWithdrawal({ ...ratePlan, initialYen: minimum - 1 }).shortfallMonth, null,
+  'binary search returns the least whole-yen balance that funds every requested month');
 assert.equal(projectWithdrawal({ ...base, annualInflationPercent: 2 }).shortfallMonth, 12);
 assert.equal(projectWithdrawal({ ...base, initialYen: 0, monthlyYen: 1 }).shortfallMonth, 1);
 assert.equal(projectWithdrawal({ ...base, annualReturnPercent: -10 }).shortfallMonth, 12);
@@ -72,6 +93,8 @@ for (let month = 1; month <= inflated.years * 12; month++) {
 }
 const inflatedResult = projectWithdrawal(inflated);
 assert.equal(inflatedResult.endingBalance, Math.floor(expectedBalance));
+assert.equal(inflatedResult.endingBalanceTodayYen, Math.floor(expectedBalance / 1.02 ** 2),
+  'the purchasing power conversion also applies after inflation-adjusted withdrawals and a one-off expense');
 assert.equal(inflatedResult.totalWithdrawn, Math.floor(expectedWithdrawn));
 assert.equal(inflatedResult.regularUnfundedYen, 0);
 assert.equal(inflatedResult.expensePaidYen, 200_000, 'one-off nominal amount does not inflate again');

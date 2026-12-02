@@ -22,7 +22,7 @@ function newEvent(type: EventType, year: number, month: number): InvestmentEvent
   return {
     id: `${Date.now()}-${Math.random()}`,
     type, year, month,
-    fundId: "orcan",
+    fundId: type === "stop" ? undefined : "orcan",
     monthlyAmount: 30000,
     lumpAmount: 100000,
     bonusMonths: [6, 12],
@@ -68,7 +68,8 @@ function EventRow({
             <select
               aria-label="イベントの種類"
               value={event.type}
-              onChange={(e) => onChange({ ...event, type: e.target.value as EventType })}
+              onChange={(e) => onChange({ ...event, type: e.target.value as EventType,
+                fundId: e.target.value === "stop" ? undefined : event.fundId ?? "orcan" })}
               className="flex-1 min-w-0 bg-[#EFF5F7] border border-[#C7D6DE] rounded-lg px-2 py-1.5 text-xs font-bold text-[#263A53] appearance-none"
             >
               {Object.entries(EVENT_LABELS).map(([k, v]) => (
@@ -109,15 +110,16 @@ function EventRow({
           </div>
 
           {/* Fund selector (where applicable) */}
-          {(event.type === "start" || event.type === "add_fund" || event.type === "change_amount" || event.type === "lump_sum" || event.type === "bonus") && (
+          {(event.type === "start" || event.type === "add_fund" || event.type === "change_amount" || event.type === "lump_sum" || event.type === "bonus" || event.type === "stop") && (
             <select
-              aria-label="商品"
-              value={event.fundId ?? "orcan"}
-              onChange={(e) => onChange({ ...event, fundId: e.target.value as FundId })}
+              aria-label={event.type === "stop" ? "積立停止する商品" : "商品"}
+              value={event.fundId ?? (event.type === "stop" ? "" : "orcan")}
+              onChange={(e) => onChange({ ...event, fundId: e.target.value ? e.target.value as FundId : undefined })}
               className="w-full bg-[#EFF5F7] border border-[#C7D6DE] rounded-lg px-2 py-1.5 text-xs text-slate-700 appearance-none"
             >
+              {event.type === "stop" && <option value="">全商品の積立を停止</option>}
               {FUND_LIST.filter((f) => isVerifiedReturnSeries(f.id)).map((f) => (
-                <option key={f.id} value={f.id} className="bg-white">{f.encyclopedia.nickname}（{f.shortName}）</option>
+                <option key={f.id} value={f.id} className="bg-white">{f.encyclopedia.nickname}（{f.shortName}）{event.type === "stop" ? "のみ停止" : ""}</option>
               ))}
             </select>
           )}

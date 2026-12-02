@@ -8,9 +8,9 @@ const source = readFileSync(new URL('../lib/simulation.ts', import.meta.url), 'u
 const code = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText
 const exports = {}
 const mockRequire = path => {
-  if (path === './funds') return { FUNDS: { orcan: { shortName: 'test', color: '#000' } }, FUND_LIST: [] }
+  if (path === './funds') return { FUNDS: { orcan: { shortName: 'test', color: '#000' }, sp500: { shortName: 'test2', color: '#111' } }, FUND_LIST: [] }
   if (path === './return-series') return {
-    VERIFIED_FUND_IDS: ['orcan'],
+    VERIFIED_FUND_IDS: ['orcan', 'sp500'],
     UnverifiedReturnSeriesError: class extends Error {},
     getAvailableEndMonth: () => '2021-12',
     getCommonStartMonth: () => '2020-01',
@@ -38,6 +38,19 @@ assert.equal(stopped.monthlyDataPoints.at(-1).value, stopped.totalPrincipal)
 
 const changed = simulateAdvanced([start, bonus, { ...bonus, id: 'update', year: 2021, month: 1, bonusMonths: [12], bonusAmount: 80_000 }])
 assert.equal(changed.totalPrincipal, 24 * 30_000 + 2 * 50_000 + 80_000)
+const secondFund = { ...start, id: 'other', fundId: 'sp500', monthlyAmount: 20_000 }
+const stopOrcan = simulateAdvanced([start, secondFund, { id: 'stop-one', type: 'stop', year: 2021, month: 1, fundId: 'orcan' }])
+const stopAll = simulateAdvanced([start, secondFund, { id: 'stop-all', type: 'stop', year: 2021, month: 1 }])
+assert.equal(stopOrcan.totalPrincipal, 12 * 30_000 + 24 * 20_000, 'selected stop must not stop the other fund')
+assert.equal(stopAll.totalPrincipal, 12 * 30_000 + 12 * 20_000, 'unselected stop must stop all funds')
+assert.throws(() => simulateAdvanced([start, { id: 'wrong-fund', type: 'change_amount', year: 2020, month: 2,
+  fundId: 'sp500', monthlyAmount: 90_000 }]), /開始イベント/,
+  'a monthly change on an unopened fund cannot disappear while the first fund keeps investing')
+assert.throws(() => simulateAdvanced([start, { id: 'wrong-stop', type: 'stop', year: 2020, month: 2,
+  fundId: 'sp500' }]), /停止の対象/,
+  'a stop on the wrong fund cannot appear to stop a different investment')
+assert.throws(() => simulateAdvanced([{ id: 'early-stop', type: 'stop', year: 2020, month: 1 }, start]), /開始前/,
+  'stop-all before a same-month start must not silently pass')
 assert.throws(() => simulateAdvanced([start, { ...bonus, year: 2022, month: 1 }]), /収録済み期間/,
   'a future bonus must not disappear silently while showing an older result')
 assert.throws(() => simulateAdvanced([{ ...start, year: 2022, month: 1 }]), /収録済み期間/,

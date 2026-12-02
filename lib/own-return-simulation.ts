@@ -472,12 +472,14 @@ export function compareOwnWithdrawalStarts(rows: ReturnMonth[], monthlyAmount: n
   const activeMonths = rows.length - stoppedMonths;
   const run = (delay: number) => {
     let balance = 0, withdrawn = 0, firstShortfallMonth: string | null = null;
+    let fullyFundedWithdrawalMonths = 0;
     const firstWithdrawalIndex = activeMonths + delay;
     rows.forEach(({ month, rate }, index) => {
       const deposit = index < activeMonths ? monthlyAmount : 0;
       const requested = index >= firstWithdrawalIndex ? monthlyWithdrawalYen : 0;
       const actual = Math.min(balance + deposit, requested);
       if (actual < requested && firstShortfallMonth === null) firstShortfallMonth = month;
+      if (requested > 0 && requested - actual <= 1e-7) fullyFundedWithdrawalMonths++;
       withdrawn += actual;
       balance = (balance + deposit - actual) * (1 + rate);
       if (!Number.isFinite(balance) || !Number.isFinite(withdrawn) || balance > Number.MAX_SAFE_INTEGER) {
@@ -491,6 +493,8 @@ export function compareOwnWithdrawalStarts(rows: ReturnMonth[], monthlyAmount: n
     const unfundedYen = Math.max(0, requestedTotalYen - actualWithdrawnYen);
     return {
       firstWithdrawalMonth: rows[firstWithdrawalIndex].month,
+      requestedWithdrawalMonths: rows.length - firstWithdrawalIndex,
+      fullyFundedWithdrawalMonths,
       requestedTotalYen, actualWithdrawnYen,
       unfundedYen,
       endingBalanceYen: Math.round(balance), firstShortfallMonth: unfundedYen > 0 ? firstShortfallMonth : null,

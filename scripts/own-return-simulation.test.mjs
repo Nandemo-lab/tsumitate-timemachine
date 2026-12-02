@@ -278,9 +278,11 @@ test('withdrawal start timing shows cash received and shortfall alongside ending
   assert.equal(compared.principalYen, 200);
   assert.equal(compared.lastContributionMonth, '2025-02');
   assert.equal(compared.end, '2025-04');
-  assert.deepEqual(compared.immediate, { firstWithdrawalMonth: '2025-03', requestedTotalYen: 200,
+  assert.deepEqual(compared.immediate, { firstWithdrawalMonth: '2025-03', requestedWithdrawalMonths: 2,
+    fullyFundedWithdrawalMonths: 1, requestedTotalYen: 200,
     actualWithdrawnYen: 199, unfundedYen: 1, endingBalanceYen: 0, firstShortfallMonth: '2025-04' });
-  assert.deepEqual(compared.later, { firstWithdrawalMonth: '2025-04', requestedTotalYen: 100,
+  assert.deepEqual(compared.later, { firstWithdrawalMonth: '2025-04', requestedWithdrawalMonths: 1,
+    fullyFundedWithdrawalMonths: 1, requestedTotalYen: 100,
     actualWithdrawnYen: 100, unfundedYen: 0, endingBalanceYen: 107, firstShortfallMonth: null });
   assert.throws(() => compareOwnWithdrawalStarts(rows, 100, 1, 100, 1), /差は1か月/);
   assert.throws(() => compareOwnWithdrawalStarts(rows, 100, 2, 100, 2), /差は1か月/);
@@ -293,4 +295,6 @@ test('withdrawal start timing shows cash received and shortfall alongside ending
   assert.equal(fractional.immediate.actualWithdrawnYen + fractional.immediate.unfundedYen,
     fractional.immediate.requestedTotalYen, 'whole-yen paid and unmet amounts reconcile');
   assert.equal(fractional.later.unfundedYen, 0, 'later withdrawal remains fully funded under the same returns');
+  assert.equal(fractional.immediate.fullyFundedWithdrawalMonths, 1,
+    'a fractional-yen unpaid final month does not count as a fully met withdrawal');
 });

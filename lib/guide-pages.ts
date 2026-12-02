@@ -35,6 +35,12 @@ import { PHASE37_FAMILY_GUIDES } from "./planning-guides-phase37-family";
 import { PHASE38_FAMILY_GUIDES } from "./planning-guides-phase38-family";
 import { PHASE39_FAMILY_A_GUIDES } from "./planning-guides-phase39-family-a";
 import { PHASE39_FAMILY_B_GUIDES } from "./planning-guides-phase39-family-b";
+import { PHASE40_HOUSING_GUIDES } from "./planning-guides-phase40-housing";
+import { PHASE40_FUND_GUIDES } from "./planning-guides-phase40-funds";
+import { PHASE41_FUND_GUIDES } from "./planning-guides-phase41-funds";
+import { PHASE42_JAPAN_GUIDES } from "./planning-guides-phase42-japan";
+import { enrichPhase40 } from "./planning-guides-phase40-enrich";
+import { enrichPhase43 } from "./planning-guides-phase43-enrich";
 import { enrichPhase37 } from "./planning-guides-phase37-enrich";
 import { enrichPhase36Content } from "./planning-guides-phase36-enrich";
 import { enrichPhase32Content } from "./planning-guides-phase32-enrich";
@@ -166,6 +172,10 @@ export interface GuidePage {
 }
 
 export const GUIDE_PAGES: GuidePage[] = [
+  ...PHASE42_JAPAN_GUIDES,
+  ...PHASE41_FUND_GUIDES,
+  ...PHASE40_HOUSING_GUIDES,
+  ...PHASE40_FUND_GUIDES,
   ...PHASE39_FAMILY_A_GUIDES,
   ...PHASE39_FAMILY_B_GUIDES,
   ...PHASE38_FAMILY_GUIDES,
@@ -3439,7 +3449,7 @@ export const GUIDE_PAGES: GuidePage[] = [
     recommendFor: ["投資へ回す金額を決めたい方", "近い時期に大きな支出がある方"],
     commonMistakes: [{ label: "余裕資金を『今口座に残っている金額』だけで決める", body: "将来の支払予定と急な支出を差し引いてから、長く使わない金額を確認します。" }],
   },
-].map(enrichPhase23Content).map(enrichPhase24Content).map(enrichPhase26Content).map(enrichPhase27Content).map(enrichPhase29Content).map(enrichPhase30Content).map(enrichPhase31Content).map(enrichPhase32Content).map(enrichPhase36Content).map(enrichPhase37);
+].map(enrichPhase23Content).map(enrichPhase24Content).map(enrichPhase26Content).map(enrichPhase27Content).map(enrichPhase29Content).map(enrichPhase30Content).map(enrichPhase31Content).map(enrichPhase32Content).map(enrichPhase36Content).map(enrichPhase37).map(enrichPhase40).map(enrichPhase43);
 
 export function getGuidePage(slug: string): GuidePage | undefined {
   return GUIDE_PAGES.find((p) => p.slug === slug);

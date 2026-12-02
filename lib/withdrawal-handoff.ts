@@ -42,12 +42,18 @@ export const LOCAL_HISTORY_WITHDRAWAL_HREF = "/tools/withdrawal?fromLocalHistory
  * historical check. The first withdrawal amount remains a new nominal input.
  */
 export function localHistoryWithdrawalHref(planConditions: string | null, goalBudgetConditions: string | null): string {
-  const source = goalBudgetConditions ?? planConditions;
-  if (!source || source.length > 4_000) return LOCAL_HISTORY_WITHDRAWAL_HREF;
-  const inflation = new URLSearchParams(source).get("inflationAnnualPercent");
-  if (!inflation || inflation.length > 20 || !/^-?\d+(?:\.\d+)?$/.test(inflation) ||
-      Number(inflation) < -2 || Number(inflation) > 10) return LOCAL_HISTORY_WITHDRAWAL_HREF;
-  return `${LOCAL_HISTORY_WITHDRAWAL_HREF}&futureInflationPercent=${encodeURIComponent(inflation)}`;
+  // A stale or malformed three-goal query must not silently replace a valid
+  // planning assumption with the withdrawal form's default. Only inflation
+  // can cross this boundary; neither past returns nor balances are consulted.
+  for (const source of [goalBudgetConditions, planConditions]) {
+    if (!source || source.length > 4_000) continue;
+    const inflation = new URLSearchParams(source).get("inflationAnnualPercent");
+    if (inflation && inflation.length <= 20 && /^-?\d+(?:\.\d+)?$/.test(inflation) &&
+        Number(inflation) >= -2 && Number(inflation) <= 10) {
+      return `${LOCAL_HISTORY_WITHDRAWAL_HREF}&futureInflationPercent=${encodeURIComponent(inflation)}`;
+    }
+  }
+  return LOCAL_HISTORY_WITHDRAWAL_HREF;
 }
 
 export function localHistoryWithdrawalFields(query: string, defaults: {

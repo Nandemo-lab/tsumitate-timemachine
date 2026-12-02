@@ -81,14 +81,22 @@ export function evaluateMonthlyBudget(inputs: GoalInputs, monthlyBudgetYen: numb
     const multiplier = Math.pow((1 + inputs.grossAnnualPercent / 100) * (1 - feePercent / 100), 1 / 12);
     let balance = 0;
     for (let month = 0; month < goal.months; month++) balance = (balance + monthlyBudgetYen) * multiplier;
-    return Math.round(balance);
+    return balance;
   };
-  const projectedA = futureValue(inputs.annualFeeLowPercent);
-  const projectedB = futureValue(inputs.annualFeeHighPercent);
+  const preciseA = futureValue(inputs.annualFeeLowPercent);
+  const preciseB = futureValue(inputs.annualFeeHighPercent);
+  const projectedA = Math.round(preciseA);
+  const projectedB = Math.round(preciseB);
+  const exactTarget = inputs.targetToday * Math.pow(1 + inputs.inflationAnnualPercent / 100, inputs.years);
+  const shortfallA = Math.max(0, Math.ceil(exactTarget - preciseA - 1e-7));
+  const shortfallB = Math.max(0, Math.ceil(exactTarget - preciseB - 1e-7));
   return {
     projectedA, projectedB,
-    shortfallA: Math.max(0, goal.nominalTarget - projectedA),
-    shortfallB: Math.max(0, goal.nominalTarget - projectedB),
+    // A rounded display can look equal even though the unrounded target was
+    // missed. The whole-yen amount required to close that gap is rounded up.
+    shortfallA, shortfallB,
+    subYenShortfallA: shortfallA === 1 && projectedA === goal.nominalTarget && preciseA < exactTarget,
+    subYenShortfallB: shortfallB === 1 && projectedB === goal.nominalTarget && preciseB < exactTarget,
     target: goal.nominalTarget,
   };
 }

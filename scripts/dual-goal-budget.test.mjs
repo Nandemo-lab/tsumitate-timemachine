@@ -81,6 +81,16 @@ const changed = compareThreeGoalBudgetChange({ ...three, grossAnnualPercent: 0, 
   changeAfterYears: 1, changedBudgetYen: 50_000, pauseAfterYears: 1, pauseMonths: 3,
   expenseMonth: 13, expenseYen: 100_000, expenseGoal: 'middle',
 });
+const tinyAllocation = compareThreeGoalBudgetChange({ ...three, grossAnnualPercent: 0, annualFeePercent: 0,
+  initialYen: 0, earlyInitialYen: 0, middleInitialYen: 0, monthlyBudgetYen: 3,
+  earlyAllocationYen: 1, middleAllocationYen: 1 }, {
+  ...noChange, changeAfterYears: 1, changedBudgetYen: 1,
+});
+assert.deepEqual([tinyAllocation.early.contributedYen, tinyAllocation.middle.contributedYen,
+  tinyAllocation.later.contributedYen], [16, 32, 48],
+  'a one-yen revised monthly budget must circulate across all active goals, not flow entirely to the late pot');
+assert.equal(tinyAllocation.early.contributedYen + tinyAllocation.middle.contributedYen + tinyAllocation.later.contributedYen,
+  12 * 3 + 60, 'the monthly household budget is conserved after the change');
 assert.equal(changed.early.initialYen + changed.middle.initialYen + changed.later.initialYen, 300_000);
 assert.equal(changed.early.contributedYen + changed.middle.contributedYen + changed.later.contributedYen,
   12 * 100_000 + (60 - 3) * 50_000, 'household monthly budget counted once, paused months excluded');

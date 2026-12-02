@@ -53,7 +53,12 @@ function runWithdrawal(inputs: WithdrawalInputs, annualReturnForYear: (year: num
     if (month % 12 === 0) yearly.push({ year: month / 12, balance: Math.floor(balance), withdrawn: Math.floor(totalWithdrawn + YEN_ROUNDING_TOLERANCE) });
   }
   const expensePaidYen = Math.floor(expensePaid + YEN_ROUNDING_TOLERANCE);
-  return { endingBalance: Math.floor(balance), totalWithdrawn: Math.floor(totalWithdrawn + YEN_ROUNDING_TOLERANCE),
+  return { endingBalance: Math.floor(balance),
+    // Convert the end date's nominal balance into the purchasing power of the
+    // starting date. Spending was inflated during the run; never subtract it
+    // again here or mistake this for an additional cash withdrawal.
+    endingBalanceTodayYen: Math.floor(balance / Math.pow(1 + inputs.annualInflationPercent / 100, inputs.years)),
+    totalWithdrawn: Math.floor(totalWithdrawn + YEN_ROUNDING_TOLERANCE),
     // Keep the unmet regular spending separate from the one-off expense. Both
     // are requests, while totalWithdrawn counts only money actually paid.
     regularUnfundedYen: Math.ceil(Math.max(0, regularUnfunded - YEN_ROUNDING_TOLERANCE)),
@@ -93,6 +98,23 @@ export function sustainableMonthlyWithdrawal(inputs: Omit<WithdrawalInputs, "mon
     else high = mid - 1;
   }
   return low;
+}
+
+/** Least whole-yen starting balance that funds the selected monthly spending
+ * and one-off expense throughout the horizon, under the supplied assumptions.
+ * Null means even the supported 10億円 starting balance is insufficient.
+ */
+export function requiredStartingAssets(inputs: Omit<WithdrawalInputs, "initialYen">): number | null {
+  const funded = (initialYen: number) => projectWithdrawal({ ...inputs, initialYen }).shortfallMonth === null;
+  if (funded(0)) return 0;
+  if (!funded(1_000_000_000)) return null;
+  let low = 0, high = 1_000_000_000;
+  while (low + 1 < high) {
+    const mid = Math.floor((low + high) / 2);
+    if (funded(mid)) high = mid;
+    else low = mid;
+  }
+  return high;
 }
 
 /** Highest integer starting monthly amount that can be paid in both specified

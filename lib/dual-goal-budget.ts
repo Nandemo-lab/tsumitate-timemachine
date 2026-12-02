@@ -125,8 +125,9 @@ export type ThreeGoalBudgetChange = {
 
 /** Recompute the same three independent pots after an optional household budget
  * change, contribution pause, and one separate expense. A changed household
- * budget scales the then-active allocations proportionally; integer remainders
- * stay in the late pot. No goal's invested balance is transferred to another.
+ * budget scales the then-active allocations proportionally; fractional-yen
+ * remainders are rotated across active pots over later months. No goal's
+ * invested balance is transferred to another.
  */
 export function compareThreeGoalBudgetChange(input: ThreeGoalBudgetInputs, change: ThreeGoalBudgetChange) {
   const baseline = compareThreeGoalBudget(input); // also validates goals and the original allocation
@@ -155,13 +156,29 @@ export function compareThreeGoalBudgetChange(input: ThreeGoalBudgetInputs, chang
   const initial = [baseline.early.initialYen, baseline.middle.initialYen, baseline.later.initialYen];
   const balances = [...initial], contributed = [0, 0, 0], spent = [0, 0, 0], unfunded = [0, 0, 0];
   const deadlines = [input.earlyYears * 12, input.middleYears * 12, horizonMonths];
+  let allocationKey = "", allocationMonths = 0, allocatedInPhase = [0, 0, 0];
   for (let month = 0; month < horizonMonths; month++) {
     const budget = change.changeAfterYears && month >= change.changeAfterYears * 12 ? change.changedBudgetYen : input.monthlyBudgetYen;
     const paused = change.pauseMonths > 0 && month >= change.pauseAfterYears * 12 && month < change.pauseAfterYears * 12 + change.pauseMonths;
-    const phase = month < deadlines[0] ? baseline.firstPeriod : month < deadlines[1] ? baseline.secondPeriod : baseline.thirdPeriod;
-    const earlyMonthly = paused || !input.monthlyBudgetYen ? 0 : Math.floor(phase[0] * budget / input.monthlyBudgetYen);
-    const middleMonthly = paused || !input.monthlyBudgetYen ? 0 : Math.floor(phase[1] * budget / input.monthlyBudgetYen);
-    const monthly = [earlyMonthly, middleMonthly, paused ? 0 : budget - earlyMonthly - middleMonthly];
+    const phaseIndex = month < deadlines[0] ? 0 : month < deadlines[1] ? 1 : 2;
+    const phase = [baseline.firstPeriod, baseline.secondPeriod, baseline.thirdPeriod][phaseIndex];
+    const monthly = [0, 0, 0];
+    if (!paused && budget > 0 && input.monthlyBudgetYen > 0) {
+      const key = `${phaseIndex}:${budget}`;
+      if (key !== allocationKey) { allocationKey = key; allocationMonths = 0; allocatedInPhase = [0, 0, 0]; }
+      for (let i = 0; i < 3; i++) monthly[i] = Math.floor(phase[i] * budget / input.monthlyBudgetYen);
+      // Only 0–2 yen remain after three floors. Give each to the pot furthest
+      // below its cumulative proportional target; never overdraw this month.
+      let remainder = budget - monthly.reduce((sum, amount) => sum + amount, 0);
+      while (remainder > 0) {
+        const recipient = [0, 1, 2].filter(i => phase[i] > 0)
+          .sort((a, b) => ((allocationMonths + 1) * phase[b] * budget / input.monthlyBudgetYen - allocatedInPhase[b] - monthly[b]) -
+            ((allocationMonths + 1) * phase[a] * budget / input.monthlyBudgetYen - allocatedInPhase[a] - monthly[a]) || a - b)[0];
+        monthly[recipient]++; remainder--;
+      }
+      for (let i = 0; i < 3; i++) allocatedInPhase[i] += monthly[i];
+      allocationMonths++;
+    }
     for (let index = 0; index < goals.length; index++) {
       if (month >= deadlines[index]) continue; // paid goal pot no longer grows or receives contributions
       if (change.expenseYen && change.expenseMonth === month + 1 && change.expenseGoal === goals[index]) {
