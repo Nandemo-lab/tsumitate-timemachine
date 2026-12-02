@@ -29,6 +29,11 @@ test('local cash-flow changes apply deposits and expense before each observed mo
     fractionalCash.scenario.endingBalanceYen, fractionalCash.scenario.firstShortfallMonth],
     [1, 1, 1, '2025-02'],
     'a 1.5-yen holding cannot pay a 2-yen cash expense with a fractional yen');
+  const nearNextYen = compareOwnCashflowChange(parseOwnReturns('2025-01,-0.000005\n2025-02,0'), 1,
+    { ...noChange, spendingMonth: 2, spendingYen: 2 });
+  assert.deepEqual([nearNextYen.scenario.withdrawnYen, nearNextYen.scenario.unfundedYen,
+    nearNextYen.scenario.firstShortfallMonth], [1, 1, '2025-02'],
+    'a balance just below 2 yen must not be rounded up to fund a 2-yen expense');
   const finalMonthsPaused = compareOwnCashflowChange(rows, 100, { ...noChange, pauseStartMonth: 3, pauseMonths: 2 });
   assert.deepEqual(finalMonthsPaused.scenario.points.map(point => point.contributedYen), [100, 200, 200, 200],
     'pause through the final month is valid and excludes both contributions');
@@ -329,4 +334,9 @@ test('withdrawal start timing shows cash received and shortfall alongside ending
   assert.deepEqual([retained.immediate.actualWithdrawnYen, retained.immediate.unfundedYen,
     retained.immediate.fullyFundedWithdrawalMonths, retained.immediate.firstShortfallMonth], [1, 2, 1, '2025-02'],
     'half a yen cannot be paid in February but can grow to one yen and be withdrawn in April');
+  const nearOneYen = compareOwnWithdrawalStarts(parseOwnReturns(
+    '2025-01,-0.000005\n2025-02,0\n2025-03,0\n2025-04,0'), 1, 3, 1, 1);
+  assert.deepEqual([nearOneYen.immediate.actualWithdrawnYen, nearOneYen.immediate.unfundedYen,
+    nearOneYen.immediate.fullyFundedWithdrawalMonths, nearOneYen.immediate.firstShortfallMonth],
+    [0, 3, 0, '2025-02'], 'a sub-yen holding cannot fund repeated whole-yen withdrawals');
 });

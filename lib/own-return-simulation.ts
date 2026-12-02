@@ -160,8 +160,10 @@ export function compareOwnCashflowChange(rows: ReturnMonth[], monthlyAmount: num
     const deposit = paused ? 0 : change.changeAfterMonth > 0 && monthNumber > change.changeAfterMonth ? change.monthlyAfterYen : monthlyAmount;
     const requested = monthNumber === change.spendingMonth ? change.spendingYen : 0;
     // A holding can include fractional yen after a return, but cash spending
-    // is settled in whole yen. Keep the fraction invested for later months.
-    const paid = Math.min(Math.floor(balance + deposit + 1e-7), requested);
+    // is settled in whole yen. The new deposit is already an integer; floor
+    // the existing holding before adding it, never rounding an insufficient
+    // fractional balance up into a spendable yen.
+    const paid = Math.min(Math.floor(balance) + deposit, requested);
     if (paid < requested) { unfundedYen += requested - paid; firstShortfallMonth = month; }
     contributedYen += deposit;
     withdrawnYen += paid;
@@ -487,9 +489,9 @@ export function compareOwnWithdrawalStarts(rows: ReturnMonth[], monthlyAmount: n
     rows.forEach(({ month, rate }, index) => {
       const deposit = index < activeMonths ? monthlyAmount : 0;
       const requested = index >= firstWithdrawalIndex ? monthlyWithdrawalYen : 0;
-      // Monthly cash withdrawals settle in whole yen. A fractional holding
-      // stays invested and can grow enough to fund a later month's request.
-      const actual = Math.min(Math.floor(balance + deposit + 1e-7), requested);
+      // Monthly cash withdrawals settle in whole yen. Deposits are whole yen;
+      // keep fractional holdings invested without rounding them into cash.
+      const actual = Math.min(Math.floor(balance) + deposit, requested);
       if (actual < requested && firstShortfallMonth === null) firstShortfallMonth = month;
       if (requested > 0 && actual === requested) fullyFundedWithdrawalMonths++;
       withdrawn += actual;
