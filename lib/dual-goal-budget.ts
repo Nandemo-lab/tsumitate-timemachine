@@ -187,3 +187,20 @@ export function compareThreeGoalBudgetChange(input: ThreeGoalBudgetInputs, chang
     changedBudgetYen: change.changeAfterYears > 0 ? change.changedBudgetYen : null,
     pausedContributionMonths: change.pauseMonths };
 }
+
+/** Compare an initial monthly reallocation from the late pot under the *same*
+ * subsequent household change, pause, and expense. The source budget and
+ * current assets stay fixed; the usual deadline redirects only monthly cash.
+ */
+export function compareThreeGoalBudgetReallocations(input: ThreeGoalBudgetInputs, change: ThreeGoalBudgetChange, shiftYen: number) {
+  const current = compareThreeGoalBudgetChange(input, change);
+  const available = input.monthlyBudgetYen - input.earlyAllocationYen - input.middleAllocationYen;
+  if (!Number.isSafeInteger(shiftYen) || shiftYen <= 0 || shiftYen > available) {
+    throw new RangeError("遅い目標からの月額振替は1円以上、初期配分の残額以内にしてください");
+  }
+  return {
+    current,
+    early: compareThreeGoalBudgetChange({ ...input, earlyAllocationYen: input.earlyAllocationYen + shiftYen }, change),
+    middle: compareThreeGoalBudgetChange({ ...input, middleAllocationYen: input.middleAllocationYen + shiftYen }, change),
+  };
+}

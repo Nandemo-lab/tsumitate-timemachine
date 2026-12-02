@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { build } from "esbuild";
 
 const result = await build({ entryPoints: ["lib/dual-goal-budget.ts"], bundle: true, format: "esm", platform: "node", write: false });
-const { compareDualGoalBudget, compareThreeGoalBudget, compareThreeGoalBudgetChange } = await import(`data:text/javascript;base64,${Buffer.from(result.outputFiles[0].text).toString("base64")}`);
+const { compareDualGoalBudget, compareThreeGoalBudget, compareThreeGoalBudgetChange, compareThreeGoalBudgetReallocations } = await import(`data:text/javascript;base64,${Buffer.from(result.outputFiles[0].text).toString("base64")}`);
 const input = { earlyTargetToday: 1_200_000, earlyYears: 2, laterTargetToday: 2_400_000, laterYears: 4, monthlyBudgetYen: 100_000, earlyAllocationYen: 50_000, grossAnnualPercent: 0, annualFeePercent: 0, inflationAnnualPercent: 0 };
 const both = compareDualGoalBudget(input);
 assert.equal(both.early.projectedYen, 1_200_000);
@@ -102,4 +102,27 @@ assert.equal(unavailable.early.extraExpenseUnfundedYen, 150_000);
 assert.throws(() => compareThreeGoalBudgetChange(three, { ...noChange, expenseMonth: 30, expenseYen: 1, expenseGoal: 'early' }), /支払期限/);
 assert.throws(() => compareThreeGoalBudgetChange(three, { ...noChange, changeAfterYears: 1, changedBudgetYen: 10_000_001 }), /年月と金額/);
 assert.throws(() => compareThreeGoalBudgetChange(three, { ...noChange, changedBudgetYen: 50_000 }), /年月と金額/, 'year zero cannot silently ignore a changed budget');
+const changedConditions = { changeAfterYears: 1, changedBudgetYen: 50_000, pauseAfterYears: 1, pauseMonths: 3,
+  expenseMonth: 13, expenseYen: 100_000, expenseGoal: 'middle' };
+const reallocations = compareThreeGoalBudgetReallocations({ ...three, grossAnnualPercent: 0, annualFeePercent: 0 }, changedConditions, 10_000);
+assert.deepEqual(reallocations.current, changed, 'current row must reproduce the original changed-household scenario');
+for (const goal of ['early', 'middle']) {
+  const option = reallocations[goal];
+  assert.equal(option.early.contributedYen + option.middle.contributedYen + option.later.contributedYen,
+    changed.early.contributedYen + changed.middle.contributedYen + changed.later.contributedYen,
+    `${goal}: allocation changes do not change the household budget or the paused months`);
+  assert.equal(option.early.initialYen + option.middle.initialYen + option.later.initialYen, 300_000);
+  assert.equal(option.middle.extraExpensePaidYen + option.middle.extraExpenseUnfundedYen, 100_000,
+    `${goal}: the one-off expense stays in the chosen pot and is not hidden by a reallocation`);
+}
+assert.equal(reallocations.early.early.contributedYen - changed.early.contributedYen, 165_000,
+  '10k shift for the first year, 5k shift after a halved budget, excluding three paused months');
+assert.equal(reallocations.early.middle.contributedYen - changed.middle.contributedYen, 120_000,
+  'only the early monthly contribution redirects to middle after the early deadline');
+assert.equal(reallocations.early.later.contributedYen - changed.later.contributedYen, -285_000);
+assert.equal(reallocations.middle.early.contributedYen, changed.early.contributedYen);
+assert.equal(reallocations.middle.middle.contributedYen - changed.middle.contributedYen, 285_000);
+assert.equal(reallocations.middle.later.contributedYen - changed.later.contributedYen, -285_000);
+assert.throws(() => compareThreeGoalBudgetReallocations(three, changedConditions, 50_001), /初期配分の残額/);
+assert.throws(() => compareThreeGoalBudgetReallocations(three, changedConditions, Number.NaN), /月額振替/);
 console.log("Dual goal budget arithmetic: passed");

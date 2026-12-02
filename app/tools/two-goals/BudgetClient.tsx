@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { compareDualGoalBudget, compareThreeGoalBudget, compareThreeGoalBudgetChange, type DualGoalBudgetInputs, type ThreeGoalBudgetInputs } from "@/lib/dual-goal-budget";
+import { compareDualGoalBudget, compareThreeGoalBudget, compareThreeGoalBudgetChange, compareThreeGoalBudgetReallocations, type DualGoalBudgetInputs, type ThreeGoalBudgetInputs } from "@/lib/dual-goal-budget";
 import { withdrawalHandoff } from "@/lib/withdrawal-handoff";
 
 const initial = {
@@ -121,6 +121,11 @@ export default function BudgetClient() {
     { name: `早い目標へ月${yen(shiftYen)}振替`, result: compareThreeGoalBudget({ ...Object.fromEntries(keys.map(key => [key, Number(fields[key])])) as ThreeGoalBudgetInputs, earlyAllocationYen: Number(fields.earlyAllocationYen) + shiftYen }) },
     { name: `中間目標へ月${yen(shiftYen)}振替`, result: compareThreeGoalBudget({ ...Object.fromEntries(keys.map(key => [key, Number(fields[key])])) as ThreeGoalBudgetInputs, middleAllocationYen: Number(fields.middleAllocationYen) + shiftYen }) },
   ] : [];
+  const changedAlternatives = scenarioResult && shiftYen > 0 ? compareThreeGoalBudgetReallocations(
+    Object.fromEntries(keys.map(key => [key, Number(fields[key])])) as ThreeGoalBudgetInputs,
+    { ...Object.fromEntries(scenarioNumbers.map(key => [key, Number(scenario[key])])), expenseGoal: scenario.expenseGoal } as Parameters<typeof compareThreeGoalBudgetChange>[1],
+    shiftYen,
+  ) : null;
   return <section className="space-y-5 border-t border-slate-300 pt-5"><h2 className="text-lg font-medium">期限と予算を入力</h2>
     <label className="flex items-center gap-3"><input type="checkbox" checked={threeGoals} onChange={event => { setThreeGoals(event.target.checked); setResults(null); setThreeResults(null); setScenarioResult(null); setError(""); }} className="size-5" />教育・住宅・老後など三つの期限を同時に試す</label>
     <form onSubmit={submit} className="grid gap-3 sm:grid-cols-2">{labels.filter(field => threeGoals || !field.key.startsWith("middle")).map(field => <label key={field.key} className="block font-medium">{field.name}<span className="mt-1 flex items-center gap-2"><input type="number" inputMode="decimal" min={field.min} max={field.max} step={field.step} value={fields[field.key]} onChange={event => update(field.key, event.target.value)} className="min-h-11 min-w-0 w-full rounded-md border border-slate-400 bg-white px-3 text-base" />{field.unit}</span></label>)}<button type="submit" className="min-h-12 rounded-md bg-[#263A53] px-4 py-3 text-white sm:col-span-2">{threeGoals ? "三つの期限で計算する" : "二つの期限で計算する"}</button></form>
@@ -149,6 +154,12 @@ export default function BudgetClient() {
       </form>
       {scenarioError && <p role="alert" className="text-sm text-red-800">{scenarioError}</p>}
       {scenarioResult && <div role="status" className="space-y-3"><div className="overflow-x-auto"><table className="w-full min-w-[560px] text-left text-xs"><caption className="pb-2 text-left">同じ目標額と年率。差額は変更後−変更前で、支出は指定した一つの資金だけから引く</caption><thead><tr className="border-b border-slate-400"><th scope="col">目標</th><th scope="col">変更前の不足額</th><th scope="col">追加元本の差</th><th scope="col">期末残高の差</th><th scope="col">別の支出・不足</th><th scope="col">変更後の不足額</th><th scope="col">不足額の差</th></tr></thead><tbody>{(["early", "middle", "later"] as const).map((goal, index) => <tr key={goal} className="border-b border-slate-200"><th scope="row" className="py-3">{["早い", "中間", "遅い"][index]}</th><td>{yen(threeResults[goal].shortfallYen)}</td><td>{yen(scenarioResult[goal].contributedDifferenceYen)}</td><td>{yen(scenarioResult[goal].projectedDifferenceYen)}</td><td>{yen(scenarioResult[goal].extraExpensePaidYen)}・{yen(scenarioResult[goal].extraExpenseUnfundedYen)}</td><td>{yen(scenarioResult[goal].shortfallYen)}</td><td>{yen(scenarioResult[goal].shortfallDifferenceYen)}</td></tr>)}</tbody></table></div>
+        {changedAlternatives && <div className="overflow-x-auto"><table className="w-full min-w-[540px] text-left text-xs"><caption className="pb-2 text-left">同じ家計変更・積立停止・一時支出で、遅い目標の初期月額から月{yen(shiftYen)}を振り替えた場合</caption><thead><tr className="border-b border-slate-400"><th scope="col">配分案</th><th scope="col">早い不足額</th><th scope="col">中間不足額</th><th scope="col">遅い不足額</th><th scope="col">一時支出の未払額</th></tr></thead><tbody>{([
+          ["現在の配分", changedAlternatives.current],
+          ["早い目標へ振替", changedAlternatives.early],
+          ["中間目標へ振替", changedAlternatives.middle],
+        ] as const).map(([name, result]) => <tr key={name} className="border-b border-slate-200"><th scope="row" className="py-3">{name}</th><td>{yen(result.early.shortfallYen)}</td><td>{yen(result.middle.shortfallYen)}</td><td>{yen(result.later.shortfallYen)}</td><td>{yen(result[scenario.expenseGoal].extraExpenseUnfundedYen)}</td></tr>)}</tbody></table></div>}
+        {changedAlternatives && <p className="text-xs leading-6 text-slate-600">振替は最初の期間から適用し、家計予算を変えた後も各案の配分比率を維持します。各案で家計の合計月額、現在資産、停止月、一時支出の条件は同じです。期限後は毎月の配分だけを次の目標へ移し、残高は移しません。</p>}
         <p className="text-xs leading-6 text-slate-600">不足額がもともと0円なら残高が減っても不足額差が0円のことがあります。期末残高差と不足額差を両方確認してください。三資金の残高は別々に管理し、費用と物価を追加で重ねません。</p>
         <p className="text-xs leading-6 text-slate-600">一時支出は指定月の月初、当月の積立前にその目標の残高から支払います。残高不足分は別に表示し、負の資産にはしません。この支出を元の目標額に含めて入力した場合は二重計上になるため、別の支出として確かめるときだけ設定してください。年率は一定の仮定で、実際の過去系列や将来予測ではありません。</p>
         <a href={`?${scenarioQuery}`} className="inline-flex min-h-11 items-center underline underline-offset-4">家計変更も含む数値条件の共有URL</a>

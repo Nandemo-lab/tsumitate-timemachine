@@ -2,14 +2,16 @@ import assert from "node:assert/strict";
 import { build } from "esbuild";
 
 const built = await build({ entryPoints: ["lib/withdrawal-simulation.ts"], bundle: true, format: "esm", platform: "node", write: false });
-const { compareWithdrawalShockTiming, projectWithdrawal, sustainableMonthlyWithdrawal } = await import(`data:text/javascript;base64,${Buffer.from(built.outputFiles[0].text).toString("base64")}`);
+const { compareWithdrawalShockTiming, projectWithdrawal, sustainableMonthlyWithdrawal, sustainableMonthlyWithdrawalUnderShock } = await import(`data:text/javascript;base64,${Buffer.from(built.outputFiles[0].text).toString("base64")}`);
 
 const base = { initialYen: 1_200_000, monthlyYen: 100_000, years: 1, annualReturnPercent: 0, annualInflationPercent: 0 };
 assert.deepEqual(projectWithdrawal(base).shortfallMonth, null);
 assert.equal(projectWithdrawal(base).endingBalance, 0);
 assert.equal(projectWithdrawal(base).totalWithdrawn, 1_200_000);
+assert.equal(projectWithdrawal(base).regularUnfundedYen, 0);
 assert.deepEqual(projectWithdrawal({ ...base, expenseYear: 0, expenseYen: 0 }), projectWithdrawal(base), 'disabled one-off expense preserves old results');
 assert.equal(projectWithdrawal({ ...base, monthlyYen: 100_001 }).shortfallMonth, 12);
+assert.equal(projectWithdrawal({ ...base, monthlyYen: 100_001 }).regularUnfundedYen, 12);
 assert.equal(sustainableMonthlyWithdrawal(base), 100_000);
 assert.equal(projectWithdrawal({ ...base, annualInflationPercent: 2 }).shortfallMonth, 12);
 assert.equal(projectWithdrawal({ ...base, initialYen: 0, monthlyYen: 1 }).shortfallMonth, 1);
@@ -21,6 +23,15 @@ const stress = compareWithdrawalShockTiming(stressInputs);
 assert.ok(stress.early.endingBalance < stress.late.endingBalance, "same returns ordered early/late differ during withdrawals");
 assert.deepEqual(compareWithdrawalShockTiming(stressInputs, 8).early, projectWithdrawal(stressInputs));
 assert.deepEqual(compareWithdrawalShockTiming(stressInputs, 8).late, projectWithdrawal(stressInputs));
+const stressCeiling = sustainableMonthlyWithdrawalUnderShock(stressInputs);
+assert.ok(stressCeiling < sustainableMonthlyWithdrawal(stressInputs), 'the two-order shock ceiling is more conservative than the constant-return ceiling');
+for (const scenario of Object.values(compareWithdrawalShockTiming({ ...stressInputs, monthlyYen: stressCeiling }))) {
+  assert.equal(scenario.shortfallMonth, null);
+}
+assert.ok(Object.values(compareWithdrawalShockTiming({ ...stressInputs, monthlyYen: stressCeiling + 1 })).some(row => row.shortfallMonth !== null));
+assert.equal(sustainableMonthlyWithdrawalUnderShock({ ...stressInputs, expenseYear: 1, expenseYen: 3_000_000 }), null);
+assert.equal(sustainableMonthlyWithdrawalUnderShock({ ...stressInputs, annualReturnPercent: 8 }, 8), sustainableMonthlyWithdrawal(stressInputs));
+assert.throws(() => sustainableMonthlyWithdrawalUnderShock(base), RangeError);
 assert.throws(() => compareWithdrawalShockTiming(base), RangeError);
 assert.throws(() => compareWithdrawalShockTiming(stressInputs, Number.NaN), RangeError);
 const oneOff = projectWithdrawal({ ...base, initialYen: 2_400_000, years: 2, expenseYear: 2, expenseYen: 120_000 });
@@ -32,6 +43,8 @@ assert.equal(oneOff.endingBalance, 0);
 const insufficient = projectWithdrawal({ ...base, initialYen: 300, monthlyYen: 100, expenseYear: 1, expenseYen: 500 });
 assert.equal(insufficient.shortfallMonth, 1);
 assert.deepEqual([insufficient.expensePaidYen, insufficient.expenseUnfundedYen, insufficient.totalWithdrawn], [200, 300, 300]);
+assert.equal(insufficient.regularUnfundedYen, 1_100, 'unpaid regular months are not counted as paid or mixed with the expense');
+assert.equal(oneOff.regularUnfundedYen, 120_000, 'the one-off payment leaves exactly one regular month unfunded');
 assert.equal(sustainableMonthlyWithdrawal({ ...base, initialYen: 300, expenseYear: 1, expenseYen: 500 }), null, 'no feasible regular amount if the one-off payment itself is unfunded');
 assert.equal(sustainableMonthlyWithdrawal({ ...base, initialYen: 1_200_000, expenseYear: 1, expenseYen: 120_000 }), 90_000);
 const inflated = { ...base, initialYen: 5_000_000, monthlyYen: 10_000, years: 2, annualReturnPercent: 4, annualInflationPercent: 2, expenseYear: 2, expenseYen: 200_000 };
@@ -45,6 +58,7 @@ for (let month = 1; month <= inflated.years * 12; month++) {
 const inflatedResult = projectWithdrawal(inflated);
 assert.equal(inflatedResult.endingBalance, Math.floor(expectedBalance));
 assert.equal(inflatedResult.totalWithdrawn, Math.floor(expectedWithdrawn));
+assert.equal(inflatedResult.regularUnfundedYen, 0);
 assert.equal(inflatedResult.expensePaidYen, 200_000, 'one-off nominal amount does not inflate again');
 assert.deepEqual(compareWithdrawalShockTiming({ ...inflated, annualReturnPercent: -20 }, -20).early, projectWithdrawal({ ...inflated, annualReturnPercent: -20 }), 'one-off amount is shared between shock scenarios');
 assert.throws(() => projectWithdrawal({ ...base, expenseYear: 2, expenseYen: 1 }), /一時支出/);

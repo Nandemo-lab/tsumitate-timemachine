@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import PlannerSteps from "../PlannerSteps";
-import { compareWithdrawalShockTiming, projectWithdrawal, sustainableMonthlyWithdrawal, type WithdrawalInputs } from "@/lib/withdrawal-simulation";
+import { compareWithdrawalShockTiming, projectWithdrawal, sustainableMonthlyWithdrawal, sustainableMonthlyWithdrawalUnderShock, type WithdrawalInputs } from "@/lib/withdrawal-simulation";
 import { localHistoryWithdrawalFields } from "@/lib/withdrawal-handoff";
 
 const defaults: Required<WithdrawalInputs> = { initialYen: 30_000_000, monthlyYen: 100_000, years: 30, annualReturnPercent: 2, annualInflationPercent: 2, expenseYear: 0, expenseYen: 0 };
@@ -90,6 +90,9 @@ export default function WithdrawalClient() {
   const shockResults = result && Number(fields.years) >= 2 ? compareWithdrawalShockTiming(
     Object.fromEntries(keys.map(key => [key, Number(fields[key])])) as WithdrawalInputs,
   ) : null;
+  const shockMonthlyCeiling = shockResults ? sustainableMonthlyWithdrawalUnderShock(
+    Object.fromEntries(keys.filter(key => key !== "monthlyYen").map(key => [key, Number(fields[key])])) as Omit<WithdrawalInputs, "monthlyYen">,
+  ) : null;
   const shortage = (month: number | null) => month === null ? "期間中は不足なし" : `${Math.ceil(month / 12)}年目${(month - 1) % 12 + 1}か月目`;
 
   return <main className="min-h-dvh bg-[#FAFAF7] px-4 py-8 text-[#263A53]"><div className="mx-auto max-w-3xl space-y-6">
@@ -115,6 +118,7 @@ export default function WithdrawalClient() {
       </div>
       <p className="text-sm">別の一時支出：{Number(fields.expenseYear) > 0 ? `${fields.expenseYear}年目の最初の月に${yen(Number(fields.expenseYen))}を請求し、実際に${yen(result.expensePaidYen)}を支払い、不足は${yen(result.expenseUnfundedYen)}` : "なし"}。通常の月額には含めず、実際に支払えた分だけを累計取崩額に一度加えます。</p>
       <p className="text-sm font-bold">資金不足：{result.shortfallMonth === null ? "指定期間中は発生しない計算" : `${Math.ceil(result.shortfallMonth / 12)}年目の${(result.shortfallMonth - 1) % 12 + 1}か月目`}</p>
+      {result.regularUnfundedYen > 0 && <p className="text-sm">通常の月額について、期間中に希望額まで取り崩せなかった累計：<strong>{yen(result.regularUnfundedYen)}</strong>。一時支出の不足とは別に集計しています。上の総取崩額は実際に取り崩せた額です。</p>}
       <p className="text-sm">同じ条件で期間中に不足しない最初の月額の上限（1円単位）：<strong>{sustainable === null ? "一時支出だけでも不足" : yen(sustainable)}</strong></p>
       {sustainable !== null && <button type="button" onClick={() => updateFields({ monthlyYen: String(sustainable) })} className="min-h-11 rounded-md border border-[#526D82] bg-white px-4 py-2 text-sm font-semibold text-[#263A53]">この月額を入力して再計算</button>}
       <p className="text-xs leading-6 text-slate-600">この上限は入力した一定年率・物価上昇率と一時支出の下だけで成立します。月額を変えたら再計算して結果を確認してください。積立計画の目標へ含めた同じ費用を再入力すると二重計上になります。</p>
@@ -124,6 +128,7 @@ export default function WithdrawalClient() {
         <div className="overflow-x-auto"><table className="w-full min-w-[420px] text-right text-sm"><caption className="pb-2 text-left">毎月初めに同額を取り崩し、物価による月額変更も共通</caption><thead><tr className="border-b"><th scope="col" className="py-2 text-left">下落年</th><th scope="col">期間末残高</th><th scope="col">実際に取り崩せた額</th><th scope="col">初めて不足する月</th></tr></thead><tbody>{([
           ["初年", shockResults.early], ["最終年", shockResults.late],
         ] as const).map(([name, row]) => <tr className="border-b border-slate-100" key={name}><th scope="row" className="py-2 text-left">{name}</th><td>{yen(row.endingBalance)}</td><td>{yen(row.totalWithdrawn)}</td><td>{shortage(row.shortfallMonth)}</td></tr>)}</tbody></table></div>
+        <p className="text-sm">両方の下落順序で期間中に不足しない最初の月額の上限（1円単位）：<strong>{shockMonthlyCeiling === null ? "一時支出だけでも不足" : yen(shockMonthlyCeiling)}</strong>。上の一定年率だけの月額上限とは別の感度確認です。</p>
         <p className="text-xs leading-6 text-slate-600">これは過去の指数や投資商品の実績ではなく、二つの順序を置いた感度確認です。−20%の発生確率や将来の値動きは示しません。年率、税金、現金の確保、年金・追加収入はご自身の条件に合わせて別途確認してください。{!process.env.NEXT_PUBLIC_RIGHTS_SAFE_CANDIDATE && <Link className="underline underline-offset-4" href="/guide/withdrawal-return-order-risk">計算結果の読み方</Link>}</p>
       </section>}
       <figure className="border-t border-slate-200 pt-4">

@@ -29,6 +29,7 @@ function runWithdrawal(inputs: WithdrawalInputs, annualReturnForYear: (year: num
   let balance = inputs.initialYen;
   let withdrawal = inputs.monthlyYen;
   let totalWithdrawn = 0;
+  let regularUnfunded = 0;
   let expensePaid = 0;
   let shortfallMonth: number | null = null;
   const yearly: { year: number; balance: number; withdrawn: number }[] = [];
@@ -36,6 +37,7 @@ function runWithdrawal(inputs: WithdrawalInputs, annualReturnForYear: (year: num
     const monthlyGrowth = Math.pow(1 + annualReturnForYear(Math.ceil(month / 12)) / 100, 1 / 12);
     // Each month begins with a withdrawal; the remainder earns the assumed return.
     const monthlyPaid = Math.min(balance, withdrawal);
+    regularUnfunded += Math.max(0, withdrawal - monthlyPaid);
     const expense = month === ((inputs.expenseYear ?? 0) - 1) * 12 + 1 ? inputs.expenseYen ?? 0 : 0;
     const paidExpense = Math.min(balance - monthlyPaid, expense);
     if ((monthlyPaid + 0.000001 < withdrawal || paidExpense + 0.000001 < expense) && shortfallMonth === null) shortfallMonth = month;
@@ -46,6 +48,9 @@ function runWithdrawal(inputs: WithdrawalInputs, annualReturnForYear: (year: num
     if (month % 12 === 0) yearly.push({ year: month / 12, balance: Math.floor(balance), withdrawn: Math.floor(totalWithdrawn) });
   }
   return { endingBalance: Math.floor(balance), totalWithdrawn: Math.floor(totalWithdrawn),
+    // Keep the unmet regular spending separate from the one-off expense. Both
+    // are requests, while totalWithdrawn counts only money actually paid.
+    regularUnfundedYen: Math.ceil(Math.max(0, regularUnfunded - 1e-7)),
     expensePaidYen: Math.floor(expensePaid), expenseUnfundedYen: Math.ceil((inputs.expenseYen ?? 0) - expensePaid),
     shortfallMonth, yearly };
 }
@@ -79,6 +84,26 @@ export function sustainableMonthlyWithdrawal(inputs: Omit<WithdrawalInputs, "mon
   while (low < high) {
     const mid = Math.ceil((low + high) / 2);
     if (projectWithdrawal({ ...inputs, monthlyYen: mid }).shortfallMonth === null) low = mid;
+    else high = mid - 1;
+  }
+  return low;
+}
+
+/** Highest integer starting monthly amount that can be paid in both specified
+ * one-year shock orders. This is a sensitivity bound, not a probability or a
+ * recommended spending amount. Null means even the one-off expense is unfunded.
+ */
+export function sustainableMonthlyWithdrawalUnderShock(inputs: Omit<WithdrawalInputs, "monthlyYen">, shockAnnualPercent = -20) {
+  const funded = (monthlyYen: number) => {
+    const { early, late } = compareWithdrawalShockTiming({ ...inputs, monthlyYen }, shockAnnualPercent);
+    return early.shortfallMonth === null && late.shortfallMonth === null;
+  };
+  if (!funded(0)) return null;
+  let low = 0;
+  let high = 10_000_000;
+  while (low < high) {
+    const mid = Math.ceil((low + high) / 2);
+    if (funded(mid)) low = mid;
     else high = mid - 1;
   }
   return low;

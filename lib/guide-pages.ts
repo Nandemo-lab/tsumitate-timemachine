@@ -21,6 +21,7 @@ import { PHASE19_NEW_WITHDRAWAL_B_GUIDES } from "./planning-guides-phase19-new-w
 import { enrichPhase19Guide } from "./planning-guides-phase19-enrich";
 import { enrichPhase19PlanGuide } from "./planning-guides-phase19-plan-examples";
 import { enrichPhase19HistoryGuide } from "./planning-guides-phase19-history-examples";
+import { enrichPhase23Content } from "./planning-guides-phase23-enrich";
 import { enrichPhase13Guide } from "./planning-guides-phase13-enrich";
 import { enrichPhase12Guide } from "./planning-guides-phase12-enrich";
 import { PHASE6_PLANNING_GUIDES } from "./planning-guides-phase6";
@@ -3405,7 +3406,7 @@ export const GUIDE_PAGES: GuidePage[] = [
     recommendFor: ["投資へ回す金額を決めたい方", "近い時期に大きな支出がある方"],
     commonMistakes: [{ label: "余裕資金を『今口座に残っている金額』だけで決める", body: "将来の支払予定と急な支出を差し引いてから、長く使わない金額を確認します。" }],
   },
-];
+].map(enrichPhase23Content);
 
 export function getGuidePage(slug: string): GuidePage | undefined {
   return GUIDE_PAGES.find((p) => p.slug === slug);
