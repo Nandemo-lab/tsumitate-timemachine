@@ -152,6 +152,7 @@ export const FUND_PAGES: FundPage[] = [
   // ── SCHD ─────────────────────────────────────────────────────────────
   {
     slug: "schd",
+    contextualComparison: `Schwabの[公式SCHD商品資料](https://www.schwabassetmanagement.com/products/schd)では、Dow Jones U.S. Dividend 100 Indexの費用控除前のトータルリターンへの連動を目指す米国ETFと説明されています。経費率は${formatExpenseRatio("schd")}。ETFの分配を現金で受け取る案と再投資する案では、期末保有額へ同じ分配金を二度加えません。楽天SCHDなど国内投信は別商品なので、通貨、分配方針、商品費用、為替と税を一つの商品条件に混ぜないでください。[VYMとの商品設計比較](/compare/schd-vs-vym)では指数ルールと費用を照合できます。当サイトのSCHD月次系列は原典未検証のため、VYMとの実績額や元本割れ率の順位は示しません。`,
     fundId: "schd",
     metaTitle: "米国ETF SCHDの基本情報｜指数・経費率・VYMとの違い",
     metaDescription:
@@ -193,7 +194,7 @@ export const FUND_PAGES: FundPage[] = [
   // ── VYM ──────────────────────────────────────────────────────────────
   {
     slug: "vym",
-    contextualComparison: "高配当株への投資と世界全体への分散を比べる場合は、[VYMとオルカンの違い](/compare/orukan-vs-vym)も確認できます。",
+    contextualComparison: `Vanguardの[公式VYM商品資料](https://advisors.vanguard.com/investments/products/vym/vanguard-high-dividend-yield-etf)でFTSE High Dividend Yield Indexへの連動、経費率${formatExpenseRatio("vym")}と分配条件を確認できます。VYMとSCHDを併用する場合は、米国の高配当株を二本に分けた額であり、投資先の国を増やした額ではありません。同日付の商品組入表で共通企業への円額を合算し、受け取った分配金を生活費に使う案と再投資する案を分けてください。[SCHDとの指数ルール比較](/compare/schd-vs-vym)では、当サイトのSCHD月次系列が原典未検証なので数値実績の順位を示しません。全世界株へ範囲を広げる問いは[VYMとオルカンの違い](/compare/orukan-vs-vym)で別に確認できます。`,
     fundId: "vym",
     metaTitle: "VYMとは？配当利回り・積立実績・SCHDとの違いを解説",
     metaDescription:
@@ -277,6 +278,7 @@ export const FUND_PAGES: FundPage[] = [
   // ── FANG+ ─────────────────────────────────────────────────────────────
   {
     slug: "fangplus",
+    contextualComparison: `ICEの[NYSE FANG+指数方法書](https://www.ice.com/publicdocs/data/NYSE_FANGplus_Index_Methodology.pdf)では10銘柄の等ウェイトと定期的な構成見直しを定めています。これをNASDAQ100商品へ追加する場合、同じ企業を二商品で何円ずつ保有するか、同日付の組入表で重複を確認します。指数の10%という初期ウェイトを、実際の保有商品の現在比率として固定しません。国内投信iFreeNEXT FANG+インデックスの費用は${formatExpenseRatio("fangplus")}で、指数自体の値動きとは別です。[大和アセットマネジメントの商品資料](https://www.daiwa-am.co.jp/funds/detail/3346/detail_top.html)で基準日、費用、分配を確認し、[NASDAQ100との比較](/compare/nasdaq100-vs-fangplus)では同じ暦月・円建て・入金額の条件を揃えます。過去の順位は将来の優位を示しません。`,
     fundId: "fangplus",
     metaTitle: "FANG+とは？NASDAQ100との違い・リスク・積立実績を解説",
     metaDescription:
