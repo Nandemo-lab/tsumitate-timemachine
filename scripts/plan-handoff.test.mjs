@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { build } from 'esbuild';
 
 const bundle = await build({ entryPoints: ['lib/plan-handoff.ts'], bundle: true, format: 'esm', platform: 'node', write: false });
-const { goalBudgetCashflowHref, goalBudgetReturnHref, goalCostFromPlanHref, planReturnHref, twoGoalFromPlanHref } = await import(`data:text/javascript;base64,${Buffer.from(bundle.outputFiles[0].text).toString('base64')}`);
+const { goalBudgetCashflowHref, goalBudgetReturnHref, goalCostFromPlanHref, planReturnHref, twoGoalFromPlanHref, threeGoalFromPlanHref } = await import(`data:text/javascript;base64,${Buffer.from(bundle.outputFiles[0].text).toString('base64')}`);
 
 test('short plan handoff chooses a real early deadline before the original target date', async () => {
   const { compareDualGoalBudget } = await build({ entryPoints: ['lib/dual-goal-budget.ts'], bundle: true, format: 'esm', platform: 'node', write: false })
@@ -24,6 +24,49 @@ test('short plan handoff chooses a real early deadline before the original targe
       inflationAnnualPercent: Number(p.get('inflationAnnualPercent')) }));
   }
   assert.equal(twoGoalFromPlanHref({ ...input, years: '1' }), null, 'one-year plan cannot be split into two distinct years');
+});
+
+test('plan A change and pause retain the household cashflow when handed to three goals', async () => {
+  const [{ compareContributionPlans }, { compareThreeGoalBudgetChange }] = await Promise.all([
+    build({ entryPoints: ['lib/plan-comparison.ts'], bundle: true, format: 'esm', platform: 'node', write: false }).then(result => import(`data:text/javascript;base64,${Buffer.from(result.outputFiles[0].text).toString('base64')}`)),
+    build({ entryPoints: ['lib/dual-goal-budget.ts'], bundle: true, format: 'esm', platform: 'node', write: false }).then(result => import(`data:text/javascript;base64,${Buffer.from(result.outputFiles[0].text).toString('base64')}`)),
+  ]);
+  const input = { years: '6', monthlyBudgetYen: '90000', changedBudgetYen: '60000', changeAfterYears: '2', pauseAfterYears: '3', pauseMonths: '4',
+    initialYen: '120000', targetToday: '5000000', grossAnnualPercent: '0', annualFeePercent: '0', inflationAnnualPercent: '0' };
+  const href = threeGoalFromPlanHref(input);
+  assert.ok(href);
+  const p = new URL(href, 'https://example.test').searchParams;
+  assert.equal(p.get('scenario'), '1');
+  assert.equal(p.get('changeAfterYears'), '2');
+  assert.equal(p.get('changedBudgetYen'), '60000');
+  assert.equal(p.get('pauseAfterYears'), '3');
+  assert.equal(p.get('pauseMonths'), '4');
+  assert.equal(p.has('annualExtraYen'), false);
+  assert.equal(p.get('expenseYen'), '0', 'one-off spending needs an explicit destination pot');
+  const plan = { monthlyBeforeYen: 90000, monthlyAfterYen: 60000, changeAfterMonth: 24, pauseStartMonth: 36, pauseMonths: 4,
+    annualExtraYen: 0, annualExtraMonth: 12, spendingMonth: 0, spendingYen: 0 };
+  const original = compareContributionPlans({ targetToday: 5000000, years: 6, grossAnnualPercent: 0,
+    annualFeeLowPercent: 0, annualFeeHighPercent: 0, inflationAnnualPercent: 0 }, [plan, plan], 120000)[0];
+  const future = compareThreeGoalBudgetChange({ earlyTargetToday: 3000000, earlyYears: Number(p.get('earlyYears')),
+    middleTargetToday: 10000000, middleYears: Number(p.get('middleYears')),
+    laterTargetToday: Number(p.get('laterTargetToday')), laterYears: Number(p.get('laterYears')),
+    monthlyBudgetYen: Number(p.get('monthlyBudgetYen')), earlyAllocationYen: Number(p.get('earlyAllocationYen')),
+    middleAllocationYen: Number(p.get('middleAllocationYen')), initialYen: Number(p.get('initialYen')),
+    earlyInitialYen: Number(p.get('earlyInitialYen')), middleInitialYen: Number(p.get('middleInitialYen')),
+    grossAnnualPercent: 0, annualFeePercent: 0, inflationAnnualPercent: 0 }, {
+      changeAfterYears: Number(p.get('changeAfterYears')), changedBudgetYen: Number(p.get('changedBudgetYen')),
+      pauseAfterYears: Number(p.get('pauseAfterYears')), pauseMonths: Number(p.get('pauseMonths')),
+      expenseMonth: Number(p.get('expenseMonth')), expenseYen: Number(p.get('expenseYen')), expenseGoal: 'later',
+    });
+  const sum = ['early', 'middle', 'later'].reduce((total, goal) => total + future[goal].contributedYen, 0);
+  assert.equal(original.contributedYen, 24 * 90000 + (48 - 4) * 60000);
+  assert.equal(sum, original.contributedYen, 'month of budget change and four paused months match the source plan');
+  assert.equal(future.early.initialYen + future.middle.initialYen + future.later.initialYen, original.initialYen);
+  assert.equal(threeGoalFromPlanHref({ ...input, monthlyBudgetYen: '0', changedBudgetYen: '60000' }), null,
+    'zero starting budget cannot infer the future proportional allocation');
+  assert.equal(threeGoalFromPlanHref({ ...input, years: '2' }), null);
+  const noChange = new URL(threeGoalFromPlanHref({ ...input, changeAfterYears: '6', pauseMonths: '0' }), 'https://example.test');
+  assert.equal(noChange.searchParams.has('scenario'), false, 'change at the end of the horizon has no funded months');
 });
 
 test('local household budget conditions hand off only exact year boundaries to three goals', () => {

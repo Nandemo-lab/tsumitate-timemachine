@@ -57,6 +57,48 @@ export function twoGoalFromPlanHref(input: {
   })}`;
 }
 
+/** Carry plan A's household monthly cashflow into the three independent goal
+ * pots. Bonus deposits and one-off spending have different allocation/payment
+ * semantics and must be entered explicitly at the destination. A zero starting
+ * budget cannot be scaled proportionally after a later increase, so refuse it.
+ */
+export function threeGoalFromPlanHref(input: {
+  years: string; monthlyBudgetYen: string; changedBudgetYen: string; changeAfterYears: string;
+  pauseAfterYears: string; pauseMonths: string; initialYen: string; targetToday: string;
+  grossAnnualPercent: string; annualFeePercent: string; inflationAnnualPercent: string;
+}): string | null {
+  const years = Number(input.years), monthly = Number(input.monthlyBudgetYen);
+  const changed = Number(input.changedBudgetYen), changeYear = Number(input.changeAfterYears);
+  const pauseYear = Number(input.pauseAfterYears), pauseMonths = Number(input.pauseMonths);
+  if (!Number.isSafeInteger(years) || years < 3 || years > 40 ||
+      ![monthly, changed, changeYear, pauseYear, pauseMonths].every(Number.isSafeInteger) ||
+      monthly < 0 || monthly > 10_000_000 || changed < 0 || changed > 10_000_000 ||
+      changeYear < 0 || changeYear > years || pauseYear < 0 || pauseYear > years ||
+      pauseMonths < 0 || pauseYear * 12 + pauseMonths > years * 12) return null;
+  const hasChange = changeYear > 0 && changeYear < years;
+  if (hasChange && monthly === 0 && changed > 0) return null;
+  const hasPause = pauseMonths > 0;
+  const params = new URLSearchParams({
+    threeGoals: "1", monthlyBudgetYen: input.monthlyBudgetYen,
+    earlyAllocationYen: String(Math.floor(monthly / 3)), middleAllocationYen: String(Math.floor(monthly / 3)),
+    initialYen: input.initialYen, earlyInitialYen: "0", middleInitialYen: "0",
+    laterTargetToday: input.targetToday, laterYears: input.years,
+    earlyYears: String(Math.max(1, Math.floor(years / 3))),
+    middleYears: String(Math.max(2, Math.floor(years * 2 / 3))),
+    grossAnnualPercent: input.grossAnnualPercent, annualFeePercent: input.annualFeePercent,
+    inflationAnnualPercent: input.inflationAnnualPercent,
+  });
+  if (hasChange || hasPause) {
+    params.set("scenario", "1");
+    params.set("changeAfterYears", hasChange ? input.changeAfterYears : "0");
+    params.set("changedBudgetYen", hasChange ? input.changedBudgetYen : "0");
+    params.set("pauseAfterYears", hasPause ? input.pauseAfterYears : "0");
+    params.set("pauseMonths", hasPause ? input.pauseMonths : "0");
+    params.set("expenseMonth", "0"); params.set("expenseYen", "0"); params.set("expenseGoal", "later");
+  }
+  return `/tools/two-goals?${params}`;
+}
+
 /** Restore numeric two/three-goal inputs after a local historical check.
  * User-pasted months, computed historical balances, and arbitrary URLs never
  * enter this return link. The tested monthly amount does not silently change

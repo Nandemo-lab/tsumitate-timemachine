@@ -18,6 +18,7 @@ import { PHASE19_NEW_PRODUCT_B_GUIDES } from "./planning-guides-phase19-new-prod
 import { PHASE19_NEW_HISTORY_B_GUIDES } from "./planning-guides-phase19-new-history-b";
 import { PHASE19_NEW_HOUSEHOLD_B_GUIDES } from "./planning-guides-phase19-new-household-b";
 import { PHASE19_NEW_WITHDRAWAL_B_GUIDES } from "./planning-guides-phase19-new-withdrawal-b";
+import { PHASE25_CONTENT_GUIDES } from "./planning-guides-phase25-content";
 import { enrichPhase19Guide } from "./planning-guides-phase19-enrich";
 import { enrichPhase19PlanGuide } from "./planning-guides-phase19-plan-examples";
 import { enrichPhase19HistoryGuide } from "./planning-guides-phase19-history-examples";
@@ -146,6 +147,7 @@ export interface GuidePage {
 }
 
 export const GUIDE_PAGES: GuidePage[] = [
+  ...PHASE25_CONTENT_GUIDES,
   ...PHASE19_NEW_PRODUCT_A_GUIDES,
   ...PHASE19_NEW_HISTORY_A_GUIDES,
   ...PHASE19_NEW_HOUSEHOLD_A_GUIDES,
