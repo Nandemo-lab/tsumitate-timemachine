@@ -23,6 +23,26 @@ test('nominal assets, net return and inflation transfer without charging fee twi
     Math.floor(8_000_000 * (1 + 3.896 / 100)));
 });
 
+test('a changed three-goal household hands off its later pot, not the earlier baseline', async () => {
+  const { compareThreeGoalBudgetChange } = await build({ entryPoints: ['lib/dual-goal-budget.ts'], bundle: true, format: 'esm', platform: 'node', write: false })
+    .then(result => import(`data:text/javascript;base64,${Buffer.from(result.outputFiles[0].text).toString('base64')}`));
+  const input = { earlyTargetToday: 1_200_000, earlyYears: 2, middleTargetToday: 2_400_000, middleYears: 4,
+    laterTargetToday: 5_000_000, laterYears: 6, monthlyBudgetYen: 100_000,
+    earlyAllocationYen: 20_000, middleAllocationYen: 30_000,
+    initialYen: 300_000, earlyInitialYen: 100_000, middleInitialYen: 50_000,
+    grossAnnualPercent: 4, annualFeePercent: 0.1, inflationAnnualPercent: 2 };
+  const changed = compareThreeGoalBudgetChange(input, { changeAfterYears: 1, changedBudgetYen: 50_000,
+    pauseAfterYears: 2, pauseMonths: 3, expenseMonth: 0, expenseYen: 0, expenseGoal: 'later' });
+  assert.ok(changed.later.projectedYen < changed.baseline.later.projectedYen);
+  const mapped = withdrawalHandoff(changed.later.projectedYen, input.grossAnnualPercent, input.annualFeePercent, input.inflationAnnualPercent);
+  const params = new URL(mapped.href, 'https://example.test').searchParams;
+  assert.equal(params.get('initialYen'), String(changed.later.projectedYen));
+  assert.notEqual(params.get('initialYen'), String(changed.baseline.later.projectedYen), 'baseline assets would overstate this household scenario');
+  assert.equal(params.get('annualReturnPercent'), '3.896');
+  assert.equal(params.get('annualInflationPercent'), '2');
+  for (const key of ['raw', 'ownReturns', 'expenseYen', 'annualFeePercent', 'targetYen']) assert.equal(params.has(key), false);
+});
+
 test('valid plan can produce a withdrawal-ineligible net rate without silent clipping', () => {
   const mapped = withdrawalHandoff(1_000_000, -20, 5, 2);
   const params = new URL(mapped.href, 'https://example.test').searchParams;

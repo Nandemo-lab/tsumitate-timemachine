@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import Link from "next/link";
 import { Metadata } from "next";
 import { TrendingUp, ArrowRight, ShieldCheck } from "lucide-react";
@@ -26,6 +26,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
+  if (slug === "schd") return {};
   const page = getFundSeoPage(slug);
   if (!page) return {};
   const fund = FUNDS[page.fundId];
@@ -71,6 +72,9 @@ function SectionHeading({ children }: { children: React.ReactNode }) {
 
 export default async function FundLandingPage({ params }: Props) {
   const { slug } = await params;
+  // SCHD's return series is reference-only; its sourced product page is the
+  // canonical destination. The retired landing must not return a second 200.
+  if (slug === "schd") permanentRedirect("/fund/schd");
   const page = getFundSeoPage(slug);
   if (!page) notFound();
 

@@ -116,6 +116,9 @@ export default function BudgetClient() {
   const availableForReallocation = Number(fields.monthlyBudgetYen) - Number(fields.earlyAllocationYen) - Number(fields.middleAllocationYen);
   const shiftYen = threeResults ? Math.min(10_000, availableForReallocation) : 0;
   const withdrawalFor = (nominalYen: number) => withdrawalHandoff(nominalYen, Number(fields.grossAnnualPercent), Number(fields.annualFeePercent), Number(fields.inflationAnnualPercent));
+  const scenarioUnfundedYen = scenarioResult ? scenarioResult.early.extraExpenseUnfundedYen + scenarioResult.middle.extraExpenseUnfundedYen + scenarioResult.later.extraExpenseUnfundedYen : 0;
+  const scenarioWithdrawal = scenarioResult && scenarioUnfundedYen === 0 && scenarioResult.later.projectedYen <= 1_000_000_000
+    ? withdrawalFor(scenarioResult.later.projectedYen) : null;
   const alternatives = threeResults && shiftYen > 0 ? [
     { name: "現在の配分", result: threeResults },
     { name: `早い目標へ月${yen(shiftYen)}振替`, result: compareThreeGoalBudget({ ...Object.fromEntries(keys.map(key => [key, Number(fields[key])])) as ThreeGoalBudgetInputs, earlyAllocationYen: Number(fields.earlyAllocationYen) + shiftYen }) },
@@ -162,6 +165,7 @@ export default function BudgetClient() {
         {changedAlternatives && <p className="text-xs leading-6 text-slate-600">振替は最初の期間から適用し、家計予算を変えた後も各案の配分比率を維持します。各案で家計の合計月額、現在資産、停止月、一時支出の条件は同じです。期限後は毎月の配分だけを次の目標へ移し、残高は移しません。</p>}
         <p className="text-xs leading-6 text-slate-600">不足額がもともと0円なら残高が減っても不足額差が0円のことがあります。期末残高差と不足額差を両方確認してください。三資金の残高は別々に管理し、費用と物価を追加で重ねません。</p>
         <p className="text-xs leading-6 text-slate-600">一時支出は指定月の月初、当月の積立前にその目標の残高から支払います。残高不足分は別に表示し、負の資産にはしません。この支出を元の目標額に含めて入力した場合は二重計上になるため、別の支出として確かめるときだけ設定してください。年率は一定の仮定で、実際の過去系列や将来予測ではありません。</p>
+        {scenarioWithdrawal ? <p className="text-sm leading-7">家計変更・停止・別の支出を反映した遅い目標の期末名目残高{yen(scenarioResult.later.projectedYen)}を<Link href={scenarioWithdrawal.href} className="underline underline-offset-4">変更後の残高で取り崩し試算へ渡す</Link>。{scenarioWithdrawal.rateNeedsInput ? "費用控除後年率が移動先の入力範囲外なので、年率は移動先で設定してください。" : "年率費用は一度だけ控除した年率を渡します。"}最初の取崩月額は引き継ぎません。遅い目標額を実際に支払う場合、支払後に使える資産へ移動先で直してください。</p> : scenarioUnfundedYen > 0 ? <p className="text-xs leading-6 text-slate-600">別の一時支出に未払額{yen(scenarioUnfundedYen)}があります。未払の資金手当てを確認するまで、期末残高を取り崩し開始資産へ自動転記しません。</p> : scenarioResult.later.projectedYen > 1_000_000_000 ? <p className="text-xs leading-6 text-slate-600">変更後の期末残高が取り崩し計算機の入力上限を超えているため、自動転記できません。</p> : null}
         <a href={`?${scenarioQuery}`} className="inline-flex min-h-11 items-center underline underline-offset-4">家計変更も含む数値条件の共有URL</a>
       </div>}
     </section>}

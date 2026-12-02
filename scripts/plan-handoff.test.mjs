@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { build } from 'esbuild';
 
 const bundle = await build({ entryPoints: ['lib/plan-handoff.ts'], bundle: true, format: 'esm', platform: 'node', write: false });
-const { goalBudgetCashflowHref, goalBudgetReturnHref, goalCostFromPlanHref, planReturnHref, twoGoalFromPlanHref, threeGoalFromPlanHref } = await import(`data:text/javascript;base64,${Buffer.from(bundle.outputFiles[0].text).toString('base64')}`);
+const { goalBudgetCashflowHref, goalBudgetReturnHref, goalCostFromPlanHref, localGoalBudgetCashflowPrefill, planReturnHref, twoGoalFromPlanHref, threeGoalFromPlanHref } = await import(`data:text/javascript;base64,${Buffer.from(bundle.outputFiles[0].text).toString('base64')}`);
 
 test('short plan handoff chooses a real early deadline before the original target date', async () => {
   const { compareDualGoalBudget } = await build({ entryPoints: ['lib/dual-goal-budget.ts'], bundle: true, format: 'esm', platform: 'node', write: false })
@@ -94,6 +94,22 @@ test('local household budget conditions hand off only exact year boundaries to t
   assert.equal(goalBudgetCashflowHref(source.toString(), 60000, { ...change, pauseStartMonth: 301 }), null);
   const unchanged = goalBudgetCashflowHref(source.toString(), 60000, { changeAfterMonth: 0, monthlyAfterYen: 0, pauseStartMonth: 0, pauseMonths: 0 });
   assert.equal(new URL(unchanged, 'https://example.test').searchParams.get('changedBudgetYen'), '0');
+});
+
+test('three-goal household schedule prefills only cashflow inputs in the private historical tool', () => {
+  const source = new URLSearchParams({ threeGoals: '1', scenario: '1', laterYears: '3', monthlyBudgetYen: '60000', changeAfterYears: '1',
+    changedBudgetYen: '75000', pauseAfterYears: '2', pauseMonths: '12', expenseMonth: '25', expenseYen: '100000',
+    ownReturns: '2025-01,10', historyBalance: '99999' }).toString();
+  assert.deepEqual(localGoalBudgetCashflowPrefill(source, 'total', '60000'), {
+    changeAfterMonth: '12', monthlyAfterYen: '75000', pauseStartMonth: '25', pauseMonths: '12',
+  }, 'year boundary starts pausing at month 25 and may continue through the final month 36');
+  assert.equal(localGoalBudgetCashflowPrefill(source, 'early', '60000'), null, 'a single goal allocation is not the total household budget');
+  assert.equal(localGoalBudgetCashflowPrefill(source, 'total', '30000'), null, 'a mismatched starting budget is not silently associated with the plan');
+  assert.equal(localGoalBudgetCashflowPrefill(source.replace('scenario=1', 'scenario=0'), 'total', '60000'), null);
+  assert.equal(localGoalBudgetCashflowPrefill(source.replace('changedBudgetYen=75000', 'changedBudgetYen=1000001'), 'total', '60000'), null,
+    'the historical calculator has a lower maximum monthly deposit');
+  assert.equal(localGoalBudgetCashflowPrefill(source.replace('pauseMonths=12', 'pauseMonths=13'), 'total', '60000'), null);
+  assert.equal(localGoalBudgetCashflowPrefill('threeGoals=1&scenario=1&laterYears=3&monthlyBudgetYen=60000&changeAfterYears=0&changedBudgetYen=0&pauseAfterYears=0&pauseMonths=0', 'total', '60000'), null);
 });
 
 test('mapped three-goal budget uses the same monthly contribution timing as the local scenario', async () => {

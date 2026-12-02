@@ -23,7 +23,12 @@ test('local cash-flow changes apply deposits and expense before each observed mo
   assert.equal(shortfall.scenario.withdrawnYen, 100);
   assert.equal(shortfall.scenario.firstShortfallMonth, '2025-01');
   assert.equal(shortfall.scenario.endingBalanceYen, 336);
-  assert.throws(() => compareOwnCashflowChange(rows, 100, { ...noChange, pauseStartMonth: 3, pauseMonths: 2 }), /入力期間内/);
+  const finalMonthsPaused = compareOwnCashflowChange(rows, 100, { ...noChange, pauseStartMonth: 3, pauseMonths: 2 });
+  assert.deepEqual(finalMonthsPaused.scenario.points.map(point => point.contributedYen), [100, 200, 200, 200],
+    'pause through the final month is valid and excludes both contributions');
+  const fullPeriodPaused = compareOwnCashflowChange(rows, 100, { ...noChange, pauseStartMonth: 1, pauseMonths: rows.length });
+  assert.equal(fullPeriodPaused.scenario.contributedYen, 0, 'a first-to-last-month pause excludes every deposit');
+  assert.throws(() => compareOwnCashflowChange(rows, 100, { ...noChange, pauseStartMonth: 3, pauseMonths: 3 }), /入力期間内/);
   assert.throws(() => compareOwnCashflowChange(rows, 100, { ...noChange, spendingMonth: 2 }), /両方指定/);
   assert.throws(() => compareOwnCashflowChange(rows, 100, { ...noChange, changeAfterMonth: 1.5 }), /整数/);
   assert.throws(() => compareOwnCashflowChange(rows, 100, { ...noChange, monthlyAfterYen: 1_000_001 }), /1000000/);

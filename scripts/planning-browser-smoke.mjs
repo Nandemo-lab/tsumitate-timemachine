@@ -200,6 +200,27 @@ try {
     assert.match(await page.locator("p[role='alert']").innerText(), /配分合計/);
     const twoGoalOverflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     assert.ok(twoGoalOverflow <= 1, `three-goal page overflow ${twoGoalOverflow}px at ${width}px`);
+    await page.getByLabel("最初の期間に中間目標へ配分").fill("20000");
+    await page.getByRole("button", { name: "三つの期限で計算する" }).click();
+    await page.getByLabel("家計月予算を変える時期（0なら変更なし）").fill("2");
+    await page.getByLabel("変更後の毎月合計予算").fill("45000");
+    await page.getByLabel("積立を停止する時期").fill("4");
+    await page.getByLabel("積立停止の長さ（0なら停止なし）").fill("6");
+    await page.getByRole("button", { name: "家計変更後の不足額を計算する" }).click();
+    const changedWithdrawal = await page.getByRole("link", { name: "変更後の残高で取り崩し試算へ渡す" }).getAttribute("href");
+    const baselineWithdrawal = await page.getByRole("link", { name: "取り崩しへ期末名目額を渡す" }).getAttribute("href");
+    assert.notEqual(new URL(changedWithdrawal, origin).searchParams.get("initialYen"), new URL(baselineWithdrawal, origin).searchParams.get("initialYen"));
+    assert.doesNotMatch(changedWithdrawal, /ownReturns|historyBalance|annualFeePercent/);
+    const totalHistory = await page.getByRole("link", { name: /三目標の合計月予算.*手元の月次データで確認/ }).getAttribute("href");
+    assert.doesNotMatch(totalHistory, /ownReturns|historyBalance|2025-01/);
+    await page.goto(`${origin}${totalHistory}`, { waitUntil: "networkidle" });
+    assert.equal(await page.getByLabel("毎月の積立額（円）").inputValue(), "50000");
+    assert.equal(await page.getByLabel("月額変更までの月数").inputValue(), "24");
+    assert.equal(await page.getByLabel("変更後の月額").inputValue(), "45000");
+    assert.equal(await page.getByLabel("積立停止の開始月").inputValue(), "49");
+    assert.equal(await page.getByLabel("停止する月数").inputValue(), "6");
+    assert.equal(await page.getByLabel("一時支出の希望額（円）").inputValue(), "0");
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth <= 1), `goal history overflow ${width}px`);
     for (const route of ["scenario/equal-principal-timing", "scenario/expense-peak-pause", "scenario/negative-rate-stress", "scenario/two-education-deadlines"]) {
       await page.goto(`${origin}/tools/${route}/`, { waitUntil: "networkidle" });
       assert.ok((await page.locator("h1").innerText()).length > 15);

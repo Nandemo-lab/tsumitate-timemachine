@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { compareOwnCashflowChange, compareOwnContributionEnd, compareOwnContributionEndEqualPrincipal, compareOwnLumpSumVsMonthly, compareOwnReturns, compareOwnReturnsOnOverlap, compareOwnRollingDurations, compareOwnRollingFeeInflation, compareOwnRollingSeries, compareOwnStartMonths, compareOwnStartMonthsEqualPrincipal, compareOwnWithdrawalStarts, parseOwnReturns, simulateOwnReturns, summarizeOwnRollingStarts } from "@/lib/own-return-simulation";
-import { goalBudgetCashflowHref, goalBudgetReturnHref, goalCostFromPlanHref, planReturnHref } from "@/lib/plan-handoff";
+import { goalBudgetCashflowHref, goalBudgetReturnHref, goalCostFromPlanHref, localGoalBudgetCashflowPrefill, planReturnHref } from "@/lib/plan-handoff";
 import { compareOwnPortfolio, summarizeOwnPortfolioRolling } from "@/lib/own-portfolio-simulation";
 import { localHistoryWithdrawalHref } from "@/lib/withdrawal-handoff";
 
@@ -33,6 +33,7 @@ export default function OwnDataClient() {
   const [assumedInflation, setAssumedInflation] = useState("0");
   const [amount, setAmount] = useState("30000");
   const [cashflowMode, setCashflowMode] = useState(false);
+  const [cashflowPrefilled, setCashflowPrefilled] = useState(false);
   const [changeAfterMonth, setChangeAfterMonth] = useState("0");
   const [monthlyAfterYen, setMonthlyAfterYen] = useState("30000");
   const [pauseStartMonth, setPauseStartMonth] = useState("0");
@@ -63,9 +64,16 @@ export default function OwnDataClient() {
   useEffect(() => {
     const search = new URLSearchParams(location.search);
     const fromPlan = search.get("monthlyAmount");
+    const prefill = localGoalBudgetCashflowPrefill(search.get("goalBudgetConditions"), search.get("goalBudgetScope"), fromPlan);
     queueMicrotask(() => setPlanConditions(search.get("planConditions")));
     queueMicrotask(() => setGoalBudgetConditions(search.get("goalBudgetConditions")));
     queueMicrotask(() => setGoalBudgetScope(search.get("goalBudgetScope")));
+    if (prefill) queueMicrotask(() => {
+      setCashflowMode(true);
+      setCashflowPrefilled(true);
+      setChangeAfterMonth(prefill.changeAfterMonth); setMonthlyAfterYen(prefill.monthlyAfterYen);
+      setPauseStartMonth(prefill.pauseStartMonth); setPauseMonths(prefill.pauseMonths);
+    });
     if (fromPlan && /^\d+$/.test(fromPlan) && Number(fromPlan) >= 1 && Number(fromPlan) <= 1_000_000) {
       queueMicrotask(() => setAmount(fromPlan));
     }
@@ -195,6 +203,7 @@ export default function OwnDataClient() {
         <label className="flex items-start gap-3 text-sm leading-6"><input type="checkbox" checked={cashflowMode} onChange={e => edit(setCashflowMode, e.target.checked)} className="mt-1 size-5 shrink-0" />家計変更（月額変更・一時停止・一時支出）を通常の積立と比較する</label>
         {cashflowMode && <div className="space-y-3 border-t border-slate-200 pt-4 text-sm">
           <p className="leading-7">手元の1系列を同じ開始月・終了月で使います。月は入力の最初を1か月目として数え、0は変更なしです。</p>
+          {cashflowPrefilled && <p className="text-xs leading-6 text-slate-600">三目標の合計月予算から、月額変更と積立停止だけを入力欄へ移しました。貼り付ける系列の初月を計画の1か月目として、変更月と停止期間が系列内に収まるか確認してください。一時支出は資金の指定と支払順序が異なるため転記しません。過去実績や結果はURLへ含めません。</p>}
           <div className="grid gap-3 sm:grid-cols-2">
             <label>何か月目まで元の月額にするか<input aria-label="月額変更までの月数" type="number" inputMode="numeric" min="0" max="599" step="1" value={changeAfterMonth} onChange={e => edit(setChangeAfterMonth, e.target.value)} className="mt-1 min-h-11 w-full rounded-lg border border-slate-400 px-3" /></label>
             <label>変更後の月額（円）<input aria-label="変更後の月額" type="number" inputMode="numeric" min="0" max="1000000" step="1" value={monthlyAfterYen} onChange={e => edit(setMonthlyAfterYen, e.target.value)} className="mt-1 min-h-11 w-full rounded-lg border border-slate-400 px-3" /></label>

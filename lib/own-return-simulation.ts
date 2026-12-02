@@ -134,7 +134,10 @@ export function compareOwnCashflowChange(rows: ReturnMonth[], monthlyAmount: num
   integerIn(change.monthlyAfterYen, 0, MAX_MONTHLY_AMOUNT, "変更後月額");
   integerIn(change.pauseStartMonth, 0, rows.length, "停止開始時期");
   integerIn(change.pauseMonths, 0, rows.length, "停止月数");
-  if ((change.pauseStartMonth === 0) !== (change.pauseMonths === 0) || change.pauseStartMonth + change.pauseMonths > rows.length) {
+  // The first paused month is 1-based and included in the pause duration.
+  // Starting at month 1 for a full-length pause ends at month rows.length.
+  if ((change.pauseStartMonth === 0) !== (change.pauseMonths === 0) ||
+      (change.pauseMonths > 0 && change.pauseStartMonth + change.pauseMonths - 1 > rows.length)) {
     throw new RangeError("停止開始月と停止月数を両方指定し、入力期間内に収めてください");
   }
   integerIn(change.spendingMonth, 0, rows.length, "一時支出月");

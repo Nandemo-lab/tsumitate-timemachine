@@ -125,6 +125,32 @@ export function goalBudgetReturnHref(goalBudgetConditions: string | null): strin
   return params.size ? `/tools/two-goals?${params}` : "/tools/two-goals";
 }
 
+/** Prefill the local historical calculator's *cashflow inputs only* from an
+ * explicit three-goal total-budget scenario. Its month numbers are 1-based,
+ * while the future planner stores whole elapsed years. Do not copy a one-off
+ * expense: the future goal pot pays before that month's contribution, whereas
+ * this historical calculator pays after it. No return series enters this path.
+ */
+export function localGoalBudgetCashflowPrefill(goalBudgetConditions: string | null, goalBudgetScope: string | null, monthlyAmount: string | null) {
+  if (goalBudgetScope !== "total" || !goalBudgetConditions || goalBudgetConditions.length > 4_000) return null;
+  const params = new URLSearchParams(goalBudgetConditions);
+  if (params.get("threeGoals") !== "1" || params.get("scenario") !== "1") return null;
+  const originalBudget = params.get("monthlyBudgetYen");
+  if (!monthlyAmount || !originalBudget || !validMonthlyAmount(monthlyAmount) || monthlyAmount !== originalBudget) return null;
+  const keys = ["laterYears", "changeAfterYears", "changedBudgetYen", "pauseAfterYears", "pauseMonths"] as const;
+  const values = keys.map(key => params.get(key));
+  if (values.some(value => value === null || !/^\d{1,8}$/.test(value))) return null;
+  const [years, changeYear, changedBudget, pauseYear, pausedMonths] = values.map(Number);
+  if (years < 2 || years > 40 || changeYear >= years || pauseYear >= years ||
+      (changeYear === 0 && changedBudget !== 0) || changedBudget > 1_000_000 ||
+      pauseYear * 12 + pausedMonths > years * 12 ||
+      (changeYear === 0 && pausedMonths === 0)) return null;
+  return {
+    changeAfterMonth: String(changeYear * 12), monthlyAfterYen: String(changeYear ? changedBudget : 0),
+    pauseStartMonth: String(pausedMonths ? pauseYear * 12 + 1 : 0), pauseMonths: String(pausedMonths),
+  };
+}
+
 /** Transfer only a three-goal household budget schedule, never pasted returns or
  * a historical balance. The future tool uses whole years for change and pause
  * starts; refuse a link when its month boundaries cannot represent the input.
