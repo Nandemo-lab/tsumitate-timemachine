@@ -36,6 +36,27 @@ export function goalCostFromPlanHref(planConditions: string | null, monthlyAmoun
   return params.size ? `/tools/goal-cost?${params}` : "/tools/goal-cost";
 }
 
+/** Keep the transferred long deadline valid in the two-goal planner.
+ * Its default early deadline is ten years, which is after a shorter plan's
+ * deadline unless the handoff sets an earlier year explicitly.
+ */
+export function twoGoalFromPlanHref(input: {
+  years: string; monthlyBudgetYen: string; initialYen: string; targetToday: string;
+  grossAnnualPercent: string; annualFeePercent: string; inflationAnnualPercent: string;
+}): string | null {
+  const years = Number(input.years);
+  if (!Number.isSafeInteger(years) || years < 2 || years > 40) return null;
+  return `/tools/two-goals?${new URLSearchParams({
+    monthlyBudgetYen: input.monthlyBudgetYen,
+    earlyAllocationYen: String(Math.floor(Number(input.monthlyBudgetYen) / 2)),
+    initialYen: input.initialYen, earlyInitialYen: "0",
+    earlyYears: String(Math.max(1, Math.floor(years / 2))),
+    laterTargetToday: input.targetToday, laterYears: input.years,
+    grossAnnualPercent: input.grossAnnualPercent, annualFeePercent: input.annualFeePercent,
+    inflationAnnualPercent: input.inflationAnnualPercent,
+  })}`;
+}
+
 /** Restore numeric two/three-goal inputs after a local historical check.
  * User-pasted months, computed historical balances, and arbitrary URLs never
  * enter this return link. The tested monthly amount does not silently change
