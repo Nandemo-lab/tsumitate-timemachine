@@ -112,6 +112,20 @@ export function simulateAdvanced(events: InvestmentEvent[]): AdvancedSimulationR
   let month = sorted[0].month;
   const involvedFunds = [...new Set(sorted.map((event) => event.fundId).filter((fundId): fundId is FundId => Boolean(fundId)))];
   const [endYear, endMonth] = endParts(involvedFunds);
+  for (const ev of sorted) {
+    if (!Number.isSafeInteger(ev.year) || ev.year < 2015 || !Number.isSafeInteger(ev.month) || ev.month < 1 || ev.month > 12 ||
+        ev.year > endYear || (ev.year === endYear && ev.month > endMonth)) {
+      throw new RangeError(`イベントの年月は収録済み期間（${endYear}年${endMonth}月まで）にしてください`);
+    }
+    if (ev.type !== "stop" && (!ev.fundId || !isReturnMonthAvailable(ev.fundId, ev.year, ev.month))) {
+      throw new RangeError("商品のイベント年月は検証済み月次データの期間内にしてください");
+    }
+    const amount = ev.type === "lump_sum" ? ev.lumpAmount : ev.type === "bonus" ? ev.bonusAmount :
+      ev.type === "start" || ev.type === "add_fund" || ev.type === "change_amount" ? ev.monthlyAmount : undefined;
+    if (amount !== undefined && (!Number.isSafeInteger(amount) || amount < 0 || amount > 10_000_000)) {
+      throw new RangeError("イベントの積立額・一括額は0〜1,000万円の整数にしてください");
+    }
+  }
 
   while (year < endYear || (year === endYear && month <= endMonth)) {
     // Apply events for this month

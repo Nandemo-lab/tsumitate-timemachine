@@ -38,4 +38,11 @@ assert.equal(stopped.monthlyDataPoints.at(-1).value, stopped.totalPrincipal)
 
 const changed = simulateAdvanced([start, bonus, { ...bonus, id: 'update', year: 2021, month: 1, bonusMonths: [12], bonusAmount: 80_000 }])
 assert.equal(changed.totalPrincipal, 24 * 30_000 + 2 * 50_000 + 80_000)
+assert.throws(() => simulateAdvanced([start, { ...bonus, year: 2022, month: 1 }]), /収録済み期間/,
+  'a future bonus must not disappear silently while showing an older result')
+assert.throws(() => simulateAdvanced([{ ...start, year: 2022, month: 1 }]), /収録済み期間/,
+  'an entirely future schedule must not return an empty successful result')
+assert.throws(() => simulateAdvanced([start, { ...bonus, month: 13 }]), /収録済み期間/)
+assert.throws(() => simulateAdvanced([{ ...start, monthlyAmount: -30_000 }]), /積立額/,
+  'negative deposits must not reduce principal while appearing as a valid investment')
 console.log('Advanced simulation: recurring bonus, stop, replacement and principal verified')

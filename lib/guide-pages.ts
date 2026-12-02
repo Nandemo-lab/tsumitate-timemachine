@@ -33,6 +33,8 @@ import { PHASE32_CONTENT_GUIDES } from "./planning-guides-phase32-content";
 import { PHASE36_CONTENT_GUIDES } from "./planning-guides-phase36-content";
 import { PHASE37_FAMILY_GUIDES } from "./planning-guides-phase37-family";
 import { PHASE38_FAMILY_GUIDES } from "./planning-guides-phase38-family";
+import { PHASE39_FAMILY_A_GUIDES } from "./planning-guides-phase39-family-a";
+import { PHASE39_FAMILY_B_GUIDES } from "./planning-guides-phase39-family-b";
 import { enrichPhase37 } from "./planning-guides-phase37-enrich";
 import { enrichPhase36Content } from "./planning-guides-phase36-enrich";
 import { enrichPhase32Content } from "./planning-guides-phase32-enrich";
@@ -164,6 +166,8 @@ export interface GuidePage {
 }
 
 export const GUIDE_PAGES: GuidePage[] = [
+  ...PHASE39_FAMILY_A_GUIDES,
+  ...PHASE39_FAMILY_B_GUIDES,
   ...PHASE38_FAMILY_GUIDES,
   ...PHASE37_FAMILY_GUIDES,
   ...PHASE36_CONTENT_GUIDES,
