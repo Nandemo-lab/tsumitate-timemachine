@@ -322,4 +322,11 @@ test('withdrawal start timing shows cash received and shortfall alongside ending
   assert.equal(fractional.later.unfundedYen, 0, 'later withdrawal remains fully funded under the same returns');
   assert.equal(fractional.immediate.fullyFundedWithdrawalMonths, 1,
     'a fractional-yen unpaid final month does not count as a fully met withdrawal');
+  assert.equal(fractional.immediate.endingBalanceYen, 1,
+    'the final fractional holding remains invested instead of being spent as cash');
+  const retained = compareOwnWithdrawalStarts(parseOwnReturns('2025-01,-50\n2025-02,0\n2025-03,100\n2025-04,0'),
+    1, 3, 1, 1);
+  assert.deepEqual([retained.immediate.actualWithdrawnYen, retained.immediate.unfundedYen,
+    retained.immediate.fullyFundedWithdrawalMonths, retained.immediate.firstShortfallMonth], [1, 2, 1, '2025-02'],
+    'half a yen cannot be paid in February but can grow to one yen and be withdrawn in April');
 });

@@ -487,19 +487,19 @@ export function compareOwnWithdrawalStarts(rows: ReturnMonth[], monthlyAmount: n
     rows.forEach(({ month, rate }, index) => {
       const deposit = index < activeMonths ? monthlyAmount : 0;
       const requested = index >= firstWithdrawalIndex ? monthlyWithdrawalYen : 0;
-      const actual = Math.min(balance + deposit, requested);
+      // Monthly cash withdrawals settle in whole yen. A fractional holding
+      // stays invested and can grow enough to fund a later month's request.
+      const actual = Math.min(Math.floor(balance + deposit + 1e-7), requested);
       if (actual < requested && firstShortfallMonth === null) firstShortfallMonth = month;
-      if (requested > 0 && requested - actual <= 1e-7) fullyFundedWithdrawalMonths++;
+      if (requested > 0 && actual === requested) fullyFundedWithdrawalMonths++;
       withdrawn += actual;
-      balance = (balance + deposit - actual) * (1 + rate);
+      balance = Math.max(0, balance + deposit - actual) * (1 + rate);
       if (!Number.isFinite(balance) || !Number.isFinite(withdrawn) || balance > Number.MAX_SAFE_INTEGER) {
         throw new RangeError("入力系列の計算額が安全な表示範囲を超えました。期間か騰落率を確認してください");
       }
     });
     const requestedTotalYen = monthlyWithdrawalYen * (rows.length - firstWithdrawalIndex);
-    // Rounded-up fractional yen must not make an unmet request look fully paid.
-    // The tiny tolerance only cancels floating point noise around whole yen.
-    const actualWithdrawnYen = Math.floor(withdrawn + 1e-7);
+    const actualWithdrawnYen = withdrawn;
     const unfundedYen = Math.max(0, requestedTotalYen - actualWithdrawnYen);
     return {
       firstWithdrawalMonth: rows[firstWithdrawalIndex].month,
