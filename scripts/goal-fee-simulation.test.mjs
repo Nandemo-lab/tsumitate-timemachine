@@ -75,6 +75,11 @@ assert.ok(unchanged.realYen < unchanged.nominalYen);
 assert.throws(() => projectContributionSchedule(scheduleBase, { ...schedule, pauseAfterYears: 2 }));
 assert.throws(() => projectContributionSchedule(scheduleBase, { ...schedule, initialMonthlyYen: -1 }));
 assert.throws(() => projectContributionSchedule(scheduleBase, { ...schedule, changeAfterYears: 1.5 }));
+assert.throws(() => projectContributionSchedule(scheduleBase, { ...schedule, changeAfterYears: 2 }), /積立終了より前/,
+  'a changed monthly amount cannot start after the final deposit');
+assert.equal(projectContributionSchedule(scheduleBase, { ...sameAmount, changeAfterYears: 2 }).nominalYen,
+  projectContributionSchedule(scheduleBase, { ...sameAmount, changeAfterYears: 0 }).nominalYen,
+  'legacy same-amount plans at the horizon remain valid');
 const yearlyBonus = projectAnnualBonus({ ...base, years: 2, targetToday: 120_000 }, 5_000, 60_000, 12);
 assert.equal(yearlyBonus.contributedYen, 240_000);
 assert.equal(yearlyBonus.nominalYen, 240_000);

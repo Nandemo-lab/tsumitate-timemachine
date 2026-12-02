@@ -21,7 +21,15 @@ const mockRequire = path => {
   throw new Error(`Unexpected import: ${path}`)
 }
 new Function('require', 'exports', code)(mockRequire, exports)
-const { simulateAdvanced } = exports
+const { simulate, simulateAdvanced } = exports
+const historical = { fundId: 'orcan', startYear: 2020, startMonth: 1, monthlyAmount: 100 }
+assert.equal(simulate({ ...historical, endYear: 2021, endMonth: 12 }).monthsElapsed, 24)
+assert.throws(() => simulate({ ...historical, endYear: 2022, endMonth: 1 }), /outside the verified/,
+  'an explicit future end must not silently become the last verified month')
+assert.throws(() => simulate({ ...historical, endYear: Number.NaN, endMonth: 3 }), /valid calendar/,
+  'a non-numeric end year must not silently fall back to the verified endpoint')
+assert.throws(() => simulate({ ...historical, endMonth: 3 }), /valid calendar/,
+  'a month without its year must not silently disappear')
 const start = { id: 'start', type: 'start', year: 2020, month: 1, fundId: 'orcan', monthlyAmount: 30_000 }
 const bonus = { id: 'bonus', type: 'bonus', year: 2020, month: 1, fundId: 'orcan', bonusAmount: 50_000, bonusMonths: [6, 12] }
 
@@ -58,4 +66,10 @@ assert.throws(() => simulateAdvanced([{ ...start, year: 2022, month: 1 }]), /収
 assert.throws(() => simulateAdvanced([start, { ...bonus, month: 13 }]), /収録済み期間/)
 assert.throws(() => simulateAdvanced([{ ...start, monthlyAmount: -30_000 }]), /積立額/,
   'negative deposits must not reduce principal while appearing as a valid investment')
+assert.throws(() => simulateAdvanced([start, { ...bonus, bonusMonths: [] }]), /ボーナス投資/,
+  'clearing every selected bonus month must not create a successful but ineffective event')
+assert.throws(() => simulateAdvanced([start, { ...bonus, bonusMonths: [6, 6] }]), /ボーナス投資/,
+  'duplicate months must not silently collapse into one scheduled payment')
+assert.throws(() => simulateAdvanced([start, { ...bonus, bonusMonths: [13] }]), /ボーナス投資/)
+assert.throws(() => simulateAdvanced([start, { ...bonus, bonusAmount: 0 }]), /ボーナス投資/)
 console.log('Advanced simulation: recurring bonus, stop, replacement and principal verified')

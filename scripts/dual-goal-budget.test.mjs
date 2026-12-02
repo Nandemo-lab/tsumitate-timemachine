@@ -109,7 +109,23 @@ const unavailable = compareThreeGoalBudgetChange({ ...three, grossAnnualPercent:
 });
 assert.equal(unavailable.early.extraExpensePaidYen, 100_000, 'expense before that month contribution');
 assert.equal(unavailable.early.extraExpenseUnfundedYen, 150_000);
+const fractionalHolding = compareThreeGoalBudgetChange({ ...three, earlyTargetToday: 100_000,
+  middleTargetToday: 100_000, laterTargetToday: 100_000, grossAnnualPercent: -20,
+  annualFeePercent: 0, monthlyBudgetYen: 0, earlyAllocationYen: 0,
+  middleAllocationYen: 0, initialYen: 1, earlyInitialYen: 1, middleInitialYen: 0 }, {
+  ...noChange, expenseMonth: 13, expenseYen: 1, expenseGoal: 'early',
+});
+assert.equal(fractionalHolding.early.extraExpensePaidYen, 0,
+  'a sub-yen holding after a loss cannot pay a whole-yen expense');
+assert.equal(fractionalHolding.early.extraExpenseUnfundedYen, 1,
+  'unfunded cash spending remains a whole-yen amount');
+assert.equal(fractionalHolding.early.projectedYen, 1,
+  'the fractional holding is retained and continues accruing after an unpaid expense');
 assert.throws(() => compareThreeGoalBudgetChange(three, { ...noChange, expenseMonth: 30, expenseYen: 1, expenseGoal: 'early' }), /支払期限/);
+assert.throws(() => compareThreeGoalBudgetChange(three, { ...noChange, expenseMonth: 13, expenseYen: 0 }), /年月と金額/,
+  'a dated one-off expense cannot silently disappear because its amount is zero');
+assert.throws(() => compareThreeGoalBudgetChange(three, { ...noChange, expenseMonth: 0, expenseYen: 1 }), /年月と金額/,
+  'a positive expense needs a month within the horizon');
 assert.throws(() => compareThreeGoalBudgetChange(three, { ...noChange, changeAfterYears: 1, changedBudgetYen: 10_000_001 }), /年月と金額/);
 assert.throws(() => compareThreeGoalBudgetChange(three, { ...noChange, changedBudgetYen: 50_000 }), /年月と金額/, 'year zero cannot silently ignore a changed budget');
 const changedConditions = { changeAfterYears: 1, changedBudgetYen: 50_000, pauseAfterYears: 1, pauseMonths: 3,

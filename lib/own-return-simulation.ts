@@ -205,6 +205,10 @@ export function compareOwnReturns(first: ReturnMonth[], second: ReturnMonth[], m
  */
 export function compareOwnReturnsOnOverlap(first: ReturnMonth[], second: ReturnMonth[], monthlyAmount: number) {
   if (!first.length || !second.length) throw new RangeError("比較する月次データを両方入力してください");
+  // Do not let malformed months outside the intersection disappear before
+  // validation. Both supplied histories must be continuous and in range.
+  simulateOwnReturns(first, monthlyAmount);
+  simulateOwnReturns(second, monthlyAmount);
   const start = first[0].month > second[0].month ? first[0].month : second[0].month;
   const end = first.at(-1)!.month < second.at(-1)!.month ? first.at(-1)!.month : second.at(-1)!.month;
   if (start > end) throw new RangeError("共通する年月がありません。期間を確認してください");

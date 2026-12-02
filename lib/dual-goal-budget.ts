@@ -141,7 +141,7 @@ export function compareThreeGoalBudgetChange(input: ThreeGoalBudgetInputs, chang
       change.expenseMonth < 0 || change.expenseMonth > horizonMonths ||
       change.expenseYen < 0 || change.expenseYen > 1_000_000_000 ||
       (change.changeAfterYears === 0 && change.changedBudgetYen !== 0) ||
-      (change.expenseYen > 0 && change.expenseMonth < 1) ||
+      (change.expenseMonth === 0) !== (change.expenseYen === 0) ||
       !(["early", "middle", "later"] as const).includes(change.expenseGoal)) {
     throw new RangeError("家計変更・停止・一時支出の年月と金額を確認してください");
   }
@@ -182,8 +182,12 @@ export function compareThreeGoalBudgetChange(input: ThreeGoalBudgetInputs, chang
     for (let index = 0; index < goals.length; index++) {
       if (month >= deadlines[index]) continue; // paid goal pot no longer grows or receives contributions
       if (change.expenseYen && change.expenseMonth === month + 1 && change.expenseGoal === goals[index]) {
-        const actual = Math.min(balances[index], change.expenseYen);
-        balances[index] -= actual; spent[index] += actual; unfunded[index] += change.expenseYen - actual;
+        // A projected holding can contain a fractional yen, but a cash
+        // payment is made in whole yen. Retain the fraction in the pot rather
+        // than reporting a partially paid one-yen expense.
+        const actual = Math.min(Math.floor(balances[index] + 1e-7), change.expenseYen);
+        balances[index] = Math.max(0, balances[index] - actual);
+        spent[index] += actual; unfunded[index] += change.expenseYen - actual;
       }
       balances[index] = (balances[index] + monthly[index]) * multiplier;
       contributed[index] += monthly[index];

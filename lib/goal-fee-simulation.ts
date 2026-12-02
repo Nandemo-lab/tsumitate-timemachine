@@ -177,6 +177,9 @@ export function projectContributionSchedule(inputs: GoalInputs, schedule: Contri
       pauseAfterYears * 12 + pauseMonths > goal.months) {
     throw new RangeError("変更時期と停止期間は積立期間内に収めてください");
   }
+  if (changeAfterYears === inputs.years && laterMonthlyYen !== initialMonthlyYen) {
+    throw new RangeError("変更後の月額を反映するには、積立終了より前の年を指定してください");
+  }
   const multiplier = Math.pow((1 + inputs.grossAnnualPercent / 100) * (1 - inputs.annualFeeLowPercent / 100), 1 / 12);
   let balance = 0, contributedYen = 0, activeMonths = 0;
   for (let month = 0; month < goal.months; month++) {

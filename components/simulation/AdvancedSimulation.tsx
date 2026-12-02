@@ -155,7 +155,7 @@ function EventRow({
           {/* Bonus */}
           {event.type === "bonus" && (
             <div className="space-y-1">
-              <p className="text-xs text-slate-600">開始月以降、選択した月に毎年加算します。</p>
+              <p className="text-xs text-slate-600">開始月以降、選択した月に毎年加算します。少なくとも1か月選択してください。</p>
               <div className="flex gap-2">
                 <select
                   aria-label="ボーナス投資額"

@@ -44,6 +44,15 @@ export function simulate(params: SimulationParams): SimulationResult {
   let year = startYear;
   let month = startMonth;
   const [availableEndYear, availableEndMonth] = endParts([fundId]);
+  if ((params.endYear === undefined && params.endMonth !== undefined) ||
+      (params.endYear !== undefined && !Number.isSafeInteger(params.endYear)) ||
+      (params.endMonth !== undefined && (!Number.isSafeInteger(params.endMonth) || params.endMonth < 1 || params.endMonth > 12))) {
+    throw new RangeError("end month must be a valid calendar month with an end year");
+  }
+  if (params.endYear !== undefined && (params.endYear > availableEndYear ||
+      (params.endYear === availableEndYear && params.endMonth !== undefined && params.endMonth > availableEndMonth))) {
+    throw new RangeError("end month is outside the verified return series");
+  }
   const requestedEnd = params.endYear === undefined
     ? [availableEndYear, availableEndMonth] as const
     : [params.endYear, params.endMonth ?? 12] as const;
@@ -124,6 +133,12 @@ export function simulateAdvanced(events: InvestmentEvent[]): AdvancedSimulationR
       ev.type === "start" || ev.type === "add_fund" || ev.type === "change_amount" ? ev.monthlyAmount : undefined;
     if (amount !== undefined && (!Number.isSafeInteger(amount) || amount < 0 || amount > 10_000_000)) {
       throw new RangeError("イベントの積立額・一括額は0〜1,000万円の整数にしてください");
+    }
+    if (ev.type === "bonus" && (!Number.isSafeInteger(ev.bonusAmount) || (ev.bonusAmount ?? 0) < 1 ||
+        !Array.isArray(ev.bonusMonths) || ev.bonusMonths.length < 1 || ev.bonusMonths.length > 12 ||
+        ev.bonusMonths.some(bonusMonth => !Number.isSafeInteger(bonusMonth) || bonusMonth < 1 || bonusMonth > 12) ||
+        new Set(ev.bonusMonths).size !== ev.bonusMonths.length)) {
+      throw new RangeError("ボーナス投資は1円以上の金額と、重複しない1〜12月の投資月を指定してください");
     }
   }
 

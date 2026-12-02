@@ -32,6 +32,12 @@ assert.equal(unfunded[1].unfundedSpendingYen, 40_000);
 assert.equal(unfunded[1].nominalYen, 110_000);
 const inflation = compareContributionPlans({ ...base, years: 2, inflationAnnualPercent: 2 }, [plan, plan]);
 assert.ok(inflation[0].realYen < inflation[0].nominalYen);
+const fractionalTarget = compareContributionPlans({ ...base, inflationAnnualPercent: 0.00001 }, [plan, plan])[0];
+assert.equal(fractionalTarget.nominalYen, 120_000);
+assert.equal(fractionalTarget.shortfallYen, 1, 'rounding the displayed target must not erase a real fraction-of-yen gap');
+assert.equal(fractionalTarget.subYenShortfall, true);
+assert.equal(fractionalTarget.heldFromMonth, null, 'the deadline classification agrees with the unrounded shortfall');
+assert.equal(equal[0].shortfallYen, 0, 'an exact target remains fully funded');
 const withAssets = compareContributionPlans(base, [plan, { ...plan, spendingMonth: 1, spendingYen: 50_000 }], 100_000);
 assert.equal(withAssets[0].nominalYen, 220_000);
 assert.equal(withAssets[0].contributedYen, 120_000, "existing assets are not new deposits");
@@ -55,6 +61,10 @@ assert.throws(() => compareContributionPlans(base, [plan, plan], Number.NaN));
 assert.throws(() => compareContributionPlans(base, [plan]));
 assert.throws(() => compareContributionPlans(base, [plan, { ...plan, monthlyBeforeYen: Number.NaN }]));
 assert.throws(() => compareContributionPlans(base, [plan, { ...plan, pauseStartMonth: 12, pauseMonths: 1 }]));
+assert.throws(() => compareContributionPlans(base, [plan, { ...plan, changeAfterMonth: 12, monthlyAfterYen: 20_000 }]), /積立終了より前/,
+  'a change after the final month cannot be silently ignored');
+assert.equal(compareContributionPlans(base, [plan, { ...plan, changeAfterMonth: 12 }])[1].contributedYen, 120_000,
+  'legacy same-amount plans at the horizon remain valid');
 assert.throws(() => compareContributionPlans(base, [plan, { ...plan, annualExtraMonth: 13 }]));
 assert.throws(() => compareContributionPlans(base, [plan, { ...plan, spendingMonth: 6, spendingYen: 0 }]));
 assert.throws(() => compareContributionPlans(base, [plan, { ...plan, spendingMonth: 6, spendingYen: Number.NaN }]));

@@ -181,6 +181,12 @@ test('explicit common window resets principal and excludes out-of-window returns
   assert.equal(result.b.finalValue, 20_000);
   assert.throws(() => compareOwnReturnsOnOverlap(a, parseOwnReturns('2026-01,0'), 10_000), /共通する年月/);
   assert.equal(compareOwnReturnsOnOverlap(a, a, 10_000).excludedA, 0);
+  assert.throws(() => compareOwnReturnsOnOverlap([{ ...a[0], rate: 11 }, ...a.slice(1)], b, 10_000), /月次データが不正/,
+    'an out-of-range return excluded by the overlap must still invalidate the supplied history');
+  assert.throws(() => compareOwnReturnsOnOverlap(a, [b[0], b[1], { ...b[2], rate: Number.NaN }], 10_000), /月次データが不正/,
+    'a malformed trailing month outside the intersection must not be ignored');
+  assert.throws(() => compareOwnReturnsOnOverlap([a[0], a[2]], b, 10_000), /連続していません/,
+    'a calendar gap before the shared window must not be silently discarded');
 });
 test('entry-month comparison uses the same end date and discloses different principal', () => {
   const rows = parseOwnReturns('2025-01,10\n2025-02,-10');
