@@ -3,7 +3,7 @@
 - 最新確認済みの開発元: draft PR #41、`codex/phase23-24-progress-20261202`、開始 SHA `fdd192e7c6920345693bb8ee9096e75755254207`。このファイルを含む枝の最新 SHA は `git rev-parse HEAD` で確認する。
 - 旧チャットの固定公開候補: `558002cd60afe4bb3936e704eb3593be959a695b`（707ページ）。開発元はこの候補の子孫で、追加の独立ガイド10件と計算・報告検証の修正を含む。現開発元は717ページ、ビルド成功、静的QAは ERROR 0 / WARNING 0、100 / 100。PR #41 の head は他の作業で進む可能性があるため再開前に再取得する。
 - 本枝: `codex/newchat-tsumitate-20261203`、draft PR #42。手元データの一時支出と積立停止後の取り崩しで、端数残高を支出可能な1円に繰り上げない計算修正と境界テスト。PR #41 を上書きせず、別のコンテンツ PR #43 とも統合順序を調整する。本番・固定候補は未変更。
-- 統合候補: `codex/newchat-tsumitate-integrated-20261203`。#42 の GitHub head `592e62b48fe05edebdb48a84a0bed21a67ee9e63` と #43 の head `b7fa543c005a2dc73f5eaf8526b515e2f2a78d50` を、それぞれ #41 の確認済み head 上に競合なく移植。#43 由来の既存6ガイドを改善し、#42 由来の2計算境界を修正。統合枝の最終 SHA は `git rev-parse HEAD` と PR から確認する。
+- 統合候補: draft PR #44、`codex/newchat-tsumitate-integrated-20261203`。#42 の GitHub head `592e62b48fe05edebdb48a84a0bed21a67ee9e63` と #43 の head `b7fa543c005a2dc73f5eaf8526b515e2f2a78d50` を、それぞれ #41 の確認済み head 上に競合なく移植。#43 由来の既存6ガイドを改善し、#42 由来の2計算境界を修正。統合枝の最終 SHA は `git rev-parse HEAD` と PR から確認する。#44 の base は #41 と同じため、PR差分に #41 由来の開発も含む。
 - 未完了: 本枝の CI と公開判断、独立 PR と進行中の #41 の差分取り込み、700〜800ページの品質維持、既存ガイドの固有価値改善。実ページ総数・QA 結果は各ブランチのビルドと `npm run qa` のログから再確認する。
 - 再開: PR #41 と本枝の最新 SHA・CI を確認し、新しい開発 head に本枝を安全に統合する。`npm run build` → `npm run qa` → `npm run content-value-audit http://localhost:3000` を実施し、公開用固定候補は別途承認後に指定 SHA で作る。
 - 恒久ルール: 金融計算の回帰、過去実績と将来仮定の分離、費用・資産の二重計上防止、利用条件の確認、手元データの端末内保持と URL 不格納、QA エラー・警告ゼロ。追加課金・無断公開・広告追加・AdSense 再申請は禁止。
