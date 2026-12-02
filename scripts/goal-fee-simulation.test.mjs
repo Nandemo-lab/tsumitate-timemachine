@@ -82,6 +82,15 @@ const sameAmount = { ...schedule, laterMonthlyYen: 10_000, pauseMonths: 0 };
 const unchanged = projectContributionSchedule({ ...scheduleBase, grossAnnualPercent: 4, annualFeeLowPercent: 0.1, inflationAnnualPercent: 2 }, sameAmount);
 const existing = evaluateMonthlyBudget({ ...scheduleBase, grossAnnualPercent: 4, annualFeeLowPercent: 0.1, inflationAnnualPercent: 2 }, 10_000);
 assert.equal(unchanged.nominalYen, existing.projectedA);
+const fractionalSchedule = projectContributionSchedule(fractionalBoundary, {
+  initialMonthlyYen: 8_205, laterMonthlyYen: 8_205, changeAfterYears: 0,
+  pauseAfterYears: 0, pauseMonths: 0,
+});
+assert.equal(fractionalSchedule.nominalYen, fractionalSchedule.targetYen,
+  'whole-yen displays can match although the unrounded future value misses the target');
+assert.equal(fractionalSchedule.shortfallYen, nearGoal.shortfallA,
+  'a constant contribution schedule must agree with the monthly budget result at the same boundary');
+assert.equal(fractionalSchedule.shortfallYen, 1);
 assert.equal(projectContributionSchedule(scheduleBase, { ...schedule, changeAfterYears: 0, pauseMonths: 0 }).contributedYen, 240_000);
 assert.ok(unchanged.realYen < unchanged.nominalYen);
 assert.throws(() => projectContributionSchedule(scheduleBase, { ...schedule, pauseAfterYears: 2 }));

@@ -50,6 +50,8 @@ import { PHASE51_ETF_HOUSING_GUIDES } from "./planning-guides-phase51-etf-housin
 import { PHASE52_CASH_DECISION_GUIDES } from "./planning-guides-phase52-cash-decisions";
 import { PHASE53_CASH_INSTRUMENT_GUIDES } from "./planning-guides-phase53-cash-instruments";
 import { PHASE54_RETIREMENT_HOUSING_GUIDES } from "./planning-guides-phase54-retirement-housing";
+import { PHASE55_IDECO_LIFE_EVENT_GUIDES } from "./planning-guides-phase55-ideco-life-events";
+import { PHASE56_FUND_MECHANICS_GUIDES } from "./planning-guides-phase56-fund-mechanics";
 import { enrichPhase40 } from "./planning-guides-phase40-enrich";
 import { enrichPhase43 } from "./planning-guides-phase43-enrich";
 import { enrichPhase37 } from "./planning-guides-phase37-enrich";
@@ -183,6 +185,8 @@ export interface GuidePage {
 }
 
 export const GUIDE_PAGES: GuidePage[] = [
+  ...PHASE56_FUND_MECHANICS_GUIDES,
+  ...PHASE55_IDECO_LIFE_EVENT_GUIDES,
   ...PHASE54_RETIREMENT_HOUSING_GUIDES,
   ...PHASE53_CASH_INSTRUMENT_GUIDES,
   ...PHASE52_CASH_DECISION_GUIDES,

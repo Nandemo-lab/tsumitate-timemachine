@@ -195,13 +195,16 @@ export function projectContributionSchedule(inputs: GoalInputs, schedule: Contri
     if (contribution) activeMonths++;
   }
   const nominalYen = Math.round(balance);
+  const exactTarget = inputs.targetToday * Math.pow(1 + inputs.inflationAnnualPercent / 100, inputs.years);
   return {
     nominalYen,
     realYen: Math.round(balance / Math.pow(1 + inputs.inflationAnnualPercent / 100, inputs.years)),
     contributedYen,
     activeMonths,
     targetYen: goal.nominalTarget,
-    shortfallYen: Math.max(0, goal.nominalTarget - nominalYen),
+    // A rounded balance can appear to match the displayed target even when
+    // the amount required at the deadline is still fractionally higher.
+    shortfallYen: Math.max(0, Math.ceil(exactTarget - balance - 1e-7)),
   };
 }
 

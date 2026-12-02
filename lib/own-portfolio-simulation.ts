@@ -55,8 +55,13 @@ export function compareOwnPortfolio(first: ReturnMonth[], second: ReturnMonth[],
     });
     const principalYen = monthlyYen * aRows.length;
     const finalValueYen = Math.round(a + b);
+    const finalAYen = Math.round(a);
     return {
       principalYen, finalValueYen, profitYen: finalValueYen - principalYen,
+      // Reconcile the displayed holdings to the displayed total. The actual
+      // share is computed before rounding so small balances cannot skew it.
+      finalAYen, finalBYen: finalValueYen - finalAYen,
+      finalAllocationAPercent: finalValueYen > 0 ? Math.round(a / (a + b) * 1_000) / 10 : null,
       underwaterMonths, firstUnderwaterMonth, checkpoints,
       // The single-side amount transferred between the two holdings, not a
       // buy+sell double count. The last month's closing trade is unnecessary.

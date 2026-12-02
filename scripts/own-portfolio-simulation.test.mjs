@@ -53,6 +53,23 @@ test("common-window comparison excludes all outside months and resets principal 
   assert.throws(() => compareOwnPortfolio(a, b, 0, 50, true), /積立額/);
 });
 
+test("ending holdings disclose allocation drift without a final-month trade", () => {
+  const a = [{ month: "2025-01", rate: 1 }, { month: "2025-02", rate: 1 }, { month: "2025-03", rate: 1 }];
+  const b = a.map(row => ({ month: row.month, rate: 0 }));
+  const compared = compareOwnPortfolio(a, b, 100, 50);
+  assert.deepEqual([compared.contributionsOnly.finalAYen, compared.contributionsOnly.finalBYen,
+    compared.contributionsOnly.finalAllocationAPercent], [700, 150, 82.4]);
+  assert.deepEqual([compared.monthlyRebalanced.finalAYen, compared.monthlyRebalanced.finalBYen,
+    compared.monthlyRebalanced.finalAllocationAPercent], [475, 238, 66.7]);
+  for (const result of [compared.contributionsOnly, compared.monthlyRebalanced]) {
+    assert.equal(result.finalAYen + result.finalBYen, result.finalValueYen,
+      "the displayed holdings add to the displayed total after yen rounding");
+  }
+  const depleted = compareOwnPortfolio([{ month: "2025-01", rate: -1 }], [{ month: "2025-01", rate: -1 }], 1, 50);
+  assert.equal(depleted.monthlyRebalanced.finalAllocationAPercent, null,
+    "a zero-valued ending portfolio has no meaningful percentage allocation");
+});
+
 test("rolling portfolios use paired calendar windows and one deposit schedule", () => {
   const a = [{ month: "2025-01", rate: 0 }, { month: "2025-02", rate: 1 }, { month: "2025-03", rate: -0.5 }, { month: "2025-04", rate: 0 }];
   const b = a.map(row => ({ month: row.month, rate: 0 }));
