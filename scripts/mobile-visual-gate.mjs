@@ -79,6 +79,13 @@ try {
         ['100000', ['毎月10万円', '330万円']],
       ])
       const shareAmount = path.startsWith('/share') && amountChecks.get(new URLSearchParams(path.split('?')[1]).get('a'))
+      // The result table gained separate unpaid-regular and one-off columns.
+      // Check its accessible caption and headers instead of a stale caption literal.
+      const withdrawalTable = path === '/tools/withdrawal' ? page.getByRole('table', { name: /年末残高.*累計/ }) : null
+      const withdrawalColumnsVisible = withdrawalTable !== null &&
+        await withdrawalTable.count() === 1 &&
+        await withdrawalTable.getByRole('columnheader', { name: '通常の月額の不足' }).count() === 1 &&
+        await withdrawalTable.getByRole('columnheader', { name: '別の一時支出の不足' }).count() === 1
       const resultVisible = path === '/tools/own-data'
         ? layout.text.includes('60,000円') && layout.text.includes('56,700円') && layout.text.includes('元本割れ月数')
         : path === '/tools/plan'
@@ -88,7 +95,7 @@ try {
           (layout.text.includes('必要月額が、費用') || layout.text.includes('AとBの必要月額は同じです')) &&
           layout.text.includes('1円単位で切り上げ')
         : path === '/tools/withdrawal'
-        ? layout.text.includes('資金不足：') && layout.text.includes('年末残高の推移') && layout.text.includes('年末残高と累計取崩額')
+        ? layout.text.includes('資金不足：') && layout.text.includes('年末残高の推移') && withdrawalColumnsVisible
         : path.includes('amount=50000')
         ? layout.text.includes('毎月5万円') && layout.text.includes('165万円') && layout.text.includes('221万円')
         : path.includes('a=0') ? layout.text.includes('共有条件を確認できません')
