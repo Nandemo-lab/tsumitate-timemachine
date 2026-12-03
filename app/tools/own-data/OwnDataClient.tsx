@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { compareOwnCashflowChange, compareOwnContributionEnd, compareOwnContributionEndEqualPrincipal, compareOwnLumpSumVsMonthly, compareOwnReturns, compareOwnReturnsOnOverlap, compareOwnRollingDurations, compareOwnRollingFeeInflation, compareOwnRollingSeries, compareOwnStartMonths, compareOwnStartMonthsEqualPrincipal, compareOwnWithdrawalStarts, parseOwnReturns, simulateOwnReturns, summarizeOwnRollingStarts } from "@/lib/own-return-simulation";
-import { goalBudgetCashflowHref, goalBudgetReturnHref, goalCostFromPlanHref, planReturnHref } from "@/lib/plan-handoff";
+import { goalBudgetCashflowHref, goalBudgetReturnHref, goalCostFromPlanHref, localGoalBudgetCashflowPrefill, localPlanCashflowPrefill, planCashflowReturnHref, planReturnHref } from "@/lib/plan-handoff";
 import { compareOwnPortfolio, summarizeOwnPortfolioRolling } from "@/lib/own-portfolio-simulation";
 import { localHistoryWithdrawalHref } from "@/lib/withdrawal-handoff";
 
@@ -33,6 +33,7 @@ export default function OwnDataClient() {
   const [assumedInflation, setAssumedInflation] = useState("0");
   const [amount, setAmount] = useState("30000");
   const [cashflowMode, setCashflowMode] = useState(false);
+  const [cashflowPrefillSource, setCashflowPrefillSource] = useState<"goals" | "plan" | null>(null);
   const [changeAfterMonth, setChangeAfterMonth] = useState("0");
   const [monthlyAfterYen, setMonthlyAfterYen] = useState("30000");
   const [pauseStartMonth, setPauseStartMonth] = useState("0");
@@ -63,9 +64,18 @@ export default function OwnDataClient() {
   useEffect(() => {
     const search = new URLSearchParams(location.search);
     const fromPlan = search.get("monthlyAmount");
+    const fromGoals = localGoalBudgetCashflowPrefill(search.get("goalBudgetConditions"), search.get("goalBudgetScope"), fromPlan);
+    const fromThreePlans = localPlanCashflowPrefill(search.get("planConditions"), fromPlan);
+    const prefill = fromGoals ?? fromThreePlans;
     queueMicrotask(() => setPlanConditions(search.get("planConditions")));
     queueMicrotask(() => setGoalBudgetConditions(search.get("goalBudgetConditions")));
     queueMicrotask(() => setGoalBudgetScope(search.get("goalBudgetScope")));
+    if (prefill) queueMicrotask(() => {
+      setCashflowMode(true);
+      setCashflowPrefillSource(fromGoals ? "goals" : "plan");
+      setChangeAfterMonth(prefill.changeAfterMonth); setMonthlyAfterYen(prefill.monthlyAfterYen);
+      setPauseStartMonth(prefill.pauseStartMonth); setPauseMonths(prefill.pauseMonths);
+    });
     if (fromPlan && /^\d+$/.test(fromPlan) && Number(fromPlan) >= 1 && Number(fromPlan) <= 1_000_000) {
       queueMicrotask(() => setAmount(fromPlan));
     }
@@ -153,6 +163,11 @@ export default function OwnDataClient() {
       changeAfterMonth: Number(changeAfterMonth), monthlyAfterYen: Number(monthlyAfterYen),
       pauseStartMonth: Number(pauseStartMonth), pauseMonths: Number(pauseMonths),
     }) : null;
+  const planCashflowHandoff = cashflowComparison && planConditions ? planCashflowReturnHref(planConditions, amount, {
+    changeAfterMonth: Number(changeAfterMonth), monthlyAfterYen: Number(monthlyAfterYen),
+    pauseStartMonth: Number(pauseStartMonth), pauseMonths: Number(pauseMonths),
+    spendingMonth: Number(spendingMonth), spendingYen: Number(spendingYen),
+  }) : null;
   const withdrawalHref = localHistoryWithdrawalHref(planConditions, goalBudgetConditions);
 
   return <main className="min-h-dvh bg-[#FAFAF7] px-4 py-10 text-[#263A53]">
@@ -165,6 +180,7 @@ export default function OwnDataClient() {
         <input id="own-amount" type="number" inputMode="numeric" min="1" max="1000000" step="1" value={amount} onChange={e => edit(setAmount, e.target.value)} className="min-h-11 w-full rounded-lg border border-slate-400 px-3" required />
         <label className="block text-sm font-bold" htmlFor="own-returns">月次騰落率（%）: 1行につき YYYY-MM,騰落率</label>
         <textarea id="own-returns" value={raw} onChange={e => edit(setRaw, e.target.value)} placeholder={"2025-01,2.5\n2025-02,-1.2"} rows={8} className="w-full rounded-lg border border-slate-400 p-3 font-mono text-sm" spellCheck={false} required />
+        <p className="text-xs text-slate-600">月次データは前月までの確定済み期間を入力してください。当月・未来月の数値は過去の積立実績として扱いません。</p>
         <label className="block text-sm font-bold" htmlFor="comparison-returns">比較する2系列目（任意。同じ年月の月次騰落率）</label>
         <textarea id="comparison-returns" value={comparisonRaw} onChange={e => edit(setComparisonRaw, e.target.value)} placeholder={"2025-01,1.4\n2025-02,-0.8"} rows={8} className="w-full rounded-lg border border-slate-400 p-3 font-mono text-sm" spellCheck={false} />
         <label className="flex items-start gap-3 text-sm leading-6"><input type="checkbox" checked={overlapOnly} onChange={e => edit(setOverlapOnly, e.target.checked)} className="mt-1 size-5 shrink-0" />開始・終了が異なる場合、両系列に共通する月だけで比較する</label>
@@ -195,6 +211,7 @@ export default function OwnDataClient() {
         <label className="flex items-start gap-3 text-sm leading-6"><input type="checkbox" checked={cashflowMode} onChange={e => edit(setCashflowMode, e.target.checked)} className="mt-1 size-5 shrink-0" />家計変更（月額変更・一時停止・一時支出）を通常の積立と比較する</label>
         {cashflowMode && <div className="space-y-3 border-t border-slate-200 pt-4 text-sm">
           <p className="leading-7">手元の1系列を同じ開始月・終了月で使います。月は入力の最初を1か月目として数え、0は変更なしです。</p>
+          {cashflowPrefillSource && <p className="text-xs leading-6 text-slate-600">{cashflowPrefillSource === "goals" ? "三目標の合計月予算" : "3計画比較の計画A"}から、月額変更と積立停止だけを入力欄へ移しました。貼り付ける系列の初月を計画の1か月目として、変更月と停止期間が系列内に収まるか確認してください。{cashflowPrefillSource === "goals" ? "一時支出は資金の指定と支払順序が異なるため転記しません。" : "賞与・一時支出・現在資産はこの手元実績の計算へ転記しません。"}過去実績や結果はURLへ含めません。</p>}
           <div className="grid gap-3 sm:grid-cols-2">
             <label>何か月目まで元の月額にするか<input aria-label="月額変更までの月数" type="number" inputMode="numeric" min="0" max="599" step="1" value={changeAfterMonth} onChange={e => edit(setChangeAfterMonth, e.target.value)} className="mt-1 min-h-11 w-full rounded-lg border border-slate-400 px-3" /></label>
             <label>変更後の月額（円）<input aria-label="変更後の月額" type="number" inputMode="numeric" min="0" max="1000000" step="1" value={monthlyAfterYen} onChange={e => edit(setMonthlyAfterYen, e.target.value)} className="mt-1 min-h-11 w-full rounded-lg border border-slate-400 px-3" /></label>
@@ -221,20 +238,27 @@ export default function OwnDataClient() {
         <p className="mt-2 text-xs leading-6 text-slate-600"><Link href="/guide/monthly-close-drawdown-limit" className="underline underline-offset-4">月末下落率の限界</Link>、<Link href="/guide/index-recovery-vs-savings-breakeven" className="underline underline-offset-4">高値回復と元本回復の違い</Link>、<Link href="/guide/underwater-months-total-vs-streak" className="underline underline-offset-4">元本割れ合計と連続期間</Link>を確認できます。</p>
         {cashflowComparison && <div className="mt-6 border-t border-slate-200 pt-5"><h3 className="font-bold">同じ入力期間の家計変更案</h3>
           <div className="mt-3 overflow-x-auto"><table className="w-full min-w-[480px] text-left text-sm"><caption className="pb-2 text-left text-xs text-slate-600">同じ月次騰落率。元本と一時支出が異なるため残高差を運用益の差とは呼びません</caption><thead><tr className="border-b"><th scope="col">案</th><th scope="col">累計積立額</th><th scope="col">引き出した額</th><th scope="col">最終残高</th></tr></thead><tbody><tr className="border-b"><th scope="row" className="py-2">元の月額</th><td>{yen(cashflowComparison.baseline.principal)}</td><td>0円</td><td>{yen(cashflowComparison.baseline.finalValue)}</td></tr><tr><th scope="row" className="py-2">家計変更</th><td>{yen(cashflowComparison.scenario.contributedYen)}</td><td>{yen(cashflowComparison.scenario.withdrawnYen)}</td><td>{yen(cashflowComparison.scenario.endingBalanceYen)}</td></tr></tbody></table></div>
-          <p className="mt-3 text-sm leading-7">変更案の元本差は{yen(cashflowComparison.differenceInContributionsYen)}、最終残高差は{yen(cashflowComparison.differenceInEndingBalanceYen)}です。一時支出の不足額は{yen(cashflowComparison.scenario.unfundedYen)}{cashflowComparison.scenario.firstShortfallMonth && `（${cashflowComparison.scenario.firstShortfallMonth}）`}。不足分は支払われていません。</p>
+          <p className="mt-3 text-sm leading-7">変更案の元本差は{yen(cashflowComparison.differenceInContributionsYen)}、最終残高差は{yen(cashflowComparison.differenceInEndingBalanceYen)}です。一時支出の不足額は{yen(cashflowComparison.scenario.unfundedYen)}{cashflowComparison.scenario.firstShortfallMonth && `（${cashflowComparison.scenario.firstShortfallMonth}）`}。支払いは1円単位で、円未満の残高は運用に残し、不足分は支払われていません。</p>
           <details className="mt-3 text-sm"><summary className="cursor-pointer underline underline-offset-4">年末と最終月の積立額・支出・残高</summary><div className="mt-3 max-h-80 overflow-auto"><table className="w-full min-w-[480px] text-left"><thead><tr className="border-b"><th scope="col">年月</th><th scope="col">累計積立</th><th scope="col">累計支出</th><th scope="col">月末残高</th></tr></thead><tbody>{cashflowComparison.scenario.points.filter((point, index, points) => point.month.endsWith("-12") || index === points.length - 1).map(point => <tr key={point.month} className="border-b"><th scope="row" className="py-2">{point.month}</th><td>{yen(point.contributedYen)}</td><td>{yen(point.withdrawnYen)}</td><td>{yen(point.nominalYen)}</td></tr>)}</tbody></table></div></details>
           <p className="mt-3 text-xs leading-6 text-slate-600">資産残高は支出後の金額です。手元の月次騰落率と過去の計算結果はURL・ブラウザ保存領域・サーバーへ送りません。条件を引き継ぐリンクには入力した月予算や現在資産が含まれます。共有前に数値を確認してください。</p>
           {threeGoalHandoff && <p className="mt-3 text-sm leading-7"><Link href={threeGoalHandoff} className="underline underline-offset-4">月予算変更・停止条件を三目標の将来計画へ渡す</Link>。元の目標額・現在資産の配分・年率費用・物価の仮定を保ち、月予算と家計変更の条件を確認し直せます。過去の月次率・期末残高は渡しません。一時支出は目標資金の指定と支払い順序が異なるため転記せず、移動先で別の支出として設定してください。既存の家計変更案があれば、この比較案の条件に置き換わります。</p>}
+          {planCashflowHandoff && <p className="mt-3 text-sm leading-7"><Link href={planCashflowHandoff} className="underline underline-offset-4">月額変更・停止・一時支出を計画Aの数値条件へ反映する</Link>。元の計画Aの条件を置き換え、計画B・Cと現在資産の入力額を維持します。年単位で表せる変更・停止月に限り利用できます。過去の騰落率や期末残高は渡さず、元の現在資産を含めて移動先で再計算してください。</p>}
+          {cashflowComparison && planConditions && !planCashflowHandoff && <p className="mt-3 text-xs leading-6 text-slate-600">計画Aは変更と停止を年単位で入力します。今の月次条件を同じ時期に表せない場合や一時支出が計画Aの入力上限を超える場合は自動転記しません。元の3計画へ戻って入力条件を確認してください。</p>}
           {cashflowComparison && goalBudgetScope === "total" && !threeGoalHandoff && <p className="mt-3 text-xs leading-6 text-slate-600">三目標計算機の家計変更は年単位で開始月を設定します。今の変更月・停止開始月を同じ月に表せない場合、または合計月予算と元の配分条件が合わない場合は自動転記しません。元の三目標計画へ戻り、条件を手入力で確認してください。</p>}
         </div>}
         {portfolioComparison && <div className="mt-6 border-t border-slate-200 pt-5"><h3 className="font-bold">2系列を組み合わせた過去の積立結果</h3>
-          <p className="mt-2 text-sm leading-7">{portfolioComparison.firstMonth}〜{portfolioComparison.lastMonth}の{portfolioComparison.months}か月。毎月{yen(Number(amount))}のうち、Aへ{portfolioComparison.allocationAPercent}%（{yen(portfolioComparison.monthlyDepositAYen)}）、Bへ{portfolioComparison.allocationBPercent}%（端数を含む{yen(portfolioComparison.monthlyDepositBYen)}）を月初に拠出します。{overlapOnly && `Aの${portfolioComparison.excludedA}か月、Bの${portfolioComparison.excludedB}か月を除外しました。`}</p>
+          <p className="mt-2 text-sm leading-7">{portfolioComparison.firstMonth}〜{portfolioComparison.lastMonth}の{portfolioComparison.months}か月。毎月の合計{yen(Number(amount))}をAへ{portfolioComparison.allocationAPercent}%、Bへ{portfolioComparison.allocationBPercent}%を目標に配分。初月はAへ{yen(portfolioComparison.monthlyDepositAYen)}、Bへ{yen(portfolioComparison.monthlyDepositBYen)}、全期間ではAへ{yen(portfolioComparison.cumulativeDepositAYen)}、Bへ{yen(portfolioComparison.cumulativeDepositBYen)}を月初に拠出します。整数円の端数は翌月以降へ繰り越すため、月ごとの内訳は変わる場合があります。{overlapOnly && `Aの${portfolioComparison.excludedA}か月、Bの${portfolioComparison.excludedB}か月を除外しました。`}</p>
           <div className="mt-3 overflow-x-auto"><table className="w-full min-w-[480px] text-left text-sm"><caption className="pb-2 text-left text-xs text-slate-600">全案は同じ元本・同じ暦月。運用益は名目円額の差</caption><thead><tr className="border-b"><th scope="col">拠出先と運用</th><th scope="col">積立元本</th><th scope="col">最終名目額</th><th scope="col">元本との差</th><th scope="col">月末元本割れ</th></tr></thead><tbody>{([
             ["Aのみ", portfolioComparison.singleA.principal, portfolioComparison.singleA.finalValue, portfolioComparison.singleA.profit, portfolioComparison.singleA.underwaterMonths],
             ["Bのみ", portfolioComparison.singleB.principal, portfolioComparison.singleB.finalValue, portfolioComparison.singleB.profit, portfolioComparison.singleB.underwaterMonths],
             ["A/B、保有分の入替なし", portfolioComparison.contributionsOnly.principalYen, portfolioComparison.contributionsOnly.finalValueYen, portfolioComparison.contributionsOnly.profitYen, portfolioComparison.contributionsOnly.underwaterMonths],
             ["A/B、毎月末に配分を戻す", portfolioComparison.monthlyRebalanced.principalYen, portfolioComparison.monthlyRebalanced.finalValueYen, portfolioComparison.monthlyRebalanced.profitYen, portfolioComparison.monthlyRebalanced.underwaterMonths],
           ] as const).map(([name, principal, value, profit, months]) => <tr key={name} className="border-b"><th scope="row" className="py-2">{name}</th><td>{yen(principal)}</td><td>{yen(value)}</td><td>{yen(profit)}</td><td>{months}か月</td></tr>)}</tbody></table></div>
+          <div className="mt-3 overflow-x-auto"><table className="w-full min-w-[420px] text-left text-sm"><caption className="pb-2 text-left text-xs text-slate-600">期末の保有内訳。拠出比率と期末の資産比率は異なり得る</caption><thead><tr className="border-b"><th scope="col">配分案</th><th scope="col">系列Aの期末額</th><th scope="col">系列Bの期末額</th><th scope="col">Aの期末比率</th></tr></thead><tbody>{([
+            ["保有分の入替なし", portfolioComparison.contributionsOnly],
+            ["月末に配分を戻す", portfolioComparison.monthlyRebalanced],
+          ] as const).map(([label, row]) => <tr key={label} className="border-b"><th scope="row" className="py-2">{label}</th><td>{yen(row.finalAYen)}</td><td>{yen(row.finalBYen)}</td><td>{row.finalAllocationAPercent === null ? "残高0円のため算出不可" : `${row.finalAllocationAPercent.toFixed(1)}%`}</td></tr>)}</tbody></table></div>
+          <p className="mt-2 text-xs leading-6 text-slate-600">期末比率は円未満を丸める前の保有額で計算します。保有額は表示上の合計と一致するよう円単位で配分しています。月末に配分を戻す案も最終月の月末には売買せず、最後の値動きで目標比率からずれる場合があります。</p>
           <p className="mt-3 text-sm leading-7">組み合わせた2案の最終名目額の差（毎月末に配分を戻す−保有分の入替なし）は{yen(portfolioComparison.monthlyRebalanced.finalValueYen - portfolioComparison.contributionsOnly.finalValueYen)}。同じ追加元本でも、保有分を売買するタイミングにより結果が変わります。</p>
           <p className="mt-2 text-sm leading-7">毎月末に配分を戻す案は、最終月を除く{portfolioComparison.monthlyRebalanced.rebalanceCount}回で、系列間を片側換算で合計{yen(portfolioComparison.monthlyRebalanced.tradedYen)}動かす計算です。AからBへ動かす場合も逆の場合も、売却と購入を同じ移動額として一度だけ数えます。入替なしの案は保有分の売買0円です。</p>
           <details className="mt-3 text-sm"><summary className="cursor-pointer underline underline-offset-4">各年末と最終月の残高を見る</summary><div className="mt-3 max-h-80 overflow-auto"><table className="w-full min-w-[480px] text-left"><thead><tr className="border-b"><th scope="col">年月</th><th scope="col">累計拠出</th><th scope="col">入替なし</th><th scope="col">月末入替</th></tr></thead><tbody>{portfolioComparison.contributionsOnly.checkpoints.filter((point, index, all) => point.month.endsWith("-12") || index === all.length - 1).map((point) => <tr key={point.month} className="border-b"><th scope="row" className="py-2">{point.month}</th><td>{yen(point.contributedYen)}</td><td>{yen(point.nominalYen)}</td><td>{yen(portfolioComparison.monthlyRebalanced.checkpoints.find(rebalanced => rebalanced.month === point.month)!.nominalYen)}</td></tr>)}</tbody></table></div></details>
@@ -252,6 +276,7 @@ export default function OwnDataClient() {
           <p className="mt-2 text-sm leading-7">入力した{result.points[0].month}〜{result.points.at(-1)?.month}から、{rollingSummary.windowMonths}か月ずつ{rollingSummary.count}通りを計算。各案の元本は{yen(rollingSummary.principalYen)}です。開始月が違うと終了月も変わります。</p>
           <dl className="mt-3 grid grid-cols-2 gap-4 text-sm"><div><dt>期末額の最小値</dt><dd className="font-bold">{yen(rollingSummary.worst.finalValueYen)}</dd><dd className="text-xs">{rollingSummary.worst.startMonth}〜{rollingSummary.worst.endMonth}</dd></div><div><dt>期末額の中央値</dt><dd className="font-bold">{yen(rollingSummary.medianFinalValueYen)}</dd></div><div><dt>期末額の最大値</dt><dd className="font-bold">{yen(rollingSummary.best.finalValueYen)}</dd><dd className="text-xs">{rollingSummary.best.startMonth}〜{rollingSummary.best.endMonth}</dd></div><div><dt>最大と最小の差</dt><dd className="font-bold">{yen(rollingSummary.spreadYen)}</dd></div><div><dt>元本割れで終えた案</dt><dd className="font-bold">{rollingSummary.lossCount} / {rollingSummary.count}通り</dd></div></dl>
           <p className="mt-3 text-sm leading-7">期末額の第1四分位は{yen(rollingSummary.lowerQuartileFinalValueYen)}、第3四分位は{yen(rollingSummary.upperQuartileFinalValueYen)}。同額元本を引いた損益の四分位は{yen(rollingSummary.lowerQuartileProfitYen)}〜{yen(rollingSummary.upperQuartileProfitYen)}です。観測した期末額を小さい順に並べ、位置（件数−1）×25%・75%の間を線形補間し、最後に円単位へ丸めています。</p>
+          <p className="mt-3 text-sm leading-7">途中で元本を下回った最大の円額を各開始月の案で求めると、中央値は{yen(rollingSummary.medianPeakPrincipalShortfallYen)}。最も大きかった案は{rollingSummary.worstInterimShortfall.startMonth}〜{rollingSummary.worstInterimShortfall.endMonth}で、{rollingSummary.worstInterimShortfall.peakPrincipalShortfallMonth ?? "元本割れなし"}に{yen(rollingSummary.worstInterimShortfall.peakPrincipalShortfallYen)}でした。丸め前の月末残高で判定し、円未満の不足も必要な円額へ切り上げます。各月までの累計拠出と月末残高の差であり、期末損失や投資商品の下落率とは別です。</p>
           <div className="mt-4 space-y-2 text-sm leading-7"><h4 className="font-bold">元本割れが続いた長さ</h4><p>期間中に一度でも月末の元本割れがあった案は{rollingSummary.anyUnderwaterCount} / {rollingSummary.count}通り。各案で最長の連続期間を求め、その中央値は{rollingSummary.medianLongestUnderwaterStreakMonths}か月です。</p><p>最長は{rollingSummary.longestUnderwater.longestUnderwaterStreakMonths}か月（{rollingSummary.longestUnderwater.startMonth}〜{rollingSummary.longestUnderwater.endMonth}の案）。この案で最終月まで続いた期間は{rollingSummary.longestUnderwater.ongoingUnderwaterStreakMonths}か月です。</p></div>
           <p className="mt-2 text-sm leading-7">各開始月の窓で最大下落率を求めると、単位投資（追加拠出なし）の中央値は{rollingSummary.medianUnitMaxDrawdownPercent.toFixed(1)}%、入金を含む積立資産残高の月末ピーク比の中央値は{rollingSummary.medianSavingsBalanceMaxDrawdownPercent.toFixed(1)}%です。二つの下落率は別々の系列から求めており、積立資産の追加拠出が価格下落を見えにくくすることがあります。</p>
           <p className="mt-2 text-xs leading-6 text-slate-600">元本割れは月ごとの累計拠出額と月末残高の比較です。最初の元本割れからその窓の終了まで一度も元本を回復しなかった案は{rollingSummary.noFirstSavingsRecoveryCount} / {rollingSummary.count}通り。別に、追加拠出しない単位投資の最大下落から月末高値へ戻らなかった案は{rollingSummary.unrecoveredUnitDrawdownCount} / {rollingSummary.count}通りです。両者は異なる基準で、月中の安値や回復日も示しません。<Link href="/guide/underwater-months-total-vs-streak" className="underline underline-offset-4">合計月数と連続期間の違い</Link>も確認できます。</p>
@@ -309,6 +334,8 @@ export default function OwnDataClient() {
           {withdrawComparison && <div className="mt-5 border-t border-slate-200 pt-4"><h4 className="font-bold">積立停止後の取り崩し開始月を比較</h4>
             <p className="mt-2 text-sm leading-7">追加元本は両案とも{yen(withdrawComparison.principalYen)}。最後の拠出は{withdrawComparison.lastContributionMonth}、評価終了は{withdrawComparison.end}。希望取崩額は毎月初めに{yen(Number(monthlyWithdrawal))}です。停止前に増額する同額元本案は、この取り崩し比較に含めません。</p>
             <div className="mt-3 overflow-x-auto"><table className="w-full min-w-[580px] text-left text-sm"><caption className="pb-2 text-left text-xs text-slate-600">開始時期が違うため希望取崩回数・総額も異なる</caption><thead><tr className="border-b"><th scope="col" className="py-2">初回月</th><th scope="col">希望総額</th><th scope="col">実際に取り出せた額</th><th scope="col">不足額</th><th scope="col">初めて不足した月</th><th scope="col">期末残高</th></tr></thead><tbody>{([withdrawComparison.immediate, withdrawComparison.later] as const).map(row => <tr key={row.firstWithdrawalMonth} className="border-b"><th scope="row" className="py-2">{row.firstWithdrawalMonth}</th><td>{yen(row.requestedTotalYen)}</td><td>{yen(row.actualWithdrawnYen)}</td><td>{yen(row.unfundedYen)}</td><td>{row.firstShortfallMonth ?? "期間中は不足なし"}</td><td>{yen(row.endingBalanceYen)}</td></tr>)}</tbody></table></div>
+            <p className="mt-2 text-sm leading-7">希望額を満額取り出せた月：すぐ始める案は{withdrawComparison.immediate.fullyFundedWithdrawalMonths}／{withdrawComparison.immediate.requestedWithdrawalMonths}か月、{withdrawComparison.laterDelayMonths}か月待つ案は{withdrawComparison.later.fullyFundedWithdrawalMonths}／{withdrawComparison.later.requestedWithdrawalMonths}か月。開始時期が違うため分母も異なり、回数だけで有利不利は決まりません。</p>
+            <p className="mt-2 text-xs leading-6 text-slate-600">取崩しは1円単位で支払い、円未満の残高は運用に残します。実際に取り出せた額と不足額は希望総額と円単位で一致します。</p>
             <p className="mt-2 text-xs leading-6 text-slate-600">遅い案は{withdrawComparison.laterDelayMonths}か月待つ間の生活費を運用資産から支払わない仮定です。どちらがよいかを期末残高だけで判断できません。税・手数料・待機資金・月中の値動きは含まず、この過去入力系列を将来年率や取り崩し計画へ自動転用しません。</p>
           </div>}
         </div>}
