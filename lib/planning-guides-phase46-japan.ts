@@ -8,7 +8,7 @@ export const PHASE46_JAPAN_GUIDES: GuidePage[] = [
   guide({
     slug: "flat35-disbursement-rate-vs-application-budget",
     metaTitle: "フラット35の申込金利と資金受取時金利｜返済予算",
-    metaDescription: "申込時の金利で返済額を確定させない。フラット35の資金受取月に適用する金利と借入先の条件を確認して積立余力を更新。",
+    metaDescription: "申込月と資金受取月の金利を分け、受取時の返済予定表で積立余力を更新。入居後の学費支払と数か月分の返済差を月別に比べる。",
     h1: "フラット35を申し込んだ月の表示金利で、返済額は決まる？",
     intro: "フラット35は全期間固定金利型ですが、適用金利は申込月でなく融資金を受け取る月の条件で決まります。購入契約時の仮試算を将来の確定返済額にせず、実際の取扱金融機関の契約・資金受取予定月を確認します。",
     systemCheck: [{ topic: "フラット35の資金受取時の適用金利", lastConfirmed: "2026-12-02", source: "住宅金融支援機構：フラット35金融機関詳細", sourceUrl: "https://www.flat35.com/loan/lineup/flat35/conditions/index.html" }],
@@ -17,6 +17,7 @@ export const PHASE46_JAPAN_GUIDES: GuidePage[] = [
       { h2: "全期間固定でも契約前の表示は仮", body: "住宅金融支援機構の金利情報はフラット35について、借入金利が申込時ではなく資金受取時の金利で適用されると説明します。資金受取後の金利固定と、申し込んだ日に将来の適用金利が固定されることは別です。手数料・団信等の本人条件も借入先で確認します。", sourceLinks: [{ label: "住宅金融支援機構：フラット35金利情報", href: "https://www.flat35.com/loan/lineup/flat35/conditions/index.html" }] },
       { h2: "月の余力を複数案で", body: "架空に購入申込時の返済見積り月12万円、受取時の再試算が月13万円なら、他の支出が同じ場合の投資余力は月1万円減ります。契約前はこの差を不確実な別案として比較し、実行後に正式な返済予定表で上書きします。12万円・13万円は実際の金利や融資条件ではありません。" },
       { h2: "購入から積立変更まで", body: "[住宅頭金の期限](/guide/housing-down-payment-deadline)と[住宅ローン返済開始後の老後予算](/guide/housing-repayment-start-vs-retirement-budget)を参照し、[積立変更](/tools/contribution-changes)には確定した返済開始月と余力を反映します。" },
+      { h2: "返済開始後の差を学費月まで残す", body: "フラット35の公式条件は申込時ではなく資金受取時の借入金利を適用すると案内します。架空に申込時の返済見積りが月12万円、実際の返済予定表は10月から月13万円、翌年1月に学費30万円の請求があるなら、10〜12月だけで見積りとの差は3万円です。学費用に30万円を別に確保した案でも、住宅費の差3万円をその教育資金から補填したなら残り27万円であり、1月の納付には3万円不足します。申込時の返済表と実行後の返済表を同時に支出計上せず、返済開始月と金融機関の実額で[積立変更](/tools/contribution-changes)を更新します。金利と月額は本人契約の予測ではありません。", sourceLinks: [{ label: "フラット35：資金受取時の金利と借入条件", href: "https://www.flat35.com/loan/lineup/flat35/conditions/index.html" }] },
     ],
     faqs: [{ q: "申込後の市場金利が変わっても申込日の金利ですか？", a: "フラット35では資金受取時の金利が適用されます。本人の取扱金融機関に確認してください。" }],
     relatedGuides: ["housing-down-payment-deadline", "housing-repayment-start-vs-retirement-budget", "jhf-repayment-extension-monthly-vs-total"],
