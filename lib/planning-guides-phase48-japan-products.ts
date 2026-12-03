@@ -15,8 +15,8 @@ export const PHASE48_JAPAN_PRODUCT_GUIDES: GuidePage[] = [
     conclusion: ["満期の延長権限と判断日を確認します。", "延長後の中途解約・費用条件を確認します。", "学費期限に別現金を確保する案も試します。"],
     sections: [
       { h2: "満期の選択権は誰にあるか", body: "金融庁は期間延長特約付き定期預金について、満期が延長されると原則中途解約ができず、学費等の資金計画に支障がないか確認するよう案内します。対象となる預金保険の範囲と、希望日に引き出せるかは別の判断です。本人の銀行の契約書を確認します。", sourceLinks: [{ label: "金融庁：特約付き定期預金の留意点", href: "https://www.fsa.go.jp/receipt/soudansitu/advice01.html" }] },
-      { h2: "最初の満期と学費月の架空例", body: "架空に預金100万円の当初満期が2028年3月、学費支払が同年4月でも、満期が一年延長される契約なら4月に100万円を使えるとは限りません。延長された場合の別現金100万円の必要性と、中途解約できる場合の実手取を分けます。年と金額は実商品の契約条件ではありません。" },
-      { h2: "普通預金との役割の違い", body: "[預金と個人向け国債の換金](/guide/bank-deposit-vs-personal-jgb-cash-access)と[学費の複数支払](/guide/school-fees-staggered-payments)を確認し、[教育計画](/tools/education)には満期延長案も含めて支払月の現金を置きます。" },
+      { h2: "最初の満期と学費月の架空例", body: "架空に預金100万円の当初満期が2028年3月、学費支払が同年4月とします。延長されず3月に100万円が使える案と、満期が一年延長され4月には使えない案を分けます。4月の学費が100万円、別の普通預金が60万円なら、延長案では支払前に40万円不足します。普通預金60万円を教育用として取り分けた後も、特約預金100万円と合算して4月に160万円あるとは数えません。延長案で中途解約できる例外があっても、可能日・実手取は本人契約で確認します。年と金額は実商品の契約条件ではありません。" },
+      { h2: "普通預金との役割の違い", body: "[預金と個人向け国債の換金](/guide/bank-deposit-vs-personal-jgb-cash-access)と[学費の複数支払](/guide/school-fees-staggered-payments)を確認します。[教育計画](/tools/education)は満期延長の選択や4月の入金日を入力する画面ではありません。年単位の目標試算は[目標額の逆算](/tools/goal-cost)で別条件として比べ、4月の現金不足は月別表で確かめます。" },
     ],
     faqs: [{ q: "当初満期日に必ず全額引き出せますか？", a: "銀行が満期を延長できる特約があります。本人の契約と通知を確認してください。" }],
     relatedGuides: ["bank-deposit-vs-personal-jgb-cash-access", "school-fees-staggered-payments", "two-deadlines-cash-boundary"],
@@ -31,8 +31,8 @@ export const PHASE48_JAPAN_PRODUCT_GUIDES: GuidePage[] = [
     conclusion: ["保有施設・不動産の種類と契約を確認します。", "分配額と市場売却額を合計して比較します。", "減価償却など現金分配の背景を報告書で確認します。"],
     sections: [
       { h2: "同じ上場でも資産は別", body: "日本取引所グループは上場インフラファンドの発電設備とJ-REITの建物の違い、発電設備の減価償却等のリスクを説明します。分配の額や利回りだけで、設備の価値や売却価格が一定と推測しません。実際の保有資産と借入は各法人の資料で確認します。", sourceLinks: [{ label: "JPX：インフラファンドの投資リスク", href: "https://www.jpx.co.jp/equities/products/infrastructure/risk/index.html" }, { label: "JPX：J-REITの概要", href: "https://www.jpx.co.jp/equities/products/reits/outline/index.html" }] },
-      { h2: "分配と売却の架空合計", body: "架空に10万円ずつ投じ、Aの分配1万円・売却価格8万円、Bの分配5,000円・売却価格10万円なら、税・費用を省いた受取はAが9万円、Bが10万5,000円です。Aの分配率が高いことだけで総収益が高いとは判定できません。商品実績を表す数字ではありません。" },
-      { h2: "老後の受取時期", body: "[個別J-REITとREIT ETF](/guide/individual-jreit-vs-reit-etf-income)と[分配金と再投資](/guide/distribution-cash-vs-reinvested)を参照し、[取り崩し計算](/tools/withdrawal)へは分配の予定月と売却見積りを別の現金にします。" },
+      { h2: "分配と売却の架空合計", body: "架空に10万円ずつ投じ、Aの分配1万円・売却価格8万円、Bの分配5,000円・売却価格10万円なら、税・費用を省いた受取はAが9万円、Bが10万5,000円です。ただしAの分配1万円を先月の生活費に使用済みなら、今月の学費へ使えるAの売却見積りは8万円で、先月の1万円を再加算しません。Bの5,000円を受け取る日が今月の学費後なら、その日に使えるのは売却分10万円だけです。受渡日や費用を無視した架空例で、商品実績を表す数字ではありません。" },
+      { h2: "老後の受取時期", body: "[個別J-REITとREIT ETF](/guide/individual-jreit-vs-reit-etf-income)と[分配金と再投資](/guide/distribution-cash-vs-reinvested)を参照します。[取り崩し計算](/tools/withdrawal)は毎月の一定初月額と年率仮定の計算で、分配月や実際の売却受渡日を入力できません。すでに生活費に使った分配を運用開始資産へ戻さず、未使用現金と保有口数の売却見積りを月別表へ一回ずつ置きます。" },
     ],
     faqs: [{ q: "上場インフラファンドはJ-REITと同じ建物へ投資しますか？", a: "主な投資対象が異なります。各銘柄の保有資産と分配内容を確認してください。" }],
     relatedGuides: ["individual-jreit-vs-reit-etf-income", "distribution-cash-vs-reinvested", "etf-record-date-vs-distribution-cash-date"],
@@ -47,8 +47,8 @@ export const PHASE48_JAPAN_PRODUCT_GUIDES: GuidePage[] = [
     conclusion: ["対象株式と株式交付条件を確認します。", "償還が現金か株式か別案で計算します。", "学費への利用には株式の売却手取・入金日を確認します。"],
     sections: [
       { h2: "株式で返る条件を読む", body: "日本証券業協会はEB債の対象株価が条件を下回ると発行者と異なる会社の株式が交付され、株式の時価により投資元本を割り得ると案内します。発行者の信用と参照株式の価格、償還条件の三つを契約資料で確認します。", sourceLinks: [{ label: "日本証券業協会：EB債", href: "https://www.jsda.or.jp/about/hatten/risk/eb/index.html" }] },
-      { h2: "額面と現金化額を分ける", body: "架空に額面100万円のEB債が株式償還となり、交付株式を必要日に80万円で売れるなら、税・費用を省いた円の現金は80万円です。学費100万円には20万円不足します。80万円は株式の実価格ではなく、売却成立・受渡日も確認します。" },
-      { h2: "社債の中途売却とも異なる", body: "[元本保護型仕組債の満期前売却](/guide/principal-protected-structured-note-before-maturity)と[社債の途中売却](/guide/corporate-bond-call-date-reinvestment-gap)を参照し、[教育計画](/tools/education)には額面でなく必要日の現金手取を試します。" },
+      { h2: "額面と現金化額を分ける", body: "架空に額面100万円のEB債が4月に株式償還となり、交付株式を学費100万円の支払日までに80万円で売って入金できる案なら、不足は20万円です。株式の売却代金が支払日の後にしか受け取れない案なら、当日の別現金は100万円必要で、後日の80万円を立替返済へ回しても20万円は別負担です。額面100万円と交付株式80万円を同時に現金180万円として数えません。80万円は株式の実価格ではなく、交付・売却成立・受渡日は本人の取引条件で確認します。" },
+      { h2: "社債の中途売却とも異なる", body: "[元本保護型仕組債の満期前売却](/guide/principal-protected-structured-note-before-maturity)と[社債の途中売却](/guide/corporate-bond-call-date-reinvestment-gap)を参照します。[教育計画](/tools/education)は株式交付・売却受渡日を入力できる画面ではありません。必要日の円現金と後日入金を月別表で分け、年単位の目標試算は[目標額の逆算](/tools/goal-cost)で別案にします。" },
     ],
     faqs: [{ q: "EB債の額面は償還日に必ず現金で受け取れますか？", a: "条件により株式交付となる場合があります。償還条項と株価、売却条件を確認してください。" }],
     relatedGuides: ["principal-protected-structured-note-before-maturity", "corporate-bond-call-date-reinvestment-gap", "bond-fund-vs-individual-bond-maturity"],
