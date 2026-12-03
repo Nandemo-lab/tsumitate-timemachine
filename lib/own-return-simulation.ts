@@ -320,7 +320,9 @@ export function summarizeOwnRollingStarts(rows: ReturnMonth[], monthlyAmount: nu
     lowerQuartileProfitYen: percentileYen(finalValues, 0.25) - windows[0].principalYen,
     upperQuartileProfitYen: percentileYen(finalValues, 0.75) - windows[0].principalYen,
     spreadYen: ordered.at(-1)!.finalValueYen - ordered[0].finalValueYen,
-    lossCount: windows.filter(window => window.profitYen < 0).length,
+    // A 1.99-yen balance still falls short of 2 yen of principal, even if the
+    // displayed whole-yen balance and profit round to 2 yen and 0 yen.
+    lossCount: windows.filter(window => window.unroundedFinalValueYen < window.principalYen).length,
     medianPeakPrincipalShortfallYen: percentileYen(sortedInterimShortfalls, 0.5),
     worstInterimShortfall: [...windows].sort((a, b) => b.peakPrincipalShortfallYen - a.peakPrincipalShortfallYen || a.startMonth.localeCompare(b.startMonth))[0],
     anyUnderwaterCount: windows.filter(window => window.underwaterMonths > 0).length,
@@ -357,8 +359,8 @@ export function compareOwnRollingSeries(first: ReturnMonth[], second: ReturnMont
   // same calendar windows when describing that downside; comparing two separate
   // loss totals cannot reveal whether the losses happened at the same time.
   const pairedLosses = a.windows.reduce((counts, window, index) => {
-    const aLoss = window.profitYen < 0;
-    const bLoss = b.windows[index].profitYen < 0;
+    const aLoss = window.unroundedFinalValueYen < window.principalYen;
+    const bLoss = b.windows[index].unroundedFinalValueYen < b.windows[index].principalYen;
     if (aLoss && bLoss) counts.both++;
     else if (aLoss) counts.aOnly++;
     else if (bLoss) counts.bOnly++;
