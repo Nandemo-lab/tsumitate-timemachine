@@ -140,6 +140,14 @@ assert.equal(fractionalHolding.early.extraExpenseUnfundedYen, 1,
   'unfunded cash spending remains a whole-yen amount');
 assert.equal(fractionalHolding.early.projectedYen, 1,
   'the fractional holding is retained and continues accruing after an unpaid expense');
+const almostOneYen = compareThreeGoalBudgetChange({ ...three, earlyTargetToday: 100_000,
+  middleTargetToday: 100_000, laterTargetToday: 100_000, grossAnnualPercent: -0.000001,
+  annualFeePercent: 0, monthlyBudgetYen: 0, earlyAllocationYen: 0,
+  middleAllocationYen: 0, initialYen: 1, earlyInitialYen: 1, middleInitialYen: 0 }, {
+  ...noChange, expenseMonth: 2, expenseYen: 1, expenseGoal: 'early',
+});
+assert.deepEqual([almostOneYen.early.extraExpensePaidYen, almostOneYen.early.extraExpenseUnfundedYen], [0, 1],
+  'a holding infinitesimally below one yen still cannot settle a whole-yen cash expense');
 assert.throws(() => compareThreeGoalBudgetChange(three, { ...noChange, expenseMonth: 30, expenseYen: 1, expenseGoal: 'early' }), /支払期限/);
 assert.throws(() => compareThreeGoalBudgetChange(three, { ...noChange, expenseMonth: 13, expenseYen: 0 }), /年月と金額/,
   'a dated one-off expense cannot silently disappear because its amount is zero');
