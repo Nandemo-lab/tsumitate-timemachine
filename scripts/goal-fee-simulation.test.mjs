@@ -46,6 +46,14 @@ assert.ok(rates[0].nominalYen < rates[1].nominalYen && rates[1].nominalYen < rat
 assert.equal(rates[0].nominalYen, 1_200_000);
 assert.equal(rates[0].contributedYen, 1_200_000);
 assert.equal(rates[0].realYen, Math.round(1_200_000 / Math.pow(1.02, 10)));
+const highGoal = { ...base, targetToday: 100_000_000, grossAnnualPercent: 20,
+  inflationAnnualPercent: 10, annualFeeLowPercent: 5, annualFeeHighPercent: 5 };
+assert.ok(projectGoal(highGoal).monthlyA < 10_000_000);
+assert.throws(() => projectGoal({ ...highGoal, grossAnnualPercent: -20 }), /月額1,000万円/);
+const highGoalRates = compareReturnScenarios(highGoal, 100_000, [-20, 20]);
+assert.equal(highGoalRates.length, 2, 'an affordable budget comparison must include a weak-return row even when the required deposit exceeds the input cap');
+assert.ok(highGoalRates[0].nominalYen > 0 && highGoalRates[0].nominalYen < highGoalRates[1].nominalYen);
+assert.equal(highGoalRates[0].contributedYen, 1_200_000);
 assert.throws(() => compareReturnScenarios(base, 10_000, [0, Number.NaN]));
 const noFee = compareFeeHorizons({ ...base, years: 20, targetToday: 1_200_000 }, 10_000);
 assert.deepEqual(Array.from(noFee, row => row.years), [10, 20, 30]);
