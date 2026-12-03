@@ -9,6 +9,8 @@ export type GoalInputs = {
 };
 
 const integer = (value: number) => Number.isSafeInteger(value);
+// Discard only floating-point noise in whole-yen goal comparisons.
+const YEN_ROUNDING_TOLERANCE = 1e-7;
 
 export function projectGoal(inputs: GoalInputs) {
   const { targetToday, years, grossAnnualPercent, inflationAnnualPercent, annualFeeLowPercent, annualFeeHighPercent } = inputs;
@@ -88,8 +90,8 @@ export function evaluateMonthlyBudget(inputs: GoalInputs, monthlyBudgetYen: numb
   const projectedA = Math.round(preciseA);
   const projectedB = Math.round(preciseB);
   const exactTarget = inputs.targetToday * Math.pow(1 + inputs.inflationAnnualPercent / 100, inputs.years);
-  const shortfallA = Math.max(0, Math.ceil(exactTarget - preciseA - 1e-7));
-  const shortfallB = Math.max(0, Math.ceil(exactTarget - preciseB - 1e-7));
+  const shortfallA = Math.max(0, Math.ceil(exactTarget - preciseA - YEN_ROUNDING_TOLERANCE));
+  const shortfallB = Math.max(0, Math.ceil(exactTarget - preciseB - YEN_ROUNDING_TOLERANCE));
   return {
     projectedA, projectedB,
     // A rounded display can look equal even though the unrounded target was
@@ -216,7 +218,7 @@ export function projectContributionSchedule(inputs: GoalInputs, schedule: Contri
     targetYen: goal.nominalTarget,
     // A rounded balance can appear to match the displayed target even when
     // the amount required at the deadline is still fractionally higher.
-    shortfallYen: Math.max(0, Math.ceil(exactTarget - balance - 1e-7)),
+    shortfallYen: Math.max(0, Math.ceil(exactTarget - balance - YEN_ROUNDING_TOLERANCE)),
   };
 }
 
@@ -241,7 +243,7 @@ export function projectAnnualBonus(inputs: GoalInputs, monthlyYen: number, bonus
     balance = (balance + deposit) * multiplier;
     contributedYen += deposit;
     const currentTarget = inputs.targetToday * Math.pow(inflationMultiplier, month);
-    if (balance >= currentTarget) {
+    if (balance + YEN_ROUNDING_TOLERANCE >= currentTarget) {
       if (reachedMonth === null) reachedMonth = month;
     } else lastBelowTargetMonth = month;
   }
@@ -256,6 +258,6 @@ export function projectAnnualBonus(inputs: GoalInputs, monthlyYen: number, bonus
     targetYen: goal.nominalTarget,
     // The displayed target and balance can round to the same yen even when
     // the last monthly target test correctly classified a fractional deficit.
-    shortfallYen: Math.max(0, Math.ceil(inputs.targetToday * Math.pow(1 + inputs.inflationAnnualPercent / 100, inputs.years) - balance - 1e-7)),
+    shortfallYen: Math.max(0, Math.ceil(inputs.targetToday * Math.pow(1 + inputs.inflationAnnualPercent / 100, inputs.years) - balance - YEN_ROUNDING_TOLERANCE)),
   };
 }
