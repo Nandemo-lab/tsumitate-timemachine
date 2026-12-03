@@ -48,6 +48,9 @@ jobs:
       - name: Run QA check
         run: npm run qa:live
 
+      - name: Verify historical content evidence against current pages
+        run: npm run content-value-audit http://localhost:3000
+
       - name: Stop server
         if: always()
         run: pkill -f "next start" || true
