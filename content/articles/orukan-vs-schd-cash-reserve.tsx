@@ -33,6 +33,7 @@ export default function ArticleContent({ meta: article }: { meta: ArticleMeta })
     <section className="space-y-4">
       <SectionHeading index={1} title="「配当を使う」と「売却して使う」を同じ表で" />
       <p className="text-sm leading-7 text-slate-700">家計に必要な現金がある月は、SCHDなら分配受取額と足りない分を補う売却額、オルカンなら売却して用意する額を、それぞれ同じ円で記録します。両方とも期首の保有資産から受け取った現金と期末の残高を並べることが大切です。SCHDの分配金を足しながら、分配前のETF価値も維持されたままにすると資産を二重に数えます。</p>
+      <p className="text-sm leading-7 text-slate-700">架空に月末の介護費20万円、支払前に使える預金8万円があるとします。SCHDの分配手取3万円が支払前に円で着金済みなら、残り9万円を売却手取などで用意します。同じ3万円が翌月着金なら当月不足は12万円で、翌月の入金を当月の現金へ前借りしません。分配金や売却手取は例示で、ETFの実績や将来の分配額ではありません。オルカンを売却する案も同じ支払日と預金8万円から比べ、売却注文日と受渡日を確認します。</p>
       <p className="text-sm leading-7 text-slate-700">配当企業は値下がりしない、という保証もありません。企業側の減配や株価下落、円高による受取円額の減少が重なる月にも支出が続きます。現金の不足分を株式の強制売却に頼る計画なら、支出前に余裕資金と別のシナリオを見ます。</p>
     </section>
     <section className="space-y-4">
@@ -43,6 +44,7 @@ export default function ArticleContent({ meta: article }: { meta: ArticleMeta })
     <section className="space-y-4">
       <SectionHeading index={3} title="家計の支払い時点へ戻す" />
       <p className="text-sm leading-7 text-slate-700">積立を続けている期間は地域分散と米国配当株の上乗せ目的を、生活費を受け取り始める期間は円の支出月・現金確保額を確認します。SCHDを追加するだけではオルカン内の米国株との重複がなくなりません。商品の買付条件、課税口座とNISA口座の違いは利用先の正式資料も確認してください。</p>
+      <p className="text-sm leading-7 text-slate-700">重複を確かめる場合は、両商品の最新の組入銘柄表で同一企業を照合し、保有金額×各商品内の企業比率で足します。例えば架空にオルカン60万円とSCHD40万円を持ち、ある企業の比率がそれぞれ1%と3%なら、その企業への概算投資額は6,000円＋1万2,000円＝1万8,000円です。割合と金額は計算の説明用であり、実際の構成比率を示しません。</p>
       <Link className="inline-block font-semibold text-[#236B8E] underline" href="/compare/orukan-vs-schd">二商品を品質表示付きで見る</Link><span className="mx-2 text-slate-400">／</span><Link className="inline-block font-semibold text-[#236B8E] underline" href="/tools/withdrawal">必要な円支出から取り崩しを試す</Link>
     </section>
     <DisclaimerBar />
