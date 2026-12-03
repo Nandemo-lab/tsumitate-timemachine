@@ -163,6 +163,11 @@ test('a fractional-yen principal loss remains visible before point rounding', ()
   assert.equal(rolling.windows[0].peakPrincipalShortfallYen, 1);
   assert.equal(rolling.windows[0].peakPrincipalShortfallMonth, '2025-01');
   assert.equal(rolling.windows[1].peakPrincipalShortfallYen, 0);
+  assert.equal(rolling.windows[0].profitYen, 0, 'the rounded display can show a zero-yen profit');
+  assert.equal(rolling.lossCount, 1, 'the fractional-yen loss still counts as a loss at the window end');
+  const paired = compareOwnRollingSeries(rows, parseOwnReturns('2025-01,0\n2025-02,0\n2025-03,0'), 1, 2);
+  assert.deepEqual(paired.pairedLosses, { both: 0, aOnly: 1, bOnly: 0, neither: 1 },
+    'paired loss totals use the same unrounded threshold as the individual series');
 });
 
 test('additional fee and hypothetical inflation are separate from nominal principal', () => {
