@@ -79,7 +79,7 @@ export const PHASE32_CONTENT_GUIDES: GuidePage[] = [
     sections: [
       { h2: "同額の移管ではない", body: "日本年金機構は配偶者が65歳になると対象者への加給年金が打ち切られ、要件に該当する場合は配偶者本人の老齢基礎年金に振替加算が加わると説明します。加給年金の停止条件や振替加算の対象生年月日等も確認し、家族一律の増減額は置きません。", sourceLinks: [{ label: "日本年金機構：加給年金額と振替加算", href: "https://www.nenkin.go.jp/service/jukyu/seido/roureinenkin/kakyu-hurikae/20150401.html" }] },
       { h2: "夫婦の入金段差の説明例", body: "架空の通知で本人の基礎となる月額12万円に加給分2万円、配偶者の年金8万円を受け取る家計なら、移行前は計22万円です。65歳到達後に加給分が終了し、配偶者の振替加算が仮に月5,000円と正式通知された場合、合計は20万5,000円で差1万5,000円です。これは実際の加給額や振替加算額を示しません。" },
-      { h2: "移行月の計画を比較", body: "[夫婦の退職時期](/guide/spouses-staggered-retirement)と[年金の二重計上](/guide/retirement-pension-basic-employee-double-count)を参照します。[取り崩し](/tools/withdrawal)には到達前後の夫婦の手取見込を別段階で入力し、加給年金と振替加算を同一人物の収入へ重複加算しません。" },
+      { h2: "移行月の計画を比較", body: "[夫婦の退職時期](/guide/spouses-staggered-retirement)と[年金の二重計上](/guide/retirement-pension-basic-employee-double-count)を参照します。上の架空例で生活費が月24万円なら、年金額面だけの差は移行前2万円、移行後3万5,000円です。ただし手取と振込日は通知で確かめ、額面のまま投資資産から引く金額にしません。[取り崩し](/tools/withdrawal)は年金収入を入力して移行月に切り替える機能がありません。前後の手取不足額を「最初の月の取崩額」にそれぞれ入れて独立に感度確認し、移行月をまたぐ実際の現金は月別の家計表で管理します。加給と振替を同じ月の確定収入へ重複加算しません。" },
     ], faqs: [{ q: "振替加算は加給年金と同額になりますか？", a: "金額・対象は本人の生年月日や加入歴などで異なります。日本年金機構の本人通知で確認してください。" }], relatedGuides: ["spouses-staggered-retirement", "retirement-pension-basic-employee-double-count", "pension-notice-gross-vs-bank-deposit-net"],
   }),
   guide({
