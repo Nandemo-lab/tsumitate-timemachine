@@ -126,6 +126,7 @@ export default function WithdrawalClient() {
       <p className="text-xs leading-6 text-slate-600">購買力換算は期間末の名目残高を入力した年率物価上昇率で開始時点の価値へ割り戻した表示です。残高から追加で物価や支出を差し引いた額ではありません。</p>
       <p className="text-sm">別の一時支出：{Number(fields.expenseYear) > 0 ? `${fields.expenseYear}年目の最初の月に${yen(Number(fields.expenseYen))}を請求し、実際に${yen(result.expensePaidYen)}を支払い、不足は${yen(result.expenseUnfundedYen)}` : "なし"}。通常の月額には含めず、実際に支払えた分だけを累計取崩額に一度加えます。</p>
       <p className="text-sm font-bold">資金不足：{result.shortfallMonth === null ? "指定期間中は発生しない計算" : `${Math.ceil(result.shortfallMonth / 12)}年目の${(result.shortfallMonth - 1) % 12 + 1}か月目`}</p>
+      {result.shortfallMonth !== null && <p className="text-sm leading-6">不足の種類別の初回：通常の月額は<strong>{shortage(result.firstRegularShortfallMonth)}</strong>、別の一時支出は<strong>{Number(fields.expenseYear) > 0 ? shortage(result.firstExpenseShortfallMonth) : "設定なし"}</strong>。同じ月とは限らないため、通常支出と一時支出の資金手当てを分けて確認できます。</p>}
       {result.regularUnfundedYen > 0 && <p className="text-sm">通常の月額について、期間中に希望額まで取り崩せなかった累計：<strong>{yen(result.regularUnfundedYen)}</strong>。一時支出の不足とは別に集計しています。上の総取崩額は実際に取り崩せた額です。</p>}
       <p className="text-sm">同じ条件で期間中に不足しない最初の月額の上限（1円単位）：<strong>{sustainable === null ? "一時支出だけでも不足" : yen(sustainable)}</strong></p>
       <p className="text-sm">入力した月額と一時支出を期間中に全額支払うための開始資産の下限（1円単位）：<strong>{requiredAssets === null ? "10億円の入力上限でも不足" : yen(requiredAssets)}</strong>。下限−入力した開始資産は{requiredAssets === null ? "この入力範囲では算出できません" : yen(requiredAssets - Number(fields.initialYen))}です。</p>

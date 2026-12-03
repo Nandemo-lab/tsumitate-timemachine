@@ -35,6 +35,8 @@ function runWithdrawal(inputs: WithdrawalInputs, annualReturnForYear: (year: num
   let regularUnfunded = 0;
   let expensePaid = 0;
   let shortfallMonth: number | null = null;
+  let firstRegularShortfallMonth: number | null = null;
+  let firstExpenseShortfallMonth: number | null = null;
   const yearly: { year: number; balance: number; withdrawn: number;
     regularUnfundedYen: number; expenseUnfundedYen: number }[] = [];
   for (let month = 1; month <= inputs.years * 12; month++) {
@@ -50,6 +52,12 @@ function runWithdrawal(inputs: WithdrawalInputs, annualReturnForYear: (year: num
     // retain it in the balance instead of silently consuming it.
     const paidExpense = Math.min(Math.floor(availableForExpense + YEN_ROUNDING_TOLERANCE), expense);
     const expenseShortfall = Math.max(0, expense - paidExpense);
+    if (regularShortfall > YEN_ROUNDING_TOLERANCE && firstRegularShortfallMonth === null) {
+      firstRegularShortfallMonth = month;
+    }
+    if (expenseShortfall > YEN_ROUNDING_TOLERANCE && firstExpenseShortfallMonth === null) {
+      firstExpenseShortfallMonth = month;
+    }
     if ((regularShortfall > YEN_ROUNDING_TOLERANCE || expenseShortfall > YEN_ROUNDING_TOLERANCE) && shortfallMonth === null) shortfallMonth = month;
     balance = Math.max(0, availableForExpense - paidExpense) * monthlyGrowth;
     totalWithdrawn += monthlyPaid + paidExpense;
@@ -74,7 +82,7 @@ function runWithdrawal(inputs: WithdrawalInputs, annualReturnForYear: (year: num
     // are requests, while totalWithdrawn counts only money actually paid.
     regularUnfundedYen: Math.ceil(Math.max(0, regularUnfunded - YEN_ROUNDING_TOLERANCE)),
     expensePaidYen, expenseUnfundedYen: (inputs.expenseYen ?? 0) - expensePaidYen,
-    shortfallMonth, yearly };
+    shortfallMonth, firstRegularShortfallMonth, firstExpenseShortfallMonth, yearly };
 }
 
 export function projectWithdrawal(inputs: WithdrawalInputs) {
