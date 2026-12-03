@@ -66,6 +66,8 @@ import { PHASE69_ELIGIBILITY_BEFORE_CASH_GUIDES } from "./planning-guides-phase6
 import { PHASE70_CARE_LEAVE_BRIDGE_GUIDES } from "./planning-guides-phase70-care-leave-bridge";
 import { PHASE71_REPAYMENT_ONSET_GUIDES } from "./planning-guides-phase71-repayment-onset";
 import { PHASE72_SWITCHING_GUIDES } from "./planning-guides-phase72-switching";
+import { PHASE77_FIXED_INCOME_GUIDES } from "./planning-guides-phase77-fixed-income";
+import { enrichPhase77ExistingGuide } from "./planning-guides-phase77-enrich";
 import { enrichPhase40 } from "./planning-guides-phase40-enrich";
 import { enrichPhase43 } from "./planning-guides-phase43-enrich";
 import { enrichPhase37 } from "./planning-guides-phase37-enrich";
@@ -199,6 +201,7 @@ export interface GuidePage {
 }
 
 export const GUIDE_PAGES: GuidePage[] = [
+  ...PHASE77_FIXED_INCOME_GUIDES,
   ...PHASE65_ADJUDICATED_AMOUNTS_GUIDES,
   ...PHASE66_CONTINGENT_CASH_GUIDES,
   ...PHASE67_APPROVED_CHANGES_GUIDES,
@@ -3503,7 +3506,7 @@ export const GUIDE_PAGES: GuidePage[] = [
     recommendFor: ["投資へ回す金額を決めたい方", "近い時期に大きな支出がある方"],
     commonMistakes: [{ label: "余裕資金を『今口座に残っている金額』だけで決める", body: "将来の支払予定と急な支出を差し引いてから、長く使わない金額を確認します。" }],
   },
-].map(enrichPhase23Content).map(enrichPhase24Content).map(enrichPhase26Content).map(enrichPhase27Content).map(enrichPhase29Content).map(enrichPhase30Content).map(enrichPhase31Content).map(enrichPhase32Content).map(enrichPhase36Content).map(enrichPhase37).map(enrichPhase40).map(enrichPhase43);
+].map(enrichPhase23Content).map(enrichPhase24Content).map(enrichPhase26Content).map(enrichPhase27Content).map(enrichPhase29Content).map(enrichPhase30Content).map(enrichPhase31Content).map(enrichPhase32Content).map(enrichPhase36Content).map(enrichPhase37).map(enrichPhase40).map(enrichPhase43).map(enrichPhase77ExistingGuide);
 
 export function getGuidePage(slug: string): GuidePage | undefined {
   return GUIDE_PAGES.find((p) => p.slug === slug);
