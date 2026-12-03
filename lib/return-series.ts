@@ -162,7 +162,10 @@ export function getReturnSeriesDefinition(fundId: FundId): ReturnSeriesDefinitio
 }
 
 export function isVerifiedReturnSeries(fundId: FundId): boolean {
-  return RETURN_SERIES_REGISTRY[fundId].quality === "A";
+  // Saved browser conditions and shared links are runtime input even when
+  // their TypeScript shape says FundId. Unknown IDs must fail this check
+  // without throwing and discarding otherwise valid saved entries.
+  return RETURN_SERIES_REGISTRY[fundId]?.quality === "A";
 }
 
 export function isReturnMonthAvailable(fundId: FundId, year: number, month: number): boolean {
