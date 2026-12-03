@@ -64,7 +64,7 @@ export const PHASE44_PRODUCT_GUIDES: GuidePage[] = [
     sections: [
       { h2: "定額保険料と別の上乗せ", body: "日本年金機構は第1号被保険者や任意加入者の付加保険料と、その納付月数に基づく付加年金を案内しています。国民年金基金などとの併用条件もあります。現在の保険料や受取見込みをこの記事の架空数字から推定せず、本人の加入状況と最新の機構資料を確認します。", sourceLinks: [{ label: "日本年金機構：付加保険料", href: "https://www.nenkin.go.jp/service/kokunen/hokenryo/fukanofu.html" }] },
       { h2: "現金支出と将来受給を二行に", body: "架空に月5万円の家計余力から、本人の通常保険料と付加保険料の合計を仮に2万円払うなら、同月の投資余力は3万円です。払った2万円を預金や投信残高へ戻して5万円を投資したとは記録しません。将来の年金受取額は本人の年金記録の見込みを別の期間で扱います。" },
-      { h2: "任意加入との順番", body: "[60歳以降の国民年金任意加入](/guide/national-pension-voluntary-contribution-vs-retirement-investing)で対象資格を確認し、[積立変更](/tools/contribution-changes)には納付開始・終了月の現金差を反映します。[取り崩し計算](/tools/withdrawal)の年金収入には受給通知後の実額を使います。" },
+      { h2: "任意加入との順番", body: "[60歳以降の国民年金任意加入](/guide/national-pension-voluntary-contribution-vs-retirement-investing)で対象資格を確認します。上の架空例で6月から保険料を払うなら、5月までの投資余力は月5万円、6月以降は月3万円です。納付終了後の余力も家計表で再確認します。[積立変更](/tools/contribution-changes)は任意の納付開始・終了月を直接入力する機能ではないため、実際の支払月を別の月次表で記録します。受給開始後は本人の通知と税・保険料控除後の実入金を生活費から差し引き、残る不足だけを[取り崩し計算](/tools/withdrawal)の「最初の月の取崩額」に設定します。年金収入欄はなく、納付済保険料の額を投資残高へ残したり、同額を年金実入金に足したりしません。" },
     ],
     faqs: [{ q: "付加保険料は誰でも追加できますか？", a: "対象の被保険者区分や併用条件があります。日本年金機構と本人の加入記録を確認してください。" }],
     relatedGuides: ["national-pension-voluntary-contribution-vs-retirement-investing", "retirement-pension-gap-monthly", "national-pension-catchup-expiry-vs-tuition-cash"],

@@ -49,7 +49,7 @@ export const PHASE46_JAPAN_GUIDES: GuidePage[] = [
     sections: [
       { h2: "届出日と反映日", body: "日本年金機構は受取機関変更届の提出から支払日までが近い場合、変更前の口座へ年金を振り込む場合があると説明します。旧口座を閉じた場合には別の手続きが生じ得るため、本人の振込通知と金融機関への入金を照合します。", sourceLinks: [{ label: "日本年金機構：受取口座変更後の振込", href: "https://www.nenkin.go.jp/section/faq/jukyu/uketori/uketori/ginkouketori/20140421-02.html" }] },
       { h2: "家賃前の現金所在", body: "架空に偶数月の年金手取22万円が旧口座へ入り、新口座から家賃8万円を払うなら、新口座残高がゼロのままでは支払えません。旧口座の22万円を確認して必要額を移す計画にし、両口座にそれぞれ22万円の収入が入ったとは記録しません。額と振込先は本人の実例ではありません。" },
-      { h2: "隔月の取り崩し", body: "[年金の隔月入金](/guide/pension-bimonthly-cashflow-vs-monthly-withdrawal)と[振込通知と実入金](/guide/pension-notice-gross-vs-bank-deposit-net)を参照し、[取り崩し計算](/tools/withdrawal)では受取口座の移動だけで年金収入が増えたとしません。" },
+      { h2: "隔月の取り崩し", body: "[年金の隔月入金](/guide/pension-bimonthly-cashflow-vs-monthly-withdrawal)と[振込通知と実入金](/guide/pension-notice-gross-vs-bank-deposit-net)を参照します。架空の22万円が旧口座へ入った月に家賃8万円を新口座から払う場合、少なくとも8万円を口座間で移す必要があります。移動後は旧口座14万円・新口座8万円で世帯の現金合計は22万円のままです。[取り崩し計算](/tools/withdrawal)には銀行口座・年金入金・振替の入力欄はなく、生活費から年金の実手取を差し引いた投資資産の必要取崩額だけを最初の月額に置きます。振込月と家賃引落日、各口座の残高は別の月次表で照合し、22万円を二口座の収入に重複計上しません。" },
     ],
     faqs: [{ q: "新口座に年金が入らないとき支給されていませんか？", a: "旧口座へ入った可能性があります。日本年金機構の通知と両口座を確認してください。" }],
     relatedGuides: ["pension-bimonthly-cashflow-vs-monthly-withdrawal", "pension-notice-gross-vs-bank-deposit-net", "pension-support-benefit-separate-deposit-notice"],
@@ -65,7 +65,7 @@ export const PHASE46_JAPAN_GUIDES: GuidePage[] = [
     sections: [
       { h2: "サービス費以外も月払い", body: "厚労省の介護サービス情報公表システムは、施設のサービス費の自己負担とは別に居住費・食費・日常生活費が必要と案内しています。食費・居住費の軽減には負担限度額認定など本人の条件と申請が必要です。『一割』を月の総費用率へ拡大しません。", sourceLinks: [{ label: "厚労省：介護サービスの利用料", href: "https://www.kaigokensaku.mhlw.go.jp/commentary/fee.html" }] },
       { h2: "別項目を足す架空例", body: "架空の月のサービス費自己負担3万円、食費4万円、居住費5万円、日常生活費1万円なら合計13万円です。サービス費3万円だけを取り崩し計算へ入れると月10万円不足します。この額は実施設の請求・本人の負担限度額ではありません。入所前に施設の料金表を確認します。" },
-      { h2: "自宅費との重なり", body: "[介護費で積立を休む期間](/guide/caregiving-break-contributions)と[老後の現金予備](/guide/withdrawal-cash-buffer)を参照し、[取り崩し計算](/tools/withdrawal)には入所開始月と自宅の住宅費が重なる期間を別の一時支出として置きます。" },
+      { h2: "自宅費との重なり", body: "[介護費で積立を休む期間](/guide/caregiving-break-contributions)と[老後の現金予備](/guide/withdrawal-cash-buffer)を参照します。架空に施設費13万円と、入所後も続く自宅賃料8万円、その他の月額費用7万円があるなら、二つの住まいが重なる月は28万円、賃料契約が終了した月からは20万円です。施設の食費・居住費を13万円に含めたなら、もとの自宅用食費や居住費をその他7万円へ重ねません。[取り崩し計算](/tools/withdrawal)は一定の最初の月額と指定年初月の一回の支出を扱い、入所月から数か月だけ増える毎月額は直接設定できません。重複期間を家計表で数え、終了後は実際に減った資産残高とその後の不足月額を別の試算へ渡します。認定前の軽減給付は確定収入に入れません。" },
     ],
     faqs: [{ q: "介護施設費用はサービス費の自己負担だけですか？", a: "食費・居住費・日常生活費等も別に確認します。軽減は本人の認定条件を確認してください。" }],
     relatedGuides: ["caregiving-break-contributions", "withdrawal-cash-buffer", "withdrawal-inflation-spending-path"],
@@ -81,7 +81,7 @@ export const PHASE46_JAPAN_GUIDES: GuidePage[] = [
     sections: [
       { h2: "購入は支給申請の確認が必要", body: "厚労省は特定福祉用具の購入後に自治体へ支給申請する案内と、貸与・購入の対象種目を示しています。対象か不明なまま購入額から公的給付を確定控除せず、販売事業者・保険者へ事前相談します。購入を一回の支出、貸与を各月の継続支出として比較します。", sourceLinks: [{ label: "厚生労働省：福祉用具と住宅改修", href: "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000212398.html" }] },
       { h2: "支払タイミングの架空比較", body: "架空に用具購入代金8万円を先に払い、認定後に5万円が支給される案なら購入日は8万円の現金、支給後の正味負担は3万円です。一方、貸与案が月2,000円で十二か月なら自己負担計2万4,000円です。用具の適合や継続年数も異なり、額は制度上の給付率・実価格ではありません。" },
-      { h2: "住宅改修と別の請求", body: "[介護保険の住宅改修](/guide/care-home-remodel-upfront-vs-benefit-payment)と[介護費と働き方](/guide/caregiving-expense-without-work-pause)を参照し、[取り崩し計算](/tools/withdrawal)には購入月の現金と毎月の貸与料をそれぞれ別案で入力します。" },
+      { h2: "住宅改修と別の請求", body: "[介護保険の住宅改修](/guide/care-home-remodel-upfront-vs-benefit-payment)と[介護費と働き方](/guide/caregiving-expense-without-work-pause)を参照します。購入案の支払月には8万円を用意し、後日の5万円は支給決定と実際の入金月まで前倒ししません。貸与案では月2,000円を十二か月だけ支払う仮定にし、その後も永久に同額を足す計画にしません。[取り崩し計算](/tools/withdrawal)の一時支出は指定年の初月に一度だけ引く概算、月額は継続支出です。購入案と貸与案を別々に試し、購入後の給付入金や貸与の終了月は月別家計表で管理します。同じ用具の購入8万円と貸与2万4,000円を一案に二重に載せません。" },
     ],
     faqs: [{ q: "購入と貸与は同じ用具なら必ず自由に選べますか？", a: "用具の対象種目や本人の状態、自治体の手続きで異なります。事前に確認してください。" }],
     relatedGuides: ["care-home-remodel-upfront-vs-benefit-payment", "caregiving-expense-without-work-pause", "withdrawal-cash-buffer"],
