@@ -104,7 +104,7 @@ export const PHASE42_JAPAN_GUIDES: GuidePage[] = [
   guide({
     slug: "national-pension-voluntary-contribution-vs-retirement-investing",
     metaTitle: "60歳以降の国民年金任意加入｜保険料と老後積立の予算",
-    metaDescription: "任意加入の対象者なら保険料を払う期間と受給見込みの変化を確認。投資との比較で保険料を家計支出と資産に二重計上しない。",
+    metaDescription: "任意加入は申出月からで過去へ遡れない。対象条件・納付月を確認し、加入前の教育費と老後の投資予算から保険料を二重に使わない。",
     h1: "60歳以降の任意加入保険料を、老後の投資予算とどう分ける？",
     intro: "老齢基礎年金の受給資格や満額に達していない場合など、対象者は60歳以降に国民年金へ任意加入できる場合があります。資格と増額見込みは本人の記録を日本年金機構で確認し、毎月の保険料を投資元本へ加えません。",
     systemCheck: [{ topic: "国民年金の任意加入の資格・加入期間", lastConfirmed: "2026-12-02", source: "日本年金機構：任意加入制度", sourceUrl: "https://www.nenkin.go.jp/service/kokunen/kanyu/20140627-03.html" }],
@@ -113,6 +113,7 @@ export const PHASE42_JAPAN_GUIDES: GuidePage[] = [
       { h2: "加入できるかが先", body: "日本年金機構は60歳以降の任意加入について、加入条件や満額に達していない場合の扱いを案内します。年齢だけで全員が加入できるとは決めず、厚生年金への加入状況や受給資格など本人の条件を確認します。ここでは保険料率や将来の受給増額を固定しません。", sourceLinks: [{ label: "日本年金機構：任意加入制度", href: "https://www.nenkin.go.jp/service/kokunen/kanyu/20140627-03.html" }] },
       { h2: "同じ月予算から一度だけ支出", body: "架空に月の余裕が5万円、本人の保険料見積りが月1万7,000円なら、他条件を固定した投資余力は3万3,000円です。5万円を投資した計画に加えて保険料を『将来資産』として足すと同じ月の現金を二度使います。数字は現在の国民年金保険料・本人の加入資格ではありません。" },
       { h2: "退職前後の比較", body: "[年金受給開始前の現金](/guide/retirement-income-start-gap)と[年金と資産の不足月額](/guide/retirement-pension-gap-monthly)を参照し、[積立変更](/tools/contribution-changes)には実際の納付開始・終了月を入れます。[取り崩し計算](/tools/withdrawal)では公的年金の本人見込額が判明した後に再計算します。" },
+      { h2: "申出を遅らせた月の扱い", body: "日本年金機構は任意加入を申出のあった月からとし、遡って加入できないと説明します。架空に4月からの加入を検討していた人が6月に正式申出をした場合、4月・5月分の保険料を遡及して払った前提で年金見込額を計算せず、6月以降の本人の納付予定だけを置きます。月予算5万円、仮の保険料1万7,000円なら6月以降の投資余力は月3万3,000円、4〜5月は別の家計用途で実際に使った額を確認します。年金の増額額や元が取れる年齢を仮の保険料だけから断定しません。", sourceLinks: [{ label: "日本年金機構：申出月からの任意加入と条件", href: "https://www.nenkin.go.jp/service/kokunen/kanyu/20140627-03.html" }] },
     ],
     faqs: [{ q: "60歳以上なら誰でも任意加入できますか？", a: "加入資格があります。本人の年金記録と加入状況を日本年金機構で確認してください。" }],
     relatedGuides: ["retirement-income-start-gap", "retirement-pension-gap-monthly", "national-pension-catchup-expiry-vs-tuition-cash"],
