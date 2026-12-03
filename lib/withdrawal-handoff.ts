@@ -20,6 +20,19 @@ export function withdrawalHandoff(nominalEndYen: number, grossAnnualPercent: num
   return { href: `/tools/withdrawal?${params}`, rateNeedsInput };
 }
 
+/** A plan's later positive balance does not erase an earlier unpaid expense.
+ * Require the user to settle that shortfall before treating the end balance as
+ * freely available withdrawal capital. No historical returns enter this URL.
+ */
+export function plannedWithdrawalHandoff(plan: { nominalYen: number; withdrawalStartYen?: number; unfundedSpendingYen: number },
+  grossAnnualPercent: number, annualFeePercent: number, inflationAnnualPercent: number) {
+  if (!Number.isFinite(plan.unfundedSpendingYen) || plan.unfundedSpendingYen < 0) throw new RangeError("未払の一時支出額が不正です");
+  const startingYen = plan.withdrawalStartYen ?? plan.nominalYen;
+  if (plan.unfundedSpendingYen > 0 || !Number.isSafeInteger(startingYen) ||
+      startingYen < 0 || startingYen > 1_000_000_000) return null;
+  return withdrawalHandoff(startingYen, grossAnnualPercent, annualFeePercent, inflationAnnualPercent);
+}
+
 /** A local historical calculation cannot supply an actual withdrawal balance
  * or an assumed future rate. The generated link has no result or return rows;
  * balance and return query fields are ignored when opening the planner.
@@ -30,12 +43,18 @@ export const LOCAL_HISTORY_WITHDRAWAL_HREF = "/tools/withdrawal?fromLocalHistory
  * historical check. The first withdrawal amount remains a new nominal input.
  */
 export function localHistoryWithdrawalHref(planConditions: string | null, goalBudgetConditions: string | null): string {
-  const source = goalBudgetConditions ?? planConditions;
-  if (!source || source.length > 4_000) return LOCAL_HISTORY_WITHDRAWAL_HREF;
-  const inflation = new URLSearchParams(source).get("inflationAnnualPercent");
-  if (!inflation || inflation.length > 20 || !/^-?\d+(?:\.\d+)?$/.test(inflation) ||
-      Number(inflation) < -2 || Number(inflation) > 10) return LOCAL_HISTORY_WITHDRAWAL_HREF;
-  return `${LOCAL_HISTORY_WITHDRAWAL_HREF}&futureInflationPercent=${encodeURIComponent(inflation)}`;
+  // A stale or malformed three-goal query must not silently replace a valid
+  // planning assumption with the withdrawal form's default. Only inflation
+  // can cross this boundary; neither past returns nor balances are consulted.
+  for (const source of [goalBudgetConditions, planConditions]) {
+    if (!source || source.length > 4_000) continue;
+    const inflation = new URLSearchParams(source).get("inflationAnnualPercent");
+    if (inflation && inflation.length <= 20 && /^-?\d+(?:\.\d+)?$/.test(inflation) &&
+        Number(inflation) >= -2 && Number(inflation) <= 10) {
+      return `${LOCAL_HISTORY_WITHDRAWAL_HREF}&futureInflationPercent=${encodeURIComponent(inflation)}`;
+    }
+  }
+  return LOCAL_HISTORY_WITHDRAWAL_HREF;
 }
 
 export function localHistoryWithdrawalFields(query: string, defaults: {
