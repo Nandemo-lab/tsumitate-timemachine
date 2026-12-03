@@ -96,7 +96,7 @@ export const PHASE41_FUND_GUIDES: GuidePage[] = [
     sections: [
       { h2: "通知の日と手元現金の日は別", body: "SECは清算時にファンドが資産を売却し保有者へ分配すること、解約停止の時期が早まる場合もあることを説明します。日本の繰上償還では商品ごとの手続きが異なるため、通知・目論見書にある買付停止日、換金受付日、償還金入金日をそれぞれ確認します。", sourceLinks: [{ label: "米国SEC：Fund Liquidation", href: "https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-bulletins/investor-bulletin-fund-liquidation" }] },
       { h2: "積立の空白月を数える", body: "架空に月3万円の積立が清算に伴い二か月止まり、その間に代替商品の購入をしなければ、投資元本の予定差は6万円です。償還金が入る予定月に別投資を行うか、学費に回すかで現金計画は異なります。この二か月や償還額は実商品の確定日程ではありません。" },
-      { h2: "新しい比較起点", body: "[積立先の変更と既存保有](/guide/fund-change-existing-holdings)を参照し、[積立変更](/tools/contribution-changes)には停止月と新規開始月を別に入れます。[投信の早期売却](/guide/fund-early-redemption-before-goal-date)も確認し、入金前の償還見込を支出済みの現金に足しません。" },
+      { h2: "新しい比較起点", body: "[積立先の変更と既存保有](/guide/fund-change-existing-holdings)を参照し、買付停止月・償還金の実入金月・新商品の買付開始月は月別台帳で分けます。[積立変更](/tools/contribution-changes)は年単位の変更例と試算への入口で、停止月と新規開始月を二件入力する欄はありません。[投信の早期売却](/guide/fund-early-redemption-before-goal-date)も確認し、入金前の償還見込を支出可能な現金に足さず、受取額を新投資の初期資産と手元現金へ二重配分しません。" },
     ],
     faqs: [{ q: "清算発表時の評価額がそのまま振り込まれますか？", a: "清算までの価格変動や手続きがあります。運用会社の通知で額と入金日を確認してください。" }],
     relatedGuides: ["fund-change-existing-holdings", "fund-early-redemption-before-goal-date", "etf-delisting-sale-vs-redemption-payment-date"],

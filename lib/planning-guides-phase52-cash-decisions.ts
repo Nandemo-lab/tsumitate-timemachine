@@ -64,7 +64,7 @@ export const PHASE52_CASH_DECISION_GUIDES: GuidePage[] = [
     sections: [
       { h2: "二つの口座に同時に足さない", body: "JASSOは企業等が従業員に代わって返還額の一部または全部をJASSOへ直接送金する制度を説明します。企業ごとに支援条件が違うため、制度利用の有無、送金月と本人の引落し明細を照合します。給与手当として本人へ支給される方式と同じ入金として扱いません。", sourceLinks: [{ label: "JASSO：企業等の代理返還", href: "https://www.jasso.go.jp/shogakukin/kigyoshien/index.html" }, { label: "JASSO：従業員向け制度案内", href: "https://dairihenkan-students.jasso.go.jp/" }] },
       { h2: "支援終了月の架空例", body: "架空に月の返還額1万円を勤務先が12か月間直接支援する場合、本人の口座へ毎月1万円の追加入金があるとは計上しません。13か月目以後に本人が1万円を払うなら、その月から投資予算を1万円減らす案を置きます。期間と額は特定企業の制度ではありません。" },
-      { h2: "住宅返済との同時期", body: "[奨学金返還と住宅ローン](/guide/scholarship-repayment-and-mortgage-budget)と[第二種の利率見直し](/guide/jasso-second-loan-fixed-vs-reset-rate)を確認し、[積立変更](/tools/contribution-changes)に本人負担の開始月を置きます。" },
+      { h2: "住宅返済との同時期", body: "[奨学金返還と住宅ローン](/guide/scholarship-repayment-and-mortgage-budget)と[第二種の利率見直し](/guide/jasso-second-loan-fixed-vs-reset-rate)を確認します。13か月目から本人が返還する架空例は、住宅返済も含む家計表へ開始月と月1万円を記し、同じ1万円を給与入金と代理返還の両方へ足しません。[積立変更](/tools/contribution-changes)は年単位の変更例への入口で、本人負担の開始月を直接入力する画面ではありません。" },
     ],
     faqs: [{ q: "企業が代理返還した額は本人の自由な預金にもなりますか？", a: "JASSOへの直接送金は本人の給与口座への振込ではありません。勤務先とJASSOの明細を確認してください。" }],
     relatedGuides: ["scholarship-repayment-and-mortgage-budget", "jasso-second-loan-fixed-vs-reset-rate", "jasso-debit-failure-next-month-double-cash"],
