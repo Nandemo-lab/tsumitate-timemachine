@@ -31,8 +31,15 @@ export function parseOwnReturns(raw: string): ReturnMonth[] {
     if (!Number.isFinite(rate) || rate < -1 || rate > 10) throw new RangeError(`${index + 1}行目の騰落率は-100%〜1000%の範囲にしてください`);
     return { month: cells[0], rate };
   });
-  const now = new Date();
-  const currentMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+  // This Japanese-language tool treats a month as completed on the Japanese
+  // calendar, regardless of the device or CI server time zone. Around 00:00
+  // JST on the first day, UTC is still in the previous month.
+  const currentParts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Asia/Tokyo", year: "numeric", month: "2-digit",
+  }).formatToParts(new Date());
+  const currentYear = currentParts.find(part => part.type === "year")!.value;
+  const currentNumber = currentParts.find(part => part.type === "month")!.value;
+  const currentMonth = `${currentYear}-${currentNumber}`;
   if (rows.at(-1)!.month >= currentMonth) {
     throw new RangeError("月次騰落率は確定済みの月までを入力してください。当月と未来月は過去実績に含められません");
   }

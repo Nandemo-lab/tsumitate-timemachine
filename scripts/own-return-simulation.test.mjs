@@ -5,6 +5,32 @@ import { build } from 'esbuild';
 const bundle = await build({ entryPoints: ['lib/own-return-simulation.ts'], bundle: true, format: 'esm', platform: 'node', write: false });
 const { compareOwnCashflowChange, compareOwnContributionEnd, compareOwnContributionEndEqualPrincipal, compareOwnLumpSumVsMonthly, compareOwnReturns, compareOwnReturnsOnOverlap, compareOwnRollingDurations, compareOwnRollingFeeInflation, compareOwnRollingSeries, compareOwnStartMonths, compareOwnStartMonthsEqualPrincipal, compareOwnWithdrawalStarts, parseOwnReturns, simulateOwnReturns, summarizeOwnRollingStarts } = await import(`data:text/javascript;base64,${Buffer.from(bundle.outputFiles[0].text).toString('base64')}`);
 
+test('completed historical months use the Japanese calendar across UTC month boundaries', () => {
+  const ActualDate = globalThis.Date;
+  const at = (instant) => {
+    globalThis.Date = class extends ActualDate {
+      constructor(...args) { super(...(args.length ? args : [instant])); }
+      static now() { return ActualDate.parse(instant); }
+    };
+  };
+  const previousTZ = process.env.TZ;
+  try {
+    process.env.TZ = 'UTC';
+    at('2026-12-31T14:59:00Z'); // Still December in Japan.
+    assert.throws(() => parseOwnReturns('2026-12,0'), /当月/);
+    at('2026-12-31T15:01:00Z'); // January 1 in Japan, December 31 in UTC.
+    assert.equal(parseOwnReturns('2026-12,0')[0].month, '2026-12');
+    assert.throws(() => parseOwnReturns('2027-01,0'), /当月/);
+    at('2027-02-28T15:01:00Z'); // March 1 in Japan, February 28 in UTC.
+    assert.equal(parseOwnReturns('2027-02,0')[0].month, '2027-02');
+    assert.throws(() => parseOwnReturns('2027-03,0'), /当月/);
+  } finally {
+    globalThis.Date = ActualDate;
+    if (previousTZ === undefined) delete process.env.TZ;
+    else process.env.TZ = previousTZ;
+  }
+});
+
 test('local cash-flow changes apply deposits and expense before each observed monthly return', () => {
   const rows = parseOwnReturns('2025-01,10\n2025-02,0\n2025-03,-10\n2025-04,20');
   const change = { changeAfterMonth: 2, monthlyAfterYen: 50, pauseStartMonth: 2, pauseMonths: 1, spendingMonth: 3, spendingYen: 100 };
