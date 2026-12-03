@@ -27,6 +27,7 @@
     "return-series-audit": "node scripts/return-series-audit.mjs",
     "september-data-audit": "node scripts/september-data-audit.mjs",
     "verified-data-release-audit": "node scripts/verified-data-release-audit.mjs",
+    "release-approval-test": "node --test scripts/write-release-approval.test.mjs",
     "build:cloudflare": "next build --webpack",
     "preview:cloudflare": "opennextjs-cloudflare build && opennextjs-cloudflare preview"
   },
