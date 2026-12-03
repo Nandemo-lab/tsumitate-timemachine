@@ -43,10 +43,14 @@ function runWithdrawal(inputs: WithdrawalInputs, annualReturnForYear: (year: num
     const regularShortfall = Math.max(0, withdrawal - monthlyPaid);
     regularUnfunded += regularShortfall;
     const expense = month === ((inputs.expenseYear ?? 0) - 1) * 12 + 1 ? inputs.expenseYen ?? 0 : 0;
-    const paidExpense = Math.min(balance - monthlyPaid, expense);
+    const availableForExpense = Math.max(0, balance - monthlyPaid);
+    // The separate cash expense is entered in whole yen. An investment's
+    // fractional-yen remainder cannot pay part of a requested whole yen;
+    // retain it in the balance instead of silently consuming it.
+    const paidExpense = Math.min(Math.floor(availableForExpense + YEN_ROUNDING_TOLERANCE), expense);
     const expenseShortfall = Math.max(0, expense - paidExpense);
     if ((regularShortfall > YEN_ROUNDING_TOLERANCE || expenseShortfall > YEN_ROUNDING_TOLERANCE) && shortfallMonth === null) shortfallMonth = month;
-    balance = (balance - monthlyPaid - paidExpense) * monthlyGrowth;
+    balance = Math.max(0, availableForExpense - paidExpense) * monthlyGrowth;
     totalWithdrawn += monthlyPaid + paidExpense;
     expensePaid += paidExpense;
     withdrawal *= monthlyInflation;

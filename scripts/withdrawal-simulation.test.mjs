@@ -52,6 +52,12 @@ const actualExpenseShortfall = projectWithdrawal({ initialYen: 101, monthlyYen: 
   annualReturnPercent: -0.000001, annualInflationPercent: 0, expenseYear: 2, expenseYen: 101 });
 assert.deepEqual([actualExpenseShortfall.expensePaidYen, actualExpenseShortfall.expenseUnfundedYen,
   actualExpenseShortfall.shortfallMonth], [100, 1, 13], 'a real fractional expense shortfall reconciles to the requested yen amount');
+const fractionalHoldingAfterExpense = projectWithdrawal({ initialYen: 1, monthlyYen: 0, years: 50,
+  annualReturnPercent: 20, annualInflationPercent: 0, expenseYear: 2, expenseYen: 2 });
+assert.deepEqual([fractionalHoldingAfterExpense.expensePaidYen, fractionalHoldingAfterExpense.expenseUnfundedYen,
+  fractionalHoldingAfterExpense.totalWithdrawn, fractionalHoldingAfterExpense.shortfallMonth], [1, 1, 1, 13]);
+assert.equal(fractionalHoldingAfterExpense.endingBalance, 1_516,
+  'paying one whole yen from a 1.2-yen holding must leave 0.2 yen invested for later growth');
 assert.throws(() => projectWithdrawal({ ...base, years: 0 }), RangeError);
 assert.throws(() => projectWithdrawal({ ...base, annualReturnPercent: Number.NaN }), RangeError);
 const stressInputs = { ...base, initialYen: 2_000_000, monthlyYen: 30_000, years: 3, annualReturnPercent: 8 };
