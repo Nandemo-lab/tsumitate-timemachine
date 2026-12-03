@@ -1,4 +1,5 @@
 import type { GuidePage } from "./guide-pages";
+import { enrichPhase73ProductExample } from "./planning-guides-phase73-product-examples";
 
 type ProductQuestion = {
   slug: string; title: string; description: string; question: string; intro: string;
@@ -125,4 +126,4 @@ export const PHASE13_PRODUCT_GUIDES: GuidePage[] = questions.map((item) => ({
     { h2: "支払期日と資産配分", body: item.household },
   ], fundCards: [], simRows: [], faqs: [item.faq], relatedGuides: item.related,
   recommendHeading: "比較する条件", recommendFor: ["同一基準日の構成と商品明細", "共通期間・費用・通貨・配当", "必要資金を使う月"],
-}));
+})).map(enrichPhase73ProductExample);
