@@ -36,6 +36,9 @@ export interface RankingPageData {
   relatedCompareSlugs: string[];
   relatedRankingSlugs: string[]; // 関連ランキングページ
   relatedGuides: Array<{ label: string; href: string; reason: string }>;
+  decisionHeading: string;
+  decisionSteps: Array<{ label: string; detail: string }>;
+  evidenceLimit: string;
   // シミュレーション基準（全カード共通）
   simYear: number;
   simMonth: number;
@@ -119,6 +122,13 @@ export const RANKING_PAGES: RankingPageData[] = [
       { label: "貯金と投資の違い", href: "/guide/saving-vs-investing", reason: "過去結果より先に、使う時期で資金を分ける" },
       { label: "積立投資の始め方", href: "/guide/how-to-start", reason: "商品を決める前の確認順序を整理" },
     ],
+    decisionHeading: "順位を購入判断へ使う前の3段階",
+    decisionSteps: [
+      { label: "同条件の結果", detail: "開始月・月額・終了月を固定した期間末評価額と、元本割れ月数を確認" },
+      { label: "投資対象", detail: "全世界・米国大型株・米国市場全体など、重なる範囲と外れる範囲を確認" },
+      { label: "家計条件", detail: "使う時期までの期間、途中支出、継続できる月額を計算機で別に確認" },
+    ],
+    evidenceLimit: "このページは一つの開始期間を比較します。別の開始月で同じ順位になること、将来の利益、本人に適した商品は示しません。",
   },
 
   // ─── 新NISAランキング (/ranking/nisa) ─────────────────────────────
@@ -182,6 +192,13 @@ export const RANKING_PAGES: RankingPageData[] = [
       { label: "つみたて投資枠と成長投資枠", href: "/guide/nisa-tsumitate-vs-seicho", reason: "2つの枠の対象商品と年間枠を確認" },
       { label: "NISAと課税口座の違い", href: "/guide/nisa-vs-tokutei-tax", reason: "損失時の税務を含めて口座の役割を比較" },
     ],
+    decisionHeading: "制度と商品を混ぜない確認順序",
+    decisionSteps: [
+      { label: "正式商品を特定", detail: "指数名だけで判断せず、購入する投信・ETFの正式名称と取扱金融機関を確認" },
+      { label: "対象枠を確認", detail: "金融庁の対象商品情報と金融機関の画面で、つみたて投資枠・成長投資枠を確認" },
+      { label: "損失時も確認", detail: "非課税だけでなく、NISA口座内の損失を課税口座と損益通算できない点も確認" },
+    ],
+    evidenceLimit: "NISA対象であることは、元本保証、低リスク、将来の高収益を意味しません。制度の対象可否と過去の積立結果を別々に表示しています。",
   },
 
   // ─── リターン重視ランキング (/ranking/high-return) ─────────────────
@@ -239,6 +256,13 @@ export const RANKING_PAGES: RankingPageData[] = [
       { label: "S&P500の暴落リスク", href: "/guide/sp500-booraku-taisho", reason: "下落中の評価額と積立継続を分けて考える" },
       { label: "ドルコスト平均法", href: "/guide/dollar-cost-averaging", reason: "定額積立でも損失を防げない理由を確認" },
     ],
+    decisionHeading: "期間末順位より先に確認する集中リスク",
+    decisionSteps: [
+      { label: "構成数", detail: "10銘柄、100銘柄、約500銘柄という対象数の差を確認" },
+      { label: "重複", detail: "複数商品を持つ場合、上位の同じ米国大型株を重ねていないか確認" },
+      { label: "途中経路", detail: "期間末評価額だけでなく、元本割れ月数と最大月末評価損率を確認" },
+    ],
+    evidenceLimit: "月末値による途中経路であり、日中の最大下落、売却価格、将来の回復期間を示しません。高い過去順位を将来利回りへ置き換えません。",
   },
 
   // ─── 高配当ランキング (/ranking/high-dividend) ─────────────────────
@@ -287,6 +311,13 @@ export const RANKING_PAGES: RankingPageData[] = [
       { label: "配当金の受取方法", href: "/guide/haitoukin-uketori-houhou", reason: "口座区分と受取方式による違いを整理" },
       { label: "外国税額控除", href: "/guide/gaikoku-zeigaku-koujo", reason: "米国ETFの外国税と国内税を分けて確認" },
     ],
+    decisionHeading: "分配額だけで決めない確認順序",
+    decisionSteps: [
+      { label: "総収益", detail: "価格変動と受取分配を合わせ、再投資する場合と現金で使う場合を分けて確認" },
+      { label: "税・通貨", detail: "外国税、国内課税、円への交換、NISAでの取扱いを口座ごとに確認" },
+      { label: "データ品質", detail: "VYMのA品質実績と、SCHDのG品質・商品属性を同じ数値順位へ混ぜない" },
+    ],
+    evidenceLimit: "分配利回りは価格と分配額で変動します。過去の分配や増配方針から、将来の受取額や資産寿命は確定できません。",
   },
 ];
 

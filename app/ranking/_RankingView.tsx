@@ -17,6 +17,7 @@ import { getReturnSeriesDefinition } from "@/lib/return-series";
 import { NISA_LIMITS, NISA_SYSTEM_DISCLAIMER, formatManEn } from "@/lib/nisa";
 import Breadcrumbs from "@/components/layout/Breadcrumbs";
 import { analyzeSimulationPath } from "@/lib/simulation-insights";
+import PartnerOfferSlot from "@/components/monetization/PartnerOfferSlot";
 
 const BASE_URL = "https://tsumitate-timemachine.com";
 
@@ -323,6 +324,28 @@ export default function RankingView({ page }: Props) {
               {displayedCriteria.map((c) => <div key={c.label}><p className="text-xs font-bold text-orange-600">{c.label}</p><p className="mt-1 text-xs leading-snug text-slate-500">{c.description}</p></div>)}
             </div>
           </section>
+
+          <section className="border-y border-[#D9E3E8] py-4 space-y-3" aria-labelledby="ranking-decision-title">
+            <div>
+              <p className="text-xs font-bold text-[#236B8E]">このページ固有の判断材料</p>
+              <h2 id="ranking-decision-title" className="mt-1 text-base font-bold text-[#263A53]">{page.decisionHeading}</h2>
+            </div>
+            <ol className="space-y-3">
+              {page.decisionSteps.map((step, index) => (
+                <li key={step.label} className="grid grid-cols-[1.75rem_1fr] gap-2 text-xs leading-relaxed">
+                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#E8F2F6] font-bold text-[#236B8E]">{index + 1}</span>
+                  <div><p className="font-bold text-[#263A53]">{step.label}</p><p className="mt-0.5 text-slate-600">{step.detail}</p></div>
+                </li>
+              ))}
+            </ol>
+            <p className="text-xs leading-relaxed text-slate-500">{page.evidenceLimit}</p>
+          </section>
+
+          <PartnerOfferSlot
+            category={isNisa ? "securities_account" : "asset_planning"}
+            surface="ranking"
+            placement="after_decision_support"
+          />
 
           {referenceEntries.length > 0 && (
             <section className="space-y-3">

@@ -19,6 +19,8 @@
     "breadcrumb-audit": "node scripts/breadcrumb-audit.mjs",
     "article-engagement-audit": "node scripts/article-engagement-audit.mjs",
     "content-expansion-audit": "node scripts/content-expansion-audit.mjs",
+    "monetization-readiness-audit": "node scripts/monetization-readiness-audit.mjs",
+    "browser:ranking-adsense-phase-m": "node scripts/ranking-adsense-phase-m-browser.mjs",
     "new-article": "node scripts/new-article.mjs",
     "system-check-audit": "node scripts/system-check-audit.mjs",
     "verified-ledger-audit": "node scripts/verified-ledger-audit.mjs",
