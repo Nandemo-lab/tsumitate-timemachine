@@ -4,6 +4,7 @@ type PlanCase = {
   slug: string; title: string; description: string; question: string; intro: string;
   cashflow: string; calculation: string; choice: string;
   source: { label: string; href: string }; related: string[];
+  cashExample?: string; exampleSource?: { label: string; href: string };
   faq: { q: string; a: string };
 };
 
@@ -17,7 +18,7 @@ const plans: PlanCase[] = [
     cashflow: "教育資金・住宅頭金・老後資金の目標月と現在資産を別々に入力します。家計の手取り減が起こる月から共有積立上限を変え、変更前の予算をその後も使えると仮定しません。住宅関連支出と教育費が同月なら、二つの支出を一つの目標へまとめません。",
     calculation: "変更前の各目標配分と変更後の配分の合計が、それぞれその月の予算を超えないようにします。現在資産の一部を二目標へ同時に割り当てず、到達月と不足額を目標別に比較します。利回りは将来の仮定であり、過去開始月の中央値をそのまま採用しません。",
     choice: "教育費の期限が近いなら、必要月の現金残高を先に確認します。老後分を一時的に減らす案と、住宅費の時期や金額を見直す案を[三目標の予算配分](/tools/two-goals)で同じ家計上限の下で比べます。結果は推奨ではなく不足の可視化です。",
-    source: FSA, related: ["education-retirement-budget-allocation", "income-drop-contribution-reset"], faq: { q: "教育費を優先すると老後資金が必ず足りますか？", a: "いいえ。配分後の老後目標の不足額と到達月も同時に確認します。" },
+    source: FSA, related: ["education-retirement-budget-allocation", "income-drop-contribution-reset"], cashExample: "架空に4月から共有積立上限が月6万円から4万円へ減り、6月に教育費24万円を払う家計を考えます。教育用の現金が4月初めに15万円で、4月・5月に教育へ月2万円ずつ確保しても6月前の合計は19万円で5万円不足します。月4万円を教育3万円・住宅5千円・老後5千円へ変えても教育は21万円で3万円不足し、他目標への月額も各5千円になります。月6万円の旧予算で教育へ4万円ずつ積んだ前提を減額後に残さず、どの案も教育・住宅・老後の月配分合計を4万円以下にします。実際の支払期限と予備現金を別に確認してください。", faq: { q: "教育費を優先すると老後資金が必ず足りますか？", a: "いいえ。配分後の老後目標の不足額と到達月も同時に確認します。" },
   },
   {
     slug: "bonus-earmark-two-goals-once", title: "ボーナスを二目標へ二重配分しない方法", description: "同じボーナスを教育・住宅の両方の将来入金へ数えない予算配分と、支給月の変更を確認。",
@@ -57,7 +58,7 @@ const plans: PlanCase[] = [
     cashflow: "引渡月と実際の返済開始月、管理・修繕関連の支払開始月を家計の時系列に置きます。頭金達成に使った初期資産は老後の初期資産へ再投入しません。税や保険、将来の修繕額を確定値として扱わず、確認できた予定額と仮定を分けます。",
     calculation: "返済開始前後で共有積立上限を二段階にし、教育・老後へ残せる月額を合計予算内で再配分します。住宅ローンの総返済額を毎月支出へ計上しているなら、その同じ元利返済を別の一時支出へ重ねません。",
     choice: "購入前から一定額を老後へ残す案と、購入後に老後積立を再開する案を[3計画比較](/tools/compare-plans)で同じ現在資産・目標月・利回り仮定の下で比べます。住宅資金の確保と投資継続を一つの標語で決めません。",
-    source: FSA, related: ["housing-loan-payment-change-investment-budget", "first-goal-finished-reallocation"], faq: { q: "頭金達成後の月額をすべて老後へ入力してよい？", a: "返済開始後の家計余力を確認し、使える月額だけを配分します。" },
+    source: FSA, related: ["housing-loan-payment-change-investment-budget", "first-goal-finished-reallocation"], cashExample: "架空に6月の家賃が月9万円で投資余力が月5万円、7月から家賃に代えて住宅ローン返済11万円と管理費2万円が始まり、他の収支は同じとします。住宅関連の月額は9万円から13万円へ4万円増え、7月以降の投資余力は月1万円です。7・8月で減った予定拠出8万円を、頭金達成後に『住宅分が全額老後へ戻る』として二重に予算へ足しません。8月に学費12万円を現金で払うなら別の支払行を置き、投資余力月1万円の中へ学費を按分して重ねません。実際の返済開始日・管理費と税、保険等は契約書と金融機関の返済予定表で置き換えます。", exampleSource: { label: "フラット35：返済中の問い合わせは取扱金融機関へ", href: "https://www.flat35.com/user/index.html" }, faq: { q: "頭金達成後の月額をすべて老後へ入力してよい？", a: "返済開始後の家計余力を確認し、使える月額だけを配分します。" },
   },
   {
     slug: "education-two-children-payment-calendar", title: "兄弟の教育費が重なる月を一つの家計表で確認", description: "二人分の教育支払が同月に集中する場合の現金必要額と、投資売却の重複計上を整理。",
@@ -129,7 +130,7 @@ const plans: PlanCase[] = [
     cashflow: "給与の最終月、退職関連の入金見込月、学費の請求月、年金の初回受給予定月を別々に記録します。未確定の退職金を支払前の現金に数えず、奨学金なども受給条件と入金月を確認します。",
     calculation: "教育目標から学費を払う額と、老後資産から生活費を引く額を各月で分けます。同じ預金を両目標の初期額に満額配分しません。学費の支払後に老後資産がいくら残り、年金開始前の不足が何か月続くかを計算します。",
     choice: "退職時期を変える案、学費の現金準備を前倒しする案、老後の毎月取崩額を見直す案を同じ現在資産から別シナリオとして比べます。[取崩し計算](/tools/withdrawal)では学費を毎月生活費へ紛れ込ませません。",
-    source: FSA, related: ["retirement-income-start-gap", "tuition-due-before-market-recovery"], faq: { q: "退職金が見込めれば学費は準備不要？", a: "入金時期・額が確定し、支払月より前に使えるかを別に確認します。" },
+    source: FSA, related: ["retirement-income-start-gap", "tuition-due-before-market-recovery"], cashExample: "架空に3月の最終給与後に手元現金50万円、4月の最後の学費30万円と4〜6月の生活費不足が各月12万円、年金の初回銀行入金は7月とします。他の入出金を省けば4月末の現金は8万円、5月末に4万円不足、6月末までに累計16万円不足します。7月に後払いの年金が入っても5・6月の支払済み現金にはできません。学費を教育資金から別に払った場合はその30万円を老後資産から再度引かず、本人の年金証書・振込通知と学校の期日で置き換えます。日本年金機構は請求、年金証書、初回入金が別の段階と案内しています。", exampleSource: { label: "日本年金機構：老齢年金請求と初回支払", href: "https://www.nenkin.go.jp/service/jukyu/tetsuduki/rourei/seikyu/gaiyou.html" }, faq: { q: "退職金が見込めれば学費は準備不要？", a: "入金時期・額が確定し、支払月より前に使えるかを別に確認します。" },
   },
   {
     slug: "plan-share-parameters-not-return-history", title: "計画共有URLに入れる条件と端末内実績の境界", description: "三目標の予算条件だけを共有し、貼り付けた月次実績データや資産額をURLへ入れない方法。",
@@ -149,6 +150,7 @@ export const PHASE13_HOUSEHOLD_GUIDES: GuidePage[] = plans.map((item) => ({
     { h2: "家計の月次入力", body: item.cashflow, sourceLinks: [item.source] },
     { h2: "二重計上を避ける計算", body: item.calculation },
     { h2: "目標別の不足と次の判断", body: item.choice },
+    ...(item.cashExample ? [{ h2: "月別の現金不足を照合する例", body: item.cashExample, sourceLinks: [item.exampleSource ?? item.source] }] : []),
   ], fundCards: [], simRows: [], faqs: [item.faq], relatedGuides: item.related,
   recommendHeading: "比較の前提", recommendFor: ["同一評価日の現在資産", "目標ごとの支払月と共有予算", "名目額・費用・物価の定義"],
 }));

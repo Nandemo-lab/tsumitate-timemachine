@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import Link from "next/link";
 import { Metadata } from "next";
 import { TrendingUp, ArrowRight, ShieldCheck } from "lucide-react";
@@ -26,6 +26,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
+  if (slug === "schd") return {};
   const page = getFundSeoPage(slug);
   if (!page) return {};
   const fund = FUNDS[page.fundId];
@@ -71,6 +72,9 @@ function SectionHeading({ children }: { children: React.ReactNode }) {
 
 export default async function FundLandingPage({ params }: Props) {
   const { slug } = await params;
+  // SCHD's return series is reference-only; its sourced product page is the
+  // canonical destination. The retired landing must not return a second 200.
+  if (slug === "schd") permanentRedirect("/fund/schd");
   const page = getFundSeoPage(slug);
   if (!page) notFound();
 
@@ -93,7 +97,7 @@ export default async function FundLandingPage({ params }: Props) {
   const displayedFaqs = [
     {
       q: `${page.simYear}年${page.simMonth}月開始では、途中で元本割れしましたか？`,
-      a: `月初積立後の月末値で見ると、元本を下回った月は${pathInsight.belowPrincipalMonths}か月、最大月末評価損は${pathInsight.worstShortfallRate.toFixed(1)}%でした。日中の最大下落や、別の開始月・積立条件の結果を示すものではありません。`,
+      a: `月初積立後の月末値で見ると、元本を下回った月は${pathInsight.belowPrincipalMonths}か月、最大月末評価損率は${pathInsight.worstShortfallRate.toFixed(1)}%でした。日中の最大下落や、別の開始月・積立条件の結果を示すものではありません。`,
     },
     { q: "このページの積立結果は将来予測ですか？", a: "いいえ。商品設定後の収録済み月次データに同じ計算条件を適用した過去結果です。税金、売買手数料、実際の約定価格は個別計算していません。" },
     { q: "データ品質はどこで確認できますか？", a: returnDefinition.quality === "A" ? `A品質です。${returnDefinition.seriesName}を${returnDefinition.startMonth}から${returnDefinition.endMonth}まで収録しています。` : "G品質（参考データ・原典未検証）です。検証済み実績と同じ確度の数値比較には使用しません。" },
@@ -325,7 +329,7 @@ export default async function FundLandingPage({ params }: Props) {
                   <dd className="mt-1 font-bold text-[#263A53]">{pathInsight.belowPrincipalMonths}か月</dd>
                 </div>
                 <div>
-                  <dt className="text-xs text-slate-500">最大月末評価損</dt>
+                  <dt className="text-xs text-slate-500">最大月末評価損率</dt>
                   <dd className="mt-1 font-bold text-rose-700">{pathInsight.worstShortfallRate.toFixed(1)}%</dd>
                 </div>
               </dl>
