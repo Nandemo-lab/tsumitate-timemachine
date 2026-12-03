@@ -65,6 +65,7 @@ import { PHASE68_FUNDING_BRIDGES_GUIDES } from "./planning-guides-phase68-fundin
 import { PHASE69_ELIGIBILITY_BEFORE_CASH_GUIDES } from "./planning-guides-phase69-eligibility-before-cash";
 import { PHASE70_CARE_LEAVE_BRIDGE_GUIDES } from "./planning-guides-phase70-care-leave-bridge";
 import { PHASE71_REPAYMENT_ONSET_GUIDES } from "./planning-guides-phase71-repayment-onset";
+import { PHASE72_SWITCHING_GUIDES } from "./planning-guides-phase72-switching";
 import { enrichPhase40 } from "./planning-guides-phase40-enrich";
 import { enrichPhase43 } from "./planning-guides-phase43-enrich";
 import { enrichPhase37 } from "./planning-guides-phase37-enrich";
@@ -205,6 +206,7 @@ export const GUIDE_PAGES: GuidePage[] = [
   ...PHASE69_ELIGIBILITY_BEFORE_CASH_GUIDES,
   ...PHASE70_CARE_LEAVE_BRIDGE_GUIDES,
   ...PHASE71_REPAYMENT_ONSET_GUIDES,
+  ...PHASE72_SWITCHING_GUIDES,
   ...PHASE64_NONTUITION_LOAN_CARE_GUIDES,
   ...PHASE63_INVOICE_VS_BENEFIT_GUIDES,
   ...PHASE62_VERIFIED_PAYMENT_CHANGE_GUIDES,
