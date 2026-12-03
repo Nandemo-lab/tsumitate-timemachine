@@ -80,7 +80,7 @@ export const PHASE41_FUND_GUIDES: GuidePage[] = [
     sections: [
       { h2: "表示分配率と換金可能性", body: "SECは非上場REITの買戻し制度に制約があり、停止される場合もあると案内しています。また分配が事業収益以外を原資にする場合があります。日本のJ-REITの市場売買とは仕組みを分け、本人の商品の目論見書で確認します。", sourceLinks: [{ label: "米国SEC：Non-traded REITs", href: "https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-bulletins-89" }] },
       { h2: "老後の必要額との架空照合", body: "架空の評価額300万円、年24万円の分配見込みでも、翌年の生活支出60万円には36万円足りません。分配が予定どおりでも不足分の買戻し成立と入金日が確認できなければ、36万円を現金化済みと数えません。評価額と分配見込みは商品の実績・予測ではありません。" },
-      { h2: "複数の現金源を分ける", body: "[個別J-REITとREIT ETF](/guide/individual-jreit-vs-reit-etf-income)との市場性の違いを確認し、[取り崩し計算](/tools/withdrawal)には実際に売却できる額と別の現金余力を整理します。[現金予備](/guide/withdrawal-cash-buffer)も確認します。" },
+      { h2: "複数の現金源を分ける", body: "[個別J-REITとREIT ETF](/guide/individual-jreit-vs-reit-etf-income)との市場性の違いと[現金予備](/guide/withdrawal-cash-buffer)を確認します。上の架空例で年24万円の分配が実際に入れば、年60万円の生活費との差は36万円ですが、月3万円の定額入金を保証しません。分配月より前の支払と、買戻しが成立しなかった場合の現金を別表で確認します。[取り崩し計算](/tools/withdrawal)は表示評価額の換金上限や分配入金月を入力できません。契約上・実務上その時点で使える運用資産だけを開始額とし、分配を実入金の現金と投資残高の双方に重ねず、将来の買戻し予定を確定資産に含めません。" },
     ],
     faqs: [{ q: "評価額が300万円なら必要なとき全額現金になりますか？", a: "買戻し条件・上限・停止の可能性と入金日を確認する必要があります。" }],
     relatedGuides: ["individual-jreit-vs-reit-etf-income", "withdrawal-cash-buffer", "interval-fund-repurchase-window-vs-tuition-date"],
