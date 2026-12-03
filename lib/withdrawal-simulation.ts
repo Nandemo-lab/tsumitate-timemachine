@@ -10,6 +10,8 @@ export type WithdrawalInputs = {
   expenseYen?: number;
   /** Fixed nominal outside income applied to regular spending from the first month of this year. 0 disables it. */
   incomeStartYear?: number;
+  /** Last year the fixed income is received. 0 means it continues through the selected horizon. */
+  incomeEndYear?: number;
   monthlyIncomeYen?: number;
 };
 
@@ -17,7 +19,7 @@ export type WithdrawalInputs = {
 const YEN_ROUNDING_TOLERANCE = 1e-7;
 
 function validate({ initialYen, monthlyYen, years, annualReturnPercent, annualInflationPercent,
-  expenseYear = 0, expenseYen = 0, incomeStartYear = 0, monthlyIncomeYen = 0 }: WithdrawalInputs) {
+  expenseYear = 0, expenseYen = 0, incomeStartYear = 0, incomeEndYear = 0, monthlyIncomeYen = 0 }: WithdrawalInputs) {
   if (!Number.isSafeInteger(initialYen) || initialYen < 0 || initialYen > 1_000_000_000) throw new RangeError("開始時の資産は0〜10億円の整数で入力してください");
   if (!Number.isSafeInteger(monthlyYen) || monthlyYen < 0 || monthlyYen > 10_000_000) throw new RangeError("最初の月の取崩額は0〜1,000万円の整数で入力してください");
   if (!Number.isSafeInteger(years) || years < 1 || years > 50) throw new RangeError("期間は1〜50年の整数で入力してください");
@@ -29,9 +31,12 @@ function validate({ initialYen, monthlyYen, years, annualReturnPercent, annualIn
     throw new RangeError("一時支出の年と金額をともに指定してください。支出年は期間内、金額は10億円以内です");
   }
   if (!Number.isSafeInteger(incomeStartYear) || incomeStartYear < 0 || incomeStartYear > years ||
+      !Number.isSafeInteger(incomeEndYear) || incomeEndYear < 0 || incomeEndYear > years ||
       !Number.isSafeInteger(monthlyIncomeYen) || monthlyIncomeYen < 0 || monthlyIncomeYen > 10_000_000 ||
-      (incomeStartYear === 0) !== (monthlyIncomeYen === 0)) {
-    throw new RangeError("定額収入の開始年と月額をともに指定してください。開始年は期間内、月額は1,000万円以内です");
+      (incomeStartYear === 0) !== (monthlyIncomeYen === 0) ||
+      (incomeStartYear === 0 && incomeEndYear !== 0) ||
+      (incomeEndYear !== 0 && incomeEndYear < incomeStartYear)) {
+    throw new RangeError("定額収入の開始年・終了年・月額を確認してください。終了年0は期間末まで、指定する場合は開始年以降です");
   }
 }
 
@@ -56,7 +61,9 @@ function runWithdrawal(inputs: WithdrawalInputs, annualReturnForYear: (year: num
     // deposited into the investment balance and does not fund a one-off bill.
     // The entered income is a fixed future nominal amount; regular spending
     // continues to follow the separate inflation assumption.
-    const income = (inputs.incomeStartYear ?? 0) > 0 && month >= ((inputs.incomeStartYear ?? 0) - 1) * 12 + 1
+    const incomeEndMonth = (inputs.incomeEndYear ?? 0) === 0 ? inputs.years * 12 : (inputs.incomeEndYear ?? 0) * 12;
+    const income = (inputs.incomeStartYear ?? 0) > 0 &&
+      month >= ((inputs.incomeStartYear ?? 0) - 1) * 12 + 1 && month <= incomeEndMonth
       ? inputs.monthlyIncomeYen ?? 0 : 0;
     const appliedIncome = Math.min(income, withdrawal);
     const neededFromAssets = Math.max(0, withdrawal - appliedIncome);

@@ -6,7 +6,7 @@ import PlannerSteps from "../PlannerSteps";
 import { compareWithdrawalShockTiming, projectWithdrawal, requiredStartingAssets, requiredStartingAssetsUnderShock, sustainableMonthlyWithdrawal, sustainableMonthlyWithdrawalUnderShock, type WithdrawalInputs } from "@/lib/withdrawal-simulation";
 import { localHistoryWithdrawalFields } from "@/lib/withdrawal-handoff";
 
-const defaults: Required<WithdrawalInputs> = { initialYen: 30_000_000, monthlyYen: 100_000, years: 30, annualReturnPercent: 2, annualInflationPercent: 2, expenseYear: 0, expenseYen: 0, incomeStartYear: 0, monthlyIncomeYen: 0 };
+const defaults: Required<WithdrawalInputs> = { initialYen: 30_000_000, monthlyYen: 100_000, years: 30, annualReturnPercent: 2, annualInflationPercent: 2, expenseYear: 0, expenseYen: 0, incomeStartYear: 0, incomeEndYear: 0, monthlyIncomeYen: 0 };
 const keys = Object.keys(defaults) as (keyof WithdrawalInputs)[];
 const yen = (n: number) => `${n.toLocaleString("ja-JP")}円`;
 const examples = [
@@ -22,6 +22,7 @@ const inputs: { key: keyof WithdrawalInputs; label: string; max: number; min: nu
   { key: "expenseYear", label: "別の一時支出の年（0ならなし）", min: 0, max: 50, step: "1", unit: "年目" },
   { key: "expenseYen", label: "別の一時支出額", min: 0, max: 1_000_000_000, step: "1", unit: "円" },
   { key: "incomeStartYear", label: "定額収入の開始年（0ならなし）", min: 0, max: 50, step: "1", unit: "年目" },
+  { key: "incomeEndYear", label: "定額収入の終了年（0なら期間末まで）", min: 0, max: 50, step: "1", unit: "年目" },
   { key: "monthlyIncomeYen", label: "開始後の月額収入（将来の名目額）", min: 0, max: 10_000_000, step: "1", unit: "円" },
 ];
 
@@ -46,7 +47,7 @@ export default function WithdrawalClient() {
       if (localHistoryFields) {
         // Do not accept a historical ending balance or observed return as a
         // future-plan starting asset or annual assumption, even if appended.
-        setFields({ ...defaults, ...localHistoryFields, expenseYear: "0", expenseYen: "0", incomeStartYear: "0", monthlyIncomeYen: "0" });
+        setFields({ ...defaults, ...localHistoryFields, expenseYear: "0", expenseYen: "0", incomeStartYear: "0", incomeEndYear: "0", monthlyIncomeYen: "0" });
         setResult(null); setSustainable(null); setRequiredAssets(null);
         setError("過去の月次データと計算結果は引き継ぎません。実際に使える開始資産と、将来用の費用控除後の想定年率を入力して再計算してください。");
         return;
@@ -128,7 +129,7 @@ export default function WithdrawalClient() {
       </div>
       <p className="text-xs leading-6 text-slate-600">購買力換算は期間末の名目残高を入力した年率物価上昇率で開始時点の価値へ割り戻した表示です。残高から追加で物価や支出を差し引いた額ではありません。</p>
       <p className="text-sm">別の一時支出：{Number(fields.expenseYear) > 0 ? `${fields.expenseYear}年目の最初の月に${yen(Number(fields.expenseYen))}を請求し、実際に${yen(result.expensePaidYen)}を支払い、不足は${yen(result.expenseUnfundedYen)}` : "なし"}。通常の月額には含めず、実際に支払えた分だけを累計取崩額に一度加えます。</p>
-      <p className="text-sm">定額収入：{Number(fields.incomeStartYear) > 0 ? `${fields.incomeStartYear}年目から月${yen(Number(fields.monthlyIncomeYen))}。期間中に定期支出へ充てた総額は${yen(result.incomeAppliedYen)}` : "なし"}。収入は投資残高へ加算せず、その月の定期支出を上限に補います。一時支出には充てません。</p>
+      <p className="text-sm">定額収入：{Number(fields.incomeStartYear) > 0 ? `${fields.incomeStartYear}年目から${Number(fields.incomeEndYear) > 0 ? `${fields.incomeEndYear}年目まで` : "期間末まで"}月${yen(Number(fields.monthlyIncomeYen))}。期間中に定期支出へ充てた総額は${yen(result.incomeAppliedYen)}` : "なし"}。収入は投資残高へ加算せず、その月の定期支出を上限に補います。一時支出には充てません。</p>
       <p className="text-sm font-bold">資金不足：{result.shortfallMonth === null ? "指定期間中は発生しない計算" : `${Math.ceil(result.shortfallMonth / 12)}年目の${(result.shortfallMonth - 1) % 12 + 1}か月目`}</p>
       {result.shortfallMonth !== null && <p className="text-sm leading-6">不足の種類別の初回：通常の月額は<strong>{shortage(result.firstRegularShortfallMonth)}</strong>、別の一時支出は<strong>{Number(fields.expenseYear) > 0 ? shortage(result.firstExpenseShortfallMonth) : "設定なし"}</strong>。同じ月とは限らないため、通常支出と一時支出の資金手当てを分けて確認できます。</p>}
       {result.regularUnfundedYen > 0 && <p className="text-sm">通常の月額について、期間中に希望額まで取り崩せなかった累計：<strong>{yen(result.regularUnfundedYen)}</strong>。一時支出の不足とは別に集計しています。上の総取崩額は実際に取り崩せた額です。</p>}
@@ -162,7 +163,7 @@ export default function WithdrawalClient() {
       <button type="button" onClick={share} className="min-h-11 rounded-lg border border-indigo-700 px-4 py-2 text-sm font-bold text-indigo-800">この条件のURLをコピー</button><p role="status" className="text-sm">{shareStatus}</p>
     </section>}
     <section className="space-y-2 text-xs leading-6 text-slate-700"><h2 className="text-base font-bold">計算条件と限界</h2>
-      <p>毎月初めに物価調整後の定期支出から月額収入を控除し、残りを資産から取り崩します。収入は開始年の初月から一定の将来名目額とし、物価連動、税・社会保険料、減額・増額を自動反映しません。収入がその月の定期支出を超えても、余りを投資残高へ加算しません。指定年の初月に別の一時支出を引いた後、残高へ想定年率を月率換算して適用します。残高不足は将来月へ自動繰越せず、期末残高もマイナスにしません。試算は将来の結果や安全な取崩率を保証しません。</p>
+      <p>毎月初めに物価調整後の定期支出から月額収入を控除し、残りを資産から取り崩します。収入は開始年の初月から、終了年を指定した場合はその年の最終月までの一定名目額です。終了年0は試算期間末までとします。物価連動、税・社会保険料、減額・増額を自動反映しません。収入がその月の定期支出を超えても、余りを投資残高へ加算しません。指定年の初月に別の一時支出を引いた後、残高へ想定年率を月率換算して適用します。残高不足は将来月へ自動繰越せず、期末残高もマイナスにしません。試算は将来の結果や安全な取崩率を保証しません。</p>
       <p>月額の上限は指定した一定年率が続くと仮定した数学上の値です。生活費全体や個別の金融商品への推奨ではありません。<a href="https://www.fsa.go.jp/policy/nisa2/invest/" className="underline">金融庁の資産形成の説明</a>もご確認ください。</p>
     </section>
   </div></main>;
