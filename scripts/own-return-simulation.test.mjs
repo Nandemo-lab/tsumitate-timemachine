@@ -174,6 +174,16 @@ test('a fractional-yen principal loss remains visible before point rounding', ()
     'a real fractional-yen difference remains a B-higher window before display rounding');
 });
 
+test('rolling extrema keep the correct calendar window before yen rounding', () => {
+  const summary = summarizeOwnRollingStarts(parseOwnReturns('2025-01,0\n2025-02,0\n2025-03,-1'), 1, 2);
+  assert.deepEqual(summary.windows.map(window => [window.startMonth, window.finalValueYen]), [
+    ['2025-01', 2], ['2025-02', 2],
+  ], 'both windows have the same whole-yen display');
+  assert.ok(summary.windows[0].unroundedFinalValueYen > summary.windows[1].unroundedFinalValueYen);
+  assert.deepEqual([summary.worst.startMonth, summary.best.startMonth], ['2025-02', '2025-01'],
+    'the precise 1.98-yen window is the minimum and the precise 2-yen window is the maximum');
+});
+
 test('additional fee and hypothetical inflation are separate from nominal principal', () => {
   const rows = parseOwnReturns(Array.from({ length: 24 }, (_, index) =>
     `${2024 + Math.floor(index / 12)}-${String(index % 12 + 1).padStart(2, '0')},0`).join('\n'));
