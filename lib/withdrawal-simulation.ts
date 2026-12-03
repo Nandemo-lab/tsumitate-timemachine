@@ -8,12 +8,16 @@ export type WithdrawalInputs = {
   /** One separate payment at the beginning of the first month of this year. 0 disables it. */
   expenseYear?: number;
   expenseYen?: number;
+  /** Fixed nominal outside income applied to regular spending from the first month of this year. 0 disables it. */
+  incomeStartYear?: number;
+  monthlyIncomeYen?: number;
 };
 
 // Whole-yen shortages use this tolerance to discard only floating point noise.
 const YEN_ROUNDING_TOLERANCE = 1e-7;
 
-function validate({ initialYen, monthlyYen, years, annualReturnPercent, annualInflationPercent, expenseYear = 0, expenseYen = 0 }: WithdrawalInputs) {
+function validate({ initialYen, monthlyYen, years, annualReturnPercent, annualInflationPercent,
+  expenseYear = 0, expenseYen = 0, incomeStartYear = 0, monthlyIncomeYen = 0 }: WithdrawalInputs) {
   if (!Number.isSafeInteger(initialYen) || initialYen < 0 || initialYen > 1_000_000_000) throw new RangeError("開始時の資産は0〜10億円の整数で入力してください");
   if (!Number.isSafeInteger(monthlyYen) || monthlyYen < 0 || monthlyYen > 10_000_000) throw new RangeError("最初の月の取崩額は0〜1,000万円の整数で入力してください");
   if (!Number.isSafeInteger(years) || years < 1 || years > 50) throw new RangeError("期間は1〜50年の整数で入力してください");
@@ -23,6 +27,11 @@ function validate({ initialYen, monthlyYen, years, annualReturnPercent, annualIn
       !Number.isSafeInteger(expenseYen) || expenseYen < 0 || expenseYen > 1_000_000_000 ||
       (expenseYear === 0) !== (expenseYen === 0)) {
     throw new RangeError("一時支出の年と金額をともに指定してください。支出年は期間内、金額は10億円以内です");
+  }
+  if (!Number.isSafeInteger(incomeStartYear) || incomeStartYear < 0 || incomeStartYear > years ||
+      !Number.isSafeInteger(monthlyIncomeYen) || monthlyIncomeYen < 0 || monthlyIncomeYen > 10_000_000 ||
+      (incomeStartYear === 0) !== (monthlyIncomeYen === 0)) {
+    throw new RangeError("定額収入の開始年と月額をともに指定してください。開始年は期間内、月額は1,000万円以内です");
   }
 }
 
@@ -34,17 +43,27 @@ function runWithdrawal(inputs: WithdrawalInputs, annualReturnForYear: (year: num
   let totalWithdrawn = 0;
   let regularUnfunded = 0;
   let expensePaid = 0;
+  let incomeApplied = 0;
   let shortfallMonth: number | null = null;
   let firstRegularShortfallMonth: number | null = null;
   let firstExpenseShortfallMonth: number | null = null;
-  const yearly: { year: number; balance: number; withdrawn: number;
+  const yearly: { year: number; balance: number; withdrawn: number; incomeAppliedYen: number;
     regularUnfundedYen: number; expenseUnfundedYen: number }[] = [];
   for (let month = 1; month <= inputs.years * 12; month++) {
     const monthlyGrowth = Math.pow(1 + annualReturnForYear(Math.ceil(month / 12)) / 100, 1 / 12);
     // Each month begins with a withdrawal; the remainder earns the assumed return.
-    const monthlyPaid = Math.min(balance, withdrawal);
-    const regularShortfall = Math.max(0, withdrawal - monthlyPaid);
+    // Outside income covers only that month's regular spending. It is not
+    // deposited into the investment balance and does not fund a one-off bill.
+    // The entered income is a fixed future nominal amount; regular spending
+    // continues to follow the separate inflation assumption.
+    const income = (inputs.incomeStartYear ?? 0) > 0 && month >= ((inputs.incomeStartYear ?? 0) - 1) * 12 + 1
+      ? inputs.monthlyIncomeYen ?? 0 : 0;
+    const appliedIncome = Math.min(income, withdrawal);
+    const neededFromAssets = Math.max(0, withdrawal - appliedIncome);
+    const monthlyPaid = Math.min(balance, neededFromAssets);
+    const regularShortfall = Math.max(0, neededFromAssets - monthlyPaid);
     regularUnfunded += regularShortfall;
+    incomeApplied += appliedIncome;
     const expense = month === ((inputs.expenseYear ?? 0) - 1) * 12 + 1 ? inputs.expenseYen ?? 0 : 0;
     const availableForExpense = Math.max(0, balance - monthlyPaid);
     // The separate cash expense is entered in whole yen. An investment's
@@ -65,6 +84,7 @@ function runWithdrawal(inputs: WithdrawalInputs, annualReturnForYear: (year: num
     withdrawal *= monthlyInflation;
     if (month % 12 === 0) yearly.push({
       year: month / 12, balance: Math.floor(balance), withdrawn: Math.floor(totalWithdrawn + YEN_ROUNDING_TOLERANCE),
+      incomeAppliedYen: Math.floor(incomeApplied + YEN_ROUNDING_TOLERANCE),
       // Cumulative amounts reconcile with the final summary even when a
       // fractional-yen shortage straddles two calendar years.
       regularUnfundedYen: Math.ceil(Math.max(0, regularUnfunded - YEN_ROUNDING_TOLERANCE)),
@@ -81,6 +101,7 @@ function runWithdrawal(inputs: WithdrawalInputs, annualReturnForYear: (year: num
     // Keep the unmet regular spending separate from the one-off expense. Both
     // are requests, while totalWithdrawn counts only money actually paid.
     regularUnfundedYen: Math.ceil(Math.max(0, regularUnfunded - YEN_ROUNDING_TOLERANCE)),
+    incomeAppliedYen: Math.floor(incomeApplied + YEN_ROUNDING_TOLERANCE),
     expensePaidYen, expenseUnfundedYen: (inputs.expenseYen ?? 0) - expensePaidYen,
     shortfallMonth, firstRegularShortfallMonth, firstExpenseShortfallMonth, yearly };
 }

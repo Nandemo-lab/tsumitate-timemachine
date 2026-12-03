@@ -10,7 +10,7 @@ assert.equal(projectWithdrawal(base).endingBalance, 0);
 assert.equal(projectWithdrawal(base).endingBalanceTodayYen, 0);
 assert.equal(projectWithdrawal(base).totalWithdrawn, 1_200_000);
 assert.deepEqual(projectWithdrawal(base).yearly[0], { year: 1, balance: 0, withdrawn: 1_200_000,
-  regularUnfundedYen: 0, expenseUnfundedYen: 0 });
+  incomeAppliedYen: 0, regularUnfundedYen: 0, expenseUnfundedYen: 0 });
 const flatBalance = projectWithdrawal({ ...base, initialYen: 1_000_000, monthlyYen: 0, years: 2, annualInflationPercent: 2 });
 assert.equal(flatBalance.endingBalance, 1_000_000);
 assert.equal(flatBalance.endingBalanceTodayYen, Math.floor(1_000_000 / 1.02 ** 2),
@@ -20,6 +20,8 @@ assert.ok(fallingPrices.endingBalanceTodayYen > fallingPrices.endingBalance,
   'negative inflation increases purchasing power while leaving nominal balance intact');
 assert.equal(projectWithdrawal(base).regularUnfundedYen, 0);
 assert.deepEqual(projectWithdrawal({ ...base, expenseYear: 0, expenseYen: 0 }), projectWithdrawal(base), 'disabled one-off expense preserves old results');
+assert.deepEqual(projectWithdrawal({ ...base, incomeStartYear: 0, monthlyIncomeYen: 0 }), projectWithdrawal(base),
+  'disabled outside income preserves all prior results');
 assert.equal(projectWithdrawal({ ...base, monthlyYen: 100_001 }).shortfallMonth, 12);
 assert.deepEqual([
   projectWithdrawal({ ...base, monthlyYen: 100_001 }).firstRegularShortfallMonth,
@@ -96,6 +98,32 @@ assert.throws(() => requiredStartingAssetsUnderShock(stressPlan, Number.NaN), Ra
 assert.throws(() => sustainableMonthlyWithdrawalUnderShock(base), RangeError);
 assert.throws(() => compareWithdrawalShockTiming(base), RangeError);
 assert.throws(() => compareWithdrawalShockTiming(stressInputs, Number.NaN), RangeError);
+const delayedIncome = projectWithdrawal({ ...base, initialYen: 1_200, monthlyYen: 100, years: 2,
+  incomeStartYear: 2, monthlyIncomeYen: 100 });
+assert.deepEqual([delayedIncome.shortfallMonth, delayedIncome.endingBalance, delayedIncome.totalWithdrawn,
+  delayedIncome.incomeAppliedYen], [null, 0, 1_200, 1_200],
+  'income beginning in year two offsets only regular spending from month 13 onward');
+assert.deepEqual(delayedIncome.yearly.map(row => [row.withdrawn, row.incomeAppliedYen]), [[1_200, 0], [1_200, 1_200]],
+  'annual rows reconcile asset withdrawals and outside income separately');
+const incomeStartsTooLate = projectWithdrawal({ ...base, initialYen: 1_100, monthlyYen: 100, years: 2,
+  incomeStartYear: 2, monthlyIncomeYen: 100 });
+assert.deepEqual([incomeStartsTooLate.firstRegularShortfallMonth, incomeStartsTooLate.regularUnfundedYen], [12, 100],
+  'later income cannot retroactively fund a shortage before its start month');
+const excessIncome = projectWithdrawal({ ...base, initialYen: 500, monthlyYen: 100, years: 1,
+  incomeStartYear: 1, monthlyIncomeYen: 150 });
+assert.deepEqual([excessIncome.endingBalance, excessIncome.totalWithdrawn, excessIncome.incomeAppliedYen], [500, 0, 1_200],
+  'income above spending is capped at that month’s need and is never deposited into assets');
+assert.equal(requiredStartingAssets({ ...monthlyPlan, incomeStartYear: 1, monthlyIncomeYen: 100_000 }), 0,
+  'outside income reduces required assets without becoming an investment deposit');
+assert.equal(sustainableMonthlyWithdrawal({ ...base, initialYen: 0, incomeStartYear: 1, monthlyIncomeYen: 100_000 }), 100_000,
+  'the sustainable amount is the gross regular spending that income and assets can jointly fund');
+const fixedIncomeAgainstInflation = projectWithdrawal({ ...base, initialYen: 0, monthlyYen: 100, years: 2,
+  annualInflationPercent: 2, incomeStartYear: 1, monthlyIncomeYen: 100 });
+assert.equal(fixedIncomeAgainstInflation.firstRegularShortfallMonth, 2,
+  'fixed nominal income does not silently rise with inflation-adjusted spending');
+assert.throws(() => projectWithdrawal({ ...base, incomeStartYear: 1, monthlyIncomeYen: 0 }), /定額収入/);
+assert.throws(() => projectWithdrawal({ ...base, incomeStartYear: 0, monthlyIncomeYen: 1 }), /定額収入/);
+assert.throws(() => projectWithdrawal({ ...base, incomeStartYear: 2, monthlyIncomeYen: 1 }), /定額収入/);
 const oneOff = projectWithdrawal({ ...base, initialYen: 2_400_000, years: 2, expenseYear: 2, expenseYen: 120_000 });
 assert.equal(oneOff.expensePaidYen, 120_000);
 assert.equal(oneOff.expenseUnfundedYen, 0);
