@@ -44,6 +44,15 @@ export function simulate(params: SimulationParams): SimulationResult {
   let year = startYear;
   let month = startMonth;
   const [availableEndYear, availableEndMonth] = endParts([fundId]);
+  if ((params.endYear === undefined && params.endMonth !== undefined) ||
+      (params.endYear !== undefined && !Number.isSafeInteger(params.endYear)) ||
+      (params.endMonth !== undefined && (!Number.isSafeInteger(params.endMonth) || params.endMonth < 1 || params.endMonth > 12))) {
+    throw new RangeError("end month must be a valid calendar month with an end year");
+  }
+  if (params.endYear !== undefined && (params.endYear > availableEndYear ||
+      (params.endYear === availableEndYear && params.endMonth !== undefined && params.endMonth > availableEndMonth))) {
+    throw new RangeError("end month is outside the verified return series");
+  }
   const requestedEnd = params.endYear === undefined
     ? [availableEndYear, availableEndMonth] as const
     : [params.endYear, params.endMonth ?? 12] as const;
@@ -112,6 +121,26 @@ export function simulateAdvanced(events: InvestmentEvent[]): AdvancedSimulationR
   let month = sorted[0].month;
   const involvedFunds = [...new Set(sorted.map((event) => event.fundId).filter((fundId): fundId is FundId => Boolean(fundId)))];
   const [endYear, endMonth] = endParts(involvedFunds);
+  for (const ev of sorted) {
+    if (!Number.isSafeInteger(ev.year) || ev.year < 2015 || !Number.isSafeInteger(ev.month) || ev.month < 1 || ev.month > 12 ||
+        ev.year > endYear || (ev.year === endYear && ev.month > endMonth)) {
+      throw new RangeError(`イベントの年月は収録済み期間（${endYear}年${endMonth}月まで）にしてください`);
+    }
+    if (ev.type !== "stop" && (!ev.fundId || !isReturnMonthAvailable(ev.fundId, ev.year, ev.month))) {
+      throw new RangeError("商品のイベント年月は検証済み月次データの期間内にしてください");
+    }
+    const amount = ev.type === "lump_sum" ? ev.lumpAmount : ev.type === "bonus" ? ev.bonusAmount :
+      ev.type === "start" || ev.type === "add_fund" || ev.type === "change_amount" ? ev.monthlyAmount : undefined;
+    if (amount !== undefined && (!Number.isSafeInteger(amount) || amount < 0 || amount > 10_000_000)) {
+      throw new RangeError("イベントの積立額・一括額は0〜1,000万円の整数にしてください");
+    }
+    if (ev.type === "bonus" && (!Number.isSafeInteger(ev.bonusAmount) || (ev.bonusAmount ?? 0) < 1 ||
+        !Array.isArray(ev.bonusMonths) || ev.bonusMonths.length < 1 || ev.bonusMonths.length > 12 ||
+        ev.bonusMonths.some(bonusMonth => !Number.isSafeInteger(bonusMonth) || bonusMonth < 1 || bonusMonth > 12) ||
+        new Set(ev.bonusMonths).size !== ev.bonusMonths.length)) {
+      throw new RangeError("ボーナス投資は1円以上の金額と、重複しない1〜12月の投資月を指定してください");
+    }
+  }
 
   while (year < endYear || (year === endYear && month <= endMonth)) {
     // Apply events for this month
@@ -123,6 +152,9 @@ export function simulateAdvanced(events: InvestmentEvent[]): AdvancedSimulationR
         case "add_fund": {
           const fundId = ev.fundId!;
           const prev = fundStates.get(fundId);
+          if (ev.type === "add_fund" && prev) {
+            throw new RangeError(`${year}年${month}月の商品はすでに登録されています。既存商品の月額は積立額変更イベントで指定してください`);
+          }
           fundStates.set(fundId, {
             value: prev?.value ?? 0,
             monthlyAmount: ev.monthlyAmount ?? prev?.monthlyAmount ?? 0,
@@ -132,7 +164,8 @@ export function simulateAdvanced(events: InvestmentEvent[]): AdvancedSimulationR
         case "change_amount": {
           const fundId = ev.fundId!;
           const prev = fundStates.get(fundId);
-          if (prev) fundStates.set(fundId, { ...prev, monthlyAmount: ev.monthlyAmount ?? 0 });
+          if (!prev) throw new RangeError(`${year}年${month}月の商品はまだ積立を開始していません。月額変更の前に開始イベントを置いてください`);
+          fundStates.set(fundId, { ...prev, monthlyAmount: ev.monthlyAmount ?? 0 });
           break;
         }
         case "lump_sum": {
@@ -154,10 +187,12 @@ export function simulateAdvanced(events: InvestmentEvent[]): AdvancedSimulationR
           const fundId = ev.fundId;
           if (fundId) {
             const prev = fundStates.get(fundId);
-            if (prev) fundStates.set(fundId, { ...prev, monthlyAmount: 0 });
+            if (!prev) throw new RangeError(`${year}年${month}月の商品はまだ積立を開始していません。停止の対象を確認してください`);
+            fundStates.set(fundId, { ...prev, monthlyAmount: 0 });
             bonusSchedules.delete(fundId);
           } else {
             // Stop all
+            if (!fundStates.size) throw new RangeError("積立開始前に全商品の積立を停止できません");
             for (const [fid, state] of fundStates) {
               fundStates.set(fid, { ...state, monthlyAmount: 0 });
             }
