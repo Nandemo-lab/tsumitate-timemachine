@@ -15,7 +15,7 @@ export const PHASE32_CONTENT_GUIDES: GuidePage[] = [
     sections: [
       { h2: "追納可能な月には限りがある", body: "日本年金機構によると、追納できるのは承認された月の前10年以内の免除等期間で、原則古い期間の保険料から納めます。免除等の翌年度から数えて3年度目以降の追納には加算額が上乗せされます。単なる未納の後納と混同せず、納付対象月と実際の請求額を確認します。", sourceLinks: [{ label: "日本年金機構：追納制度", href: "https://www.nenkin.go.jp/service/kokunen/menjo/20150331.html" }] },
       { h2: "期限前の現金を分ける説明例", body: "説明用の架空条件で現金30万円、来月の学費20万円、期限が近い追納の納付書8万円なら、両方を払った残額は2万円です。追納を選ぶ判断には、この2万円で必要生活費を賄えるかを別に検討します。追納8万円を投資元本に再計上しません。8万円は実際の保険料や将来増額の表示ではありません。" },
-      { h2: "年金額の改善と資金期限を別に見る", body: "[教育計画](/tools/education)で学費月の現金を確認し、[二目標の予算](/tools/two-goals)では追納の支払を一時支出として比較します。追納による個別の年金増額、所得控除は本人の加入履歴と税務条件で変わるため、任意の投資利回りとして扱いません。" },
+      { h2: "追納月と学費月を別表で確認", body: "上の架空例では来月の学費20万円と追納8万円を払えば残り2万円です。[教育計画](/tools/education)は学費月の現金を入力する画面ではなく、[二目標の予算](/tools/two-goals)の通常の二目標計算にも直近の追納納付日を指定する欄はありません。学費・追納・必要生活費を納付日順に現金表へ置きます。三目標の追加条件にある一時支出月を使う場合も指定した運用資金から引く仮定で、すでに預金から払った8万円をもう一度引きません。追納による個別の年金増額、所得控除は本人の加入履歴と税務条件で変わるため、投資の確定利回りとして扱いません。" },
     ], faqs: [{ q: "10年より前の免除月も追納できますか？", a: "追納は承認月の前10年以内の免除等期間に限られます。対象月を日本年金機構の本人記録で確認してください。" }], relatedGuides: ["retirement-income-gap-bridge-vs-lifetime", "school-fees-staggered-payments", "education-retirement-budget-allocation"],
   }),
   guide({
@@ -26,7 +26,7 @@ export const PHASE32_CONTENT_GUIDES: GuidePage[] = [
     sections: [
       { h2: "発行年と償還条件を確認", body: "財務省によると、2013年度以降に発行される物価連動国債には、償還時の連動係数が1を下回っても額面で償還されるフロアがあります。2008年度までの旧発行分には同じフロアがありません。購入先、発行年、額面、償還日を個別に確かめます。", sourceLinks: [{ label: "財務省：物価連動国債の商品設計", href: "https://www.mof.go.jp/jgbs/topics/bond/10year_inflation-indexed/syouhinsekkei.htm" }] },
       { h2: "売却月に必要な現金", body: "架空に額面100万円の対象債券を102万円で買い、学費が償還前に到来し、その日の売却見積りが98万円なら、売却代金の仮額は98万円です。額面償還のフロアを使って学費月の入金を100万円と記録しません。税・経過利息・手数料を省いた単純例で、実債券の価格履歴ではありません。" },
-      { h2: "手元の円と保有形態", body: "[物価連動国債と個人向け国債](/guide/japan-inflation-linked-jgb-vs-personal-jgb)を確認し、[教育計画](/tools/education)には期日までに利用できる円現金を入力します。個別債の償還条件は、債券ファンドの基準価額や途中売却額を保証するものではありません。" },
+      { h2: "98万円の着金月と学費を照合", body: "[物価連動国債と個人向け国債](/guide/japan-inflation-linked-jgb-vs-personal-jgb)を確認します。[教育計画](/tools/education)は換金額を入力する画面ではありません。架空に学費100万円の納付前に売却代金98万円が着金すれば不足は2万円ですが、納付後の着金なら学費月には100万円の現金が必要です。売却見積りと受渡日は別の現金表に記し、年単位の目標試算は[目標額の逆算](/tools/goal-cost)で今の価値に直した額から行います。購入額102万円と売却額98万円を二つの保有資産として足さず、個別債の償還条件を債券ファンドの基準価額へ転用しません。" },
     ], faqs: [{ q: "2013年度以降発行の債券は途中でも額面で売れますか？", a: "額面のフロアは償還時の条件で、途中の売却価格は市場で変わります。" }], relatedGuides: ["japan-inflation-linked-jgb-vs-personal-jgb", "us-tips-vs-japan-inflation-linked-bonds-yen-goal", "bond-fund-vs-individual-bond-maturity"],
   }),
   guide({
@@ -68,7 +68,7 @@ export const PHASE32_CONTENT_GUIDES: GuidePage[] = [
     sections: [
       { h2: "保証料が返る条件", body: "JASSOのFAQは、一部繰上返還をしても返還が続く場合、全額の返還が完了するまで保証料は返金されないと案内します。返金は保証機関が行い、繰上返還による返還期間の短縮後に一部返戻の場合があります。必ず返る額として見積もらず、本人の通知を待ちます。", sourceLinks: [{ label: "JASSO：繰上返還と保証料返戻", href: "https://www.jasso.go.jp/faq/shogakukin/about/hosho/1190300_2658.html" }, { label: "JASSO：繰上返還申込み", href: "https://www.jasso.go.jp/shogakukin/henkan/todokede/kuriage.html" }] },
       { h2: "学費前の現金を過大にしない", body: "架空に現金40万円から今月10万円を一部繰上返還し、翌月学費35万円を払う場合、返戻前の現金は30万円で不足5万円です。保証料1万円がすぐ戻ると仮定して不足を4万円と表示しません。1万円も返戻見込や実績ではない説明用の比較額です。" },
-      { h2: "返還期間と入金予定の区別", body: "[一部繰上返還と翌月返還](/guide/jasso-early-repayment-period-not-monthly-relief)を確認し、[教育計画](/tools/education)には実入金の確認前の保証料を入れません。返還元本の減少と保証料返戻の現金は別の項目です。" },
+      { h2: "返還期間と入金予定の区別", body: "[一部繰上返還と翌月返還](/guide/jasso-early-repayment-period-not-monthly-relief)を確認します。[教育計画](/tools/education)は保証料返戻の見込額や入金月を入力する画面ではありません。上の架空例では今月10万円を払って翌月に残る30万円と学費35万円を月別現金表で照合し、5万円の不足を先に手当てします。返還元本が10万円減っても、同額が生活資金へ戻るわけではありません。返戻額・着金時期が本人通知で確定した後に、その月へ現金を一度だけ加えます。" },
     ], faqs: [{ q: "一部繰上返還した月に返戻金を受け取れますか？", a: "返還が続く場合は全額返還完了まで保証料は返金されないとJASSOが案内しています。" }], relatedGuides: ["jasso-early-repayment-period-not-monthly-relief", "jasso-guarantee-fee-net-scholarship-deposit", "school-fees-staggered-payments"],
   }),
   guide({
@@ -89,7 +89,7 @@ export const PHASE32_CONTENT_GUIDES: GuidePage[] = [
     sections: [
       { h2: "金利の基準と支払頻度", body: "TreasuryDirectはFRNの利率が直近13週物T-Bill入札の高値落札割引率と固定スプレッドに連動し、利息は四半期ごとに支払われると説明します。見直し頻度が高いことは毎週・毎月の口座入金を意味しません。", sourceLinks: [{ label: "TreasuryDirect：Floating Rate Notes", href: "https://www.treasurydirect.gov/marketable-securities/floating-rate-notes/" }] },
       { h2: "入金前の支出は埋まらない", body: "架空に3月末の利払見込が15ドルで、2月末の授業料が100ドル、手元ドル現金が90ドルなら、2月末には10ドル不足します。3月の見込15ドルを2月の現金へ前倒しせず、利率変更後の実際の利払額も取引明細で確かめます。15ドルは実債券のクーポン実績や将来利回りではありません。" },
-      { h2: "債券の種類を選ぶ前に", body: "[T-Billの割引と満期](/guide/treasury-bill-discount-face-value-cash-timing)と[STRIPSの満期一括受取](/guide/treasury-strips-zero-coupon-before-tuition)は現金入金の仕組みが異なります。[教育計画](/tools/education)には支払予定のある月の手元円額を入力します。" },
+      { h2: "学費月の不足は年単位試算と分ける", body: "[T-Billの割引と満期](/guide/treasury-bill-discount-face-value-cash-timing)と[STRIPSの満期一括受取](/guide/treasury-strips-zero-coupon-before-tuition)は現金入金の仕組みが異なります。[教育計画](/tools/education)は2月の現金残高を入力する画面ではありません。上の架空例では2月の手元90ドルと請求100ドルの差10ドルをその月に手当てし、3月の15ドルは実着金後だけ加えます。2月に別の資金で10ドルを借りたなら、3月の返済を同じ15ドルから払う現金表を作り、15ドルを学費の入金と返済原資の二つの自由な資産として数えません。ドルから円へ替える場合は各日の為替・費用も別に確認します。" },
     ], faqs: [{ q: "FRNの基準金利が毎週動けば毎週利息が入りますか？", a: "利率の変化と現金の支払日は別です。米国財務省はFRNの利息を四半期ごとに支払うと案内しています。" }], relatedGuides: ["treasury-bill-discount-face-value-cash-timing", "treasury-strips-zero-coupon-before-tuition", "overseas-tuition-exchange-rate-payment-calendar"],
   }),
 ];
