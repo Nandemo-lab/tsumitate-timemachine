@@ -9,6 +9,8 @@ assert.deepEqual(projectWithdrawal(base).shortfallMonth, null);
 assert.equal(projectWithdrawal(base).endingBalance, 0);
 assert.equal(projectWithdrawal(base).endingBalanceTodayYen, 0);
 assert.equal(projectWithdrawal(base).totalWithdrawn, 1_200_000);
+assert.deepEqual(projectWithdrawal(base).yearly[0], { year: 1, balance: 0, withdrawn: 1_200_000,
+  regularUnfundedYen: 0, expenseUnfundedYen: 0 });
 const flatBalance = projectWithdrawal({ ...base, initialYen: 1_000_000, monthlyYen: 0, years: 2, annualInflationPercent: 2 });
 assert.equal(flatBalance.endingBalance, 1_000_000);
 assert.equal(flatBalance.endingBalanceTodayYen, Math.floor(1_000_000 / 1.02 ** 2),
@@ -87,6 +89,12 @@ assert.equal(insufficient.shortfallMonth, 1);
 assert.deepEqual([insufficient.expensePaidYen, insufficient.expenseUnfundedYen, insufficient.totalWithdrawn], [200, 300, 300]);
 assert.equal(insufficient.regularUnfundedYen, 1_100, 'unpaid regular months are not counted as paid or mixed with the expense');
 assert.equal(oneOff.regularUnfundedYen, 120_000, 'the one-off payment leaves exactly one regular month unfunded');
+assert.deepEqual(oneOff.yearly.map(row => [row.regularUnfundedYen, row.expenseUnfundedYen]), [[0, 0], [120_000, 0]],
+  'the unpaid regular withdrawal first appears in year two, without counting the paid expense again');
+assert.deepEqual(insufficient.yearly.map(row => [row.regularUnfundedYen, row.expenseUnfundedYen]), [[1_100, 300]],
+  'one-off and regular shortages remain separate in the annual view');
+assert.equal(projectWithdrawal(fractionalShortfall).yearly.at(-1).regularUnfundedYen,
+  projectWithdrawal(fractionalShortfall).regularUnfundedYen, 'annual rounding reconciles to the total shortfall');
 assert.equal(sustainableMonthlyWithdrawal({ ...base, initialYen: 300, expenseYear: 1, expenseYen: 500 }), null, 'no feasible regular amount if the one-off payment itself is unfunded');
 assert.equal(sustainableMonthlyWithdrawal({ ...base, initialYen: 1_200_000, expenseYear: 1, expenseYen: 120_000 }), 90_000);
 const inflated = { ...base, initialYen: 5_000_000, monthlyYen: 10_000, years: 2, annualReturnPercent: 4, annualInflationPercent: 2, expenseYear: 2, expenseYen: 200_000 };

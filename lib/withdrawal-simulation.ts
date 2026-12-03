@@ -35,7 +35,8 @@ function runWithdrawal(inputs: WithdrawalInputs, annualReturnForYear: (year: num
   let regularUnfunded = 0;
   let expensePaid = 0;
   let shortfallMonth: number | null = null;
-  const yearly: { year: number; balance: number; withdrawn: number }[] = [];
+  const yearly: { year: number; balance: number; withdrawn: number;
+    regularUnfundedYen: number; expenseUnfundedYen: number }[] = [];
   for (let month = 1; month <= inputs.years * 12; month++) {
     const monthlyGrowth = Math.pow(1 + annualReturnForYear(Math.ceil(month / 12)) / 100, 1 / 12);
     // Each month begins with a withdrawal; the remainder earns the assumed return.
@@ -54,7 +55,13 @@ function runWithdrawal(inputs: WithdrawalInputs, annualReturnForYear: (year: num
     totalWithdrawn += monthlyPaid + paidExpense;
     expensePaid += paidExpense;
     withdrawal *= monthlyInflation;
-    if (month % 12 === 0) yearly.push({ year: month / 12, balance: Math.floor(balance), withdrawn: Math.floor(totalWithdrawn + YEN_ROUNDING_TOLERANCE) });
+    if (month % 12 === 0) yearly.push({
+      year: month / 12, balance: Math.floor(balance), withdrawn: Math.floor(totalWithdrawn + YEN_ROUNDING_TOLERANCE),
+      // Cumulative amounts reconcile with the final summary even when a
+      // fractional-yen shortage straddles two calendar years.
+      regularUnfundedYen: Math.ceil(Math.max(0, regularUnfunded - YEN_ROUNDING_TOLERANCE)),
+      expenseUnfundedYen: (inputs.expenseYear ?? 0) <= month / 12 ? (inputs.expenseYen ?? 0) - Math.floor(expensePaid + YEN_ROUNDING_TOLERANCE) : 0,
+    });
   }
   const expensePaidYen = Math.floor(expensePaid + YEN_ROUNDING_TOLERANCE);
   return { endingBalance: Math.floor(balance),

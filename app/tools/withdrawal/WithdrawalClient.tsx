@@ -147,8 +147,9 @@ export default function WithdrawalClient() {
         </svg>
         <p className="mt-1 flex justify-between text-xs text-slate-600"><span>開始時</span><span>{result.yearly.length}年目</span></p>
       </figure>
-      <div className="overflow-x-auto"><table className="w-full min-w-[360px] text-right text-sm"><caption className="mb-2 text-left font-bold">年末残高と累計取崩額</caption>
-        <thead><tr className="border-b"><th scope="col" className="py-2 text-left">年目</th><th scope="col">年末残高</th><th scope="col">累計取崩額</th></tr></thead><tbody>{result.yearly.map(row => <tr key={row.year} className="border-b border-slate-100"><th scope="row" className="py-2 text-left">{row.year}</th><td>{yen(row.balance)}</td><td>{yen(row.withdrawn)}</td></tr>)}</tbody></table></div>
+      <div className="overflow-x-auto"><table className="w-full min-w-[580px] text-right text-sm"><caption className="mb-2 text-left font-bold">年末残高・実際の取崩額・支払えなかった額の累計</caption>
+        <thead><tr className="border-b"><th scope="col" className="py-2 text-left">年目</th><th scope="col">年末残高</th><th scope="col">累計取崩額</th><th scope="col">通常の月額の不足</th><th scope="col">別の一時支出の不足</th></tr></thead><tbody>{result.yearly.map(row => <tr key={row.year} className="border-b border-slate-100"><th scope="row" className="py-2 text-left">{row.year}</th><td>{yen(row.balance)}</td><td>{yen(row.withdrawn)}</td><td>{yen(row.regularUnfundedYen)}</td><td>{yen(row.expenseUnfundedYen)}</td></tr>)}</tbody></table></div>
+      <p className="text-xs leading-6 text-slate-600">不足額は各年末までの累計です。通常の月額と別の一時支出を分け、最終行は上の全期間の不足額と一致します。小さな画面では表を横へスクロールできます。</p>
       <button type="button" onClick={share} className="min-h-11 rounded-lg border border-indigo-700 px-4 py-2 text-sm font-bold text-indigo-800">この条件のURLをコピー</button><p role="status" className="text-sm">{shareStatus}</p>
     </section>}
     <section className="space-y-2 text-xs leading-6 text-slate-700"><h2 className="text-base font-bold">計算条件と限界</h2>
