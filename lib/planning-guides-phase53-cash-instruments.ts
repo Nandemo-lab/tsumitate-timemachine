@@ -15,8 +15,8 @@ export const PHASE53_CASH_INSTRUMENT_GUIDES: GuidePage[] = [
     conclusion: ["商品の決済用預金該当性を銀行に確認します。", "同じ銀行の一般預金を合算します。", "支払月の現金を保険範囲と換金性の両方で確認します。"],
     sections: [
       { h2: "保護と利息の違い", body: "金融庁は、当座預金や利息の付かない普通預金等の決済用預金は全額、定期・利息付き普通預金などの一般預金等は一金融機関一預金者あたり元本1,000万円までと破綻日までの利息等を保護すると案内します。個別商品が決済用かは金融機関へ確認します。", sourceLinks: [{ label: "金融庁：預金保険制度", href: "https://www.fsa.go.jp/policy/payoff/" }] },
-      { h2: "同じ現金でも制度上の架空差", body: "架空に同一銀行へ1,200万円を預け、全額が条件を満たす決済用預金なら預金保険の全額保護対象です。全額が一般預金等なら元本1,000万円までとその利息等が保護対象で、超える200万円の回収は破綻後の状況によります。通常時に200万円が直ちに減る意味ではありません。" },
-      { h2: "投資との置き分け", body: "[同じ銀行の複数口座の名寄せ](/guide/same-bank-multiple-deposits-insurance-aggregation)と[証券口座の分別管理](/guide/broker-segregated-assets-vs-investment-loss-protection)を確認し、[教育計画](/tools/education)へは期日までに使える円現金を置きます。" },
+      { h2: "同じ現金でも制度上の架空差", body: "架空に同一銀行へ1,200万円を預け、全額が条件を満たす決済用預金なら預金保険の全額保護対象です。全額が一般預金等なら元本1,000万円までとその利息等が保護対象で、超える200万円の回収は破綻後の状況によります。通常時に200万円が直ちに減る意味ではありません。別の架空の資金計画として4月に教育費800万円、6月に住宅費400万円をこの同じ1,200万円から払うなら、4月支払後の残りは400万円です。用途別に教育用1,200万円と住宅用1,200万円を置き、預金保険の枠も各1,000万円あるとは扱いません。保護区分と用途配分は別の表で確認します。" },
+      { h2: "投資との置き分け", body: "[同じ銀行の複数口座の名寄せ](/guide/same-bank-multiple-deposits-insurance-aggregation)と[証券口座の分別管理](/guide/broker-segregated-assets-vs-investment-loss-protection)を確認します。[二目標の配分](/tools/two-goals)へ同じ現在資産を二重に置かず、4月と6月の請求日を別の現金表で管理します。[教育計画](/tools/education)は預金保険区分や支払月を入力する画面ではありません。" },
     ],
     faqs: [{ q: "銀行が無利息なら全ての口座が決済用預金ですか？", a: "無利息に加え要求払い・決済サービス等の条件があります。銀行へ商品の区分を確認してください。" }],
     relatedGuides: ["same-bank-multiple-deposits-insurance-aggregation", "broker-segregated-assets-vs-investment-loss-protection", "bank-deposit-vs-personal-jgb-cash-access"],
@@ -31,8 +31,8 @@ export const PHASE53_CASH_INSTRUMENT_GUIDES: GuidePage[] = [
     conclusion: ["証券口座の待機残高の実際の商品を確認します。", "MRFと銀行預金の保護制度を分けます。", "学費月の売却・出金日を確認します。"],
     sections: [
       { h2: "現金待機の中身を確かめる", body: "日本証券業協会の金融・証券用語集は、証券総合口座にMRFという投資信託を中核とする形があると説明します。投資信託協会はMRFが短期の公社債等を持つ投信であり、組入債券の価格・信用により基準価額が変動し得ると説明します。本人の口座で実際に買付される商品を確認します。", sourceLinks: [{ label: "金融・証券用語集：証券総合口座", href: "https://www.j-flec.go.jp/links/jikan/word/070.html" }, { label: "投資信託協会：公社債投信とMRF", href: "https://www.toushin.or.jp/mailmag/backnumber/pages/detail/221" }] },
-      { h2: "学費口座への移動の架空例", body: "架空に証券口座画面のMRF評価額が100万円でも、銀行へ引き出す日程と実受取を確認せず学費月の銀行預金へ100万円を加えません。仮に出金可能額99万9,000円で学費100万円なら差額1,000円を別現金で確保します。評価・出金額は実商品の見積りではありません。" },
-      { h2: "破綻保護と市場損失を区別", body: "[証券会社の分別管理](/guide/broker-segregated-assets-vs-investment-loss-protection)と[決済用預金の保護](/guide/payment-deposit-vs-interest-bearing-savings-protection)を確認し、[教育計画](/tools/education)には銀行へ届く予定日と額を使います。" },
+      { h2: "学費口座への移動の架空例", body: "架空に4月の学費100万円に対し、MRFの画面評価額100万円でも、銀行へ入る日が5月なら4月の支払には別現金100万円が必要です。4月の請求前に換金・銀行入金まで済み、実受取が99万9,000円の場合は差額1,000円だけ別現金が必要になります。この二案の不足100万円と1,000円を同時に足しません。5月に受け取る案で100万円を立て替えたなら、届いた額は立替返済へ先に配分し、同じMRF評価額を学費と次の住宅費に二回使いません。評価・出金額は実商品の見積りではありません。" },
+      { h2: "破綻保護と市場損失を区別", body: "[証券会社の分別管理](/guide/broker-segregated-assets-vs-investment-loss-protection)と[決済用預金の保護](/guide/payment-deposit-vs-interest-bearing-savings-protection)を確認します。[教育計画](/tools/education)はMRFの換金日や銀行への着金日を入力する画面ではありません。証券口座の出金可能額・手続日と学費の銀行引落日を月別表で照合します。" },
     ],
     faqs: [{ q: "MRFは預金保険により元本が保証されますか？", a: "MRFは投資信託です。預金保険と投信の分別管理を区別し、目論見書を確認してください。" }],
     relatedGuides: ["broker-segregated-assets-vs-investment-loss-protection", "payment-deposit-vs-interest-bearing-savings-protection", "us-money-market-fund-vs-bank-sweep"],
@@ -47,8 +47,8 @@ export const PHASE53_CASH_INSTRUMENT_GUIDES: GuidePage[] = [
     conclusion: ["手持ちの国債の正式な商品名を確認します。", "満期まで保有する案と市場売却する案を分けます。", "学費月の金融機関による売却見積りを確認します。"],
     sections: [
       { h2: "国が買い取る制度の有無", body: "財務省は新窓販国債について、個人向け国債のような国による中途換金制度はなく、金融機関を通じ市場で売ると説明します。金利や売買状況で売却損益が発生し、買い手がつかない場合もあります。銘柄と満期を本人の購入明細で確認します。", sourceLinks: [{ label: "財務省：新窓販国債FAQ", href: "https://www.mof.go.jp/jgbs/individual/kojinmuke/shinmadohan/qa/index.html" }] },
-      { h2: "額面と途中売却の架空例", body: "架空に額面100万円の新窓販国債を保有し、学費月の市場での買取提示が96万円なら、税・経過利子や費用を省いた学費現金見積りは96万円です。額面との差4万円を別に準備します。これは現行の国債相場や証券会社の実提示ではありません。" },
-      { h2: "同じ国債名の違い", body: "[個人向け国債の三種類](/guide/personal-jgb-floating-vs-fixed-goal-date)と[1年以内の中途換金](/guide/personal-jgb-cash-before-one-year)を確認し、[教育計画](/tools/education)に本人が必要月に使える円手取を置きます。" },
+      { h2: "額面と途中売却の架空例", body: "架空に額面100万円の新窓販国債を保有し、4月の学費100万円に向けた市場の買取提示が96万円なら、4月の支払前に売却代金が入る案の不足は4万円です。売却が成立しても着金が5月なら4月の支払には別現金100万円を用意し、5月の96万円を立替返済へ回す案です。額面100万円や市場提示96万円を、4月の銀行預金へ同時に加えません。税・経過利子や費用を省いた架空例で、現行の国債相場や証券会社の実提示ではありません。" },
+      { h2: "同じ国債名の違い", body: "[個人向け国債の三種類](/guide/personal-jgb-floating-vs-fixed-goal-date)と[1年以内の中途換金](/guide/personal-jgb-cash-before-one-year)を確認します。[教育計画](/tools/education)は売却約定日と着金日を入力できる画面ではありません。本人の売却見積り・受渡日と学校の納付日を月別表で照合し、年単位の目標額は[目標額の逆算](/tools/goal-cost)で別条件として試します。" },
     ],
     faqs: [{ q: "新窓販国債も国が必ず額面で買い取りますか？", a: "国の中途換金制度はありません。途中では市場売却価格と買い手を確認してください。" }],
     relatedGuides: ["personal-jgb-floating-vs-fixed-goal-date", "personal-jgb-cash-before-one-year", "corporate-bond-reference-quote-vs-executable-sale-price"],
