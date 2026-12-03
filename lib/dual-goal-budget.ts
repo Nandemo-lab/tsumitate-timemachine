@@ -190,7 +190,7 @@ export function compareThreeGoalBudgetChange(input: ThreeGoalBudgetInputs, chang
         // A projected holding can contain a fractional yen, but a cash
         // payment is made in whole yen. Retain the fraction in the pot rather
         // than reporting a partially paid one-yen expense.
-        const actual = Math.min(Math.floor(balances[index] + 1e-7), change.expenseYen);
+        const actual = Math.min(Math.floor(balances[index]), change.expenseYen);
         balances[index] = Math.max(0, balances[index] - actual);
         spent[index] += actual; unfunded[index] += change.expenseYen - actual;
       }
