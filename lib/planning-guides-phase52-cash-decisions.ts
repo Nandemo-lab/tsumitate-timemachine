@@ -88,15 +88,16 @@ export const PHASE52_CASH_DECISION_GUIDES: GuidePage[] = [
   guide({
     slug: "mortgage-refinance-fees-vs-monthly-payment-savings",
     metaTitle: "住宅ローン借換えの諸費用｜月額減少だけで決めない",
-    metaDescription: "借換えで毎月返済が下がっても融資手数料・登記費用等がかかる。総支払額と手元現金で比較。",
+    metaDescription: "借換えは月額減少と初月費用に加え、住宅ローン控除の継続条件と適用年数を確認。返済表・税額の見込みと手元現金を分けて比較。",
     h1: "住宅ローンを借り換えて毎月返済が減れば、すぐ家計は得になる？",
     intro: "借換えで月の返済額が下がる案でも、融資手数料、抵当権の変更、税などの諸費用が必要になる場合があります。教育資金が近い家計では、月額だけでなく初月の一時支出と返済終了までの総額を並べます。",
     systemCheck: [{ topic: "住宅ローン借換え時の諸費用と総支払額比較", lastConfirmed: "2026-12-02", source: "住宅金融支援機構：住宅ローンシミュレーション", sourceUrl: "https://www.jhf.go.jp/simulation_loan/index.html" }],
-    conclusion: ["借換え費用の内訳と支払日を確認します。", "返済期間を揃えて総支払額を比較します。", "教育費までの現金不足と月額減を両方試します。"],
+    conclusion: ["借換え費用の内訳と支払日を確認します。", "返済期間と住宅ローン控除の継続要件を別に確認します。", "教育費までの現金不足と月額減を両方試します。"],
     sections: [
       { h2: "初月費用と毎月額", body: "住宅金融支援機構は月額返済に加えて諸費用を含む総支払額の比較、借換え前後のシミュレーションを提供します。費用には融資手数料や抵当権の設定・抹消費用等があり得ます。実際の条件、融資額、期間は取引金融機関の見積りで確認します。", sourceLinks: [{ label: "住宅金融支援機構：借換え・返済プラン比較", href: "https://www.jhf.go.jp/simulation_loan/index.html" }] },
       { h2: "回収にかかる架空期間", body: "架空に借換えの初期費用24万円を現金払いし、毎月返済が4,000円下がるなら、費用の単純回収には24万円÷4,000円＝60か月かかります。期間中の金利・残高・返済年数や税を省いた目安であり、60か月後に必ず利益が出る保証ではありません。" },
       { h2: "支払予定との競合", body: "[住宅ローンの繰上返済と投資](/guide/mortgage-prepayment-vs-investment-budget)と[固定金利期間終了](/guide/fixed-rate-period-end-vs-lifetime-fixed-mortgage)を読み、[積立変更](/tools/contribution-changes)に初期費用月と借換え後月額の二段階を置きます。" },
+      { h2: "住宅ローン控除と月別の現金を別に判断", body: "国税庁は借換え後も控除を続ける条件として、新ローンが旧ローン返済のためと明らかであること、10年以上の償還期間等を満たすことを示します。借換えで控除可能な年数が延長されることはありません。架空に6月の借換え諸費用24万円、7月の学費30万円、現金40万円なら、月額が4,000円下がる予定でも7月の支払に必要な54万円には14万円足りません。税額軽減の見込みを6月の現金へ足さず、借換え前後の契約と年末残高、本人の税条件を税務署・金融機関で確認します。", sourceLinks: [{ label: "国税庁：住宅ローン借換えと控除継続の要件", href: "https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1233.htm" }] },
     ],
     faqs: [{ q: "月々4,000円下がれば初年度から必ず得ですか？", a: "一時費用や期間があるため、総支払額と当月の現金を比較してください。" }],
     relatedGuides: ["mortgage-prepayment-vs-investment-budget", "fixed-rate-period-end-vs-lifetime-fixed-mortgage", "housing-repayment-start-vs-retirement-budget"],
