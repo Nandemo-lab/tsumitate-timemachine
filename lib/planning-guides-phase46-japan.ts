@@ -97,7 +97,7 @@ export const PHASE46_JAPAN_GUIDES: GuidePage[] = [
     sections: [
       { h2: "『固定』の期間を確認", body: "住宅金融支援機構は住宅ローン金利タイプを比較し、固定金利期間選択型では期間終了後の返済額が借入時には確定しない点を説明します。フラット35のような全期間固定型と同一扱いにせず、本人の契約書と金融機関からの見直し通知で開始月を確認します。", sourceLinks: [{ label: "住宅金融支援機構：住宅ローン金利タイプ", href: "https://www.jhf.go.jp/files/a/public/jhf/100040761.pdf" }] },
       { h2: "月額差を見直し月から", body: "架空に当初固定期間の月返済11万円、期間終了後の再試算13万円なら、他条件が同じとき投資余力は月2万円減ります。期間終了までの過去月へさかのぼって2万円ずつ引かず、見直し後の正式な返済予定表で変更月を決めます。月額は実契約の将来金利を予測したものではありません。" },
-      { h2: "金利上昇時の元金も別に", body: "[変動金利の5年・125％ルール](/guide/variable-mortgage-five-year-cap-vs-principal)は適用条件が別です。[積立変更](/tools/contribution-changes)には固定期間終了月、[三目標比較](/tools/compare-plans)には住宅・教育・老後の月予算を反映します。" },
+      { h2: "金利上昇時の元金も別に", body: "[変動金利の5年・125％ルール](/guide/variable-mortgage-five-year-cap-vs-principal)は適用条件が別です。固定期間終了月と新返済額は契約・通知から月別家計表へ記録します。[積立変更](/tools/contribution-changes)は年単位の変更例と試算への入口で、終了月そのものの入力欄はありません。[三目標の計画](/tools/two-goals)の教育・住宅・老後の合計月予算は一度だけ減らし、年単位の変更時期が実際の開始月と一致するかを確認します。" },
     ],
     faqs: [{ q: "固定期間選択型なら最後の返済まで同じ金利ですか？", a: "固定される期間を契約で確認してください。期間終了後の取扱いは借入先の通知で確認します。" }],
     relatedGuides: ["variable-mortgage-five-year-cap-vs-principal", "housing-loan-payment-change-investment-budget", "flat35-disbursement-rate-vs-application-budget"],
