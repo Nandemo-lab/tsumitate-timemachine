@@ -79,6 +79,23 @@ test('an unfunded early expense blocks a later positive plan balance from automa
   assert.equal(plannedWithdrawalHandoff({ nominalYen: 1_000_000_001, unfundedSpendingYen: 0 }, 4, 0.1, 2), null);
 });
 
+test('a rounded plan valuation cannot increase the withdrawal starting assets', async () => {
+  const { compareContributionPlans } = await build({ entryPoints: ['lib/plan-comparison.ts'], bundle: true, format: 'esm', platform: 'node', write: false })
+    .then(result => import(`data:text/javascript;base64,${Buffer.from(result.outputFiles[0].text).toString('base64')}`));
+  const plan = { monthlyBeforeYen: 0, monthlyAfterYen: 0, changeAfterMonth: 0,
+    pauseStartMonth: 0, pauseMonths: 0, annualExtraYen: 0, annualExtraMonth: 12 };
+  const [row] = compareContributionPlans({ targetToday: 100_000, years: 1,
+    grossAnnualPercent: -20, annualFeeLowPercent: 0, annualFeeHighPercent: 0,
+    inflationAnnualPercent: 0 }, [plan, plan], 2);
+  assert.equal(row.nominalYen, 2, '1.6 yen is displayed as a rounded two-yen valuation');
+  assert.equal(row.withdrawalStartYen, 1, 'only whole yen can seed the withdrawal calculator');
+  const mapped = plannedWithdrawalHandoff(row, -20, 0, 0);
+  const params = new URL(mapped.href, 'https://example.test').searchParams;
+  assert.equal(params.get('initialYen'), '1');
+  for (const key of ['raw', 'ownReturns', 'historicalBalance', 'monthlyReturns']) assert.equal(params.has(key), false,
+    'the handoff contains planning assumptions only, never local return data');
+});
+
 test('valid plan can produce a withdrawal-ineligible net rate without silent clipping', () => {
   const mapped = withdrawalHandoff(1_000_000, -20, 5, 2);
   const params = new URL(mapped.href, 'https://example.test').searchParams;

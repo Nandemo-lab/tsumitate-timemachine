@@ -24,12 +24,13 @@ export function withdrawalHandoff(nominalEndYen: number, grossAnnualPercent: num
  * Require the user to settle that shortfall before treating the end balance as
  * freely available withdrawal capital. No historical returns enter this URL.
  */
-export function plannedWithdrawalHandoff(plan: { nominalYen: number; unfundedSpendingYen: number },
+export function plannedWithdrawalHandoff(plan: { nominalYen: number; withdrawalStartYen?: number; unfundedSpendingYen: number },
   grossAnnualPercent: number, annualFeePercent: number, inflationAnnualPercent: number) {
   if (!Number.isFinite(plan.unfundedSpendingYen) || plan.unfundedSpendingYen < 0) throw new RangeError("未払の一時支出額が不正です");
-  if (plan.unfundedSpendingYen > 0 || !Number.isSafeInteger(plan.nominalYen) ||
-      plan.nominalYen < 0 || plan.nominalYen > 1_000_000_000) return null;
-  return withdrawalHandoff(plan.nominalYen, grossAnnualPercent, annualFeePercent, inflationAnnualPercent);
+  const startingYen = plan.withdrawalStartYen ?? plan.nominalYen;
+  if (plan.unfundedSpendingYen > 0 || !Number.isSafeInteger(startingYen) ||
+      startingYen < 0 || startingYen > 1_000_000_000) return null;
+  return withdrawalHandoff(startingYen, grossAnnualPercent, annualFeePercent, inflationAnnualPercent);
 }
 
 /** A local historical calculation cannot supply an actual withdrawal balance
