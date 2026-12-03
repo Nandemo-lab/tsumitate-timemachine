@@ -175,6 +175,9 @@ export default function ArticleContent({ meta }: { meta: ArticleMeta }) {
         <p className="text-xs text-slate-600 leading-relaxed">
           指数の対象範囲は<a href="https://indexes.nasdaq.com/Index/Overview/NDX" target="_blank" rel="noopener noreferrer" className="underline">Nasdaq公式の指数概要</a>、比較対象の国内投信は<a href="https://www.daiwa-am.co.jp/funds/detail/3373/detail_top.html" target="_blank" rel="noopener noreferrer" className="underline">大和アセットマネジメントの商品資料</a>で確認できます。上位銘柄の重複率や業種比率は基準日で変わるため、固定値を置いていません。
         </p>
+        <p className="text-sm text-slate-700 leading-relaxed">
+          二本の指数連動商品をそれぞれ50万円保有する架空例で、共通するある企業の比率がS&amp;P500側5％、NASDAQ100側8％なら、その企業への概算額は2万5,000円＋4万円＝6万5,000円で、合計100万円の6.5％です。5％と8％は実際の構成比率ではありません。商品を二本に分けても、この企業への投資額は合算して確認します。実際の比率と重複銘柄は同じ基準日の運用会社の保有明細で照合してください。
+        </p>
       </section>
 
       {/* 4. 過去シミュレーション */}
