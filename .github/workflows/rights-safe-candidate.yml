@@ -13,6 +13,9 @@ on:
       - 'components/**'
       - 'lib/**'
       - 'scripts/*rights-safe*'
+      - 'scripts/staged-release-live-audit*'
+      - 'scripts/write-release-approval*'
+      - 'docs/production-baseline-*.json'
       - 'scripts/qa-check.mjs'
       - 'package*.json'
       - 'next.config.ts'
@@ -70,7 +73,9 @@ jobs:
       - name: Prepare exact-head OWNER approval evidence without publishing
         run: |
           curl --fail --location --retry 2 --max-time 20 https://tsumitate-timemachine.com/sitemap.xml -o /tmp/tsumitate-live-sitemap.xml
-          node scripts/write-release-approval.mjs rights-safe-public-candidate/manifest.json /tmp/tsumitate-live-sitemap.xml "${{ github.event.pull_request.head.sha || github.sha }}" release-evidence
+          node scripts/write-release-approval.mjs rights-safe-public-candidate/manifest.json /tmp/tsumitate-live-sitemap.xml "${{ github.event.pull_request.head.sha || github.sha }}" release-evidence docs/production-baseline-2026-12-04.json
+      - name: Verify the read-only post-release audit contract
+        run: node --test scripts/staged-release-live-audit.test.mjs
       - name: Record reproducible artifact manifest
         run: |
           find rights-safe-public-candidate -type f -print0 | sort -z | xargs -0 sha256sum > rights-safe-public-candidate.sha256

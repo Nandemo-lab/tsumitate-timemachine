@@ -16,7 +16,7 @@ export function sitemapPaths(xml, origin = liveOrigin) {
   return paths;
 }
 
-export function createApprovalEvidence(manifest, liveXml, candidateSha) {
+export function createApprovalEvidence(manifest, liveXml, candidateSha, hostingBaseline = null) {
   if (!/^[0-9a-f]{40}$/.test(candidateSha)) throw new Error("candidate SHA must be a full commit SHA");
   if (manifest.purpose !== "unpublished-independent-calculator-release-candidate" ||
       manifest.requiresOwnerApproval !== true || manifest.noHistoricalSeries !== true) {
@@ -28,12 +28,27 @@ export function createApprovalEvidence(manifest, liveXml, candidateSha) {
   const liveSet = new Set(livePaths);
   const newPaths = candidatePaths.filter(path => !liveSet.has(path));
   const alreadyLivePaths = candidatePaths.filter(path => liveSet.has(path));
+  if (hostingBaseline) {
+    if (hostingBaseline.schemaVersion !== 1 || hostingBaseline.origin !== liveOrigin ||
+        hostingBaseline.alias !== new URL(liveOrigin).hostname ||
+        !/^dpl_[A-Za-z0-9]+$/.test(hostingBaseline.deploymentId) ||
+        hostingBaseline.deploymentState !== "READY" || hostingBaseline.deploymentTarget !== "production") {
+      throw new Error("unexpected production hosting baseline");
+    }
+    if (hostingBaseline.deploymentSource === "cli" && hostingBaseline.sourceSha !== null) {
+      throw new Error("CLI deployment source SHA must not be inferred");
+    }
+  }
   return {
     generatedAt: new Date().toISOString(),
     production: {
       origin: liveOrigin,
       urlCount: livePaths.length,
-      sourceSha: "UNVERIFIED_FROM_LIVE_HTTP",
+      deploymentId: hostingBaseline?.deploymentId ?? "UNVERIFIED",
+      deploymentSource: hostingBaseline?.deploymentSource ?? "UNVERIFIED",
+      sourceSha: hostingBaseline ? hostingBaseline.sourceSha : "UNVERIFIED",
+      sourceShaStatus: hostingBaseline?.sourceShaStatus ?? "UNVERIFIED",
+      baselineVerifiedDate: hostingBaseline?.verifiedDate ?? null,
     },
     candidate: {
       sha: candidateSha,
@@ -48,8 +63,8 @@ export function createApprovalEvidence(manifest, liveXml, candidateSha) {
     publicationPerformed: false,
     indexingPerformed: false,
     productionBlockers: [
-      "record the current hosting deployment and source SHA before release",
-      "approve the hosting/origin integration without a paid plan or unauthorized DNS change",
+      hostingBaseline ? "reconfirm the live alias still points to the recorded rollback deployment immediately before release" : "record the current hosting deployment and source SHA before release",
+      "approve a no-cost commercial-compatible hosting/origin integration without an unauthorized DNS change; Vercel Hobby is prohibited for commercial publication",
       "confirm exact-head calculator, mobile and planning browser CI",
     ],
     postApprovalSequence: [
@@ -66,7 +81,7 @@ export function approvalMarkdown(evidence) {
   const c = evidence.candidate;
   return `# 積立タイムマシン 段階公開承認資料\n\n` +
     `- 承認状態: **${evidence.approvalState}**\n` +
-    `- 現行本番: ${p.origin} / ${p.urlCount} URL / source SHAはHTTPだけでは未確認\n` +
+    `- 現行本番: ${p.origin} / ${p.urlCount} URL / deployment \`${p.deploymentId}\` / source ${p.deploymentSource} / source SHA ${p.sourceShaStatus}\n` +
     `- 段階公開候補: \`${c.sha}\` / ${c.routeCount}経路 / ${c.origin}\n` +
     `- 現行サイトマップに未掲載: ${c.newPaths.length}経路\n` +
     `- 第三者の過去実績系列: 候補へ同梱なし\n` +
@@ -80,6 +95,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const liveSitemapFile = process.argv[3];
   const candidateSha = process.argv[4];
   const outputDir = process.argv[5];
+  const baselineFile = process.argv[6];
   if (!manifestFile || !liveSitemapFile || !candidateSha || !outputDir) {
     throw new Error("usage: node scripts/write-release-approval.mjs MANIFEST LIVE_SITEMAP CANDIDATE_SHA OUTPUT_DIR");
   }
@@ -87,10 +103,11 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     JSON.parse(await readFile(manifestFile, "utf8")),
     await readFile(liveSitemapFile, "utf8"),
     candidateSha,
+    baselineFile ? JSON.parse(await readFile(baselineFile, "utf8")) : null,
   );
   await mkdir(outputDir, { recursive: true });
   await writeFile(resolve(outputDir, "owner-approval.json"), JSON.stringify(evidence, null, 2) + "\n");
   await writeFile(resolve(outputDir, "owner-approval.md"), approvalMarkdown(evidence));
-  await writeFile(resolve(outputDir, "new-indexing-urls.txt"), evidence.candidate.newPaths.map(path => liveOrigin + path).join("\n") + "\n");
+  await writeFile(resolve(outputDir, "new-indexing-urls.txt"), evidence.candidate.newPaths.map(path => evidence.candidate.origin + path).join("\n") + "\n");
   console.log(JSON.stringify({ liveUrls: evidence.production.urlCount, candidateRoutes: evidence.candidate.routeCount, newPaths: evidence.candidate.newPaths.length }));
 }

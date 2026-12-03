@@ -30,6 +30,7 @@
     "september-data-audit": "node scripts/september-data-audit.mjs",
     "verified-data-release-audit": "node scripts/verified-data-release-audit.mjs",
     "release-approval-test": "node --test scripts/write-release-approval.test.mjs",
+    "release-post-http-audit": "node scripts/staged-release-live-audit.mjs",
     "build:cloudflare": "next build --webpack",
     "preview:cloudflare": "opennextjs-cloudflare build && opennextjs-cloudflare preview"
   },

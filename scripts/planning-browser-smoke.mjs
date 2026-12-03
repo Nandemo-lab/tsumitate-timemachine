@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
+import { rightsSafeRoutes } from "./rights-safe-routes.mjs";
 
 const origin = process.env.PLANNING_BROWSER_ORIGIN || "http://127.0.0.1:4178";
 const browser = await chromium.launch({ headless: true, ...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE } : {}) });
@@ -8,6 +9,17 @@ try {
     const page = await browser.newPage({ viewport: { width, height: 812 }, deviceScaleFactor: 1 });
     // No third-party calls or analytics events from the browser test.
     await page.route("**/*", route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
+    const pageErrors = [];
+    page.on("pageerror", error => pageErrors.push(error.message));
+    for (const route of rightsSafeRoutes) {
+      const response = await page.goto(`${origin}/tools/${route}/`, { waitUntil: "domcontentloaded" });
+      assert.equal(response?.status(), 200, `${route} status at ${width}px`);
+      assert.equal(await page.locator("h1").count(), 1, `${route} h1 count at ${width}px`);
+      assert.ok((await page.locator("h1").innerText()).trim().length >= 4, `${route} h1 text at ${width}px`);
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth <= 1), `${route} overflow at ${width}px`);
+      assert.deepEqual(await page.locator("img").evaluateAll(images => images.filter(image => !image.complete || image.naturalWidth === 0).map(image => image.getAttribute("src"))), [], `${route} broken images at ${width}px`);
+    }
+    assert.deepEqual(pageErrors, [], `candidate page errors at ${width}px`);
     await page.goto(`${origin}/tools/compare-plans/`, { waitUntil: "networkidle" });
     assert.match(await page.title(), /3計画で比較/);
     assert.equal(await page.locator("input[type=number]").count(), 33);
