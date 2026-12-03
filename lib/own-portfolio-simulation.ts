@@ -24,9 +24,9 @@ export function compareOwnPortfolio(first: ReturnMonth[], second: ReturnMonth[],
   const firstDepositA = cumulativeA(1);
   const firstDepositB = monthlyYen - firstDepositA;
   const run = (rebalance: boolean) => {
-    let a = 0, b = 0, underwaterMonths = 0;
+    let a = 0, b = 0, underwaterMonths = 0, peakPrincipalShortfallYen = 0;
     let tradedYen = 0, rebalanceCount = 0;
-    let firstUnderwaterMonth: string | null = null;
+    let firstUnderwaterMonth: string | null = null, peakPrincipalShortfallMonth: string | null = null;
     const checkpoints = aRows.map((row, index) => {
       const depositA = cumulativeA(index + 1) - cumulativeA(index);
       const depositB = monthlyYen - depositA;
@@ -39,6 +39,11 @@ export function compareOwnPortfolio(first: ReturnMonth[], second: ReturnMonth[],
       if (total < contributedYen) {
         underwaterMonths++;
         if (firstUnderwaterMonth === null) firstUnderwaterMonth = row.month;
+        const shortfallYen = Math.ceil(contributedYen - total);
+        if (shortfallYen > peakPrincipalShortfallYen) {
+          peakPrincipalShortfallYen = shortfallYen;
+          peakPrincipalShortfallMonth = row.month;
+        }
       }
       const record = { month: row.month, contributedYen, nominalYen: Math.round(total) };
       if (rebalance && index < aRows.length - 1) {
@@ -63,7 +68,7 @@ export function compareOwnPortfolio(first: ReturnMonth[], second: ReturnMonth[],
       // share is computed before rounding so small balances cannot skew it.
       finalAYen, finalBYen: finalValueYen - finalAYen,
       finalAllocationAPercent: finalValueYen > 0 ? Math.round(a / (a + b) * 1_000) / 10 : null,
-      underwaterMonths, firstUnderwaterMonth, checkpoints,
+      underwaterMonths, firstUnderwaterMonth, peakPrincipalShortfallYen, peakPrincipalShortfallMonth, checkpoints,
       // The single-side amount transferred between the two holdings, not a
       // buy+sell double count. The last month's closing trade is unnecessary.
       tradedYen: Math.round(tradedYen), rebalanceCount,
@@ -101,6 +106,8 @@ export function summarizeOwnPortfolioRolling(first: ReturnMonth[], second: Retur
       rebalancedYen: compared.monthlyRebalanced.finalValueYen,
       noRebalancePreciseYen: compared.contributionsOnly.unroundedFinalValueYen,
       rebalancedPreciseYen: compared.monthlyRebalanced.unroundedFinalValueYen,
+      noRebalancePeakShortfallYen: compared.contributionsOnly.peakPrincipalShortfallYen,
+      rebalancedPeakShortfallYen: compared.monthlyRebalanced.peakPrincipalShortfallYen,
       rebalancingDifferenceYen: compared.monthlyRebalanced.finalValueYen - compared.contributionsOnly.finalValueYen,
       tradedYen: compared.monthlyRebalanced.tradedYen,
     };
@@ -125,6 +132,8 @@ export function summarizeOwnPortfolioRolling(first: ReturnMonth[], second: Retur
     // single-series window summary for the same contribution schedule.
     noRebalanceLossCount: windows.filter(row => row.noRebalancePreciseYen < principalYen).length,
     rebalancedLossCount: windows.filter(row => row.rebalancedPreciseYen < principalYen).length,
+    medianNoRebalancePeakShortfallYen: percentile(windows.map(row => row.noRebalancePeakShortfallYen), 0.5),
+    medianRebalancedPeakShortfallYen: percentile(windows.map(row => row.rebalancedPeakShortfallYen), 0.5),
     rebalancedHigherCount: windows.filter(row => row.rebalancingDifferenceYen > 0).length,
     noRebalanceHigherCount: windows.filter(row => row.rebalancingDifferenceYen < 0).length,
     equalCount: windows.filter(row => row.rebalancingDifferenceYen === 0).length,

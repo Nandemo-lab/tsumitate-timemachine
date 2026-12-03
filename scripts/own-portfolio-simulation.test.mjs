@@ -85,6 +85,9 @@ test("rolling portfolios use paired calendar windows and one deposit schedule", 
   assert.deepEqual(compared.windows.map(row => row.tradedYen), [0, 25, 13]);
   assert.equal(compared.noRebalanceLossCount, 2);
   assert.equal(compared.rebalancedLossCount, 2);
+  assert.deepEqual(compared.windows.map(row => [row.noRebalancePeakShortfallYen, row.rebalancedPeakShortfallYen]),
+    [[0, 0], [25, 13], [25, 25]], 'each option records its own deepest interim shortfall on the same window');
+  assert.deepEqual([compared.medianNoRebalancePeakShortfallYen, compared.medianRebalancedPeakShortfallYen], [25, 13]);
   assert.throws(() => summarizeOwnPortfolioRolling(a, b, 100, 50, 4), /比較の各積立期間/);
   assert.throws(() => summarizeOwnPortfolioRolling(a, b, 100, 50, 1.5), /比較の各積立期間/);
   const common = summarizeOwnPortfolioRolling(a, [...b.slice(1), { month: "2025-05", rate: 0 }], 100, 50, 2, true);
@@ -100,5 +103,7 @@ test("portfolio loss windows retain a sub-yen shortfall hidden by displayed roun
   assert.equal(result.windows[0].rebalancedYen, 2);
   assert.ok(result.windows[0].noRebalancePreciseYen < result.principalYen);
   assert.deepEqual([result.noRebalanceLossCount, result.rebalancedLossCount], [1, 1]);
+  assert.deepEqual([result.windows[0].noRebalancePeakShortfallYen, result.windows[0].rebalancedPeakShortfallYen], [1, 1],
+    'a fractional-yen interim shortfall requires one whole yen to close');
   assert.deepEqual([result.singleA.underwaterMonths, result.singleB.underwaterMonths], [3, 0]);
 });
