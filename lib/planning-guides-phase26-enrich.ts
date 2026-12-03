@@ -30,8 +30,8 @@ const examples: Record<string, GuideSection> = {
   },
   "bond-fund-vs-individual-bond-maturity": {
     h2: "支払月に売る場合と満期まで待つ場合",
-    body: "架空の債券を額面100万円で持ち、学費の支払日が満期より前で、その日の売却価格が95万円なら、額面との差5万円を別資金で補う必要があります。同じ支払日に債券ファンド100万円が評価額94万円なら、その売却額も商品が保有する債券の満期償還額とは別です。個別債券を満期まで保有する案でも、発行体、通貨、購入価格、支払時点の条件を確認します。数値は金利変化の予測や特定商品の実績ではありません。[学費の納付月](/guide/school-fees-staggered-payments)を先に固定します。",
-    sourceLinks: [{ label: "米国SEC：債券ファンドの金利リスク", href: "https://www.investor.gov/introduction-investing/investing-basics/glossary/bond-funds-and-income-funds" }],
+    body: "架空に4月の学費100万円、保有債券の満期が5月、額面100万円とします。4月の売却可能額が95万円なら、請求日までに別の現金5万円が必要です。満期まで待つなら、4月の学費全額100万円を別資金で立て替え、5月の償還金をその返済へ回す案です。5月の額面100万円を4月の現金として加算しません。同じ4月に債券ファンド100万円の評価額が94万円なら、売却案の不足は6万円で、ファンド保有債券の満期償還を自分の確定受取額へ置き換えません。売却価格、受渡日、発行体の信用、通貨、税・費用は実際の契約で確認します。数値は金利変化の予測や特定商品の実績ではありません。[学費の納付月](/guide/school-fees-staggered-payments)を先に固定し、[三計画比較](/tools/compare-plans)の一時支出へ現金で払う学費を再び運用資産から引かないようにします。",
+    sourceLinks: [{ label: "米国SEC：債券の満期前売却", href: "https://www.investor.gov/introduction-investing/investing-basics/glossary/bonds-selling-maturity" }, { label: "米国SEC：債券ファンドの金利リスク", href: "https://www.investor.gov/introduction-investing/investing-basics/glossary/bond-funds-and-income-funds" }],
   },
   "high-yield-corporate-vs-government-bond-funds": {
     h2: "分配の受取と価格下落を合算する",
@@ -40,12 +40,12 @@ const examples: Record<string, GuideSection> = {
   },
   "fund-distribution-return-of-capital-vs-income": {
     h2: "受取現金と分配後の残高を一度ずつ足す",
-    body: "分配前の投信評価額100万円が、分配後に94万円となり、別口座で現金6万円を受け取る架空例では、税・費用・他の値動きを無視した合計は100万円です。受取6万円だけを利益と呼び、評価額を100万円のまま残すと106万円を持つ誤算になります。実際の分配原資と日本の税務上の区分はこの計算から決められません。商品の交付書面と口座通知を照合し、受取現金を生活費へ充てる案と再投資する案は[分配の比較](/guide/distribution-cash-vs-reinvested)で分けます。",
+    body: "分配前の投信評価額100万円が、分配後に94万円となり、別口座で現金6万円を受け取る架空例では、税・費用・他の値動きを無視した合計は100万円です。同じ月に生活費4万円をその現金から払えば、月末は投信94万円＋現金2万円＝96万円です。翌月に使う現金2万円を投信の評価額へ戻して98万円と数えたり、支払済み4万円を[取り崩し試算](/tools/withdrawal)の初期資産へ再び含めたりしません。計算機へ投信94万円だけを運用開始額として渡す案では、現金2万円の支払月を別表に置きます。受取6万円だけを利益と呼び、評価額を100万円のまま残すと106万円を持つ誤算になります。実際の分配原資と日本の税務上の区分はこの計算から決められません。商品の交付書面と口座通知を照合し、受取現金を生活費へ充てる案と再投資する案は[分配の比較](/guide/distribution-cash-vs-reinvested)で分けます。",
     sourceLinks: [{ label: "米国SEC：ファンドの分配", href: "https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-bulletins/fund-distributions-investor-bulletin" }],
   },
   "jasso-first-vs-second-loan-budget": {
     h2: "同じ貸与額でも納付月と返還は別の時点",
-    body: "第一種または第二種の貸与額を仮に月5万円・12か月と置けば、どちらも貸与元本は60万円です。しかし4月に入学費50万円を払い、実際の初回入金が5月なら、4月に使える奨学金はこの例では0円で、50万円の別資金が必要です。後からの60万円を給付金や運用益と呼ばず、本人の返還予定へ元本として記録します。第二種の利率、実際の初回振込月、保証料は本人の採用資料・JASSOの最新案内で確かめ、ここから返還総額を推測しません。",
+    body: "第一種または第二種の貸与額を仮に月5万円・12か月と置けば、貸与元本は各60万円です。4月に入学費50万円を払い、貸与始期4月で実際の初回入金が6月に3か月分15万円まとめて入る架空例では、4月と5月の受取は0円です。4月の請求へ別の現金50万円を充て、6月の入金15万円をその立替元へ全額戻すなら未補填額は35万円です。同じ15万円を教育用の別資産としてもう一度加えません。在学採用の初回振込月やまとめ払いは採用・手続で変わるため、6月を本人の確定日とは扱いません。[二目標の計画](/tools/two-goals)で将来の学費と老後の現在資産を配分するときも、未入金の貸与を現在資産へ前倒ししません。後からの貸与60万円を給付金や運用益と呼ばず、本人の返還予定へ元本として記録します。第二種の利率、実際の初回振込月、保証料は本人の採用資料・JASSOの最新案内で確かめ、ここから返還総額を推測しません。",
     sourceLinks: [{ label: "JASSO：貸与奨学金", href: "https://www.jasso.go.jp/shogakukin/about/taiyo/" }, { label: "JASSO：採用通知と振込開始", href: "https://www.jasso.go.jp/shogakukin/saiyochu/taiyo/saiyo_tsuchi.html" }],
   },
   "sp500-growth-vs-sp500-parent": {
