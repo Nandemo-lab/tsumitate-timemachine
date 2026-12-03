@@ -34,7 +34,9 @@ export default function ArticleContent({ meta: article }: { meta: ArticleMeta })
     <section className="space-y-4">
       <SectionHeading index={1} title="追加後の地域配分は現在の残高を分母に" />
       <p className="text-sm leading-7 text-slate-700">VTを100万円保有している人が国内S&P500投信を50万円追加した場合、米国株の実質金額は「100万円×VTの最新米国比率＋50万円」です。これを150万円で割った値が二商品内の米国比率です。VT内の米国比率をゼロと置いたり、逆にVT100万円をすべて米国とみなしたりすると、どちらも誤ります。実際の組入国比率はETFの報告日で変わるため、固定の割合をここで断定しません。</p>
+      <p className="text-sm leading-7 text-slate-700">式の検算として、VT内の米国比率を仮に60％と置けば、VT100万円分の米国株は60万円、S&amp;P500の50万円を足して110万円です。二商品150万円に対する米国株比率は約73.3％。60％はVTの実際の直近比率ではなく、購入時にはVanguardの国別比率へ置き換えます。S&amp;P500投信を追加した50万円だけで全体を割ってはいけません。</p>
       <p className="text-sm leading-7 text-slate-700">さらに日本株や現金を保有するなら、家計全体の資産配分を測る分母にはそれも含めます。一方、株式部分だけの地域配分を測りたいなら、現金を含まない分母を明記します。何を割合の母数としたかが違えば、同じ保有額でも見え方が変わります。</p>
+      <p className="text-sm leading-7 text-slate-700">上の架空例に円預金50万円が別にあるなら、家計全資産は200万円で、米国株110万円は全資産の55％です。株式二商品だけの約73.3％とはどちらも計算上正しく、分母が異なります。預金を株式の地域配分へ割り込ませず、家計の支払予定に使う現金として別に管理します。</p>
     </section>
     <section className="space-y-4">
       <SectionHeading index={2} title="過去の「米国優位」を将来の配分へ直結しない" />
