@@ -16,7 +16,7 @@ export const PHASE49_MARKET_DETAIL_GUIDES: GuidePage[] = [
     sections: [
       { h2: "ETFの中身を目論見書で読む", body: "日本取引所グループは、リンク債型ETFではリンク債の発行体の財務状況が悪化すると、その債券の評価額やETF基準価額に影響する可能性を説明します。指数の種類だけで現物組入れ型と同じ信用構造だと決めず、銘柄ごとの運用報告と債券比率を確認します。", sourceLinks: [{ label: "JPX：リンク債型ETFの信用リスク", href: "https://www.jpx.co.jp/equities/products/etfs/risk/01.html" }] },
       { h2: "同じ指数でも現金化は別の架空例", body: "架空に10万円ずつ購入した二つのETFで、指数が変わらず、現物型の売却見積り10万円、リンク債型が信用悪化等で8万円になったなら、学費への円現金は2万円異なります。この数字は実績や予測ではなく、実際には手数料と受渡日も確認します。" },
-      { h2: "ほかのリスクと分ける", body: "[ETNとETFの裏付資産](/guide/etn-issuer-credit-vs-etf-backing-assets)は商品形態の違い、[ETFの市場価格とNAV](/guide/etf-market-price-vs-nav)は売買価格の違いです。[教育計画](/tools/education)には保有商品の現金化額を入れます。" },
+      { h2: "学費の不足分を逆算する", body: "[ETNとETFの裏付資産](/guide/etn-issuer-credit-vs-etf-backing-assets)は商品形態の違い、[ETFの市場価格とNAV](/guide/etf-market-price-vs-nav)は売買価格の違いです。[教育計画](/tools/education)は入力画面ではなく考え方の案内で、リンク先の[目標額からの逆算](/tools/goal-cost)は将来の支出を今の購買力で入力します。上の架空例で学費が今の価値で20万円、同時点に使える売却現金が8万円なら不足は12万円です。ただし売却額の市場変動と支払時点の違いをこの計算機は自動反映しません。20万円を目標にしたまま8万円を別の学費目標にも足すと同じ支出を二度数えます。" },
     ],
     faqs: [{ q: "ETFなら発行体の信用リスクはありませんか？", a: "リンク債を組み入れるETFでは、その債券発行者の信用リスクも確認が必要です。" }],
     relatedGuides: ["etn-issuer-credit-vs-etf-backing-assets", "etf-market-price-vs-nav", "goal-deadline-before-return"],
@@ -64,7 +64,7 @@ export const PHASE49_MARKET_DETAIL_GUIDES: GuidePage[] = [
     sections: [
       { h2: "返済月の集中を読む", body: "東証のJリートガイドブックは借入条件が借換え時に再度見直され、支払利息が増えるリスクを説明します。LTVなど一時点の比率だけでなく、負債の返済期限が特定年に集中していないか確認します。将来の金利や分配額を断定しません。", sourceLinks: [{ label: "JPX：Jリートガイドブック（返済期限の分散）", href: "https://www.jpx.co.jp/learning/tour/books-brochures/tvdivq0000003toh-att/k-jreit_guidebook.pdf#page=29" }] },
       { h2: "利息増加の架空シナリオ", body: "架空にある投資法人の借換え対象残高が10億円で、金利が年1%上がれば年間の支払利息は単純計算で1,000万円増えます。投資家が直接同額を負担する意味ではなく、賃料・費用・借入条件によって分配への影響は変わります。家計側では年12万円の分配予定が9万円になった場合の3万円不足を別案として試します。" },
-      { h2: "家計の入金とは別", body: "[J-REITの権利落ちと入金日](/guide/jreit-ex-rights-date-vs-distribution-payment)と[老後の分配・売却](/guide/jreit-nasdaq100-income-sale-retirement)を確認し、[取り崩し計算](/tools/withdrawal)で不足分を売却する案を作ります。" },
+      { h2: "分配が減る月を家計へ移す", body: "[J-REITの権利落ちと入金日](/guide/jreit-ex-rights-date-vs-distribution-payment)で実際の支払月を確認します。架空の年12万円が年9万円になれば年3万円不足しますが、毎月均等に受け取るとは限りません。[取り崩し計算](/tools/withdrawal)の「最初の月の取崩額」は毎月初めの定額であり、分配の入金月や個別の売却日を入力する欄ではありません。年間差を均した月2,500円は感度確認にとどめ、実際の支払月の不足現金は別表に置きます。開始時資産に売却見積りを含めたなら、同じ持分の受取前分配を受領済み現金として足したり、権利落ち前価格のまま分配と合算したりしません。" },
     ],
     faqs: [{ q: "固定金利の借入なら将来の借換えリスクはありませんか？", a: "固定期間中の利率と満期後の再調達は別です。期限と契約条件を確認してください。" }],
     relatedGuides: ["jreit-ex-rights-date-vs-distribution-payment", "jreit-nasdaq100-income-sale-retirement", "withdrawal-cash-buffer"],
@@ -96,7 +96,7 @@ export const PHASE49_MARKET_DETAIL_GUIDES: GuidePage[] = [
     sections: [
       { h2: "外貨利率と円の手取は別", body: "日本証券業協会は外貨建外債等では利子や元本の受取時点の為替レートにより円換算額が変わり、投資元本を割る場合があると説明します。償還前の売却には金利・信用による市場価格も関わります。通貨と換算レート、為替手数料を確認します。", sourceLinks: [{ label: "日本証券業協会：公社債の売買取引", href: "https://market.jsda.or.jp/shijyo/saiken/saiken/index9.html" }] },
       { h2: "利息を足しても不足する架空例", body: "架空に1万ドルの債券を1ドル150円で購入し、利息200ドルを150円で円転すると3万円です。元金1万ドルの償還時に1ドル130円なら130万円となり、合計133万円は購入時の150万円より17万円少なくなります。税・費用、信用と市場価格を省いた架空数字です。" },
-      { h2: "いつ円が必要か", body: "[外貨建預金と円資金](/guide/foreign-currency-bank-deposit-vs-yen-savings-protection)と[海外学費の為替カレンダー](/guide/overseas-tuition-exchange-rate-payment-calendar)を参照し、[教育計画](/tools/education)へは円転後の学費月現金を入れます。" },
+      { h2: "学費月の円現金と不足額", body: "[外貨建預金と円資金](/guide/foreign-currency-bank-deposit-vs-yen-savings-protection)と[海外学費の為替カレンダー](/guide/overseas-tuition-exchange-rate-payment-calendar)で受取・円転・納付の月を並べます。[教育計画](/tools/education)は説明ページで、そこから開く[目標額の逆算](/tools/goal-cost)には現金受取日や為替レートの入力欄はありません。上の架空例で学費を購入時の円150万円と仮置きし、利息3万円と元本130万円が納付前に円転済みなら、資金不足は17万円です。利息が学費納付後ならその月は20万円不足します。これは同じ元本からの入金を受取月だけ動かした例で、133万円と130万円を同時に別資産として足しません。逆算画面で17万円を目標にする場合、今の購買力に直してから入力し、将来額をそのまま入れて物価を再加算しません。" },
     ],
     faqs: [{ q: "外貨建債券の利率が高ければ円での元本割れを防げますか？", a: "為替と発行体信用、売却価格により円の手取は変わります。受取日ごとの円換算額を計算してください。" }],
     relatedGuides: ["foreign-currency-bank-deposit-vs-yen-savings-protection", "overseas-tuition-exchange-rate-payment-calendar", "bond-fund-vs-individual-bond-maturity"],
