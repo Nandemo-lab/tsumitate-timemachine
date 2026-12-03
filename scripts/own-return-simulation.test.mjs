@@ -23,7 +23,23 @@ test('local cash-flow changes apply deposits and expense before each observed mo
   assert.equal(shortfall.scenario.withdrawnYen, 100);
   assert.equal(shortfall.scenario.firstShortfallMonth, '2025-01');
   assert.equal(shortfall.scenario.endingBalanceYen, 336);
-  assert.throws(() => compareOwnCashflowChange(rows, 100, { ...noChange, pauseStartMonth: 3, pauseMonths: 2 }), /入力期間内/);
+  const fractionalCash = compareOwnCashflowChange(parseOwnReturns('2025-01,-50\n2025-02,0'), 1,
+    { ...noChange, spendingMonth: 2, spendingYen: 2 });
+  assert.deepEqual([fractionalCash.scenario.withdrawnYen, fractionalCash.scenario.unfundedYen,
+    fractionalCash.scenario.endingBalanceYen, fractionalCash.scenario.firstShortfallMonth],
+    [1, 1, 1, '2025-02'],
+    'a 1.5-yen holding cannot pay a 2-yen cash expense with a fractional yen');
+  const nearNextYen = compareOwnCashflowChange(parseOwnReturns('2025-01,-0.000005\n2025-02,0'), 1,
+    { ...noChange, spendingMonth: 2, spendingYen: 2 });
+  assert.deepEqual([nearNextYen.scenario.withdrawnYen, nearNextYen.scenario.unfundedYen,
+    nearNextYen.scenario.firstShortfallMonth], [1, 1, '2025-02'],
+    'a balance just below 2 yen must not be rounded up to fund a 2-yen expense');
+  const finalMonthsPaused = compareOwnCashflowChange(rows, 100, { ...noChange, pauseStartMonth: 3, pauseMonths: 2 });
+  assert.deepEqual(finalMonthsPaused.scenario.points.map(point => point.contributedYen), [100, 200, 200, 200],
+    'pause through the final month is valid and excludes both contributions');
+  const fullPeriodPaused = compareOwnCashflowChange(rows, 100, { ...noChange, pauseStartMonth: 1, pauseMonths: rows.length });
+  assert.equal(fullPeriodPaused.scenario.contributedYen, 0, 'a first-to-last-month pause excludes every deposit');
+  assert.throws(() => compareOwnCashflowChange(rows, 100, { ...noChange, pauseStartMonth: 3, pauseMonths: 3 }), /入力期間内/);
   assert.throws(() => compareOwnCashflowChange(rows, 100, { ...noChange, spendingMonth: 2 }), /両方指定/);
   assert.throws(() => compareOwnCashflowChange(rows, 100, { ...noChange, changeAfterMonth: 1.5 }), /整数/);
   assert.throws(() => compareOwnCashflowChange(rows, 100, { ...noChange, monthlyAfterYen: 1_000_001 }), /1000000/);
@@ -91,6 +107,30 @@ test('duration comparison exposes different deposits and observation counts, nev
   assert.deepEqual([r.shorter.principalYen, r.longer.principalYen], [200, 300]);
   assert.throws(() => compareOwnRollingDurations(rows, 100, 3, 2), /より長い/);
   assert.throws(() => compareOwnRollingDurations(rows, 100, 2, 4), /比較期間/);
+});
+
+test('rolling starts disclose the deepest interim principal deficit even after a recovery', () => {
+  const rows = parseOwnReturns('2025-01,0\n2025-02,-50\n2025-03,100\n2025-04,0');
+  const summary = summarizeOwnRollingStarts(rows, 100, 2);
+  assert.deepEqual(summary.windows.map(window => window.peakPrincipalShortfallYen), [100, 50, 0]);
+  assert.equal(summary.medianPeakPrincipalShortfallYen, 50);
+  assert.equal(summary.worstInterimShortfall.startMonth, '2025-01');
+  assert.equal(summary.worstInterimShortfall.peakPrincipalShortfallMonth, '2025-02');
+  assert.equal(summary.windows[1].profitYen, 100, 'the worst interim deficit need not be the final loss');
+  assert.equal(summary.windows[2].peakPrincipalShortfallMonth, null);
+});
+
+test('a fractional-yen principal loss remains visible before point rounding', () => {
+  const rows = parseOwnReturns('2025-01,-1\n2025-02,0\n2025-03,0');
+  const single = simulateOwnReturns(rows, 1);
+  assert.equal(single.points[0].value, single.points[0].principal,
+    'the displayed January balance rounds up to the one-yen principal');
+  assert.equal(single.underwaterMonths, 3);
+  assert.deepEqual([single.peakPrincipalShortfallYen, single.peakPrincipalShortfallMonth], [1, '2025-01']);
+  const rolling = summarizeOwnRollingStarts(rows, 1, 2);
+  assert.equal(rolling.windows[0].peakPrincipalShortfallYen, 1);
+  assert.equal(rolling.windows[0].peakPrincipalShortfallMonth, '2025-01');
+  assert.equal(rolling.windows[1].peakPrincipalShortfallYen, 0);
 });
 
 test('additional fee and hypothetical inflation are separate from nominal principal', () => {
@@ -165,6 +205,12 @@ test('explicit common window resets principal and excludes out-of-window returns
   assert.equal(result.b.finalValue, 20_000);
   assert.throws(() => compareOwnReturnsOnOverlap(a, parseOwnReturns('2026-01,0'), 10_000), /共通する年月/);
   assert.equal(compareOwnReturnsOnOverlap(a, a, 10_000).excludedA, 0);
+  assert.throws(() => compareOwnReturnsOnOverlap([{ ...a[0], rate: 11 }, ...a.slice(1)], b, 10_000), /月次データが不正/,
+    'an out-of-range return excluded by the overlap must still invalidate the supplied history');
+  assert.throws(() => compareOwnReturnsOnOverlap(a, [b[0], b[1], { ...b[2], rate: Number.NaN }], 10_000), /月次データが不正/,
+    'a malformed trailing month outside the intersection must not be ignored');
+  assert.throws(() => compareOwnReturnsOnOverlap([a[0], a[2]], b, 10_000), /連続していません/,
+    'a calendar gap before the shared window must not be silently discarded');
 });
 test('entry-month comparison uses the same end date and discloses different principal', () => {
   const rows = parseOwnReturns('2025-01,10\n2025-02,-10');
@@ -262,12 +308,35 @@ test('withdrawal start timing shows cash received and shortfall alongside ending
   assert.equal(compared.principalYen, 200);
   assert.equal(compared.lastContributionMonth, '2025-02');
   assert.equal(compared.end, '2025-04');
-  assert.deepEqual(compared.immediate, { firstWithdrawalMonth: '2025-03', requestedTotalYen: 200,
+  assert.deepEqual(compared.immediate, { firstWithdrawalMonth: '2025-03', requestedWithdrawalMonths: 2,
+    fullyFundedWithdrawalMonths: 1, requestedTotalYen: 200,
     actualWithdrawnYen: 199, unfundedYen: 1, endingBalanceYen: 0, firstShortfallMonth: '2025-04' });
-  assert.deepEqual(compared.later, { firstWithdrawalMonth: '2025-04', requestedTotalYen: 100,
+  assert.deepEqual(compared.later, { firstWithdrawalMonth: '2025-04', requestedWithdrawalMonths: 1,
+    fullyFundedWithdrawalMonths: 1, requestedTotalYen: 100,
     actualWithdrawnYen: 100, unfundedYen: 0, endingBalanceYen: 107, firstShortfallMonth: null });
   assert.throws(() => compareOwnWithdrawalStarts(rows, 100, 1, 100, 1), /差は1か月/);
   assert.throws(() => compareOwnWithdrawalStarts(rows, 100, 2, 100, 2), /差は1か月/);
   assert.throws(() => compareOwnWithdrawalStarts(rows, 100, 2, 0, 1), /取崩額/);
   assert.throws(() => compareOwnWithdrawalStarts(rows, 100, 2, Number.NaN, 1), /取崩額/);
+  const fractional = compareOwnWithdrawalStarts(parseOwnReturns('2025-01,0\n2025-02,-0.2\n2025-03,0'), 200, 2, 100, 1);
+  assert.deepEqual([fractional.immediate.requestedTotalYen, fractional.immediate.actualWithdrawnYen,
+    fractional.immediate.unfundedYen, fractional.immediate.firstShortfallMonth],
+  [200, 199, 1, '2025-03'], '199.8 yen received cannot round up to 200 yen and erase the unmet request');
+  assert.equal(fractional.immediate.actualWithdrawnYen + fractional.immediate.unfundedYen,
+    fractional.immediate.requestedTotalYen, 'whole-yen paid and unmet amounts reconcile');
+  assert.equal(fractional.later.unfundedYen, 0, 'later withdrawal remains fully funded under the same returns');
+  assert.equal(fractional.immediate.fullyFundedWithdrawalMonths, 1,
+    'a fractional-yen unpaid final month does not count as a fully met withdrawal');
+  assert.equal(fractional.immediate.endingBalanceYen, 1,
+    'the final fractional holding remains invested instead of being spent as cash');
+  const retained = compareOwnWithdrawalStarts(parseOwnReturns('2025-01,-50\n2025-02,0\n2025-03,100\n2025-04,0'),
+    1, 3, 1, 1);
+  assert.deepEqual([retained.immediate.actualWithdrawnYen, retained.immediate.unfundedYen,
+    retained.immediate.fullyFundedWithdrawalMonths, retained.immediate.firstShortfallMonth], [1, 2, 1, '2025-02'],
+    'half a yen cannot be paid in February but can grow to one yen and be withdrawn in April');
+  const nearOneYen = compareOwnWithdrawalStarts(parseOwnReturns(
+    '2025-01,-0.000005\n2025-02,0\n2025-03,0\n2025-04,0'), 1, 3, 1, 1);
+  assert.deepEqual([nearOneYen.immediate.actualWithdrawnYen, nearOneYen.immediate.unfundedYen,
+    nearOneYen.immediate.fullyFundedWithdrawalMonths, nearOneYen.immediate.firstShortfallMonth],
+    [0, 3, 0, '2025-02'], 'a sub-yen holding cannot fund repeated whole-yen withdrawals');
 });
