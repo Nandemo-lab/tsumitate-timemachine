@@ -59,6 +59,7 @@ import { PHASE62_VERIFIED_PAYMENT_CHANGE_GUIDES } from "./planning-guides-phase6
 import { PHASE63_INVOICE_VS_BENEFIT_GUIDES } from "./planning-guides-phase63-invoice-vs-benefit";
 import { PHASE64_NONTUITION_LOAN_CARE_GUIDES } from "./planning-guides-phase64-nontuition-loan-care";
 import { PHASE65_ADJUDICATED_AMOUNTS_GUIDES } from "./planning-guides-phase65-adjudicated-amounts";
+import { PHASE66_CONTINGENT_CASH_GUIDES } from "./planning-guides-phase66-contingent-cash";
 import { enrichPhase40 } from "./planning-guides-phase40-enrich";
 import { enrichPhase43 } from "./planning-guides-phase43-enrich";
 import { enrichPhase37 } from "./planning-guides-phase37-enrich";
@@ -193,6 +194,7 @@ export interface GuidePage {
 
 export const GUIDE_PAGES: GuidePage[] = [
   ...PHASE65_ADJUDICATED_AMOUNTS_GUIDES,
+  ...PHASE66_CONTINGENT_CASH_GUIDES,
   ...PHASE64_NONTUITION_LOAN_CARE_GUIDES,
   ...PHASE63_INVOICE_VS_BENEFIT_GUIDES,
   ...PHASE62_VERIFIED_PAYMENT_CHANGE_GUIDES,
