@@ -74,7 +74,12 @@ export function compareContributionPlans(inputs: GoalInputs, plans: PlannedContr
     // one yen, contradicting the exact monthly target-reached calculation.
     const shortfallYen = Math.max(0, Math.ceil(exactTarget - balance - 1e-7));
     return {
-      nominalYen, initialYen, contributedYen, spentYen, unfundedSpendingYen: (plan.spendingYen ?? 0) - spentYen,
+      nominalYen,
+      // The displayed valuation is rounded to the nearest yen. A withdrawal
+      // planner accepts whole-yen starting cash, so a rounded-up fraction must
+      // not become an extra spendable yen in the handoff.
+      withdrawalStartYen: Math.floor(balance + 1e-7),
+      initialYen, contributedYen, spentYen, unfundedSpendingYen: (plan.spendingYen ?? 0) - spentYen,
       metAtStart: initialYen >= inputs.targetToday, reachedMonth,
       // A first crossing may be reversed by an expense or by the target's
       // inflation adjustment. This is the first month of the final unbroken

@@ -54,6 +54,7 @@ import { PHASE55_IDECO_LIFE_EVENT_GUIDES } from "./planning-guides-phase55-ideco
 import { PHASE56_FUND_MECHANICS_GUIDES } from "./planning-guides-phase56-fund-mechanics";
 import { PHASE59_GOAL_PAYMENT_GUIDES } from "./planning-guides-phase59-goal-payment-timing";
 import { PHASE60_GOAL_CASH_INPUT_GUIDES } from "./planning-guides-phase60-goal-cash-inputs";
+import { PHASE61_LIFE_TRANSITION_CASH_GUIDES } from "./planning-guides-phase61-life-transition-cash";
 import { enrichPhase40 } from "./planning-guides-phase40-enrich";
 import { enrichPhase43 } from "./planning-guides-phase43-enrich";
 import { enrichPhase37 } from "./planning-guides-phase37-enrich";
@@ -187,6 +188,7 @@ export interface GuidePage {
 }
 
 export const GUIDE_PAGES: GuidePage[] = [
+  ...PHASE61_LIFE_TRANSITION_CASH_GUIDES,
   ...PHASE60_GOAL_CASH_INPUT_GUIDES,
   ...PHASE59_GOAL_PAYMENT_GUIDES,
   ...PHASE56_FUND_MECHANICS_GUIDES,
