@@ -15,8 +15,8 @@ export const PHASE47_JAPAN_GUIDES: GuidePage[] = [
     conclusion: ["本人の区分見直し結果・処置通知を確認します。", "10月以降の実振込に家計表を切り替えます。", "学費の不足と貸与の返還を別に考えます。"],
     sections: [
       { h2: "同じ学年でも月額は変わり得る", body: "JASSOは毎年の家計認定で支援区分が変わると、10月以降の給付月額が変わり、対象外なら振込がないことも案内します。どの区分になるかを本人の所得だけで推測せず、通知やスカラネット・パーソナルで確認します。年度ごとの制度変更も公式案内を優先します。", sourceLinks: [{ label: "JASSO：支援区分見直し", href: "https://www.jasso.go.jp/shogakukin/saiyochu/kyufu/tekikaku_kakei/shienkubun.html" }] },
-      { h2: "家計余力の架空差額", body: "架空に9月までの月振込4万円が10月から2万円になり、その状態が十二か月続くなら、教育・生活費に使える額は月2万円、十二か月で24万円減ります。実際には本人の通知で開始月と月額を確かめます。月額や期間は実制度の区分額を示しません。" },
-      { h2: "目標までの支払を更新", body: "[給付と貸与の違い](/guide/scholarship-grant-vs-loan-budget)と[学費の分割支払](/guide/school-fees-staggered-payments)を参照します。[教育計画](/tools/education)へは見直し前の全期間同額を入力せず、[積立変更](/tools/contribution-changes)で10月以降の余力を別案にします。" },
+      { h2: "家計余力の架空差額", body: "架空に9月までの月振込4万円が10月から2万円になり、その状態が続くなら、他の家計条件が同じ場合の余力は10月から月2万円減ります。10月〜翌3月の六か月で12万円、翌9月まで十二か月なら24万円の差です。10月の学費納付が仮に5万円で、見直し前の受取4万円を当て込んで別現金1万円を用意していた家計は、見直し後の受取2万円では別現金3万円が必要です。10月分の不足2万円を翌月の給付に先送りしても、支払日には使えません。実際には本人の通知で開始月と月額を確かめ、これらを制度上の区分額とは扱いません。" },
+      { h2: "目標までの支払を更新", body: "[給付と貸与の違い](/guide/scholarship-grant-vs-loan-budget)と[学費の分割支払](/guide/school-fees-staggered-payments)を参照します。[教育計画](/tools/education)と[積立変更](/tools/contribution-changes)は月別の給付振込額を入力する画面ではありません。[三計画比較](/tools/compare-plans)の月額変更も開始から整数年後の指定で、10月の変更を正確に入力できません。本人の実振込と学費請求を月別表で照合したうえで、計算機には年単位で表せる代替条件だけを置きます。" },
     ],
     faqs: [{ q: "採用時の給付月額を卒業まで確定収入にできますか？", a: "家計認定等で変わり得ます。本人の10月以降の通知を確認してください。" }],
     relatedGuides: ["scholarship-grant-vs-loan-budget", "school-fees-staggered-payments", "jasso-enrollment-special-loan-after-admission-fee"],
@@ -31,8 +31,8 @@ export const PHASE47_JAPAN_GUIDES: GuidePage[] = [
     conclusion: ["賃貸借契約と自宅外証明の提出を確認します。", "審査中の実振込額で家賃を払う計画にします。", "差額の振込は通知・実入金で確認します。"],
     sections: [
       { h2: "家賃支払と審査終了は別", body: "JASSOは自宅外月額には申請書類・賃貸借契約書等の提出と審査が必要で、審査完了までは自宅月額を支給すると案内します。遡及差額が出る場合もいつ振り込まれるかを先に確定とせず、本人の通知を確認します。", sourceLinks: [{ label: "JASSO：自宅外通学の取扱い", href: "https://www.jasso.go.jp/shogakukin/about/kyufu/zitakugai.html" }, { label: "JASSO：採用通知・振込開始", href: "https://www.jasso.go.jp/shogakukin/saiyochu/kyufu/tuuti.html" }] },
-      { h2: "家賃が先の架空例", body: "架空に4月から家賃6万円、自宅月額の給付2万円、自宅外月額の見込み4万円なら、審査前の4月は差額2万円を先に用意します。二か月審査中なら差額相当は計4万円です。後日差額が支払われるか・いつかは本人の認定と通知で確認し、家賃支払日の預金へ前倒ししません。" },
-      { h2: "教育と住居の二つの予算", body: "[入学前の貸与振込](/guide/jasso-enrollment-special-loan-after-admission-fee)と[給付と貸与の違い](/guide/scholarship-grant-vs-loan-budget)を参照し、[教育計画](/tools/education)には学費と家賃の支払月を別に置きます。" },
+      { h2: "家賃が先の架空例", body: "架空に4月から家賃6万円、自宅月額の給付2万円、自宅外月額の見込み4万円なら、審査前の4月と5月は家賃との差を各4万円ずつ別資金から用意します。自宅外月額を受け取る前提で各月2万円だけを用意していた案との差は二か月で4万円です。後日、4・5月分の差額計4万円が実際に振り込まれると確認できた場合だけ、その入金月に立替元へ返す等の用途を一回配分します。差額の認定月・実振込月は本人の通知で確認し、4月の家賃へ前倒ししません。数字は実際の区分額ではありません。" },
+      { h2: "教育と住居の二つの予算", body: "[入学前の貸与振込](/guide/jasso-enrollment-special-loan-after-admission-fee)と[給付と貸与の違い](/guide/scholarship-grant-vs-loan-budget)を参照します。[教育計画](/tools/education)は学費・家賃の支払月を入力できる画面ではないため、賃貸契約の引落日と学校の納付日を別の月別現金表に置き、目標額の年単位試算と区別します。" },
     ],
     faqs: [{ q: "家賃を払い始めた月に自宅外月額が振り込まれますか？", a: "証明と審査が必要です。本人の振込と審査状況を確認してください。" }],
     relatedGuides: ["jasso-enrollment-special-loan-after-admission-fee", "scholarship-grant-vs-loan-budget", "school-fees-staggered-payments"],
@@ -47,8 +47,8 @@ export const PHASE47_JAPAN_GUIDES: GuidePage[] = [
     conclusion: ["給付と第一種それぞれの実振込額を確認します。", "貸与希望額に併給調整を反映します。", "貸与分だけ将来の返還を別表に置きます。"],
     sections: [
       { h2: "貸与は希望額から変わる", body: "JASSOは給付奨学金と第一種貸与奨学金を併用すると第一種の月額を調整し、ゼロになる場合もあると説明します。採用・自宅外承認時にも入金が変わり得ます。第二種の条件まで同じと推定せず、本人の採用通知・併給調整後の月額を確認します。", sourceLinks: [{ label: "JASSO：併給調整", href: "https://www.jasso.go.jp/shogakukin/about/taiyo/taiyo_1shu/heikyutyosei/index.html" }] },
-      { h2: "希望額と実振込の架空差", body: "架空に給付希望3万円、第一種希望4万円でも、本人通知で第一種が併給調整後1万円なら、実振込合計は4万円です。希望額を足した7万円との差3万円を学費支払月の現金として数えません。また第一種の1万円は給付ではなく将来返還する貸与です。数字は制度上の実区分額ではありません。" },
-      { h2: "学費と返還を別に", body: "[第一種と第二種の貸与比較](/guide/jasso-first-vs-second-loan-budget)と[給付と貸与の家計差](/guide/scholarship-grant-vs-loan-budget)を参照し、[教育計画](/tools/education)には本人の実振込見込みを使い、返還開始は将来の支出へ別に置きます。" },
+      { h2: "希望額と実振込の架空差", body: "架空に給付の見込み3万円、第一種の希望4万円でも、本人通知で第一種が併給調整後1万円なら、実振込合計は4万円です。4月の学費6万円をこの入金だけで払う例では別現金2万円が必要で、希望額を足した7万円との差3万円を支払日の現金として数えません。入金が4月の請求日より後なら、その日の必要別現金は6万円です。また第一種の1万円は給付ではなく将来返還する貸与です。数字は制度上の実区分額ではありません。" },
+      { h2: "学費と返還を別に", body: "[第一種と第二種の貸与比較](/guide/jasso-first-vs-second-loan-budget)と[給付と貸与の家計差](/guide/scholarship-grant-vs-loan-budget)を参照します。[教育計画](/tools/education)は振込月や併給調整後の額を入力する画面ではありません。本人の給付・貸与それぞれの実振込見込みを請求日と並べた現金表で確認し、貸与の返還開始は将来の支出へ別に置きます。" },
     ],
     faqs: [{ q: "給付と第一種の希望月額を合算してよいですか？", a: "第一種に併給調整があります。本人の決定通知で実振込額を確認してください。" }],
     relatedGuides: ["jasso-first-vs-second-loan-budget", "scholarship-grant-vs-loan-budget", "jasso-october-grant-reclassification-budget"],
