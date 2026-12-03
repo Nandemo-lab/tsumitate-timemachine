@@ -1,5 +1,9 @@
 import { projectGoal, type GoalInputs } from "./goal-fee-simulation";
 
+// The month-by-month target test and the whole-yen shortfall use the same
+// threshold, so floating-point noise cannot produce "0円不足 / 未到達".
+const YEN_ROUNDING_TOLERANCE = 1e-7;
+
 export type PlannedContributions = {
   monthlyBeforeYen: number;
   monthlyAfterYen: number;
@@ -62,7 +66,7 @@ export function compareContributionPlans(inputs: GoalInputs, plans: PlannedContr
       spentYen += paid;
       balance = (balance + deposit - paid) * multiplier;
       const targetAtMonth = inputs.targetToday * Math.pow(1 + inputs.inflationAnnualPercent / 100, month / 12);
-      if (balance >= targetAtMonth) {
+      if (balance + YEN_ROUNDING_TOLERANCE >= targetAtMonth) {
         atOrAboveTargetMonths++;
         if (reachedMonth === null) reachedMonth = month;
       } else lastBelowTargetMonth = month;
@@ -72,7 +76,7 @@ export function compareContributionPlans(inputs: GoalInputs, plans: PlannedContr
     const exactTarget = inputs.targetToday * Math.pow(1 + inputs.inflationAnnualPercent / 100, inputs.years);
     // Rounding both displayed amounts can erase a real shortage smaller than
     // one yen, contradicting the exact monthly target-reached calculation.
-    const shortfallYen = Math.max(0, Math.ceil(exactTarget - balance - 1e-7));
+    const shortfallYen = Math.max(0, Math.ceil(exactTarget - balance - YEN_ROUNDING_TOLERANCE));
     return {
       nominalYen,
       // The displayed valuation is rounded to the nearest yen. A withdrawal

@@ -45,6 +45,14 @@ assert.equal(fractionalTarget.nominalYen, 120_000);
 assert.equal(fractionalTarget.shortfallYen, 1, 'rounding the displayed target must not erase a real fraction-of-yen gap');
 assert.equal(fractionalTarget.subYenShortfall, true);
 assert.equal(fractionalTarget.heldFromMonth, null, 'the deadline classification agrees with the unrounded shortfall');
+const negligibleInflation = compareContributionPlans({ ...base, targetToday: 100_000,
+  inflationAnnualPercent: 1e-12 }, [
+  { ...plan, monthlyBeforeYen: 0, monthlyAfterYen: 0, annualExtraYen: 100_000 },
+  { ...plan, monthlyBeforeYen: 0, monthlyAfterYen: 0, annualExtraYen: 100_000 },
+])[0];
+assert.deepEqual([negligibleInflation.reachedMonth, negligibleInflation.heldFromMonth,
+  negligibleInflation.atOrAboveTargetMonths, negligibleInflation.shortfallYen], [12, 12, 1, 0],
+  'the last-month target check agrees with a zero-yen shortfall after discarding only floating-point noise');
 assert.equal(equal[0].shortfallYen, 0, 'an exact target remains fully funded');
 const withAssets = compareContributionPlans(base, [plan, { ...plan, spendingMonth: 1, spendingYen: 50_000 }], 100_000);
 assert.equal(withAssets[0].nominalYen, 220_000);

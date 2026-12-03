@@ -133,6 +133,10 @@ const fractionalBonusGoal = projectAnnualBonus({ ...base, targetToday: 100_000, 
 assert.deepEqual([fractionalBonusGoal.nominalYen, fractionalBonusGoal.targetYen,
   fractionalBonusGoal.heldFromMonth, fractionalBonusGoal.shortfallYen], [100_000, 100_000, null, 1],
   'a rounded equal final balance still needs one whole yen to cover the inflation-adjusted goal');
+const negligibleInflation = projectAnnualBonus({ ...base, targetToday: 100_000, inflationAnnualPercent: 1e-12 },
+  0, 100_000, 12);
+assert.deepEqual([negligibleInflation.reachedMonth, negligibleInflation.heldFromMonth, negligibleInflation.shortfallYen],
+  [12, 12, 0], 'floating-point noise below the shortage tolerance cannot mark an otherwise funded deadline as missed');
 const crossedThenLost = projectAnnualBonus({ ...base, targetToday: 100_000, years: 40,
   grossAnnualPercent: -20, inflationAnnualPercent: 10 }, 0, 110_000, 1);
 assert.equal(crossedThenLost.reachedMonth, 1, 'a large early deposit initially reaches the contemporaneous target');
