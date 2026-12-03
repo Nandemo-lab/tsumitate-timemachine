@@ -91,3 +91,14 @@ test("rolling portfolios use paired calendar windows and one deposit schedule", 
   assert.deepEqual([common.excludedA, common.excludedB, common.count], [1, 1, 2]);
   assert.deepEqual(common.windows.map(row => row.startMonth), ["2025-02", "2025-03"]);
 });
+
+test("portfolio loss windows retain a sub-yen shortfall hidden by displayed rounding", () => {
+  const a = [{ month: "2025-01", rate: -0.01 }, { month: "2025-02", rate: 0 }, { month: "2025-03", rate: 0 }];
+  const b = a.map(row => ({ month: row.month, rate: 0 }));
+  const result = summarizeOwnPortfolioRolling(a, b, 1, 100, 2);
+  assert.equal(result.windows[0].noRebalanceYen, 2);
+  assert.equal(result.windows[0].rebalancedYen, 2);
+  assert.ok(result.windows[0].noRebalancePreciseYen < result.principalYen);
+  assert.deepEqual([result.noRebalanceLossCount, result.rebalancedLossCount], [1, 1]);
+  assert.deepEqual([result.singleA.underwaterMonths, result.singleB.underwaterMonths], [3, 0]);
+});
