@@ -32,7 +32,7 @@ export const PHASE42_JAPAN_GUIDES: GuidePage[] = [
     sections: [
       { h2: "同時に使える制度と考えない", body: "JASSOは返還期限猶予中・減額返還中には繰上返還できないと案内しています。繰上返還する場合は適用期間の短縮・終了などの手続きと申込条件を本人の返還案内で確認します。今月の減額が続く前提で今月の繰上返還額も同時に支出済みとしません。", sourceLinks: [{ label: "JASSO：適用期間中の繰上返還", href: "https://www.jasso.go.jp/faq/shogakukin/henkan/kuriage/1190597_2718.html" }, { label: "JASSO：繰上返還申込", href: "https://www.jasso.go.jp/shogakukin/henkan/todokede/kuriage.html" }] },
       { h2: "月予算と臨時現金を別の表に", body: "架空に通常月額2万円、減額適用中は1万円、臨時現金30万円があるとします。年間月額差は12万円でも、30万円の繰上返還が同じ適用期間中に成立するとは置けません。住宅の一時支出20万円もあるなら臨時現金の残りは10万円です。額は本人の返還額や制度適用結果を示しません。" },
-      { h2: "元の返還期間を確認", body: "[減額返還と猶予](/guide/jasso-repayment-reduction-vs-deferral-budget)と[一部繰上返還の月額](/guide/jasso-early-repayment-period-not-monthly-relief)を参照し、[積立変更](/tools/contribution-changes)には承認済みの月額と開始月を使います。" },
+      { h2: "元の返還期間を確認", body: "[減額返還と猶予](/guide/jasso-repayment-reduction-vs-deferral-budget)と[一部繰上返還の月額](/guide/jasso-early-repayment-period-not-monthly-relief)を参照します。承認済みの返還月額と開始月はJASSOの本人通知を基に月別家計表へ記録します。[積立変更](/tools/contribution-changes)は年単位の変更例と試算への入口で、承認月を直接入力する画面ではありません。返還額の減少を投資予算へ使う案でも、同じ余裕金を学費・住宅費の一時支出へ重ねません。" },
     ],
     faqs: [{ q: "減額返還中でも繰上返還だけ別途申し込めますか？", a: "適用期間中はできません。期間短縮などの変更方法をJASSOに確認してください。" }],
     relatedGuides: ["jasso-repayment-reduction-vs-deferral-budget", "jasso-early-repayment-period-not-monthly-relief", "scholarship-repayment-and-mortgage-budget"],
