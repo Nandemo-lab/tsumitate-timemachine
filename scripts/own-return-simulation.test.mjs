@@ -135,7 +135,7 @@ test('a fractional-yen principal loss remains visible before point rounding', ()
 
 test('additional fee and hypothetical inflation are separate from nominal principal', () => {
   const rows = parseOwnReturns(Array.from({ length: 24 }, (_, index) =>
-    `${2025 + Math.floor(index / 12)}-${String(index % 12 + 1).padStart(2, '0')},0`).join('\n'));
+    `${2024 + Math.floor(index / 12)}-${String(index % 12 + 1).padStart(2, '0')},0`).join('\n'));
   const zero = compareOwnRollingFeeInflation(rows, 100, 12, 0, 0);
   assert.equal(zero.baseline.count, 13);
   assert.equal(zero.baseline.principalYen, 1200);
@@ -173,6 +173,16 @@ test('amount and date gaps are rejected, not silently filled', () => {
   assert.throws(() => simulateOwnReturns([{month:'2025-01',rate:0}], 0), /積立額/);
   assert.throws(() => summarizeOwnRollingStarts([{month:'2025-01',rate:0},{month:'2025-03',rate:0},{month:'2025-04',rate:0}], 100, 2), /年月が連続/);
   assert.throws(() => simulateOwnReturns(Array.from({ length: 30 }, (_, index) => ({ month: `${2025 + Math.floor(index / 12)}-${String(index % 12 + 1).padStart(2, '0')}`, rate: 10 })), 1_000_000), /安全な表示範囲/);
+});
+test('private historical input cannot label current or future monthly returns as completed history', () => {
+  const now = new Date();
+  const month = date => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+  assert.equal(parseOwnReturns(`${month(new Date(now.getFullYear(), now.getMonth() - 1, 1))},0`).length, 1,
+    'the previous completed calendar month remains valid');
+  assert.throws(() => parseOwnReturns(`${month(now)},0`), /確定済みの月/,
+    'an incomplete current month cannot be presented as historical month-end data');
+  assert.throws(() => parseOwnReturns('2099-01,0'), /確定済みの月/,
+    'a future month cannot become a historical return result');
 });
 test('two series use the same deposits and reject different calendar windows', () => {
   const a = parseOwnReturns('2025-01,10\n2025-02,-10');
