@@ -142,6 +142,15 @@ try {
     const shockTable = page.getByRole("region", { name: "下落年の順序比較" });
     assert.equal(await shockTable.locator("tbody tr").count(), 2);
     assert.match(await shockTable.innerText(), /過去の指数や投資商品の実績ではなく/);
+    await page.getByLabel("開始時の資産").fill("300");
+    await page.getByLabel("最初の月の取崩額").fill("100");
+    await page.getByLabel("取り崩す期間").fill("1");
+    await page.getByLabel("費用控除後の想定年率").fill("0");
+    await page.getByLabel("取崩額に反映する物価上昇率").fill("0");
+    await page.getByLabel("別の一時支出の年（0ならなし）").fill("1");
+    await page.getByLabel("別の一時支出額").fill("500");
+    await page.getByRole("button", { name: "取り崩しを試算する" }).click();
+    assert.match(await page.locator("main").innerText(), /通常の月額は1年目2か月目、別の一時支出は1年目1か月目/);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth <= 1), `withdrawal sequence overflow ${width}px`);
     await page.goto(`${origin}/tools/compare-plans/`, { waitUntil: "networkidle" });
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);

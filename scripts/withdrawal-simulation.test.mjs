@@ -21,9 +21,13 @@ assert.ok(fallingPrices.endingBalanceTodayYen > fallingPrices.endingBalance,
 assert.equal(projectWithdrawal(base).regularUnfundedYen, 0);
 assert.deepEqual(projectWithdrawal({ ...base, expenseYear: 0, expenseYen: 0 }), projectWithdrawal(base), 'disabled one-off expense preserves old results');
 assert.equal(projectWithdrawal({ ...base, monthlyYen: 100_001 }).shortfallMonth, 12);
+assert.deepEqual([
+  projectWithdrawal({ ...base, monthlyYen: 100_001 }).firstRegularShortfallMonth,
+  projectWithdrawal({ ...base, monthlyYen: 100_001 }).firstExpenseShortfallMonth,
+], [12, null], 'regular-spending shortage identifies its own first month');
 assert.equal(projectWithdrawal({ ...base, monthlyYen: 100_001 }).regularUnfundedYen, 12);
 assert.equal(sustainableMonthlyWithdrawal(base), 100_000);
-const { initialYen: _unusedInitialYen, ...monthlyPlan } = base;
+const monthlyPlan = Object.fromEntries(Object.entries(base).filter(([key]) => key !== "initialYen"));
 assert.equal(requiredStartingAssets(monthlyPlan), 1_200_000, 'zero-return regular withdrawals require exactly the nominal sum');
 assert.equal(requiredStartingAssets({ ...monthlyPlan, expenseYear: 1, expenseYen: 120_000 }), 1_320_000,
   'an extra payment is funded in addition to twelve regular withdrawals');
@@ -100,6 +104,8 @@ assert.equal(oneOff.totalWithdrawn, 2_400_000, 'one-off expense appears once in 
 assert.equal(oneOff.endingBalance, 0);
 const insufficient = projectWithdrawal({ ...base, initialYen: 300, monthlyYen: 100, expenseYear: 1, expenseYen: 500 });
 assert.equal(insufficient.shortfallMonth, 1);
+assert.deepEqual([insufficient.firstRegularShortfallMonth, insufficient.firstExpenseShortfallMonth], [2, 1],
+  'the combined first shortage does not hide that the expense and regular spending fail in different months');
 assert.deepEqual([insufficient.expensePaidYen, insufficient.expenseUnfundedYen, insufficient.totalWithdrawn], [200, 300, 300]);
 assert.equal(insufficient.regularUnfundedYen, 1_100, 'unpaid regular months are not counted as paid or mixed with the expense');
 assert.equal(oneOff.regularUnfundedYen, 120_000, 'the one-off payment leaves exactly one regular month unfunded');
