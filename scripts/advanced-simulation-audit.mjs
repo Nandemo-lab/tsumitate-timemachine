@@ -47,10 +47,25 @@ assert.throws(() => simulateAdvanced([bonus, start]), /ボーナス投資より�
 const lumpThenBonus = simulateAdvanced([{ ...start, type: 'lump_sum', lumpAmount: 100_000 }, bonus])
 assert.equal(lumpThenBonus.totalPrincipal, 100_000 + 4 * 50_000,
   'an explicit lump-sum opening still permits a subsequent scheduled bonus')
+const lumpThenStart = simulateAdvanced([
+  { ...start, type: 'lump_sum', lumpAmount: 100_000 },
+  { ...start, id: 'start-after-lump', month: 2 },
+])
+assert.equal(lumpThenStart.totalPrincipal, 100_000 + 23 * 30_000,
+  'a lump-sum-only holding can later begin monthly contributions')
+assert.throws(() => simulateAdvanced([start, { ...start, id: 'duplicate-start', month: 2, monthlyAmount: 20_000 }]),
+  /積立額変更/, 'a second start must not silently replace the active monthly amount')
 
 const stopped = simulateAdvanced([start, bonus, { id: 'stop', type: 'stop', year: 2021, month: 1, fundId: 'orcan' }])
 assert.equal(stopped.totalPrincipal, 12 * 30_000 + 2 * 50_000)
 assert.equal(stopped.monthlyDataPoints.at(-1).value, stopped.totalPrincipal)
+const restarted = simulateAdvanced([
+  start,
+  { id: 'stop-before-restart', type: 'stop', year: 2020, month: 2, fundId: 'orcan' },
+  { ...start, id: 'restart', year: 2020, month: 3, monthlyAmount: 20_000 },
+])
+assert.equal(restarted.totalPrincipal, 30_000 + 22 * 20_000,
+  'an explicit start after stopping remains a valid restart')
 
 const changed = simulateAdvanced([start, bonus, { ...bonus, id: 'update', year: 2021, month: 1, bonusMonths: [12], bonusAmount: 80_000 }])
 assert.equal(changed.totalPrincipal, 24 * 30_000 + 2 * 50_000 + 80_000)

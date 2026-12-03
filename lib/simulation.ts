@@ -155,6 +155,9 @@ export function simulateAdvanced(events: InvestmentEvent[]): AdvancedSimulationR
           if (ev.type === "add_fund" && prev) {
             throw new RangeError(`${year}年${month}月の商品はすでに登録されています。既存商品の月額は積立額変更イベントで指定してください`);
           }
+          if (ev.type === "start" && (prev?.monthlyAmount ?? 0) > 0) {
+            throw new RangeError(`${year}年${month}月の商品はすでに積立中です。月額を変える場合は積立額変更イベントで指定してください`);
+          }
           fundStates.set(fundId, {
             value: prev?.value ?? 0,
             monthlyAmount: ev.monthlyAmount ?? prev?.monthlyAmount ?? 0,
