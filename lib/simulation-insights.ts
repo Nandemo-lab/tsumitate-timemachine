@@ -6,8 +6,11 @@ export interface SimulationPathInsights {
   longestStreakStart: string | null;
   longestStreakEnd: string | null;
   worstShortfall: number;
+  /** Rate in the month of the largest yen deficit (may differ from worst rate). */
+  rateAtWorstShortfall: number;
   worstShortfallRate: number;
   worstShortfallMonth: string | null;
+  worstShortfallRateMonth: string | null;
 }
 
 /**
@@ -24,6 +27,8 @@ export function analyzeSimulationPath(dataPoints: MonthlyDataPoint[]): Simulatio
   let worstShortfall = 0;
   let worstShortfallRate = 0;
   let worstShortfallMonth: string | null = null;
+  let rateAtWorstShortfall = 0;
+  let worstShortfallRateMonth: string | null = null;
 
   for (const point of dataPoints) {
     const shortfall = point.value - point.principal;
@@ -42,8 +47,12 @@ export function analyzeSimulationPath(dataPoints: MonthlyDataPoint[]): Simulatio
 
       if (shortfall < worstShortfall) {
         worstShortfall = shortfall;
-        worstShortfallRate = shortfallRate;
+        rateAtWorstShortfall = shortfallRate;
         worstShortfallMonth = point.date;
+      }
+      if (shortfallRate < worstShortfallRate) {
+        worstShortfallRate = shortfallRate;
+        worstShortfallRateMonth = point.date;
       }
     } else {
       currentStreak = 0;
@@ -57,7 +66,9 @@ export function analyzeSimulationPath(dataPoints: MonthlyDataPoint[]): Simulatio
     longestStreakStart,
     longestStreakEnd,
     worstShortfall,
+    rateAtWorstShortfall: Math.round(rateAtWorstShortfall * 10) / 10,
     worstShortfallRate: Math.round(worstShortfallRate * 10) / 10,
     worstShortfallMonth,
+    worstShortfallRateMonth,
   };
 }
