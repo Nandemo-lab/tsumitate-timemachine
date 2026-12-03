@@ -1,4 +1,5 @@
 import type { GuidePage } from "./guide-pages";
+import { NISA_SYSTEM_DISCLAIMER } from "./nisa";
 
 // Methodology and decision criteria only. No third-party return series or
 // unlicensed index constituent data is embedded in these pages.
@@ -84,13 +85,14 @@ export const PHASE10_PLANNING_GUIDES: GuidePage[] = [
     metaDescription: "分配金の一部が元本の払戻しとなり得る点を公式投資家資料で整理。受取額、基準価額、積立元本、将来の引出計画を混同しない。",
     h1: "分配金を受け取った月は、運用で利益が出た月？",
     intro: "口座に現金が入ると運用益だと思いがちですが、ファンド分配には元本の払戻しが含まれる場合があります。分配の金額だけでなく、分配後の基準価額と保有口数、商品の説明を確認します。",
-    lastUpdated: "2026年12月",
+    lastUpdated: "2026年12月", systemCheck: [{ topic: "普通分配金と元本払戻金の区分", lastConfirmed: "2026-12-03", source: "日本証券業協会：毎月分配型の投資信託", sourceUrl: "https://www.jsda.or.jp/about/hatten/risk/bunpai/index.html" }],
     conclusion: ["分配金は全額が新しい利益とは限りません。", "評価額の減少と受取現金を合わせて見る必要があります。", "日本の商品ごとの普通分配金・元本払戻金の扱いは運用会社資料で確認します。"], points: [],
     sections: [
-      { h2: "払戻しを収益に加算しない", body: "米国SECの投資家向け資料は、分配の原資にreturn of capitalが含まれる場合を説明します。日本の投信の税務区分を米国の制度から推定せず、日本で購入する商品の分配金通知・交付目論見書を参照します。受け取った現金だけで総収益を判定すると、基準価額側の変化を見落とします。", sourceLinks: [{ label: "米国SEC：ファンドの分配の読み方", href: "https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-bulletins/fund-distributions-investor-bulletin" }] },
+      { h2: "払戻しを収益に加算しない", body: "日本証券業協会は、株式投資信託の分配金を普通分配金と元本払戻金に分け、後者は元本の一部払戻しに相当すると説明します。日本で購入する商品の分配金通知・交付目論見書を参照します。受け取った現金だけで総収益を判定すると、基準価額側の変化を見落とします。", sourceLinks: [{ label: "日本証券業協会：毎月分配型の投資信託", href: "https://www.jsda.or.jp/about/hatten/risk/bunpai/index.html" }] },
       { h2: "積立評価額を二重に増やさない", body: "過去積立の月次率が分配再投資後のトータルリターンなら、同じ分配金を毎月の積立額へ追加すると二重計上になります。受取型なら投信残高のほかに受取現金の使い道も必要です。[分配受取と再投資](/guide/distribution-cash-vs-reinvested)では二系列の条件のそろえ方を扱います。" },
       { h2: "生活費に使う予定を検証", body: "分配金の予定額を取り崩し額として固定する前に、収入が変動しても必要支出を賄えるか[取り崩し計画](/tools/withdrawal)で仮定を変えて確認します。表示される将来値は仮定計算であり、将来の分配や資産寿命の保証ではありません。" },
       { h2: "分配後の基準価額と受取現金を合わせる", body: "分配金を受け取った日には投信の基準価額が分配相当分だけ変化し得ます。受取現金だけを運用利益として数え、保有する口数の評価額を分配前のまま据え置くと世帯の資産額を過大に読みます。実際の分配通知で普通分配金と元本払戻金の区分、保有口数と分配後の評価額を確認し、税の個別額は取引記録から確認します。" },
+      { h2: "同じ分配金でも購入時の個別元本で内訳が変わる", body: `架空に1万口当たり分配前基準価額1万2,000円、分配金2,000円、分配落ち後1万円とし、ある投資家の個別元本が1万700円なら、分配落ち後の基準価額との差700円が元本払戻金に相当し、残り1,300円が普通分配金です。分配金2,000円をすべて利益として将来の月額収入へ置きません。同じ商品でも個別元本が違えば区分が変わります。分配後の投資評価額と受取現金を合計し、口数・税引後手取・個別元本の実際の区分は本人の分配通知で確認します。数値は計算例で、特定商品の分配実績でも税額でもありません。${NISA_SYSTEM_DISCLAIMER}`, sourceLinks: [{ label: "日本証券業協会：毎月分配型の分配内訳", href: "https://www.jsda.or.jp/about/hatten/risk/bunpai/index.html" }] },
     ], fundCards: [], simRows: [], faqs: [{ q: "分配額を足せば投信の利益になりますか？", a: "いいえ。分配後の評価額と分配の原資を合わせて見ます。元本の払戻しが含まれる場合もあります。" }], relatedGuides: ["distribution-cash-vs-reinvested", "price-return-vs-total-return", "withdrawal-balance-vs-cumulative-spending"], recommendHeading: "受取額の確認", recommendFor: ["分配の原資", "分配後の基準価額", "現金の使い道"],
   },
   {
@@ -106,6 +108,7 @@ export const PHASE10_PLANNING_GUIDES: GuidePage[] = [
       { h2: "口座の取得費と試算上の累計元本", body: "米国SECの口座明細解説では、cost basisや売買、分配などを別の項目として扱います。日本の課税関係は米国資料では決まりません。課税口座の実際の取得費とNISAの非課税取引は国内の口座記録を参照し、サイトの将来試算を税申告に使わないでください。", sourceLinks: [{ label: "米国SEC：口座明細の内訳", href: "https://www.investor.gov/better-understanding-your-brokerage-account-statement" }, { label: "金融庁：NISAの制度", href: "https://www.fsa.go.jp/policy/nisa2/know/index.html" }] },
       { h2: "退職前の計画へつなげる", body: "教育費などを途中で一部取り出す場合は、売却後の残高から老後資金の積立を続ける計画と、取り出さない計画を[複数計画比較](/tools/compare-plans)で分けます。想定年率は将来の仮定です。手元月次データの過去成果をそのまま将来の利回りとして使いません。" },
       { h2: "一度売却した額を次の月に残さない", body: "部分売却の前後を比べる際は、売却した口数に対応する評価額が翌月以降の投資残高から減ることを確認します。受け取った現金を生活費へ使ったのに、同じ額を運用中の現在資産として残すと二重計上です。過去の元本と利益の内訳だけで税額を推測せず、口座区分と実際の取引記録で確認します。" },
+      { h2: "一部売却は現金と残りの口数を合わせて読む", body: "架空に取得額100万円の投信が120万円に値上がりし、その時点の口数の4分の1を売るとします。価格変動・費用・税を0と置いた単純表なら売却代金は30万円、残る投信評価額は90万円です。売った部分の取得額に相当する25万円を区別すると、売却した30万円の全額を利益とは言えず、差5万円は税計算前の参考差です。残る口数の取得額相当75万円、評価額90万円も別にあります。家計で30万円を使った後、120万円の投資資産を翌月の開始残高へそのまま引き継がず、90万円から再開します。実際の取得費や課税区分は取引明細で確認します。" },
     ], fundCards: [], simRows: [], faqs: [{ q: "売却して得た現金はすべて利益ですか？", a: "いいえ。売却額には元の投資資金の回収も含まれます。実際の取得費は口座記録で確認してください。" }], relatedGuides: ["withdrawal-balance-vs-cumulative-spending", "existing-assets-and-new-deposits", "withdrawal-transition-check"], recommendHeading: "売却前後の確認", recommendFor: ["受取現金と期末残高", "実際の取得費", "残る目標への影響"],
   },
   {
@@ -121,6 +124,7 @@ export const PHASE10_PLANNING_GUIDES: GuidePage[] = [
       { h2: "過去の戻りを期限の保証にしない", body: "月末系列での高値回復は、その時点までの観測結果です。次の下落がいつ回復するか、納付日の実売却価格はいくらかは分かりません。[月次データの高値回復](/guide/index-recovery-vs-savings-breakeven)と積立元本の回復も別の基準です。必要月に売る場合と現金から払う場合を区別します。" },
       { h2: "不足案を利回りの上方修正で消さない", body: "一時支出月に不足するなら、予算配分、積立期間、支出予定、別途確保した現金を見直します。年率を上げると試算上の期末額は増えますが、支払日に必要な資金の確実性は増えません。米国SECも過去成績が将来結果を予測しないことを注意喚起しています。", sourceLinks: [{ label: "米国SEC：投信の実績とリスク", href: "https://www.investor.gov/introduction-investing/investing-basics/investment-products/mutual-funds-and-exchange-traded-funds-etfs/mutual-funds" }] },
       { h2: "支援金が後から戻る場合", body: "入学金を先に支払い、減免が確定した後で一部が還付される取扱いなら、後の受取予定で入学前の現金不足を解消したことにはできません。売却して払う案と別の現金でつなぐ案を区別します。[減免と奨学金の入金時期](/guide/tuition-before-grant-reimbursement)で学校の納付日と還付・初回振込日を並べてください。" },
+      { h2: "先の回復を学費の当日現金へ移さない", body: "架空に4月の納付80万円、9月の納付40万円、4月初めの教育用現金100万円を置くと、4月納付後は20万円です。9月までに月3万円を5回、確実に預金へ確保できた場合だけ残高は35万円となり、9月の40万円には5万円不足します。9月に投資資産の評価額が回復している年率仮定でも、実際の売却手取が5万円以上となり納付日前に着金しなければこの不足は消えません。[3計画比較](/tools/compare-plans)の一時支出は一案一回なので、二つの納付を同じ月へ合算せず、月別の現金表と本人の学校の請求書で確認します。", sourceLinks: [{ label: "金融庁：資産形成の基本", href: "https://www.fsa.go.jp/policy/nisa2/invest/" }] },
     ], fundCards: [], simRows: [], faqs: [{ q: "過去の指数が数年で回復したなら納付まで保有できますか？", a: "将来も同じ時期に回復するとは分かりません。納付月に利用できる資金を独立して確認してください。" }], relatedGuides: ["school-fees-staggered-payments", "two-school-ages-overlap", "index-recovery-vs-savings-breakeven"], recommendHeading: "納付期限の確認", recommendFor: ["各月の必要現金", "売却を要する金額", "老後目標への影響"],
   },
   {
@@ -136,6 +140,7 @@ export const PHASE10_PLANNING_GUIDES: GuidePage[] = [
       { h2: "指数の表示通貨は口座残高ではない", body: "MSCI ACWIの米ドル建て指数をそのまま日本の投信口座の円額に置き換えません。商品の円建て基準価額には通貨換算、費用、配当の扱いが関わります。採用指数と為替ヘッジの有無は目論見書で確認します。MSCIは指数を投資対象の指標として示しますが、特定投信の現金引出額は示しません。", sourceLinks: [{ label: "MSCI：ACWIの対象と通貨", href: "https://www.msci.com/indexes/index/892400/msci-acwi-index" }] },
       { h2: "二つの資金計画を比べる", body: "[複数計画比較](/tools/compare-plans)で、支払いまで積立を続ける案と早めに現金を分ける案の毎月予算と支出月をそろえます。将来年率は仮定であり、過去の月次データを頭金の保証額に転用しません。計算で残高が足りる案でも、引渡し時の実費用は確認してください。" },
       { h2: "売却時と決済時の金額を別にする", body: "頭金を支払う予定日より先に投資信託を売却するなら、表示評価額、約定額、円の手取入金と決済日を区別します。架空に家計資産300万円を手付用の現金50万円と運用資産250万円に分け、手付50万円を支払ったなら現金は0円です。引渡月の残代金150万円を運用資産から賄う仮の算数では、費用・値動きが0でも残る投資額は100万円で、250万円を老後目標にも満額残せません。円建ての売却手取が150万円より少なければ別の現金が必要です。[三目標の予算配分](/tools/two-goals)へ契約前の300万円を住宅と老後にそれぞれ入力せず、契約後の資産と受渡前の現金を別の時点で比較します。ドル建て指数の動きだけで円の入金額は決まりません。", sourceLinks: [{ label: "金融庁：近い支払い用の貯蓄と投資", href: "https://www.fsa.go.jp/policy/nisa2/invest/" }] },
+      { h2: "外貨指数と円の支払額を倍率で分ける", body: "株価指数の現地通貨建て変化を架空に−10％、円/米ドルの為替レート変化を150円から165円（円安方向に＋10％）とすると、費用・配当を省いた円換算の倍率は0.90×1.10＝0.99で、開始時に円で300万円相当なら約297万円です。指数下落の−10％と円安の＋10％を単純に足して円の残高0％変化とはしません。実際の円建て投信には基準価額の算出日、分配、追跡差、商品費用があり、式だけで売却手取や決済日を確定できません。300万円を使う契約なら、この架空条件だけでも3万円不足し、手付金と残代金の実際の着金日を別に確認します。", sourceLinks: [{ label: "MSCI：ACWI Index", href: "https://www.msci.com/indexes/index/892400/msci-acwi-index" }] },
     ], fundCards: [], simRows: [], faqs: [{ q: "ドル建ての指数が上がれば頭金の円額も必ず増えますか？", a: "いいえ。円換算、費用、売却時期によって円建ての投信評価額は異なります。" }], relatedGuides: ["housing-down-payment-deadline", "index-currency-vs-fund-currency", "annual-housing-cost-vs-monthly-plan"], recommendHeading: "支払前の確認", recommendFor: ["円の必要額と支払月", "為替ヘッジ・費用", "現金余力"],
   },
   {
@@ -151,6 +156,7 @@ export const PHASE10_PLANNING_GUIDES: GuidePage[] = [
       { h2: "後半は収入差引後の額", body: "定期収入開始後は生活費の全額を取り崩し額にせず、見込収入との差額を[取り崩し計算](/tools/withdrawal)に入力します。開始時点の資産には空白期間を経た後の仮定残高を使います。収入の開始が遅れた案と、予算を下げた案を比較し、元の退職時資産を二回使わないようにします。" },
       { h2: "資産寿命の外側の費用", body: "取り崩しの年率、物価調整、商品費用、税、突発支出はそれぞれ別の条件です。米国SECは投信費用が投資成果へ影響することを説明していますが、特定の年率や家計支出を保証しません。試算外の費用は別枠で見積もります。", sourceLinks: [{ label: "米国SEC：投信・ETFの費用", href: "https://www.investor.gov/introduction-investing/investing-basics/glossary/mutual-fund-fees-and-expenses" }] },
       { h2: "受給月と振込月の空白を分ける", body: "年金の受給開始予定月が決まっていても、初回の振込が同じ月とは限りません。前半の不足額を見積もるときは本人の通知にある入金予定を確認し、口座へ届く前の家賃や生活費へ年金を先取りして使ったことにしません。[年金の偶数月入金](/guide/pension-bimonthly-cashflow-vs-monthly-withdrawal)で月平均と現金の入金月を分けて点検します。" },
+      { h2: "初年度の不足を平均せず二段階で引き継ぐ", body: "架空に退職時の投資・現金合計300万円、生活費月20万円、最初の3か月は収入0円、4か月目から年金等の手取相当月14万円とします。価格変動・税・物価を0として最初の不足は20万円×3＝60万円、4か月目に渡せる資産は240万円です。その後9か月の平均不足は（20−14）万円×9＝54万円で、初年度の不足合計は114万円。年平均の月9.5万円を退職初月から[取り崩し計算](/tools/withdrawal)へ入れると最初の3か月の現金不足を隠します。後半の計算は240万円を開始額に月6万円を入力し、前半の60万円を再度一時支出にしません。年金の実際の入金は原則偶数月に前2か月分なので、月14万円は家計平均であり振込日の現金とは別です。", sourceLinks: [{ label: "日本年金機構：年金の支払月", href: "https://www.nenkin.go.jp/section/faq/jukyu/uketori/uketori/shiharaiduki/20140421-01.html" }] },
     ], fundCards: [], simRows: [], faqs: [{ q: "年金開始後も退職直後と同じ金額を取り崩す試算でよい？", a: "その場合は収入開始後の取り崩し額の変化を表せません。前後の期間を別に計算してください。" }], relatedGuides: ["retirement-income-start-gap", "retirement-pension-gap-monthly", "withdrawal-cash-buffer"], recommendHeading: "二段階の確認", recommendFor: ["収入の開始月", "開始前の不足合計", "開始後の毎月不足額"],
   },
   {
