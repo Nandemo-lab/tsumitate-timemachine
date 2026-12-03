@@ -179,7 +179,7 @@ export function simulateAdvanced(events: InvestmentEvent[]): AdvancedSimulationR
         case "bonus": {
           const fundId = ev.fundId!;
           const prev = fundStates.get(fundId);
-          fundStates.set(fundId, { value: prev?.value ?? 0, monthlyAmount: prev?.monthlyAmount ?? 0 });
+          if (!prev) throw new RangeError(`${year}年${month}月の商品はまだ登録されていません。ボーナス投資より前に積立開始または一括投資イベントを置いてください`);
           bonusSchedules.set(fundId, { amount: ev.bonusAmount ?? 0, months: new Set(ev.bonusMonths ?? []) });
           break;
         }

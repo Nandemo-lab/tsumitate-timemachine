@@ -39,6 +39,14 @@ assert.equal(repeated.totalPrincipal, 24 * 30_000 + 4 * 50_000)
 assert.equal(repeated.finalValue, repeated.totalPrincipal)
 assert.equal(repeated.monthlyDataPoints.find(p => p.date === '2020/05').principal, 5 * 30_000)
 assert.equal(repeated.monthlyDataPoints.find(p => p.date === '2020/06').principal, 6 * 30_000 + 50_000)
+assert.throws(() => simulateAdvanced([
+  bonus, { ...start, year: 2020, month: 2 },
+]), /ボーナス投資より前に積立開始/, 'a bonus must not implicitly open a fund before its selected starting month')
+assert.throws(() => simulateAdvanced([bonus, start]), /ボーナス投資より前に積立開始/,
+  'events in the same month are applied in their entered order; a bonus before the start must be corrected')
+const lumpThenBonus = simulateAdvanced([{ ...start, type: 'lump_sum', lumpAmount: 100_000 }, bonus])
+assert.equal(lumpThenBonus.totalPrincipal, 100_000 + 4 * 50_000,
+  'an explicit lump-sum opening still permits a subsequent scheduled bonus')
 
 const stopped = simulateAdvanced([start, bonus, { id: 'stop', type: 'stop', year: 2021, month: 1, fundId: 'orcan' }])
 assert.equal(stopped.totalPrincipal, 12 * 30_000 + 2 * 50_000)
