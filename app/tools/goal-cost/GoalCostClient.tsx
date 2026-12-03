@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import PlannerSteps from "../PlannerSteps";
 import { compareFeeHorizons, compareReturnScenarios, compareStartDelay, evaluateMonthlyBudget, projectAnnualBonus, projectContributionSchedule, projectGoal, type ContributionSchedule, type GoalInputs } from "@/lib/goal-fee-simulation";
+import { withdrawalHandoff } from "@/lib/withdrawal-handoff";
 import { NISA_LIMITS, NISA_SYSTEM_DISCLAIMER, formatManEn } from "@/lib/nisa";
 
 const defaults: GoalInputs = {
@@ -117,6 +118,9 @@ export default function GoalCostClient() {
         Number(monthlyBudget), Number(bonusYen), Number(bonusMonth)) };
     } catch (cause) { return { error: cause instanceof Error ? cause.message : "条件を確認してください" }; }
   })();
+  const targetWithdrawal = result && result.nominalTarget <= 1_000_000_000 ? withdrawalHandoff(
+    result.nominalTarget, Number(fields.grossAnnualPercent), Number(fields.annualFeeLowPercent), Number(fields.inflationAnnualPercent),
+  ) : null;
   const planHandoff = result && scheduleOutcome && !("error" in scheduleOutcome) && bonusOutcome && !("error" in bonusOutcome) ? (() => {
     const query = new URLSearchParams({
       targetToday: fields.targetToday, years: fields.years,
@@ -169,7 +173,7 @@ export default function GoalCostClient() {
             const budget = evaluateMonthlyBudget(assumptions, Number(monthlyBudget));
             const rates = compareReturnScenarios(assumptions, Number(monthlyBudget));
             const feeHorizons = compareFeeHorizons(assumptions, Number(monthlyBudget));
-            return <div role="status" className="space-y-3"><p>この額を同じ期間積み立てる仮定では、費用Aの到達額は<strong>{yen(budget.projectedA)}</strong>（{budget.shortfallA ? `目標まで不足 ${yen(budget.shortfallA)}` : "目標以上"}）、費用Bは<strong>{yen(budget.projectedB)}</strong>（{budget.shortfallB ? `目標まで不足 ${yen(budget.shortfallB)}` : "目標以上"}）です。</p>
+            return <div role="status" className="space-y-3"><p>この額を同じ期間積み立てる仮定では、費用Aの到達額は<strong>{yen(budget.projectedA)}</strong>（{budget.subYenShortfallA ? "表示上同額でも円未満の不足。追加で1円必要" : budget.shortfallA ? `目標まで不足 ${yen(budget.shortfallA)}` : "目標以上"}）、費用Bは<strong>{yen(budget.projectedB)}</strong>（{budget.subYenShortfallB ? "表示上同額でも円未満の不足。追加で1円必要" : budget.shortfallB ? `目標まで不足 ${yen(budget.shortfallB)}` : "目標以上"}）です。</p>
               <div className="overflow-x-auto"><table className="w-full min-w-[320px] border-collapse text-left text-xs"><caption className="py-2 text-left font-medium">同じ月額・費用A・期間で利回りだけ変える仮定</caption><thead><tr><th scope="col" className="py-2">想定年率</th><th scope="col">将来の名目額</th><th scope="col">今の購買力</th></tr></thead><tbody>{rates.map(rate => <tr key={rate.grossAnnualPercent} className="border-t border-slate-200"><th scope="row" className="py-2 font-medium">{rate.grossAnnualPercent}%</th><td>{yen(rate.nominalYen)}</td><td>{yen(rate.realYen)}</td></tr>)}</tbody></table><p className="text-xs">3条件とも積立元本は{yen(rates[0].contributedYen)}。年率は実績や予測ではありません。物価上昇率は共通の入力値です。</p></div>
               <div className="overflow-x-auto"><table className="w-full min-w-[580px] border-collapse text-left text-xs"><caption className="py-2 text-left font-medium">同じ月額・想定利回りで比較する費用の長期差</caption><thead><tr><th scope="col">期間</th><th scope="col">費用A<br />名目／今の購買力</th><th scope="col">費用B<br />名目／今の購買力</th><th scope="col">AとBの差</th><th scope="col">累積費用 A／B</th><th scope="col">複利の差 A／B</th></tr></thead><tbody>{feeHorizons.map(row => <tr key={row.years} className="border-t border-slate-200"><th scope="row" className="py-2 font-medium">{row.years}年</th><td>{yen(row.a.nominalYen)}<br />{yen(row.a.realYen)}</td><td>{yen(row.b.nominalYen)}<br />{yen(row.b.realYen)}</td><td>{yen(row.differenceYen)}</td><td>{yen(row.a.directFeesYen)}／{yen(row.b.directFeesYen)}</td><td>{yen(row.a.compoundingEffectYen)}／{yen(row.b.compoundingEffectYen)}</td></tr>)}</tbody></table><p className="text-xs leading-6">累積費用は各月の差引額の合計、複利の差は費用ゼロの場合との差からその累積費用を引いた額。運用損失を費用と呼ばず、負の利回りなら複利の差は負にもなります。10・20・30年は同じ入力月額での別の到達時点です。</p></div>
               {([ ["A", budget.projectedA], ["B", budget.projectedB] ] as const).map(([label, projected]) => <div key={label}><p className="text-xs">費用{label}：将来目標額に対する到達割合 {Math.round(projected / result.nominalTarget * 100)}%</p><div role="progressbar" aria-label={`費用${label}の目標到達割合`} aria-valuenow={Math.min(100, Math.round(projected / result.nominalTarget * 100))} aria-valuemin={0} aria-valuemax={100} className="mt-1 h-3 overflow-hidden rounded-full bg-slate-200"><div className="h-full bg-[#236B8E]" style={{ width: `${Math.min(100, projected / result.nominalTarget * 100)}%` }} /></div></div>)}</div>;
@@ -183,7 +187,7 @@ export default function GoalCostClient() {
           <div className="grid gap-3 sm:grid-cols-2">{([
             ["changeAfterYears", "開始から何年後に変更", "年"], ["laterMonthlyYen", "変更後の毎月の積立額", "円"],
             ["pauseAfterYears", "開始から何年後に一時停止", "年"], ["pauseMonths", "停止する期間", "か月"],
-          ] as const).map(([key, label, unit]) => <label key={key} className="block">{label}<span className="mt-1 flex items-center gap-2"><input type="number" inputMode="numeric" min="0" max={key === "laterMonthlyYen" ? "10000000" : key === "pauseMonths" ? String(Number(fields.years) * 12) : fields.years} step="1" value={scheduleFields[key]} onChange={event => { setScheduleFields(previous => ({ ...previous, [key]: event.target.value })); setShareStatus(""); }} className="min-h-11 min-w-0 w-full rounded-md border border-slate-400 bg-white px-3" /><span>{unit}</span></span></label>)}</div>
+          ] as const).map(([key, label, unit]) => <label key={key} className="block">{label}<span className="mt-1 flex items-center gap-2"><input type="number" inputMode="numeric" min="0" max={key === "laterMonthlyYen" ? "10000000" : key === "pauseMonths" ? String(Number(fields.years) * 12) : key === "changeAfterYears" ? String(Math.max(0, Number(fields.years) - 1)) : fields.years} step="1" value={scheduleFields[key]} onChange={event => { setScheduleFields(previous => ({ ...previous, [key]: event.target.value })); setShareStatus(""); }} className="min-h-11 min-w-0 w-full rounded-md border border-slate-400 bg-white px-3" /><span>{unit}</span></span></label>)}</div>
           <p className="text-xs text-slate-600">変更0年は変更なし、停止0か月は休止なしです。変更と停止が重なる月は積立せず、その後は変更後の月額で再開します。</p>
           {scheduleOutcome && ("error" in scheduleOutcome ? <p role="alert" className="text-red-800">{scheduleOutcome.error}</p> : <div role="status" className="space-y-2 border-l-2 border-[#526D82] bg-white p-4">
             <p>同額を継続：名目<strong>{yen(scheduleOutcome.constant.nominalYen)}</strong>／今の購買力{yen(scheduleOutcome.constant.realYen)}。積立元本{yen(scheduleOutcome.constant.contributedYen)}。</p>
@@ -198,8 +202,8 @@ export default function GoalCostClient() {
             <label>開始から何か月目に追加<span className="mt-1 flex items-center gap-2"><input type="number" inputMode="numeric" min="1" max="12" step="1" value={bonusMonth} onChange={event => { setBonusMonth(event.target.value); setShareStatus(""); }} className="min-h-11 min-w-0 w-full rounded-md border border-slate-400 bg-white px-3" />か月目</span></label></div>
           {bonusOutcome && ("error" in bonusOutcome ? <p role="alert" className="text-red-800">{bonusOutcome.error}</p> : <div role="status" className="space-y-2 border-l-2 border-[#526D82] bg-white p-4">
             <p>期間末の名目額 <strong>{yen(bonusOutcome.value.nominalYen)}</strong>（今の購買力 {yen(bonusOutcome.value.realYen)}）、積立元本 {yen(bonusOutcome.value.contributedYen)}。</p>
-            <p>{bonusOutcome.value.reachedMonth === null ? `期間内には目標に届かず、期間末の不足額は${yen(bonusOutcome.value.shortfallYen)}です。` : `今の価値で${yen(Number(fields.targetToday))}に相当する額へ初めて届くのは開始から${bonusOutcome.value.reachedMonth}か月目の計算です。`}</p>
-            <p className="text-xs text-slate-600">途中到達は各月末の残高とその時点の物価調整済み目標額を比較します。到達後も期間末まで拠出を続ける仮定です。実際の到達を予測するものではありません。</p>
+            <p>{bonusOutcome.value.reachedMonth === null ? "期間内には目標に届きません。" : `今の価値で${yen(Number(fields.targetToday))}に相当する額へ初めて届くのは開始から${bonusOutcome.value.reachedMonth}か月目の計算です。`}期間末は{bonusOutcome.value.heldFromMonth !== null ? "目標額以上" : bonusOutcome.value.shortfallYen > 0 ? `${yen(bonusOutcome.value.shortfallYen)}不足` : "円未満の不足（表示上は0円）"}です。{bonusOutcome.value.heldFromMonth !== null && `開始から${bonusOutcome.value.heldFromMonth}か月目以降は、入力期間末まで各月の目標額以上です。`}</p>
+            <p className="text-xs text-slate-600">途中到達は各月末の残高とその時点の物価調整済み目標額を比較します。表示上同額でも円未満の不足は必要額を1円へ切り上げます。初めて届いた後に再び下回る場合もあるため、期間末の不足額も確認してください。実際の到達や維持を予測するものではありません。</p>
           </div>)}
         </section>
         {delayedStart && <aside className="space-y-2 border-l-2 border-[#236B8E] bg-white px-4 py-4 text-sm leading-7" aria-label="開始時期による必要月額">
@@ -211,7 +215,7 @@ export default function GoalCostClient() {
           {([ ["費用A", result.monthlyA], ["費用B", result.monthlyB] ] as const).map(([label, amount]) =>
             <div key={label} className="grid grid-cols-[4rem_1fr] items-center gap-2"><span>{label}</span><div className="h-5 rounded-sm bg-slate-100"><div className="h-5 rounded-sm bg-[#526D82]" style={{ width: `${Math.max(2, amount / Math.max(result.monthlyA, result.monthlyB) * 100)}%` }} /></div><span className="col-start-2 text-xs">月{yen(amount)}</span></div>)}
         </div>
-        <p className="text-sm leading-7">この目標額を開始資産として、次の取り崩し試算に渡せます。取り崩し時の年率・期間・月額は別途設定してください。</p>
+        <p className="text-sm leading-7">物価を反映した名目目標額を開始資産として、次の取り崩し試算に渡せます。費用Aを一度だけ控除した年率と物価の仮定を初期値にします。実際に使える資産、取り崩し時の年率・期間・月額は移動先で確認してください。</p>
         {planHandoff && <div className="space-y-2 border-l-2 border-[#526D82] bg-white p-4 text-sm leading-7"><h3 className="font-bold">同じ条件で3計画を比較</h3><p>この画面の月予算と年率費用Aを共通に、Aは定額継続、Bは途中変更・休止、Cは途中変更・休止に年一回の追加投資を重ねます。変更時期、休止期間、追加月も渡します。費用Bは別条件のため引き継がず、移動先で共通費用を変更できます。</p><Link href={planHandoff} className="inline-flex min-h-11 items-center underline underline-offset-4">入力条件を3計画比較へ渡す →</Link></div>}
         <aside className="border-t border-slate-200 pt-4 text-sm leading-7" aria-label="NISA枠との照合">
           <h3 className="font-medium">NISA枠と積立元本を照合</h3>
@@ -219,7 +223,7 @@ export default function GoalCostClient() {
           <p>{result.monthlyA * 12 > NISA_LIMITS.tsumitateAnnual || result.contributionA > NISA_LIMITS.lifetimeTotal ? "入力条件のままでは、つみたて投資枠だけに全額を入れる前提は成り立ちません。課税口座等との配分を別途検討してください。" : "元本額だけなら両上限以内です。既に使っている枠、対象商品、枠の再利用は含めていません。"}</p>
           <p>{NISA_SYSTEM_DISCLAIMER} <a className="underline" href="https://www.fsa.go.jp/policy/nisa2/know/index.html">金融庁の制度案内</a></p>
         </aside>
-        <Link href={`/tools/withdrawal${process.env.NEXT_PUBLIC_RIGHTS_SAFE_CANDIDATE === "1" ? "/" : ""}?initialYen=${result.nominalTarget}&annualInflationPercent=${fields.inflationAnnualPercent}`} className="inline-flex min-h-11 items-center rounded-md bg-[#263A53] px-4 py-2 text-sm font-semibold text-white">この目標額で取り崩しを試す →</Link>
+        {targetWithdrawal ? <><Link href={targetWithdrawal.href} className="inline-flex min-h-11 items-center rounded-md bg-[#263A53] px-4 py-2 text-sm font-semibold text-white">この目標額で取り崩しを試す →</Link>{targetWithdrawal.rateNeedsInput && <p className="text-xs text-red-800">費用控除後年率が取り崩し計算機の入力範囲外です。移動先で年率を設定してください。</p>}</> : <p className="text-xs text-slate-600">物価を反映した名目目標額が取り崩し計算機の入力上限（10億円）を超えるため、自動転記できません。</p>}
         <button type="button" onClick={share} className="min-h-11 rounded-lg border border-indigo-700 px-4 py-2 text-sm font-bold text-indigo-800">この条件のURLをコピー</button>
         <p role="status" className="text-sm">{shareStatus}</p>
       </section>}
