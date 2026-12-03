@@ -12,7 +12,7 @@
 - 第4波の独立計算候補: draft PR #53、`codex/newchat-tsumitate-withdrawal-wave4-20261203`（初版 head `883cbf8e4a96e9f8f554cbb934dc92c2a805fbac`）は #51 head `5f0f56129c78cfa68b45e2b31444a8d98dff7672` 起点。取り崩しの一時支出に投資残高の円未満を消費していた経路を修正し、実際に払える整数円だけを引く回帰テストを追加。旧公開固定候補は変更しない。
 - 第4波の統合候補: draft PR #54、`codex/newchat-tsumitate-integrated-wave4-20261203` は #51 head `5f0f56129c78cfa68b45e2b31444a8d98dff7672` 起点。PR #53 の整数円支出修正と PR #52 head `998bfdfb57066466ba8ccf281d1f3092514877d4`（教育・住宅・老後の新規3ガイド）を競合なく統合。新規3、総723ページ。全量ビルド、静的/実HTTP QA ERROR 0 / WARNING 0、content-value-audit未解決0。再開時にPR #54の最新head・3 CIを確認する。
 - 第5波の独立計算候補: draft PR #56、`codex/newchat-tsumitate-calculation-wave5-20261203`（初版 head `43720af1d6c109adf23a644433ef5593ad464938`）は #54 head `d2e5a2d85faaf1bfeefc271045b1909f4ded6a94` 起点。三計画比較の名目表示を四捨五入しつつ、取り崩し開始額に円未満の投資評価額を繰り上げない。画面上に表示額との差を説明し、手元の過去データをURLへ入れない回帰テストあり。新規0、総723ページ。別ガイドPR #55との統合前に最新head・CIを確認する。
-- 第5波の統合候補: `codex/newchat-tsumitate-integrated-wave5-20261203` は #54 head `d2e5a2d85faaf1bfeefc271045b1909f4ded6a94` 起点。PR #56 の円未満引継ぎ修正と PR #55 head `476b54b5354a971fb21d196f39c9cd9ca608d42d`（教育・住宅・老後の新規3ガイド）を競合なく統合。新規3、総726ページ。再開時に統合PRの最新 head・CIとQAを確認する。
-- 未完了: #54 の本番公開判断、進行中の #41 の新しい差分の有無確認、既存ガイドの固有価値改善。実ページ総数・QA 結果はブランチのビルドと `npm run qa` のログから再確認する。
-- 再開: PR #41 と #54 の最新 SHA・CI を確認し、#54 の後続開発を独立ブランチで進める。`npm run build` → `npm run qa` → `npm run content-value-audit http://localhost:3000` を実施し、公開用固定候補は別途承認後に指定 SHA で作る。
+- 第5波の統合候補: draft PR #58、`codex/newchat-tsumitate-integrated-wave5-20261203` は #54 head `d2e5a2d85faaf1bfeefc271045b1909f4ded6a94` 起点。PR #56 の円未満引継ぎ修正と PR #55 head `476b54b5354a971fb21d196f39c9cd9ca608d42d`（教育・住宅・老後の新規3ガイド）を競合なく統合。新規3、総726ページ。全量ビルド・静的/実HTTP QA ERROR 0 / WARNING 0、content-value-audit未解決0。再開時にPR #58の最新 head・3 CIを確認する。
+- 未完了: #58 の本番公開判断、進行中の #41 の新しい差分の有無確認、既存ガイドの固有価値改善。実ページ総数・QA 結果はブランチのビルドと `npm run qa` のログから再確認する。
+- 再開: PR #41 と #58 の最新 SHA・CI を確認し、#58 の後続開発を独立ブランチで進める。`npm run build` → `npm run qa` → `npm run content-value-audit http://localhost:3000` を実施し、公開用固定候補は別途承認後に指定 SHA で作る。
 - 恒久ルール: 金融計算の回帰、過去実績と将来仮定の分離、費用・資産の二重計上防止、利用条件の確認、手元データの端末内保持と URL 不格納、QA エラー・警告ゼロ。追加課金・無断公開・広告追加・AdSense 再申請は禁止。
