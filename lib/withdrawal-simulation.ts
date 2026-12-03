@@ -147,3 +147,23 @@ export function sustainableMonthlyWithdrawalUnderShock(inputs: Omit<WithdrawalIn
   }
   return low;
 }
+
+/** Least whole-yen starting balance that pays the selected monthly and
+ * one-off spending in both one-year shock orders. Null means the supported
+ * 10億円 starting-balance limit cannot fund one or both orders.
+ */
+export function requiredStartingAssetsUnderShock(inputs: Omit<WithdrawalInputs, "initialYen">, shockAnnualPercent = -20): number | null {
+  const funded = (initialYen: number) => {
+    const { early, late } = compareWithdrawalShockTiming({ ...inputs, initialYen }, shockAnnualPercent);
+    return early.shortfallMonth === null && late.shortfallMonth === null;
+  };
+  if (funded(0)) return 0;
+  if (!funded(1_000_000_000)) return null;
+  let low = 0, high = 1_000_000_000;
+  while (low + 1 < high) {
+    const mid = Math.floor((low + high) / 2);
+    if (funded(mid)) high = mid;
+    else low = mid;
+  }
+  return high;
+}
