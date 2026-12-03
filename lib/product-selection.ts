@@ -7,6 +7,8 @@ export type ProductChoice = {
   benchmark: string;
   indexUrl: string;
   issuerUrl?: string;
+  /** Date the official index and issuer definitions were last checked. */
+  sourceCheckedAt?: string;
   sampleFund?: FundId;
   universe: string;
   diversification: string;
@@ -51,6 +53,16 @@ export const PRODUCT_CHOICES: ProductChoice[] = [
     universe: "米国の大型・中型・小型・超小型株", diversification: "米国内の時価総額に広く分散。米国外は対象外",
     currency: "VTIは米ドル建て取引。円換算した家計評価は為替に左右される", mainRisk: "米国市場全体の下落、為替、ETFの売買費用",
     question: "米国全体と米国大型株の違いに、取引・為替費用が見合うか",
+  },
+  {
+    id: "us-dividend", label: "米国高配当株", benchmark: "Dow Jones U.S. Dividend 100 Index",
+    indexUrl: "https://www.spglobal.com/spdji/en/indices/dividends-factors/dow-jones-us-dividend-100-index/",
+    issuerUrl: "https://www.schwabassetmanagement.com/products/schd", sampleFund: "schd",
+    sourceCheckedAt: "2026-12-03",
+    universe: "米国の配当実績と財務指標等で選ぶ株式", diversification: "米国の配当株に対象を絞る。全米株式やS&P500と同じ市場の一部を含む",
+    currency: "SCHDは米ドル建てで取引するETF。円換算の評価額と分配金は為替の影響を受ける",
+    mainRisk: "米国株価の下落、分配金の変動、為替、ETFの売買費用",
+    question: "分配金の受取月と家計で必要な円の支払月を分け、売却額と分配金を二重計上していないか",
   },
   {
     id: "japan", label: "日本株式", benchmark: "TOPIX（比較する指数の例）", indexUrl: "https://www.jpx.co.jp/markets/indices/topix/",
