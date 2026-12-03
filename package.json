@@ -20,6 +20,8 @@
     "article-engagement-audit": "node scripts/article-engagement-audit.mjs",
     "content-expansion-audit": "node scripts/content-expansion-audit.mjs",
     "monetization-readiness-audit": "node scripts/monetization-readiness-audit.mjs",
+    "adsense-resubmission-gate": "node scripts/adsense-resubmission-gate.mjs",
+    "adsense-resubmission-gate-test": "node --test scripts/adsense-resubmission-gate.test.mjs",
     "browser:ranking-adsense-phase-m": "node scripts/ranking-adsense-phase-m-browser.mjs",
     "new-article": "node scripts/new-article.mjs",
     "system-check-audit": "node scripts/system-check-audit.mjs",
