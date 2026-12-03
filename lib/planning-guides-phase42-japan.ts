@@ -48,7 +48,7 @@ export const PHASE42_JAPAN_GUIDES: GuidePage[] = [
     sections: [
       { h2: "相談と承認を分ける", body: "住宅金融支援機構は返済期間の延長等のメニューについて変更中・変更期間後も返済を続けられるか確認すると案内します。申込み前の試算だけで月額変更を確定させず、借入先の返済予定表と費用を確認します。", sourceLinks: [{ label: "住宅金融支援機構：返済方法変更", href: "https://www.jhf.go.jp/hensai/hensai/komatta.html" }, { label: "住宅金融支援機構：返済方法変更シミュレーション", href: "https://www.simulation.jhf.go.jp/henkou/" }] },
       { h2: "短期の余力と長期総額", body: "架空に返済月額12万円を10万円へ下げ、同じ支払条件が一年続くなら家計の月余力差は2万円、年間24万円です。ただし期間を延ばした結果の総返済額や終了年はこの差だけから求められません。正式な変更前後の返済予定表で確認し、残高全体が24万円減ったと誤解しません。" },
-      { h2: "教育と老後の予算を同じ月で", body: "[住宅返済変更と投資額](/guide/housing-loan-payment-change-investment-budget)を参照し、[積立変更](/tools/contribution-changes)には承認後の開始月と実際の家計余力を置きます。[三目標比較](/tools/compare-plans)では教育・住宅・老後の共通予算に反映します。" },
+      { h2: "教育と老後の予算を同じ月で", body: "[住宅返済変更と投資額](/guide/housing-loan-payment-change-investment-budget)を参照し、承認後の正式な返済開始月と手元の月予算を家計表で確定します。[積立変更](/tools/contribution-changes)は年単位の変更例と試算への入口で、任意の開始月を直接入力する画面ではありません。[三目標の計画](/tools/two-goals)では教育・住宅・老後の合計月予算を一度だけ変更し、変更時期が開始から整数年後という計算条件と実際の返済月の差を確認します。" },
     ],
     faqs: [{ q: "返済方法変更を相談すれば翌月から月額が下がりますか？", a: "変更には条件の確認と承認が必要です。借入先の正式な返済予定表で開始月を確認してください。" }],
     relatedGuides: ["housing-loan-payment-change-investment-budget", "mortgage-prepayment-vs-investment-budget", "scholarship-repayment-and-mortgage-budget"],

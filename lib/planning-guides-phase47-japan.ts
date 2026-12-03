@@ -64,7 +64,7 @@ export const PHASE47_JAPAN_GUIDES: GuidePage[] = [
     sections: [
       { h2: "目的と手続きのある貯蓄", body: "厚労省は財形住宅貯蓄を住宅取得・増改築等のための制度と説明し、目的外の払出しには利子等課税の取扱いがあると案内しています。実際の払出条件・書類・入金日は財形契約と勤務先に確認し、口座評価額を契約日に現金化済みと扱いません。", sourceLinks: [{ label: "厚生労働省：財形貯蓄制度", href: "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000106564.html" }] },
       { h2: "頭金と天引きの架空例", body: "架空に財形残高120万円、契約時手付金50万円、引渡し時の残額70万円なら、財形から手付金日前に払出せるかを先に確認します。本人の給与明細の手取りが財形月2万円の天引き後なら、同じ2万円を手取り予算から再度減らしません。額は住宅要件や本人契約の払出可否を示しません。" },
-      { h2: "購入後の余力", body: "[頭金の支払期限](/guide/housing-down-payment-deadline)と[住居費の年払い](/guide/annual-housing-cost-vs-monthly-plan)を参照し、[三目標比較](/tools/compare-plans)で住宅資金を教育・老後の残高へ二重に配分しません。" },
+      { h2: "購入後の余力", body: "[頭金の支払期限](/guide/housing-down-payment-deadline)と[住居費の年払い](/guide/annual-housing-cost-vs-monthly-plan)を参照します。[三目標の計画](/tools/two-goals)では、払出可能時期を確認した財形残高を住宅に割り当てるなら、同じ額を教育・老後の初期資産にも配りません。手付金の実際の支払月に財形をまだ払出せない場合は、年単位の目標不足が0でも別の現金を家計表で確認します。" },
     ],
     faqs: [{ q: "財形住宅貯蓄を普通預金と同じ手続きでいつでも使えますか？", a: "契約の払出要件・入金日と目的外の取扱いを勤務先・金融機関に確認してください。" }],
     relatedGuides: ["housing-down-payment-deadline", "annual-housing-cost-vs-monthly-plan", "two-deadlines-cash-boundary"],
