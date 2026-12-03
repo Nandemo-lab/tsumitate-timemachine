@@ -1,5 +1,6 @@
 import type { GuidePage } from "./guide-pages";
 import { toGuide, type Entry } from "./planning-guides-phase12";
+import { enrichPhase76IndexDecision } from "./planning-guides-phase76-index-decisions";
 
 const questions: Entry[] = [
   {
@@ -94,4 +95,4 @@ const questions: Entry[] = [
   },
 ];
 
-export const PHASE12_INDEX_MORE_GUIDES: GuidePage[] = questions.map(toGuide);
+export const PHASE12_INDEX_MORE_GUIDES: GuidePage[] = questions.map(toGuide).map(enrichPhase76IndexDecision);
