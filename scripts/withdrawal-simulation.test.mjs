@@ -20,7 +20,7 @@ assert.ok(fallingPrices.endingBalanceTodayYen > fallingPrices.endingBalance,
   'negative inflation increases purchasing power while leaving nominal balance intact');
 assert.equal(projectWithdrawal(base).regularUnfundedYen, 0);
 assert.deepEqual(projectWithdrawal({ ...base, expenseYear: 0, expenseYen: 0 }), projectWithdrawal(base), 'disabled one-off expense preserves old results');
-assert.deepEqual(projectWithdrawal({ ...base, incomeStartYear: 0, monthlyIncomeYen: 0 }), projectWithdrawal(base),
+assert.deepEqual(projectWithdrawal({ ...base, incomeStartYear: 0, incomeEndYear: 0, monthlyIncomeYen: 0 }), projectWithdrawal(base),
   'disabled outside income preserves all prior results');
 assert.equal(projectWithdrawal({ ...base, monthlyYen: 100_001 }).shortfallMonth, 12);
 assert.deepEqual([
@@ -121,6 +121,16 @@ const fixedIncomeAgainstInflation = projectWithdrawal({ ...base, initialYen: 0, 
   annualInflationPercent: 2, incomeStartYear: 1, monthlyIncomeYen: 100 });
 assert.equal(fixedIncomeAgainstInflation.firstRegularShortfallMonth, 2,
   'fixed nominal income does not silently rise with inflation-adjusted spending');
+const temporaryIncome = projectWithdrawal({ ...base, initialYen: 1_200, monthlyYen: 100, years: 3,
+  incomeStartYear: 2, incomeEndYear: 2, monthlyIncomeYen: 100 });
+assert.deepEqual([temporaryIncome.incomeAppliedYen, temporaryIncome.totalWithdrawn,
+  temporaryIncome.firstRegularShortfallMonth, temporaryIncome.regularUnfundedYen], [1_200, 1_200, 25, 1_200],
+  'income end year covers only its inclusive calendar years and never funds later spending');
+assert.deepEqual(temporaryIncome.yearly.map(row => row.incomeAppliedYen), [0, 1_200, 1_200],
+  'annual cumulative income stops increasing after the selected final year');
+assert.throws(() => projectWithdrawal({ ...base, years: 3, incomeStartYear: 2, incomeEndYear: 1, monthlyIncomeYen: 1 }), /定額収入/);
+assert.throws(() => projectWithdrawal({ ...base, years: 3, incomeStartYear: 0, incomeEndYear: 2, monthlyIncomeYen: 0 }), /定額収入/);
+assert.throws(() => projectWithdrawal({ ...base, years: 3, incomeStartYear: 1, incomeEndYear: 4, monthlyIncomeYen: 1 }), /定額収入/);
 assert.throws(() => projectWithdrawal({ ...base, incomeStartYear: 1, monthlyIncomeYen: 0 }), /定額収入/);
 assert.throws(() => projectWithdrawal({ ...base, incomeStartYear: 0, monthlyIncomeYen: 1 }), /定額収入/);
 assert.throws(() => projectWithdrawal({ ...base, incomeStartYear: 2, monthlyIncomeYen: 1 }), /定額収入/);
