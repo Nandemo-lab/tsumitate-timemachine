@@ -63,8 +63,8 @@ export const PHASE51_ETF_HOUSING_GUIDES: GuidePage[] = [
     conclusion: ["管理組合の長期修繕計画と議事録を確認します。", "積立金の増額と一時金を別の支出月にします。", "教育・老後の積立を減らす案も試します。"],
     sections: [
       { h2: "不足が一時金になる場合", body: "国土交通省のマンション管理Q&Aは、毎月の修繕積立金が低い場合、大規模修繕時に一時金等の負担が生じ得ると説明します。長期修繕計画、工事予定年、残高と住戸の負担割合を確認し、未決議の額を確定支出として断定しません。", sourceLinks: [{ label: "国土交通省：マンション管理Q&A", href: "https://www.kkr.mlit.go.jp/kensei/sangyo/mansion_qa/q3-8.html" }, { label: "国土交通省：長期修繕計画", href: "https://www.mlit.go.jp/jutakukentiku/house/jutakukentiku_house_tk5_000052.html" }] },
-      { h2: "工事年だけ不足する架空例", body: "架空に月2万円の修繕積立金に加えて、5年後の工事年に30万円の一時金案が示されたとします。月2万円を払っているから30万円を0円にせず、その年に学費50万円もあるなら計80万円の現金支出として準備します。実際の管理組合の決定額ではありません。" },
-      { h2: "毎月額と一時支出", body: "[積立金の段階的増額](/guide/condo-repair-reserve-step-up-vs-investment-budget)は月額の変更、[住宅修繕と老後取り崩し](/guide/withdrawal-and-housing-repair-same-month)は同月負担です。[二つの期限](/tools/two-goals)に一時金と教育費の期限を分けて入れます。" },
+      { h2: "工事年だけ不足する架空例", body: "架空に月2万円の修繕積立金に加えて、5年後の4月に30万円の一時金案が示され、同じ4月に学費50万円を払うとします。両方に使える手元現金が60万円なら、4月の請求合計80万円に20万円不足します。住宅用現金60万円と教育用現金60万円として同じ預金を二重に置きません。管理組合が一時金を決議しなければこの30万円の支出は仮定であり、将来の工事費や本人負担額は議事録・納付通知で確認します。" },
+      { h2: "毎月額と一時支出", body: "[積立金の段階的増額](/guide/condo-repair-reserve-step-up-vs-investment-budget)は月額の変更、[住宅修繕と老後取り崩し](/guide/withdrawal-and-housing-repair-same-month)は同月負担です。[二つの期限](/tools/two-goals)の二目標は年単位の異なる期限へ資産を一度配分する計算で、同じ年の4月に二件の請求を入力する画面ではありません。今後の積立予算を比べる前に、支払前の現金60万円と請求80万円を月別表で照合します。" },
     ],
     faqs: [{ q: "一時金は必ず徴収されますか？", a: "管理組合の計画と決議によります。予定工事費と積立残高を確認してください。" }],
     relatedGuides: ["condo-repair-reserve-step-up-vs-investment-budget", "withdrawal-and-housing-repair-same-month", "condo-management-fee-vs-repair-reserve-budget"],
@@ -79,8 +79,8 @@ export const PHASE51_ETF_HOUSING_GUIDES: GuidePage[] = [
     conclusion: ["本人の住宅・借入・所得の適用要件を確認します。", "初年度申告と還付時期を返済月から分けます。", "入金が遅い案でも月額返済を確保します。"],
     sections: [
       { h2: "控除と引落しは別の時系列", body: "国税庁は適用を受ける最初の年分に確定申告が必要で、給与所得者は二年目以後の年分について年末調整で受けられると説明します。還付額や時期は申告内容によるため、住宅購入時点で毎月のローン返済口座に確定入金したものとして扱いません。", sourceLinks: [{ label: "国税庁：住宅借入金等特別控除の手続き", href: "https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1230.htm" }] },
-      { h2: "先に返済する架空例", body: "架空に毎月の住宅返済が10万円で、年間の税額軽減を仮に12万円と予想しても、毎月の引落しは原則10万円のままです。税額軽減が後日に実現した場合に限り現金や手取変化を記録します。12万円は本人の控除額ではなく、所得税等の上限・適用要件を反映しない架空例です。" },
-      { h2: "教育費と重なる年", body: "[返済開始後の投資予算](/guide/housing-repayment-start-vs-retirement-budget)と[二つの期限の現金](/guide/two-deadlines-cash-boundary)を確認し、[積立変更](/tools/contribution-changes)には確実な返済額を先に置きます。" },
+      { h2: "先に返済する架空例", body: "架空に毎月の住宅返済が10万円、1月初めにこの三か月の返済へ使える現金が25万円で、ほかの入金が無いとします。1月末は15万円、2月末は5万円、3月の10万円には5万円不足します。年額12万円の税額軽減を仮に見込んでいても、入金や手取増が4月以降なら3月の不足を埋める現金ではありません。4月に実際に12万円が入れば先に立替5万円を返す案の残りは7万円で、同じ12万円を教育費と老後資産へ満額ずつ配分しません。12万円と入金月は架空であり、本人の控除額、所得税等の上限・適用要件は反映していません。" },
+      { h2: "教育費と重なる年", body: "[返済開始後の投資予算](/guide/housing-repayment-start-vs-retirement-budget)と[二つの期限の現金](/guide/two-deadlines-cash-boundary)を確認します。[積立変更](/tools/contribution-changes)は確定申告や還付月を入力する画面ではありません。契約上の返済10万円を月別現金表に先に置き、実際の税額軽減は通知と銀行明細で確認してから別月に一度だけ配分します。" },
     ],
     faqs: [{ q: "住宅ローン控除で毎月の返済額が自動的に減りますか？", a: "控除の手続きと金融機関へのローン返済は別です。本人の適用条件と申告・年末調整を確認してください。" }],
     relatedGuides: ["housing-repayment-start-vs-retirement-budget", "two-deadlines-cash-boundary", "flat35-disbursement-rate-vs-application-budget"],
@@ -95,8 +95,8 @@ export const PHASE51_ETF_HOUSING_GUIDES: GuidePage[] = [
     conclusion: ["住宅ローンと保険の契約を個別に確認します。", "保険満期月と次回保険料を別の支出にします。", "その月の投資予算を減らす案を試します。"],
     sections: [
       { h2: "融資契約と保険契約を照合", body: "住宅金融支援機構は同機構の融資について返済終了まで建物の火災保険を継続するよう案内しています。保険期間や保険料払込方法は一律ではありません。他社ローンに条件を一般化せず、本人の融資条件・保険証券で更新日と保険料を確認します。", sourceLinks: [{ label: "住宅金融支援機構：火災保険", href: "https://www.jhf.go.jp/hensai/hoken/index.html" }, { label: "住宅金融支援機構：保険満期時の手続き", href: "https://www.jhf.go.jp/hensai/hoken/3.html" }] },
-      { h2: "月額と更新月の架空例", body: "架空に月のローン返済9万円、投資積立3万円、保険更新月に12万円を一括払いするとします。その月の支出はローン9万円と保険12万円を合わせて21万円です。更新用の別現金がなければ、投資3万円の停止だけでは9万円不足します。保険料12万円は実際の見積りではありません。" },
-      { h2: "住宅費の予備月", body: "[住宅の年払い費用](/guide/annual-housing-cost-vs-monthly-plan)と[住宅返済開始月](/guide/housing-repayment-start-vs-retirement-budget)を確認し、[積立変更](/tools/contribution-changes)で更新費がある月の積立休止と再開を試します。" },
+      { h2: "月額と更新月の架空例", body: "架空にローン返済月9万円、投資積立月3万円の合計12万円だけを毎月この二用途へ使える家計で、保険更新月に12万円を一括払いするとします。更新用現金が0ならその月の投資3万円を止めても、ローン9万円＋保険12万円の請求21万円に予算12万円では9万円足りません。別案として前年12か月の投資額を各月3万円から2万円に減らし、差の1万円を毎月現金で取り分ければ、更新前に12万円の現金がたまります。月々の支出・取り分けは9＋2＋1＝12万円、更新月に保険12万円を現金から払った後はその予備現金0円です。投資額を減らした元本12万円と予備現金12万円を別の資産として両方加算しません。保険料は実際の見積りではありません。" },
+      { h2: "住宅費の予備月", body: "[住宅の年払い費用](/guide/annual-housing-cost-vs-monthly-plan)と[住宅返済開始月](/guide/housing-repayment-start-vs-retirement-budget)を確認します。[積立変更](/tools/contribution-changes)は更新月だけの停止と十二か月の予備現金取り分けを入力する画面ではありません。契約の更新月と、毎月現金に移した額を家計表で確認し、運用資産から払う案だけ[三計画比較](/tools/compare-plans)の一時支出を別条件に置きます。" },
     ],
     faqs: [{ q: "火災保険料は住宅ローン返済額に必ず含まれますか？", a: "払込方法は契約ごとに違います。融資契約と保険証券の引落し予定を確認してください。" }],
     relatedGuides: ["annual-housing-cost-vs-monthly-plan", "housing-repayment-start-vs-retirement-budget", "condo-special-repair-levy-vs-monthly-reserve"],
