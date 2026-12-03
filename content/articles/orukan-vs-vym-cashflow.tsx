@@ -34,6 +34,7 @@ export default function ArticleContent({ meta: article }: { meta: ArticleMeta })
     <section className="space-y-4">
       <SectionHeading index={1} title="生活費を分配金に合わせず、支出月から逆算" />
       <p className="text-sm leading-7 text-slate-700">たとえば家計の不足額が毎月発生しても、VYMの分配金は四半期ごとで、金額も毎回同じとは限りません。支出月の現金不足を避けるには、分配月と実際の入金月、ドルを円へ替える時点、税引後の受取額を確認し、足りない月の現金を別に確保します。直近の分配利回りを一年中同じ額の定期収入として固定しないでください。</p>
+      <p className="text-sm leading-7 text-slate-700">架空に毎月の不足が3万円、VYMの四半期の円での分配手取が9万円でも、受取前の2か月には計6万円の現金が必要です。3か月目の受取が家賃引落しより後なら、引落時にはさらに3万円を先に準備します。四半期の総額を3分しても、各月の入金日を動かせません。9万円は実際の分配額や予測ではなく、分配後のETF評価額を分配前の残高として二重に足しません。</p>
       <p className="text-sm leading-7 text-slate-700">オルカンの積立を停止して一定額を売却する方法でも、必要額を自ら指定できる一方、下落相場では同じ現金額を得るために多くの口数を売ることがあります。VYMも価格下落や減配で同じリスクから自由ではありません。分配の受取と売却を、どちらも保有資産からの資金移動として比較します。</p>
     </section>
     <section className="space-y-4">
@@ -44,6 +45,7 @@ export default function ArticleContent({ meta: article }: { meta: ArticleMeta })
     <section className="space-y-4">
       <SectionHeading index={3} title="積立後の使い方まで一度に確認" />
       <p className="text-sm leading-7 text-slate-700">分配金の現金受取を必要とするか、まず世界株で積立残高を作り支出期に取り崩すかは、使う月と税・費用によって変わります。VYMをオルカンへ加えると米国配当企業の上乗せになるため、地域分散が新たに増えるとは限りません。保有額の重複と家計の必要現金を別々に試します。</p>
+      <p className="text-sm leading-7 text-slate-700">共通企業への投資額は、オルカン保有額×同社の比率とVYM保有額×同社の比率を足して確かめます。例えば架空にオルカン80万円のうち1％、VYM20万円のうち2％が同じ企業なら、実質保有額は8,000円＋4,000円＝1万2,000円です。比率は説明用で、運用会社が公表する同じ基準日の実際の保有明細へ置き換えます。</p>
       <Link className="inline-block font-semibold text-[#236B8E] underline" href="/compare/orukan-vs-vym">過去の同条件の積立を比較</Link><span className="mx-2 text-slate-400">／</span><Link className="inline-block font-semibold text-[#236B8E] underline" href="/tools/withdrawal">支出から取り崩し額を試算</Link>
     </section>
     <DisclaimerBar />
