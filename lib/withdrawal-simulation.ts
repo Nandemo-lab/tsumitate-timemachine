@@ -10,6 +10,9 @@ export type WithdrawalInputs = {
   expenseYen?: number;
 };
 
+// Whole-yen shortages use this tolerance to discard only floating point noise.
+const YEN_ROUNDING_TOLERANCE = 1e-7;
+
 function validate({ initialYen, monthlyYen, years, annualReturnPercent, annualInflationPercent, expenseYear = 0, expenseYen = 0 }: WithdrawalInputs) {
   if (!Number.isSafeInteger(initialYen) || initialYen < 0 || initialYen > 1_000_000_000) throw new RangeError("開始時の資産は0〜10億円の整数で入力してください");
   if (!Number.isSafeInteger(monthlyYen) || monthlyYen < 0 || monthlyYen > 10_000_000) throw new RangeError("最初の月の取崩額は0〜1,000万円の整数で入力してください");
@@ -29,6 +32,7 @@ function runWithdrawal(inputs: WithdrawalInputs, annualReturnForYear: (year: num
   let balance = inputs.initialYen;
   let withdrawal = inputs.monthlyYen;
   let totalWithdrawn = 0;
+  let regularUnfunded = 0;
   let expensePaid = 0;
   let shortfallMonth: number | null = null;
   const yearly: { year: number; balance: number; withdrawn: number }[] = [];
@@ -36,17 +40,33 @@ function runWithdrawal(inputs: WithdrawalInputs, annualReturnForYear: (year: num
     const monthlyGrowth = Math.pow(1 + annualReturnForYear(Math.ceil(month / 12)) / 100, 1 / 12);
     // Each month begins with a withdrawal; the remainder earns the assumed return.
     const monthlyPaid = Math.min(balance, withdrawal);
+    const regularShortfall = Math.max(0, withdrawal - monthlyPaid);
+    regularUnfunded += regularShortfall;
     const expense = month === ((inputs.expenseYear ?? 0) - 1) * 12 + 1 ? inputs.expenseYen ?? 0 : 0;
-    const paidExpense = Math.min(balance - monthlyPaid, expense);
-    if ((monthlyPaid + 0.000001 < withdrawal || paidExpense + 0.000001 < expense) && shortfallMonth === null) shortfallMonth = month;
-    balance = (balance - monthlyPaid - paidExpense) * monthlyGrowth;
+    const availableForExpense = Math.max(0, balance - monthlyPaid);
+    // The separate cash expense is entered in whole yen. An investment's
+    // fractional-yen remainder cannot pay part of a requested whole yen;
+    // retain it in the balance instead of silently consuming it.
+    const paidExpense = Math.min(Math.floor(availableForExpense + YEN_ROUNDING_TOLERANCE), expense);
+    const expenseShortfall = Math.max(0, expense - paidExpense);
+    if ((regularShortfall > YEN_ROUNDING_TOLERANCE || expenseShortfall > YEN_ROUNDING_TOLERANCE) && shortfallMonth === null) shortfallMonth = month;
+    balance = Math.max(0, availableForExpense - paidExpense) * monthlyGrowth;
     totalWithdrawn += monthlyPaid + paidExpense;
     expensePaid += paidExpense;
     withdrawal *= monthlyInflation;
-    if (month % 12 === 0) yearly.push({ year: month / 12, balance: Math.floor(balance), withdrawn: Math.floor(totalWithdrawn) });
+    if (month % 12 === 0) yearly.push({ year: month / 12, balance: Math.floor(balance), withdrawn: Math.floor(totalWithdrawn + YEN_ROUNDING_TOLERANCE) });
   }
-  return { endingBalance: Math.floor(balance), totalWithdrawn: Math.floor(totalWithdrawn),
-    expensePaidYen: Math.floor(expensePaid), expenseUnfundedYen: Math.ceil((inputs.expenseYen ?? 0) - expensePaid),
+  const expensePaidYen = Math.floor(expensePaid + YEN_ROUNDING_TOLERANCE);
+  return { endingBalance: Math.floor(balance),
+    // Convert the end date's nominal balance into the purchasing power of the
+    // starting date. Spending was inflated during the run; never subtract it
+    // again here or mistake this for an additional cash withdrawal.
+    endingBalanceTodayYen: Math.floor(balance / Math.pow(1 + inputs.annualInflationPercent / 100, inputs.years)),
+    totalWithdrawn: Math.floor(totalWithdrawn + YEN_ROUNDING_TOLERANCE),
+    // Keep the unmet regular spending separate from the one-off expense. Both
+    // are requests, while totalWithdrawn counts only money actually paid.
+    regularUnfundedYen: Math.ceil(Math.max(0, regularUnfunded - YEN_ROUNDING_TOLERANCE)),
+    expensePaidYen, expenseUnfundedYen: (inputs.expenseYen ?? 0) - expensePaidYen,
     shortfallMonth, yearly };
 }
 
@@ -79,6 +99,43 @@ export function sustainableMonthlyWithdrawal(inputs: Omit<WithdrawalInputs, "mon
   while (low < high) {
     const mid = Math.ceil((low + high) / 2);
     if (projectWithdrawal({ ...inputs, monthlyYen: mid }).shortfallMonth === null) low = mid;
+    else high = mid - 1;
+  }
+  return low;
+}
+
+/** Least whole-yen starting balance that funds the selected monthly spending
+ * and one-off expense throughout the horizon, under the supplied assumptions.
+ * Null means even the supported 10億円 starting balance is insufficient.
+ */
+export function requiredStartingAssets(inputs: Omit<WithdrawalInputs, "initialYen">): number | null {
+  const funded = (initialYen: number) => projectWithdrawal({ ...inputs, initialYen }).shortfallMonth === null;
+  if (funded(0)) return 0;
+  if (!funded(1_000_000_000)) return null;
+  let low = 0, high = 1_000_000_000;
+  while (low + 1 < high) {
+    const mid = Math.floor((low + high) / 2);
+    if (funded(mid)) high = mid;
+    else low = mid;
+  }
+  return high;
+}
+
+/** Highest integer starting monthly amount that can be paid in both specified
+ * one-year shock orders. This is a sensitivity bound, not a probability or a
+ * recommended spending amount. Null means even the one-off expense is unfunded.
+ */
+export function sustainableMonthlyWithdrawalUnderShock(inputs: Omit<WithdrawalInputs, "monthlyYen">, shockAnnualPercent = -20) {
+  const funded = (monthlyYen: number) => {
+    const { early, late } = compareWithdrawalShockTiming({ ...inputs, monthlyYen }, shockAnnualPercent);
+    return early.shortfallMonth === null && late.shortfallMonth === null;
+  };
+  if (!funded(0)) return null;
+  let low = 0;
+  let high = 10_000_000;
+  while (low < high) {
+    const mid = Math.ceil((low + high) / 2);
+    if (funded(mid)) low = mid;
     else high = mid - 1;
   }
   return low;
