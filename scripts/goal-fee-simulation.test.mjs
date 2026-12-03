@@ -46,6 +46,16 @@ assert.ok(rates[0].nominalYen < rates[1].nominalYen && rates[1].nominalYen < rat
 assert.equal(rates[0].nominalYen, 1_200_000);
 assert.equal(rates[0].contributedYen, 1_200_000);
 assert.equal(rates[0].realYen, Math.round(1_200_000 / Math.pow(1.02, 10)));
+const fractionalReal = compareReturnScenarios({ ...base, targetToday: 100_000,
+  inflationAnnualPercent: 2 }, 1, [-5, 0]);
+assert.deepEqual([fractionalReal[0].nominalYen, fractionalReal[0].realYen], [12, 11],
+  'deflate the unrounded 11.67-yen balance before rounding to whole-yen purchasing power');
+assert.equal(fractionalReal[0].realYen,
+  projectContributionSchedule({ ...base, targetToday: 100_000,
+    grossAnnualPercent: -5, inflationAnnualPercent: 2 }, {
+    initialMonthlyYen: 1, laterMonthlyYen: 1, changeAfterYears: 0,
+    pauseAfterYears: 0, pauseMonths: 0,
+  }).realYen, 'constant monthly deposits must agree across both planning views');
 const highGoal = { ...base, targetToday: 100_000_000, grossAnnualPercent: 20,
   inflationAnnualPercent: 10, annualFeeLowPercent: 5, annualFeeHighPercent: 5 };
 assert.ok(projectGoal(highGoal).monthlyA < 10_000_000);

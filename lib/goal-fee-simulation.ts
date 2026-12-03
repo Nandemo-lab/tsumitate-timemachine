@@ -123,7 +123,9 @@ export function compareReturnScenarios(inputs: GoalInputs, monthlyBudgetYen: num
     return {
       grossAnnualPercent,
       nominalYen: projected,
-      realYen: Math.round(projected / Math.pow(1 + inputs.inflationAnnualPercent / 100, inputs.years)),
+      // Keep the precise projected balance through the purchasing-power
+      // conversion; rounding the nominal display first can add a yen.
+      realYen: Math.round(balance / Math.pow(1 + inputs.inflationAnnualPercent / 100, inputs.years)),
       contributedYen: monthlyBudgetYen * original.months,
     };
   });
