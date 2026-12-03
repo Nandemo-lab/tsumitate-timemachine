@@ -17,7 +17,7 @@ export const PHASE40_HOUSING_GUIDES: GuidePage[] = [
       { h2: "二つの積立方式と計画書", body: "国土交通省は修繕積立金について、計画期間を通じて均等に集める方式と、当初低めで段階的に増やす方式を説明しています。個別のマンションの値上げ額・時期は長期修繕計画や総会決議を確認します。段階増額の予定を将来も一切変わらない確定額として扱わず、初期月額だけを生涯の住宅費として延ばしません。", sourceLinks: [{ label: "国土交通省：修繕積立金ガイドライン", href: "https://www.mlit.go.jp/jutakukentiku/house/content/001747010.pdf" }, { label: "国交省マンション管理・再生ポータル：積立方式", href: "https://www.mansion-info.mlit.go.jp/qa/mansion-management/repair-renovation/469/" }] },
       { h2: "値上げ予定月の家計差", body: "架空にローン返済15万円、管理費1万円、修繕積立金が当初1万円、五年後の計画で2万円なら、他条件が同じときの月々の住宅支出は当初17万円、五年後は18万円です。投資に回せる月額を当初の5万円から五年後も5万円と固定するなら、増える1万円の別の原資が必要です。この月額・増額は実物件の価格や将来の確定請求ではありません。" },
       { h2: "教育と老後の共通予算を再配分する", body: "同じ架空例で投資の月5万円を教育2万円・老後3万円へ分けていた家計が、修繕積立金の増額1万円を同じ収入から負担するなら、投資へ回せる合計は月4万円です。教育2万円を維持する案では老後2万円となり、一年の老後への新規入金元本は36万円から24万円へ12万円減ります。住宅支出を既に18万円として差し引いた予算なら、さらに修繕費1万円を投資予算から引いて二重計上しません。予定額と変更月は管理組合の最新通知で置き換えます。" },
-      { h2: "一時費用と継続費用を分ける", body: "[住宅の年払い支出](/guide/annual-housing-cost-vs-monthly-plan)と[住宅返済開始後の老後予算](/guide/housing-repayment-start-vs-retirement-budget)を確認します。[積立変更](/tools/contribution-changes)に予定変更年と月額差を仮案として置き、入居時の修繕積立基金や臨時一時金は同じ月額へ繰り返し足しません。" },
+      { h2: "一時費用と継続費用を分ける", body: "[住宅の年払い支出](/guide/annual-housing-cost-vs-monthly-plan)と[住宅返済開始後の老後予算](/guide/housing-repayment-start-vs-retirement-budget)を確認します。架空に増額が入居から5年後の7月なら、同じ年の1〜6月は月5万円、7〜12月は月4万円で、投資の新規入金元本は54万円です。12か月すべてを5万円にすると6万円多く、すべてを4万円にすると6万円少なくなります。[積立変更](/tools/contribution-changes)は固定例の説明で予定変更月を入力する画面ではなく、[目標金額と費用の計算](/tools/goal-cost)の変更は開始から整数年後です。月別現金表で7月の差を先に確保し、年境界に近似した試算との差を区別します。入居時の修繕積立基金や臨時一時金は同じ月額へ繰り返し足しません。" },
     ],
     faqs: [{ q: "長期修繕計画に段階増額が載っていれば、その額で必ず固定ですか？", a: "実際の徴収は管理組合の決議や計画の見直しで変わり得ます。最新の通知を確認してください。" }],
     relatedGuides: ["annual-housing-cost-vs-monthly-plan", "housing-repayment-start-vs-retirement-budget", "housing-loan-payment-change-investment-budget"],
@@ -33,7 +33,7 @@ export const PHASE40_HOUSING_GUIDES: GuidePage[] = [
     sections: [
       { h2: "返済額の据置きと元金は別", body: "三菱UFJ銀行のFAQでは、同銀行の変動金利・元利均等返済に5年・125％ルールがあり、金利上昇時は月々の返済額がすぐ変わらなくても利息の割合が増えて元金の返済が減ると説明します。急な上昇では未払利息や最終返済日の残高もあり得ます。元金均等返済には同ルールがないと明記されており、他行の契約へ一律適用しません。", sourceLinks: [{ label: "三菱UFJ銀行：5年・125％ルール", href: "https://faq01.bk.mufg.jp/faq/show/5787?site_domain=default" }] },
       { h2: "同じ月額でも元金減少は違う", body: "架空に月返済10万円のうち従来の利息3万円・元金7万円だったものが、金利変更後に利息5万円・元金5万円となれば、月の現金支出はどちらも10万円ですが元金は毎月2万円少なく減ります。五年後の月返済が仮に12万円となる案では、他条件が同じなら積立可能額は月2万円減ります。これらは金利や返済予定を推測する数字ではなく、本人の返済予定表で差し替える説明例です。" },
-      { h2: "家計表と残債表を別に", body: "[住宅返済変更と投資額](/guide/housing-loan-payment-change-investment-budget)と[繰上返済と積立投資](/guide/mortgage-prepayment-vs-investment-budget)を参照します。[積立変更](/tools/contribution-changes)には実際の返済額の変更月を使い、同じ月額の据置きを『残債が予定どおり減った証拠』にしません。" },
+      { h2: "家計表と残債表を別に", body: "[住宅返済変更と投資額](/guide/housing-loan-payment-change-investment-budget)と[繰上返済と積立投資](/guide/mortgage-prepayment-vs-investment-budget)を参照します。月返済10万円の据置き中は家計の現金支出を10万円と記録し、上の架空例の元金減少2万円を追加の現金支出として差し引きません。将来の月返済12万円が本人の返済予定表で確定したら、変更月以後に月2万円の余力差を一度だけ記録します。[積立変更](/tools/contribution-changes)は固定例の説明で任意月を入力する画面ではなく、年境界を使う試算は[目標金額と費用の計算](/tools/goal-cost)で行い、実際の変更月までの現金は別表で管理します。据置きを『残債が予定どおり減った証拠』にはしません。" },
     ],
     faqs: [{ q: "変動住宅ローンにはどれも5年・125％ルールがありますか？", a: "契約や返済方式により異なります。本人の金融機関の契約書・FAQを確認してください。" }],
     relatedGuides: ["housing-loan-payment-change-investment-budget", "mortgage-prepayment-vs-investment-budget", "condo-repair-reserve-step-up-vs-investment-budget"],
