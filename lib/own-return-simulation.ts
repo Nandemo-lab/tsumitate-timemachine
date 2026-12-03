@@ -5,6 +5,7 @@ export type OwnReturnPoint = { month: string; principal: number; value: number; 
 const monthPattern = /^(\d{4})-(0[1-9]|1[0-2])$/;
 const MAX_MONTHS = 600;
 const MAX_MONTHLY_AMOUNT = 1_000_000;
+const YEN_ROUNDING_TOLERANCE = 1e-7;
 
 /** Linear interpolation at (n - 1) × p, rounded only for displayed yen. */
 function percentileYen(sorted: number[], p: number): number {
@@ -355,6 +356,8 @@ export function compareOwnRollingSeries(first: ReturnMonth[], second: ReturnMont
     differenceYen: window.finalValueYen - b.windows[index].finalValueYen,
   }));
   const differences = pairs.map(pair => pair.differenceYen).sort((left, right) => left - right);
+  const preciseDifferences = a.windows.map((window, index) =>
+    window.unroundedFinalValueYen - b.windows[index].unroundedFinalValueYen);
   // A higher ending balance can still be below the common principal. Pair the
   // same calendar windows when describing that downside; comparing two separate
   // loss totals cannot reveal whether the losses happened at the same time.
@@ -370,9 +373,12 @@ export function compareOwnRollingSeries(first: ReturnMonth[], second: ReturnMont
   return {
     a, b, pairs, pairedLosses, count: pairs.length, firstMonth, lastMonth,
     excludedA: common.excludedA, excludedB: common.excludedB,
-    aHigherCount: pairs.filter(pair => pair.differenceYen > 0).length,
-    bHigherCount: pairs.filter(pair => pair.differenceYen < 0).length,
-    equalCount: pairs.filter(pair => pair.differenceYen === 0).length,
+    // Classify the paired result before whole-yen display rounding. Otherwise
+    // 1.99 yen and 2.00 yen both display as 2 yen and are incorrectly counted
+    // as an equal historical window.
+    aHigherCount: preciseDifferences.filter(difference => difference > YEN_ROUNDING_TOLERANCE).length,
+    bHigherCount: preciseDifferences.filter(difference => difference < -YEN_ROUNDING_TOLERANCE).length,
+    equalCount: preciseDifferences.filter(difference => Math.abs(difference) <= YEN_ROUNDING_TOLERANCE).length,
     lowerQuartileDifferenceYen: percentileYen(differences, 0.25),
     medianDifferenceYen: percentileYen(differences, 0.5),
     upperQuartileDifferenceYen: percentileYen(differences, 0.75),
