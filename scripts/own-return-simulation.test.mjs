@@ -119,9 +119,15 @@ test('paired rolling comparisons match both calendar endpoints and the same prin
   assert.equal(r.a.principalYen, r.b.principalYen);
   assert.equal(r.a.lossCount, 2);
   assert.equal(r.b.lossCount, 0);
+  assert.deepEqual(r.pairedLosses, { both: 0, aOnly: 2, bOnly: 0, neither: 1 });
+  const reversed = compareOwnRollingSeries(b, a, 100, 2);
+  assert.deepEqual(reversed.pairedLosses, { both: 0, aOnly: 0, bOnly: 2, neither: 1 });
+  const bothLose = compareOwnRollingSeries(a, a, 100, 2);
+  assert.deepEqual(bothLose.pairedLosses, { both: 2, aOnly: 0, bOnly: 0, neither: 1 });
   assert.throws(() => compareOwnRollingSeries(a, b.slice(1), 100, 2), /同じ月/);
   const overlap = compareOwnRollingSeries(a, parseOwnReturns('2025-02,0\n2025-03,0\n2025-04,0\n2025-05,99'), 100, 2, true);
   assert.deepEqual([overlap.excludedA, overlap.excludedB, overlap.count], [1, 1, 2]);
+  assert.equal(Object.values(overlap.pairedLosses).reduce((sum, count) => sum + count, 0), overlap.count);
   assert.deepEqual(overlap.pairs.map(p => p.startMonth), ['2025-02', '2025-03']);
   assert.throws(() => compareOwnRollingSeries(a, parseOwnReturns('2026-01,0\n2026-02,0'), 100, 2, true), /共通する年月/);
 });

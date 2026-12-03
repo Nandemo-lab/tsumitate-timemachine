@@ -353,8 +353,20 @@ export function compareOwnRollingSeries(first: ReturnMonth[], second: ReturnMont
     differenceYen: window.finalValueYen - b.windows[index].finalValueYen,
   }));
   const differences = pairs.map(pair => pair.differenceYen).sort((left, right) => left - right);
+  // A higher ending balance can still be below the common principal. Pair the
+  // same calendar windows when describing that downside; comparing two separate
+  // loss totals cannot reveal whether the losses happened at the same time.
+  const pairedLosses = a.windows.reduce((counts, window, index) => {
+    const aLoss = window.profitYen < 0;
+    const bLoss = b.windows[index].profitYen < 0;
+    if (aLoss && bLoss) counts.both++;
+    else if (aLoss) counts.aOnly++;
+    else if (bLoss) counts.bOnly++;
+    else counts.neither++;
+    return counts;
+  }, { both: 0, aOnly: 0, bOnly: 0, neither: 0 });
   return {
-    a, b, pairs, count: pairs.length, firstMonth, lastMonth,
+    a, b, pairs, pairedLosses, count: pairs.length, firstMonth, lastMonth,
     excludedA: common.excludedA, excludedB: common.excludedB,
     aHigherCount: pairs.filter(pair => pair.differenceYen > 0).length,
     bHigherCount: pairs.filter(pair => pair.differenceYen < 0).length,
