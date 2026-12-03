@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "verifiedDate": "2026-12-04",
+  "origin": "https://tsumitate-timemachine.com",
+  "projectId": "prj_AsIKeRc4ckDS4rZdx6UacRUB9yMi",
+  "alias": "tsumitate-timemachine.com",
+  "deploymentId": "dpl_8My4JvkYxxRjL3ykdSDSTAMTtmuZ",
+  "deploymentUrl": "tsumitate-timemachine-kb3e7szot-nandemo-labs-projects.vercel.app",
+  "deploymentState": "READY",
+  "deploymentTarget": "production",
+  "deploymentSource": "cli",
+  "sourceSha": null,
+  "sourceShaStatus": "UNAVAILABLE_FOR_CLI_DEPLOYMENT",
+  "rollbackDeploymentId": "dpl_8My4JvkYxxRjL3ykdSDSTAMTtmuZ",
+  "verification": "Read-only Vercel alias and deployment metadata",
+  "commercialPublicationApproved": false,
+  "notes": [
+    "The live alias resolves to this READY production deployment.",
+    "The deployment was created by CLI and exposes no Git source SHA; do not infer one.",
+    "Vercel Hobby must not be used for commercial publication. A no-cost commercial-compatible target requires OWNER approval before release.",
+    "No deployment, alias, domain, DNS, advertising or indexing change was made while recording this baseline."
+  ]
+}

@@ -10,6 +10,18 @@ const manifest = {
   origin: "https://plan.tsumitate-timemachine.com",
   routes: ["/tools/plan/", "/tools/withdrawal/"],
 };
+const baseline = {
+  schemaVersion: 1,
+  verifiedDate: "2026-12-04",
+  origin: "https://tsumitate-timemachine.com",
+  alias: "tsumitate-timemachine.com",
+  deploymentId: "dpl_current123",
+  deploymentState: "READY",
+  deploymentTarget: "production",
+  deploymentSource: "cli",
+  sourceSha: null,
+  sourceShaStatus: "UNAVAILABLE_FOR_CLI_DEPLOYMENT",
+};
 
 test("normalizes and validates live sitemap paths", () => {
   assert.deepEqual(sitemapPaths(sitemap("/", "/about")), ["/", "/about/"]);
@@ -17,12 +29,21 @@ test("normalizes and validates live sitemap paths", () => {
 });
 
 test("creates an approval-only staged release packet", () => {
-  const evidence = createApprovalEvidence(manifest, sitemap("/", "/tools/plan/"), "a".repeat(40));
+  const evidence = createApprovalEvidence(manifest, sitemap("/", "/tools/plan/"), "a".repeat(40), baseline);
   assert.equal(evidence.production.urlCount, 2);
   assert.deepEqual(evidence.candidate.newPaths, ["/tools/withdrawal/"]);
   assert.equal(evidence.publicationPerformed, false);
   assert.equal(evidence.candidate.noHistoricalSeries, true);
+  assert.equal(evidence.production.deploymentId, "dpl_current123");
+  assert.equal(evidence.production.sourceSha, null);
   assert.match(approvalMarkdown(evidence), /本番公開・DNS変更・広告掲載・インデックス申請: 未実施/);
+});
+
+test("does not allow a CLI deployment SHA to be inferred", () => {
+  assert.throws(() => createApprovalEvidence(manifest, sitemap("/"), "a".repeat(40), {
+    ...baseline,
+    sourceSha: "b".repeat(40),
+  }), /must not be inferred/);
 });
 
 test("rejects candidates without the rights-safe approval contract", () => {
