@@ -103,6 +103,7 @@ function simulateContributions(rows: ReturnMonth[], contributionAt: (index: numb
   });
   return {
     principal, finalValue: Math.round(value), profit: Math.round(value) - principal,
+    unroundedFinalValueYen: value,
     // One unit held throughout the input period, without the monthly deposits.
     // This is a cumulative change, never an annualized investor return.
     unitGrowthPercent: (growthIndex - 1) * 100,
@@ -276,6 +277,7 @@ export function summarizeOwnRollingStarts(rows: ReturnMonth[], monthlyAmount: nu
       endMonth: rows[index + windowMonths - 1].month,
       principalYen: result.principal,
       finalValueYen: result.finalValue,
+      unroundedFinalValueYen: result.unroundedFinalValueYen,
       profitYen: result.profit,
       peakPrincipalShortfallYen: result.peakPrincipalShortfallYen,
       peakPrincipalShortfallMonth: result.peakPrincipalShortfallMonth,
@@ -391,7 +393,7 @@ export function compareOwnRollingFeeInflation(rows: ReturnMonth[], monthlyAmount
     beforeFeeYen: window.finalValueYen,
     afterFeeNominalYen: withFee.windows[index].finalValueYen,
     // Purchasing power is expressed in the money value of each window's start.
-    afterFeeStartMonthValueYen: Math.round(withFee.windows[index].finalValueYen / inflationFactor),
+    afterFeeStartMonthValueYen: Math.round(withFee.windows[index].unroundedFinalValueYen / inflationFactor),
     additionalFeeDifferenceYen: window.finalValueYen - withFee.windows[index].finalValueYen,
   }));
   const orderedReal = windows.map(row => row.afterFeeStartMonthValueYen).sort((a, b) => a - b);

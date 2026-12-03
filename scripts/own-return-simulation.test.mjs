@@ -152,6 +152,15 @@ test('additional fee and hypothetical inflation are separate from nominal princi
   assert.throws(() => compareOwnRollingFeeInflation(rows, 100, 12, 1, 16), /物価/);
 });
 
+test('own-data purchasing power deflates the precise balance before rounding to yen', () => {
+  const rows = parseOwnReturns('2024-01,51\n2024-02,0\n2024-03,0');
+  const compared = compareOwnRollingFeeInflation(rows, 1, 2, 0, 15);
+  assert.equal(compared.windows[0].afterFeeNominalYen, 3);
+  const preciseNominal = (1 * 1.51) + 1;
+  assert.equal(Math.round(preciseNominal / compared.inflationFactor), 2);
+  assert.equal(compared.windows[0].afterFeeStartMonthValueYen, 2);
+});
+
 test('month-start contribution and rounding match existing simulator semantics', () => {
   const rows = parseOwnReturns('2025-01,10\n2025-02,-10');
   const r = simulateOwnReturns(rows, 30000);
