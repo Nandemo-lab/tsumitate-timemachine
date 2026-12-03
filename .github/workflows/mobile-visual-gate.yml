@@ -1,7 +1,7 @@
 name: Mobile visual gate
 on:
   pull_request:
-    branches: [main]
+    branches: [main, 'codex/phase*-continuation-*', 'codex/phase*-integrated-*']
 permissions:
   contents: read
 jobs:
