@@ -301,7 +301,12 @@ export function summarizeOwnRollingStarts(rows: ReturnMonth[], monthlyAmount: nu
       savingsBalanceMaxDrawdownPercent: result.savingsBalanceMaxDrawdown * 100,
     };
   });
-  const ordered = [...windows].sort((a, b) => a.finalValueYen - b.finalValueYen || a.startMonth.localeCompare(b.startMonth));
+  // Choose the actual lowest and highest window before whole-yen display
+  // rounding. Two windows can both display as 2 yen while their precise
+  // balances are 1.98 and 2.00 yen; a calendar tie-break would then name the
+  // wrong period as the minimum or maximum.
+  const ordered = [...windows].sort((a, b) =>
+    a.unroundedFinalValueYen - b.unroundedFinalValueYen || a.startMonth.localeCompare(b.startMonth));
   const middle = Math.floor(ordered.length / 2);
   const finalValues = ordered.map(window => window.finalValueYen);
   const medianFinalValueYen = percentileYen(finalValues, 0.5);
