@@ -108,8 +108,18 @@ export function compareReturnScenarios(inputs: GoalInputs, monthlyBudgetYen: num
     throw new RangeError("想定年率は-20〜20%の範囲で2〜5条件を指定してください");
   }
   const original = projectGoal(inputs); // validates every shared input
+  if (!integer(monthlyBudgetYen) || monthlyBudgetYen < 0 || monthlyBudgetYen > 10_000_000) {
+    throw new RangeError("毎月の予算は0〜1,000万円の整数で入力してください");
+  }
   return annualReturns.map(grossAnnualPercent => {
-    const projected = evaluateMonthlyBudget({ ...inputs, grossAnnualPercent }, monthlyBudgetYen).projectedA;
+    // The affordable budget still has a valid projection when a weak-return
+    // scenario would require more than the goal solver's 1,000万円 monthly cap.
+    // Evaluate the chosen cashflow directly instead of solving that scenario's
+    // required contribution and rejecting the whole comparison.
+    const multiplier = Math.pow((1 + grossAnnualPercent / 100) * (1 - inputs.annualFeeLowPercent / 100), 1 / 12);
+    let balance = 0;
+    for (let month = 0; month < original.months; month++) balance = (balance + monthlyBudgetYen) * multiplier;
+    const projected = Math.round(balance);
     return {
       grossAnnualPercent,
       nominalYen: projected,
