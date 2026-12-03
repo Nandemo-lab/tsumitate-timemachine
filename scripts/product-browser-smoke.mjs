@@ -10,8 +10,9 @@ try {
     await page.route("**/*", route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
     await page.goto(`${origin}/tools/product-check/`, { waitUntil: "networkidle" });
     assert.match(await page.title(), /全世界株/);
-    assert.equal(await page.locator("table tbody tr").count(), 7);
+    assert.equal(await page.locator("table tbody tr").count(), 8);
     assert.match(await page.locator("table tbody tr").nth(4).innerText(), /Morningstar US Total Market/);
+    assert.match(await page.locator("table tbody tr").nth(5).innerText(), /SCHD.*原典未検証/s);
     assert.match(await page.locator("table tbody tr").nth(6).innerText(), /対象商品を未選定/);
     assert.equal(await page.locator("meta[name='robots']").getAttribute("content").then(s => s.includes("noindex")), true);
     assert.ok((await page.locator("a[href*='msci.com']").count()) > 0);
@@ -19,15 +20,16 @@ try {
     assert.ok(await page.locator("a[href^='/tools/compare-plans']").count());
     assert.ok(await page.locator("a[href^='/tools/fee-impact']").count());
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth <= 1), `product check overflow ${width}px`);
-    for (const slug of ["orukan", "sp500", "nasdaq100", "fangplus", "vti"]) {
+    for (const slug of ["orukan", "sp500", "nasdaq100", "fangplus", "vti", "schd"]) {
       await page.goto(`${origin}/fund/${slug}/`, { waitUntil: "networkidle" });
       await page.getByRole("heading", { name: "この商品の指数・通貨・費用を分けて読む" }).waitFor();
       assert.ok(await page.getByRole("link", { name: "運用会社の商品資料" }).count());
       assert.ok(await page.getByRole("link", { name: "実績を使わない3計画比較" }).count());
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth <= 1), `${slug} overflow ${width}px`);
       if (slug === "vti") assert.match(await page.locator("main, body").first().innerText(), /Morningstar US Total Market Index/);
+      if (slug === "schd") assert.match(await page.locator("main, body").first().innerText(), /月次系列は原典未検証/);
     }
     await page.close();
   }
-  console.log("Product browser smoke passed: 7 categories and 5 fund pages at phone and desktop widths; no outbound requests");
+  console.log("Product browser smoke passed: 8 categories and 6 fund pages at phone and desktop widths; no outbound requests");
 } finally { await browser.close(); }
