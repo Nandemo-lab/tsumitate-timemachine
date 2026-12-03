@@ -168,6 +168,10 @@ test('a fractional-yen principal loss remains visible before point rounding', ()
   const paired = compareOwnRollingSeries(rows, parseOwnReturns('2025-01,0\n2025-02,0\n2025-03,0'), 1, 2);
   assert.deepEqual(paired.pairedLosses, { both: 0, aOnly: 1, bOnly: 0, neither: 1 },
     'paired loss totals use the same unrounded threshold as the individual series');
+  assert.deepEqual(paired.pairs.map(pair => pair.differenceYen), [0, 0],
+    'both differences round to zero yen for display');
+  assert.deepEqual([paired.aHigherCount, paired.bHigherCount, paired.equalCount], [0, 1, 1],
+    'a real fractional-yen difference remains a B-higher window before display rounding');
 });
 
 test('additional fee and hypothetical inflation are separate from nominal principal', () => {
