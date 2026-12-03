@@ -18,13 +18,18 @@ export function compareOwnPortfolio(first: ReturnMonth[], second: ReturnMonth[],
   const start = samePeriod.a.points[0].month, end = samePeriod.a.points.at(-1)!.month;
   const aRows = first.filter(row => row.month >= start && row.month <= end);
   const bRows = second.filter(row => row.month >= start && row.month <= end);
-  const depositA = Math.floor(monthlyYen * allocationAPercent / 100);
-  const depositB = monthlyYen - depositA; // one-yen remainder always stays in B
+  // Carry integer-yen remainders across months so small budgets do not
+  // silently turn a 50/50 contribution plan into 0/100 every month.
+  const cumulativeA = (months: number) => Math.floor(monthlyYen * months * allocationAPercent / 100);
+  const firstDepositA = cumulativeA(1);
+  const firstDepositB = monthlyYen - firstDepositA;
   const run = (rebalance: boolean) => {
     let a = 0, b = 0, underwaterMonths = 0;
     let tradedYen = 0, rebalanceCount = 0;
     let firstUnderwaterMonth: string | null = null;
     const checkpoints = aRows.map((row, index) => {
+      const depositA = cumulativeA(index + 1) - cumulativeA(index);
+      const depositB = monthlyYen - depositA;
       a = (a + depositA) * (1 + row.rate);
       b = (b + depositB) * (1 + bRows[index].rate);
       const total = a + b, contributedYen = monthlyYen * (index + 1);
@@ -50,8 +55,13 @@ export function compareOwnPortfolio(first: ReturnMonth[], second: ReturnMonth[],
     });
     const principalYen = monthlyYen * aRows.length;
     const finalValueYen = Math.round(a + b);
+    const finalAYen = Math.round(a);
     return {
       principalYen, finalValueYen, profitYen: finalValueYen - principalYen,
+      // Reconcile the displayed holdings to the displayed total. The actual
+      // share is computed before rounding so small balances cannot skew it.
+      finalAYen, finalBYen: finalValueYen - finalAYen,
+      finalAllocationAPercent: finalValueYen > 0 ? Math.round(a / (a + b) * 1_000) / 10 : null,
       underwaterMonths, firstUnderwaterMonth, checkpoints,
       // The single-side amount transferred between the two holdings, not a
       // buy+sell double count. The last month's closing trade is unnecessary.
@@ -62,7 +72,9 @@ export function compareOwnPortfolio(first: ReturnMonth[], second: ReturnMonth[],
     firstMonth: start, lastMonth: end, months: aRows.length,
     excludedA: samePeriod.excludedA, excludedB: samePeriod.excludedB,
     allocationAPercent, allocationBPercent: 100 - allocationAPercent,
-    monthlyDepositAYen: depositA, monthlyDepositBYen: depositB,
+    monthlyDepositAYen: firstDepositA, monthlyDepositBYen: firstDepositB,
+    cumulativeDepositAYen: cumulativeA(aRows.length),
+    cumulativeDepositBYen: monthlyYen * aRows.length - cumulativeA(aRows.length),
     singleA: samePeriod.a, singleB: samePeriod.b,
     contributionsOnly: run(false), monthlyRebalanced: run(true),
   };
