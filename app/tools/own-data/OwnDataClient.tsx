@@ -180,6 +180,7 @@ export default function OwnDataClient() {
         <input id="own-amount" type="number" inputMode="numeric" min="1" max="1000000" step="1" value={amount} onChange={e => edit(setAmount, e.target.value)} className="min-h-11 w-full rounded-lg border border-slate-400 px-3" required />
         <label className="block text-sm font-bold" htmlFor="own-returns">月次騰落率（%）: 1行につき YYYY-MM,騰落率</label>
         <textarea id="own-returns" value={raw} onChange={e => edit(setRaw, e.target.value)} placeholder={"2025-01,2.5\n2025-02,-1.2"} rows={8} className="w-full rounded-lg border border-slate-400 p-3 font-mono text-sm" spellCheck={false} required />
+        <p className="text-xs text-slate-600">月次データは前月までの確定済み期間を入力してください。当月・未来月の数値は過去の積立実績として扱いません。</p>
         <label className="block text-sm font-bold" htmlFor="comparison-returns">比較する2系列目（任意。同じ年月の月次騰落率）</label>
         <textarea id="comparison-returns" value={comparisonRaw} onChange={e => edit(setComparisonRaw, e.target.value)} placeholder={"2025-01,1.4\n2025-02,-0.8"} rows={8} className="w-full rounded-lg border border-slate-400 p-3 font-mono text-sm" spellCheck={false} />
         <label className="flex items-start gap-3 text-sm leading-6"><input type="checkbox" checked={overlapOnly} onChange={e => edit(setOverlapOnly, e.target.checked)} className="mt-1 size-5 shrink-0" />開始・終了が異なる場合、両系列に共通する月だけで比較する</label>

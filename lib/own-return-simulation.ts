@@ -31,6 +31,11 @@ export function parseOwnReturns(raw: string): ReturnMonth[] {
     if (!Number.isFinite(rate) || rate < -1 || rate > 10) throw new RangeError(`${index + 1}行目の騰落率は-100%〜1000%の範囲にしてください`);
     return { month: cells[0], rate };
   });
+  const now = new Date();
+  const currentMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+  if (rows.at(-1)!.month >= currentMonth) {
+    throw new RangeError("月次騰落率は確定済みの月までを入力してください。当月と未来月は過去実績に含められません");
+  }
   for (let i = 1; i < rows.length; i++) {
     if (rows[i].month !== nextMonth(rows[i - 1].month)) throw new RangeError(`${i + 1}行目の月が連続していません`);
   }

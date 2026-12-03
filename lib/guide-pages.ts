@@ -57,6 +57,7 @@ import { PHASE60_GOAL_CASH_INPUT_GUIDES } from "./planning-guides-phase60-goal-c
 import { PHASE61_LIFE_TRANSITION_CASH_GUIDES } from "./planning-guides-phase61-life-transition-cash";
 import { PHASE62_VERIFIED_PAYMENT_CHANGE_GUIDES } from "./planning-guides-phase62-verified-payment-changes";
 import { PHASE63_INVOICE_VS_BENEFIT_GUIDES } from "./planning-guides-phase63-invoice-vs-benefit";
+import { PHASE64_NONTUITION_LOAN_CARE_GUIDES } from "./planning-guides-phase64-nontuition-loan-care";
 import { enrichPhase40 } from "./planning-guides-phase40-enrich";
 import { enrichPhase43 } from "./planning-guides-phase43-enrich";
 import { enrichPhase37 } from "./planning-guides-phase37-enrich";
@@ -190,6 +191,7 @@ export interface GuidePage {
 }
 
 export const GUIDE_PAGES: GuidePage[] = [
+  ...PHASE64_NONTUITION_LOAN_CARE_GUIDES,
   ...PHASE63_INVOICE_VS_BENEFIT_GUIDES,
   ...PHASE62_VERIFIED_PAYMENT_CHANGE_GUIDES,
   ...PHASE61_LIFE_TRANSITION_CASH_GUIDES,
