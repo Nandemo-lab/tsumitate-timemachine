@@ -30,6 +30,14 @@ const unfunded = compareContributionPlans(base, [plan, { ...plan, spendingMonth:
 assert.equal(unfunded[1].spentYen, 10_000);
 assert.equal(unfunded[1].unfundedSpendingYen, 40_000);
 assert.equal(unfunded[1].nominalYen, 110_000);
+const fractionalExpense = compareContributionPlans({ ...base, grossAnnualPercent: -20 }, [
+  { ...plan, monthlyBeforeYen: 0 },
+  { ...plan, monthlyBeforeYen: 0, spendingMonth: 2, spendingYen: 1 },
+], 1)[1];
+assert.deepEqual([fractionalExpense.spentYen, fractionalExpense.unfundedSpendingYen], [0, 1],
+  'a sub-yen invested holding cannot be reported as a partially paid one-yen expense');
+assert.ok(fractionalExpense.checkpoints[0].nominalYen > 0,
+  'the fractional holding stays invested rather than disappearing on the unfunded expense');
 const inflation = compareContributionPlans({ ...base, years: 2, inflationAnnualPercent: 2 }, [plan, plan]);
 assert.ok(inflation[0].realYen < inflation[0].nominalYen);
 const fractionalTarget = compareContributionPlans({ ...base, inflationAnnualPercent: 0.00001 }, [plan, plan])[0];
