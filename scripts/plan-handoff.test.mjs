@@ -148,7 +148,7 @@ test('plan A relative budget change and pause prefill the private historical inp
     pauseStartMonth: 24, pauseMonths: 3, annualExtraYen: 0, annualExtraMonth: 12, spendingMonth: 0, spendingYen: 0 };
   const original = compareContributionPlans({ targetToday: 1000000, years: 3, grossAnnualPercent: 0,
     annualFeeLowPercent: 0, annualFeeHighPercent: 0, inflationAnnualPercent: 0 }, [originalPlan, originalPlan], 500000)[0];
-  const rows = parseOwnReturns(Array.from({ length: 36 }, (_, index) => `${2025 + Math.floor(index / 12)}-${String(index % 12 + 1).padStart(2, '0')},0`).join('\n'));
+  const rows = parseOwnReturns(Array.from({ length: 36 }, (_, index) => `${2022 + Math.floor(index / 12)}-${String(index % 12 + 1).padStart(2, '0')},0`).join('\n'));
   const local = compareOwnCashflowChange(rows, 60000, { ...Object.fromEntries(Object.entries(prefill).map(([key, value]) => [key, Number(value)])),
     spendingMonth: 0, spendingYen: 0 });
   assert.equal(local.scenario.contributedYen, original.contributedYen);
@@ -179,7 +179,7 @@ test('explicit local cashflow return replaces plan A schedule without transferri
   assert.equal(p.get('bMonthly'), '30000');
   assert.equal(p.get('initialYen'), '500000', 'only the existing current asset input survives; historical ending balance is not copied');
   for (const key of ['ownReturns', 'historyBalance']) assert.equal(p.has(key), false);
-  const rows = parseOwnReturns(Array.from({ length: 36 }, (_, index) => `${2025 + Math.floor(index / 12)}-${String(index % 12 + 1).padStart(2, '0')},0`).join('\n'));
+  const rows = parseOwnReturns(Array.from({ length: 36 }, (_, index) => `${2022 + Math.floor(index / 12)}-${String(index % 12 + 1).padStart(2, '0')},0`).join('\n'));
   const local = compareOwnCashflowChange(rows, 60000, change);
   const plan = { monthlyBeforeYen: Number(p.get('aMonthly')), monthlyAfterYen: Number(p.get('aLater')),
     changeAfterMonth: Number(p.get('aChangeYear')) * 12, pauseStartMonth: Number(p.get('aPauseYear')) * 12,
@@ -215,7 +215,7 @@ test('mapped three-goal budget uses the same monthly contribution timing as the 
     pauseAfterYears: Number(params.get('pauseAfterYears')), pauseMonths: Number(params.get('pauseMonths')),
     expenseMonth: 0, expenseYen: 0, expenseGoal: 'later',
   });
-  const months = Array.from({ length: years * 12 }, (_, index) => `${2025 + Math.floor(index / 12)}-${String(index % 12 + 1).padStart(2, '0')},0`).join('\n');
+  const months = Array.from({ length: years * 12 }, (_, index) => `${2022 + Math.floor(index / 12)}-${String(index % 12 + 1).padStart(2, '0')},0`).join('\n');
   const historical = compareOwnCashflowChange(parseOwnReturns(months), 60000, localChange);
   assert.equal(future.early.contributedYen + future.middle.contributedYen + future.later.contributedYen, historical.scenario.contributedYen);
   assert.equal(historical.scenario.contributedYen, 2_610_000);
