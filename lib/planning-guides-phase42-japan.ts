@@ -80,7 +80,7 @@ export const PHASE42_JAPAN_GUIDES: GuidePage[] = [
     sections: [
       { h2: "上限と支払日の差", body: "厚生労働省は一か月の自己負担が一定額を超えた場合の高額療養費と、窓口で上限までに抑える方法を説明しています。いったん超過額を払った場合はその日に払い戻しが現金化するわけではありません。加入保険者・医療機関へ限度額適用の手続きと対象を確認します。", sourceLinks: [{ label: "厚生労働省：高額な外来診療", href: "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/kenkou_iryou/iryouhoken/kougaku_gairai/index.html" }] },
       { h2: "先払いと後払いの架空例", body: "架空に受診月の窓口支払が12万円、後日払い戻し見込みが4万円なら、最終的な自己負担見込みは8万円でも受診日には12万円が必要です。窓口適用が成立し当日支払が8万円なら先払い資金は4万円少なくなります。どちらの額も実際の自己負担限度額や支給額ではありません。" },
-      { h2: "取り崩しの月と分ける", body: "[老後の現金予備](/guide/withdrawal-cash-buffer)と[一時支出が残高を超える月](/guide/expense-withdrawal-unfunded-amount)を参照し、[取り崩し計算](/tools/withdrawal)では医療費を支払った月と実際の還付入金月を別案として点検します。" },
+      { h2: "取り崩しの月と分ける", body: "[老後の現金予備](/guide/withdrawal-cash-buffer)と[一時支出が残高を超える月](/guide/expense-withdrawal-unfunded-amount)を参照します。上の全額先払いの架空例なら、受診月に12万円の現金を確保し、後日の4万円は保険者の支給確認後に入金月の家計表へ記入します。窓口で8万円だけ支払った場合は同じ4万円を払い戻し予定にも載せません。[取り崩し計算](/tools/withdrawal)の一時支出は指定年の最初の月に一度だけ引く年単位の概算で、医療費支払月や還付入金月を直接指定できません。投資からの支払を試すときだけ必要な額を一時支出へ置き、毎月の生活費へ同じ請求を重ねず、返金も開始資産と将来入金の両方に足しません。" },
     ],
     faqs: [{ q: "払い戻し予定額を受診当日の支払額から引けますか？", a: "窓口で限度額適用を利用できる場合を除き、いったん支払う額と後日受ける額を別に確認します。" }],
     relatedGuides: ["withdrawal-cash-buffer", "expense-withdrawal-unfunded-amount", "caregiving-expense-without-work-pause"],
@@ -96,7 +96,7 @@ export const PHASE42_JAPAN_GUIDES: GuidePage[] = [
     sections: [
       { h2: "見積り、着工、支給決定の順", body: "厚生労働省は住宅改修について施工前と施工後に自治体へ申請すること、理由書などを準備することを案内します。工事後の領収書などを提出し保険者が確認・支給決定する流れを踏まえ、着工前から給付を手元の現金と同一に扱いません。", sourceLinks: [{ label: "厚生労働省：福祉用具・住宅改修", href: "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000212398.html" }, { label: "厚生労働省：住宅改修の手続きフロー", href: "https://www.mhlw.go.jp/content/12300000/001771358.pdf#page=49" }] },
       { h2: "工事代金と給付待ちの架空例", body: "架空に工事代金18万円を施工業者へ全額支払い、後日12万円の支給決定を受けるなら、工事時に18万円、入金後の正味負担は6万円です。支払方式が異なる場合の当日現金は変わります。金額と日数は公的な上限・給付率ではなく、本人の見積り・自治体の決定で差し替えます。" },
-      { h2: "老後の住居費と現金", body: "[老後の住宅修繕と取り崩し](/guide/withdrawal-and-housing-repair-same-month)と[介護費と仕事](/guide/caregiving-expense-without-work-pause)を参照し、[取り崩し計算](/tools/withdrawal)には工事支払月の不足と、確定後の給付入金を別に置きます。" },
+      { h2: "老後の住居費と現金", body: "[老後の住宅修繕と取り崩し](/guide/withdrawal-and-housing-repair-same-month)と[介護費と仕事](/guide/caregiving-expense-without-work-pause)を参照します。上の償還払いの架空例なら、工事代金18万円の支払月と、決定後12万円が実際に入る月を家計表の別行にします。給付前には差額6万円だけで工事代金を払えません。[取り崩し計算](/tools/withdrawal)の一時支出は指定年の最初の月に一度だけ控除し、給付入金月を入力する機能はありません。18万円のうち投資から賄う額だけを仮の一時支出に置き、月額の住居費に同じ工事費を含めず、見込給付を支給決定前の開始資産にも加えません。" },
     ],
     faqs: [{ q: "工事業者への支払時点で必ず給付分だけを払えばよいですか？", a: "自治体の支払方式と施工業者との契約で異なります。着工前に保険者へ確認してください。" }],
     relatedGuides: ["withdrawal-and-housing-repair-same-month", "caregiving-expense-without-work-pause", "annual-housing-cost-vs-monthly-plan"],
