@@ -18,9 +18,63 @@ import { PHASE19_NEW_PRODUCT_B_GUIDES } from "./planning-guides-phase19-new-prod
 import { PHASE19_NEW_HISTORY_B_GUIDES } from "./planning-guides-phase19-new-history-b";
 import { PHASE19_NEW_HOUSEHOLD_B_GUIDES } from "./planning-guides-phase19-new-household-b";
 import { PHASE19_NEW_WITHDRAWAL_B_GUIDES } from "./planning-guides-phase19-new-withdrawal-b";
+import { PHASE25_CONTENT_GUIDES } from "./planning-guides-phase25-content";
+import { PHASE26_CONTENT_GUIDES } from "./planning-guides-phase26-content";
+import { enrichPhase26Content } from "./planning-guides-phase26-enrich";
+import { PHASE27_CONTENT_GUIDES } from "./planning-guides-phase27-content";
+import { enrichPhase27Content } from "./planning-guides-phase27-enrich";
+import { PHASE29_CONTENT_GUIDES } from "./planning-guides-phase29-content";
+import { enrichPhase29Content } from "./planning-guides-phase29-enrich";
+import { PHASE30_CONTENT_GUIDES } from "./planning-guides-phase30-content";
+import { enrichPhase30Content } from "./planning-guides-phase30-enrich";
+import { PHASE31_CONTENT_GUIDES } from "./planning-guides-phase31-content";
+import { enrichPhase31Content } from "./planning-guides-phase31-enrich";
+import { PHASE32_CONTENT_GUIDES } from "./planning-guides-phase32-content";
+import { PHASE36_CONTENT_GUIDES } from "./planning-guides-phase36-content";
+import { PHASE37_FAMILY_GUIDES } from "./planning-guides-phase37-family";
+import { PHASE38_FAMILY_GUIDES } from "./planning-guides-phase38-family";
+import { PHASE39_FAMILY_A_GUIDES } from "./planning-guides-phase39-family-a";
+import { PHASE39_FAMILY_B_GUIDES } from "./planning-guides-phase39-family-b";
+import { PHASE40_HOUSING_GUIDES } from "./planning-guides-phase40-housing";
+import { PHASE40_FUND_GUIDES } from "./planning-guides-phase40-funds";
+import { PHASE41_FUND_GUIDES } from "./planning-guides-phase41-funds";
+import { PHASE42_JAPAN_GUIDES } from "./planning-guides-phase42-japan";
+import { PHASE44_PRODUCT_GUIDES } from "./planning-guides-phase44-products";
+import { PHASE45_PRODUCT_GUIDES } from "./planning-guides-phase45-products";
+import { PHASE46_JAPAN_GUIDES } from "./planning-guides-phase46-japan";
+import { PHASE47_JAPAN_GUIDES } from "./planning-guides-phase47-japan";
+import { PHASE48_JAPAN_PRODUCT_GUIDES } from "./planning-guides-phase48-japan-products";
+import { PHASE49_MARKET_DETAIL_GUIDES } from "./planning-guides-phase49-market-details";
+import { PHASE50_COST_TIMING_GUIDES } from "./planning-guides-phase50-costs-timing";
+import { PHASE51_ETF_HOUSING_GUIDES } from "./planning-guides-phase51-etf-housing";
+import { PHASE52_CASH_DECISION_GUIDES } from "./planning-guides-phase52-cash-decisions";
+import { PHASE53_CASH_INSTRUMENT_GUIDES } from "./planning-guides-phase53-cash-instruments";
+import { PHASE54_RETIREMENT_HOUSING_GUIDES } from "./planning-guides-phase54-retirement-housing";
+import { PHASE55_IDECO_LIFE_EVENT_GUIDES } from "./planning-guides-phase55-ideco-life-events";
+import { PHASE56_FUND_MECHANICS_GUIDES } from "./planning-guides-phase56-fund-mechanics";
+import { PHASE59_GOAL_PAYMENT_GUIDES } from "./planning-guides-phase59-goal-payment-timing";
+import { PHASE60_GOAL_CASH_INPUT_GUIDES } from "./planning-guides-phase60-goal-cash-inputs";
+import { PHASE61_LIFE_TRANSITION_CASH_GUIDES } from "./planning-guides-phase61-life-transition-cash";
+import { PHASE62_VERIFIED_PAYMENT_CHANGE_GUIDES } from "./planning-guides-phase62-verified-payment-changes";
+import { PHASE63_INVOICE_VS_BENEFIT_GUIDES } from "./planning-guides-phase63-invoice-vs-benefit";
+import { PHASE64_NONTUITION_LOAN_CARE_GUIDES } from "./planning-guides-phase64-nontuition-loan-care";
+import { PHASE65_ADJUDICATED_AMOUNTS_GUIDES } from "./planning-guides-phase65-adjudicated-amounts";
+import { PHASE66_CONTINGENT_CASH_GUIDES } from "./planning-guides-phase66-contingent-cash";
+import { PHASE67_APPROVED_CHANGES_GUIDES } from "./planning-guides-phase67-approved-changes";
+import { PHASE68_FUNDING_BRIDGES_GUIDES } from "./planning-guides-phase68-funding-bridges";
+import { PHASE69_ELIGIBILITY_BEFORE_CASH_GUIDES } from "./planning-guides-phase69-eligibility-before-cash";
+import { PHASE70_CARE_LEAVE_BRIDGE_GUIDES } from "./planning-guides-phase70-care-leave-bridge";
+import { PHASE71_REPAYMENT_ONSET_GUIDES } from "./planning-guides-phase71-repayment-onset";
+import { enrichPhase40 } from "./planning-guides-phase40-enrich";
+import { enrichPhase43 } from "./planning-guides-phase43-enrich";
+import { enrichPhase37 } from "./planning-guides-phase37-enrich";
+import { enrichPhase36Content } from "./planning-guides-phase36-enrich";
+import { enrichPhase32Content } from "./planning-guides-phase32-enrich";
 import { enrichPhase19Guide } from "./planning-guides-phase19-enrich";
 import { enrichPhase19PlanGuide } from "./planning-guides-phase19-plan-examples";
 import { enrichPhase19HistoryGuide } from "./planning-guides-phase19-history-examples";
+import { enrichPhase23Content } from "./planning-guides-phase23-enrich";
+import { enrichPhase24Content } from "./planning-guides-phase24-enrich";
 import { enrichPhase13Guide } from "./planning-guides-phase13-enrich";
 import { enrichPhase12Guide } from "./planning-guides-phase12-enrich";
 import { PHASE6_PLANNING_GUIDES } from "./planning-guides-phase6";
@@ -144,6 +198,48 @@ export interface GuidePage {
 }
 
 export const GUIDE_PAGES: GuidePage[] = [
+  ...PHASE65_ADJUDICATED_AMOUNTS_GUIDES,
+  ...PHASE66_CONTINGENT_CASH_GUIDES,
+  ...PHASE67_APPROVED_CHANGES_GUIDES,
+  ...PHASE68_FUNDING_BRIDGES_GUIDES,
+  ...PHASE69_ELIGIBILITY_BEFORE_CASH_GUIDES,
+  ...PHASE70_CARE_LEAVE_BRIDGE_GUIDES,
+  ...PHASE71_REPAYMENT_ONSET_GUIDES,
+  ...PHASE64_NONTUITION_LOAN_CARE_GUIDES,
+  ...PHASE63_INVOICE_VS_BENEFIT_GUIDES,
+  ...PHASE62_VERIFIED_PAYMENT_CHANGE_GUIDES,
+  ...PHASE61_LIFE_TRANSITION_CASH_GUIDES,
+  ...PHASE60_GOAL_CASH_INPUT_GUIDES,
+  ...PHASE59_GOAL_PAYMENT_GUIDES,
+  ...PHASE56_FUND_MECHANICS_GUIDES,
+  ...PHASE55_IDECO_LIFE_EVENT_GUIDES,
+  ...PHASE54_RETIREMENT_HOUSING_GUIDES,
+  ...PHASE53_CASH_INSTRUMENT_GUIDES,
+  ...PHASE52_CASH_DECISION_GUIDES,
+  ...PHASE51_ETF_HOUSING_GUIDES,
+  ...PHASE50_COST_TIMING_GUIDES,
+  ...PHASE49_MARKET_DETAIL_GUIDES,
+  ...PHASE48_JAPAN_PRODUCT_GUIDES,
+  ...PHASE47_JAPAN_GUIDES,
+  ...PHASE46_JAPAN_GUIDES,
+  ...PHASE45_PRODUCT_GUIDES,
+  ...PHASE44_PRODUCT_GUIDES,
+  ...PHASE42_JAPAN_GUIDES,
+  ...PHASE41_FUND_GUIDES,
+  ...PHASE40_HOUSING_GUIDES,
+  ...PHASE40_FUND_GUIDES,
+  ...PHASE39_FAMILY_A_GUIDES,
+  ...PHASE39_FAMILY_B_GUIDES,
+  ...PHASE38_FAMILY_GUIDES,
+  ...PHASE37_FAMILY_GUIDES,
+  ...PHASE36_CONTENT_GUIDES,
+  ...PHASE32_CONTENT_GUIDES,
+  ...PHASE31_CONTENT_GUIDES,
+  ...PHASE30_CONTENT_GUIDES,
+  ...PHASE29_CONTENT_GUIDES,
+  ...PHASE27_CONTENT_GUIDES,
+  ...PHASE26_CONTENT_GUIDES,
+  ...PHASE25_CONTENT_GUIDES,
   ...PHASE19_NEW_PRODUCT_A_GUIDES,
   ...PHASE19_NEW_HISTORY_A_GUIDES,
   ...PHASE19_NEW_HOUSEHOLD_A_GUIDES,
@@ -3405,7 +3501,7 @@ export const GUIDE_PAGES: GuidePage[] = [
     recommendFor: ["投資へ回す金額を決めたい方", "近い時期に大きな支出がある方"],
     commonMistakes: [{ label: "余裕資金を『今口座に残っている金額』だけで決める", body: "将来の支払予定と急な支出を差し引いてから、長く使わない金額を確認します。" }],
   },
-];
+].map(enrichPhase23Content).map(enrichPhase24Content).map(enrichPhase26Content).map(enrichPhase27Content).map(enrichPhase29Content).map(enrichPhase30Content).map(enrichPhase31Content).map(enrichPhase32Content).map(enrichPhase36Content).map(enrichPhase37).map(enrichPhase40).map(enrichPhase43);
 
 export function getGuidePage(slug: string): GuidePage | undefined {
   return GUIDE_PAGES.find((p) => p.slug === slug);
