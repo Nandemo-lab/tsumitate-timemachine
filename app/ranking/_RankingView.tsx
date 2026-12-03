@@ -257,7 +257,7 @@ export default function RankingView({ page }: Props) {
             <section className="border-y border-[#B9DCEB] py-4 space-y-3" aria-labelledby="high-return-path-title">
               <div>
                 <h2 id="high-return-path-title" className="text-sm font-bold text-[#263A53]">期間末順位だけでは分からない値動き</h2>
-                <p className="mt-1 text-xs leading-relaxed text-slate-600">同じ積立条件でも、元本を下回った月数と最も大きな月末評価損は商品ごとに異なります。</p>
+                <p className="mt-1 text-xs leading-relaxed text-slate-600">同じ積立条件でも、元本を下回った月数と最大月末評価損率は商品ごとに異なります。</p>
               </div>
               <div className="space-y-2">
                 {rankedEntries.map(({ entry, result }) => {
@@ -288,7 +288,7 @@ export default function RankingView({ page }: Props) {
                   <dd className="mt-1 text-emerald-700">{pathSummaries[0] ? formatCurrency(pathSummaries[0].result.finalValue) : "—"}</dd>
                 </div>
                 <div>
-                  <dt className="text-slate-500">最大月末評価損が浅い</dt>
+                  <dt className="text-slate-500">最大月末評価損率が浅い</dt>
                   <dd className="mt-1 font-bold text-[#263A53]">{shallowestPath ? FUNDS[shallowestPath.entry.fundId].shortName : "—"}</dd>
                   <dd className="mt-1 text-rose-700">{shallowestPath ? `${shallowestPath.insight.worstShortfallRate.toFixed(1)}%` : "—"}</dd>
                 </div>
