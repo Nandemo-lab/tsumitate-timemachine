@@ -1,5 +1,6 @@
 import type { GuidePage } from "./guide-pages";
 import { enrichPhase74HistoryExample } from "./planning-guides-phase74-history-examples";
+import { enrichPhase75WindowExample } from "./planning-guides-phase75-window-examples";
 
 type Case = {
   slug: string; title: string; description: string; question: string; intro: string;
@@ -183,4 +184,4 @@ export const PHASE13_HISTORY_GUIDES: GuidePage[] = cases.map((item) => ({
   ],
   fundCards: [], simRows: [], faqs: [item.faq], relatedGuides: item.related,
   recommendHeading: "先に揃える条件", recommendFor: ["入力系列の利用条件と共通期間", "入金元本・通貨・費用", "過去の観測と将来計画の区別"],
-})).map(enrichPhase74HistoryExample);
+})).map(enrichPhase74HistoryExample).map(enrichPhase75WindowExample);
