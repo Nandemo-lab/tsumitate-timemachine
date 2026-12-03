@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { build } from "esbuild";
 
 const built = await build({ entryPoints: ["lib/withdrawal-simulation.ts"], bundle: true, format: "esm", platform: "node", write: false });
-const { compareWithdrawalShockTiming, projectWithdrawal, requiredStartingAssets, sustainableMonthlyWithdrawal, sustainableMonthlyWithdrawalUnderShock } = await import(`data:text/javascript;base64,${Buffer.from(built.outputFiles[0].text).toString("base64")}`);
+const { compareWithdrawalShockTiming, projectWithdrawal, requiredStartingAssets, requiredStartingAssetsUnderShock, sustainableMonthlyWithdrawal, sustainableMonthlyWithdrawalUnderShock } = await import(`data:text/javascript;base64,${Buffer.from(built.outputFiles[0].text).toString("base64")}`);
 
 const base = { initialYen: 1_200_000, monthlyYen: 100_000, years: 1, annualReturnPercent: 0, annualInflationPercent: 0 };
 assert.deepEqual(projectWithdrawal(base).shortfallMonth, null);
@@ -75,6 +75,20 @@ for (const scenario of Object.values(compareWithdrawalShockTiming({ ...stressInp
 assert.ok(Object.values(compareWithdrawalShockTiming({ ...stressInputs, monthlyYen: stressCeiling + 1 })).some(row => row.shortfallMonth !== null));
 assert.equal(sustainableMonthlyWithdrawalUnderShock({ ...stressInputs, expenseYear: 1, expenseYen: 3_000_000 }), null);
 assert.equal(sustainableMonthlyWithdrawalUnderShock({ ...stressInputs, annualReturnPercent: 8 }, 8), sustainableMonthlyWithdrawal(stressInputs));
+const stressPlan = Object.fromEntries(Object.entries(stressInputs).filter(([key]) => key !== 'initialYen'));
+const shockMinimum = requiredStartingAssetsUnderShock(stressPlan);
+assert.ok(shockMinimum !== null && shockMinimum > requiredStartingAssets(stressPlan));
+for (const scenario of Object.values(compareWithdrawalShockTiming({ ...stressPlan, initialYen: shockMinimum }))) {
+  assert.equal(scenario.shortfallMonth, null, 'the stress-bound starting balance funds both orders');
+}
+assert.ok(Object.values(compareWithdrawalShockTiming({ ...stressPlan, initialYen: shockMinimum - 1 })).some(row => row.shortfallMonth !== null),
+  'one yen less must fail in at least one order');
+assert.equal(requiredStartingAssetsUnderShock(stressPlan, 8), requiredStartingAssets(stressPlan),
+  'identical rates make the shock-order bound equal the constant-return bound');
+assert.equal(requiredStartingAssetsUnderShock({ ...stressPlan, monthlyYen: 0, expenseYear: 0, expenseYen: 0 }), 0);
+assert.equal(requiredStartingAssetsUnderShock({ ...stressPlan, monthlyYen: 10_000_000, years: 50 }), null,
+  'the supported starting-balance limit remains explicit');
+assert.throws(() => requiredStartingAssetsUnderShock(stressPlan, Number.NaN), RangeError);
 assert.throws(() => sustainableMonthlyWithdrawalUnderShock(base), RangeError);
 assert.throws(() => compareWithdrawalShockTiming(base), RangeError);
 assert.throws(() => compareWithdrawalShockTiming(stressInputs, Number.NaN), RangeError);

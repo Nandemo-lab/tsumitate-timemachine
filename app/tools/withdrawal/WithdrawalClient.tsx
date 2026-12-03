@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import PlannerSteps from "../PlannerSteps";
-import { compareWithdrawalShockTiming, projectWithdrawal, requiredStartingAssets, sustainableMonthlyWithdrawal, sustainableMonthlyWithdrawalUnderShock, type WithdrawalInputs } from "@/lib/withdrawal-simulation";
+import { compareWithdrawalShockTiming, projectWithdrawal, requiredStartingAssets, requiredStartingAssetsUnderShock, sustainableMonthlyWithdrawal, sustainableMonthlyWithdrawalUnderShock, type WithdrawalInputs } from "@/lib/withdrawal-simulation";
 import { localHistoryWithdrawalFields } from "@/lib/withdrawal-handoff";
 
 const defaults: Required<WithdrawalInputs> = { initialYen: 30_000_000, monthlyYen: 100_000, years: 30, annualReturnPercent: 2, annualInflationPercent: 2, expenseYear: 0, expenseYen: 0 };
@@ -96,6 +96,9 @@ export default function WithdrawalClient() {
   const shockMonthlyCeiling = shockResults ? sustainableMonthlyWithdrawalUnderShock(
     Object.fromEntries(keys.filter(key => key !== "monthlyYen").map(key => [key, Number(fields[key])])) as Omit<WithdrawalInputs, "monthlyYen">,
   ) : null;
+  const shockRequiredAssets = shockResults ? requiredStartingAssetsUnderShock(
+    Object.fromEntries(keys.filter(key => key !== "initialYen").map(key => [key, Number(fields[key])])) as Omit<WithdrawalInputs, "initialYen">,
+  ) : null;
   const shortage = (month: number | null) => month === null ? "期間中は不足なし" : `${Math.ceil(month / 12)}年目${(month - 1) % 12 + 1}か月目`;
 
   return <main className="min-h-dvh bg-[#FAFAF7] px-4 py-8 text-[#263A53]"><div className="mx-auto max-w-3xl space-y-6">
@@ -135,6 +138,7 @@ export default function WithdrawalClient() {
           ["初年", shockResults.early], ["最終年", shockResults.late],
         ] as const).map(([name, row]) => <tr className="border-b border-slate-100" key={name}><th scope="row" className="py-2 text-left">{name}</th><td>{yen(row.endingBalance)}</td><td>{yen(row.totalWithdrawn)}</td><td>{shortage(row.shortfallMonth)}</td></tr>)}</tbody></table></div>
         <p className="text-sm">両方の下落順序で期間中に不足しない最初の月額の上限（1円単位）：<strong>{shockMonthlyCeiling === null ? "一時支出だけでも不足" : yen(shockMonthlyCeiling)}</strong>。上の一定年率だけの月額上限とは別の感度確認です。</p>
+        <p className="text-sm">入力した月額と一時支出を両方の下落順序で全額支払うための開始資産の下限（1円単位）：<strong>{shockRequiredAssets === null ? "10億円の入力上限でも不足" : yen(shockRequiredAssets)}</strong>。現在の開始資産との差は{shockRequiredAssets === null ? "この入力範囲では算出できません" : yen(shockRequiredAssets - Number(fields.initialYen))}です。</p>
         <p className="text-xs leading-6 text-slate-600">これは過去の指数や投資商品の実績ではなく、二つの順序を置いた感度確認です。−20%の発生確率や将来の値動きは示しません。年率、税金、現金の確保、年金・追加収入はご自身の条件に合わせて別途確認してください。{!process.env.NEXT_PUBLIC_RIGHTS_SAFE_CANDIDATE && <Link className="underline underline-offset-4" href="/guide/withdrawal-return-order-risk">計算結果の読み方</Link>}</p>
       </section>}
       <figure className="border-t border-slate-200 pt-4">
