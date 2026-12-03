@@ -55,7 +55,10 @@ export function compareContributionPlans(inputs: GoalInputs, plans: PlannedContr
       const spending = month === plan.spendingMonth ? (plan.spendingYen ?? 0) : 0;
       // An expense may exceed the account balance. The remaining amount must be
       // funded elsewhere; never turn it into a negative invested balance.
-      const paid = Math.min(balance + deposit, spending);
+      // The input expense is a whole-yen cash payment. Keep fractional
+      // investment value in the account rather than reporting partial yen
+      // as paid cash when the requested expense exceeds the balance.
+      const paid = Math.min(Math.floor(balance) + deposit, spending);
       spentYen += paid;
       balance = (balance + deposit - paid) * multiplier;
       const targetAtMonth = inputs.targetToday * Math.pow(1 + inputs.inflationAnnualPercent / 100, month / 12);
