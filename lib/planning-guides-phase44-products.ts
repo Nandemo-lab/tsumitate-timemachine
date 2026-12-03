@@ -16,7 +16,7 @@ export const PHASE44_PRODUCT_GUIDES: GuidePage[] = [
     sections: [
       { h2: "中途解約と市場売却は違う", body: "米国SECは仲介CDについて、一般の銀行CDの早期引出ペナルティと異なり、満期前の流通市場売却で市場価格が額面を下回り得ること、売買相手が見つからない場合もあると案内します。預金保護の対象でも、時価で売る際の損失を預金保険が埋めるわけではありません。", sourceLinks: [{ label: "米国SEC：Brokered CDs", href: "https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-bulletins/brokered-cds-investor-bulletin" }] },
       { h2: "満期前に必要な架空例", body: "架空に額面100万円相当のCDを保有し、学費月の売却見積りが97万円相当なら、その日の不足は3万円相当です。満期まで保有できる場合の条件と、早く売る場合の円換算手取を同じ表に置きます。97万円は実際の市場価格ではなく、為替・売買費用・税も別に確認します。" },
-      { h2: "預金と債券を区別", body: "[銀行預金と個人向け国債](/guide/bank-deposit-vs-personal-jgb-cash-access)と[債券ファンドと個別債](/guide/bond-fund-vs-individual-bond-maturity)を参照し、[教育計画](/tools/education)には満期前売却の確定していない額をそのまま元本として入れません。" },
+      { h2: "売却価格と請求月の現金を分ける", body: "[銀行預金と個人向け国債](/guide/bank-deposit-vs-personal-jgb-cash-access)と[債券ファンドと個別債](/guide/bond-fund-vs-individual-bond-maturity)を参照します。[教育計画](/tools/education)は売却額を入力する計算機ではありません。上の架空例で額面相当100万円を学費へ予定しても、97万円相当の売却が成立して納付前に円で着金した案なら不足は3万円相当、未成立や納付後着金ならその月には学費全額の別現金が必要です。ドル建て商品の場合は円転日の為替・費用を反映し、額面100万円と売却手取97万円を同時に二つの資産として数えません。[目標額の逆算](/tools/goal-cost)の年単位試算にも実際の売却成立日や入金日は入力できません。" },
     ],
     faqs: [{ q: "仲介CDは預金保険の対象なら時価売却も元本保証ですか？", a: "預金保護と満期前の市場売却価格は別です。発行銀行・保護条件・売却条件を確認してください。" }],
     relatedGuides: ["bank-deposit-vs-personal-jgb-cash-access", "bond-fund-vs-individual-bond-maturity", "two-deadlines-cash-boundary"],
@@ -32,7 +32,7 @@ export const PHASE44_PRODUCT_GUIDES: GuidePage[] = [
     sections: [
       { h2: "原則一年未満は学費に回せない", body: "米国財務省はEE・I貯蓄債券を原則保有一年後から換金でき、五年未満に換金する場合は最後の三か月分の利息を受け取れないと説明します。途中で日々のクーポンが現金入金する債券でもありません。実際の発行日と換金価額をTreasuryDirectで確認します。", sourceLinks: [{ label: "米国財務省：貯蓄債券の換金", href: "https://www.treasurydirect.gov/savings-bonds/cashing-a-bond/" }] },
       { h2: "期限と利息を別列に", body: "架空に1月発行のIボンド1,000ドルを同年9月の学費に予定しても、保有一年未満なので9月に売却して1,000ドルを用意する案にはできません。翌年2月へ支払日を動かせる場合も、五年未満の利息調整と円転額は別に見積もります。金額・月は実保有債券の発行・償還日ではありません。" },
-      { h2: "満期と早期換金を分ける", body: "[米国T-Billと満期現金](/guide/treasury-bill-discount-face-value-cash-timing)や[教育計画](/tools/education)と照合し、[二つの期限の現金](/guide/two-deadlines-cash-boundary)では一年内の支払いにIボンドを現金余力として足しません。" },
+      { h2: "九月の学費と翌年の換金を分ける", body: "[米国T-Billと満期現金](/guide/treasury-bill-discount-face-value-cash-timing)や[二つの期限の現金](/guide/two-deadlines-cash-boundary)を確認します。上の架空例で同年9月の請求が1,000ドル、別現金が300ドルなら、不足700ドルは翌年のIボンド換金見込では埋まりません。九月の別資金を調達するか支払条件を確認し、翌年の換金額を九月の現金表へ前倒ししません。[教育計画](/tools/education)は換金制限・請求月を入力する画面ではないため、年単位の[目標額の逆算](/tools/goal-cost)とは別にドルの現金表を作り、円払いなら円転日も追加します。翌年に換金できてもその1,000ドルを学費へ既に使った現金と二重に数えません。" },
     ],
     faqs: [{ q: "Iボンドはいつでも売って円の学費にできますか？", a: "発行から一年未満は換金できません。換金後の円転時期も確認してください。" }],
     relatedGuides: ["treasury-bill-discount-face-value-cash-timing", "treasury-strips-zero-coupon-before-tuition", "two-deadlines-cash-boundary"],
@@ -48,7 +48,7 @@ export const PHASE44_PRODUCT_GUIDES: GuidePage[] = [
     sections: [
       { h2: "辞退すると貸与終了時期が早まる", body: "JASSOは途中辞退後の返還開始時期を示し、貸与終了後も在学する場合は在学猶予願による先送りを案内します。届出をしないまま卒業まで全員の返還が自動で止まると仮定しません。本人の奨学生番号ごとの通知と学校の指示を確認します。", sourceLinks: [{ label: "JASSO：奨学金の辞退", href: "https://www.jasso.go.jp/shogakukin/saiyochu/todokede/jitai.html" }, { label: "JASSO：在学猶予", href: "https://www.jasso.go.jp/shogakukin/henkan/houhou/zaigaku_yuyo.html" }] },
       { h2: "入金停止と返還開始を同時に見る", body: "架空に月3万円の貸与が10月で止まり、本人の返還通知で翌年5月から月1万円とされた場合、11月から在学生活費を賄う現金は月3万円減り、翌年5月から返還支出も月1万円増えます。二つの時点を一つの『卒業後』にまとめません。月額・開始月は制度上の一律値ではありません。" },
-      { h2: "貸与の残高と教育予算", body: "[第一種・第二種の貸与比較](/guide/jasso-first-vs-second-loan-budget)と[減額返還・猶予](/guide/jasso-repayment-reduction-vs-deferral-budget)を参照します。[積立変更](/tools/contribution-changes)には実際の貸与終了と返還開始の二か所で家計余力を切り替えます。" },
+      { h2: "二つの変更月を試算と分ける", body: "[第一種・第二種の貸与比較](/guide/jasso-first-vs-second-loan-budget)と[減額返還・猶予](/guide/jasso-repayment-reduction-vs-deferral-budget)を参照します。[積立変更](/tools/contribution-changes)は二つの暦月を指定して貸与入金と返還支出を切り替える画面ではありません。上の架空例では10月までの入金月3万円、11月以降の入金0円、翌年5月からの返還月1万円を月別表で別の行にします。11月の生活費不足3万円を将来の返還支出1万円と合算して毎月4万円の固定支出にせず、本人通知の実際の振込・返還開始月で更新します。年単位の予算変更を[三計画比較](/tools/compare-plans)で別条件として試す場合も、同じ貸与3万円を投資元本と生活費入金の双方へ重複して置きません。" },
     ],
     faqs: [{ q: "在学中に辞退すれば返還は自動で卒業まで止まりますか？", a: "在学猶予の申請が必要な場合があります。本人の通知とJASSOの案内を確認してください。" }],
     relatedGuides: ["jasso-first-vs-second-loan-budget", "jasso-repayment-reduction-vs-deferral-budget", "scholarship-repayment-and-mortgage-budget"],
