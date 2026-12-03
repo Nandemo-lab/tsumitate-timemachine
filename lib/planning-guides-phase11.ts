@@ -74,7 +74,7 @@ export const PHASE11_PLANNING_GUIDES: GuidePage[] = [
   {
     slug: "jasso-reservation-vs-school-application-timing",
     metaTitle: "奨学金の予約採用と在学採用｜申込・初回入金の時期",
-    metaDescription: "JASSOの公式手順で進学前の予約採用と進学後の在学採用を区別。採用候補でも入学前の現金を確定収入としない。",
+    metaDescription: "予約採用の進学届と4〜6月の初回振込、在学採用の選考を区別。入学金と4月生活費を先に払い、まとめ入金を過去の支出月へ前倒ししない。",
     h1: "高校で奨学金の予約採用が決まれば、入学金に間に合う？",
     intro: "予約採用は進学前の申込で採用候補になる手続き、在学採用は進学後に学校を通じて申し込む手続きです。どちらも学校への入学前納付日と初回振込日が一致するとは限りません。",
     lastUpdated: "2026年12月", systemCheck: [{ topic: "JASSOの予約採用・在学採用の申込手順", lastConfirmed: "2026-12-01", source: "JASSO 予約採用と在学採用の案内", sourceUrl: "https://www.jasso.go.jp/shogakukin/moshikomi/yoyaku/index.html" }],
@@ -84,6 +84,7 @@ export const PHASE11_PLANNING_GUIDES: GuidePage[] = [
       { h2: "入学前の納付月を別に確保", body: "学校への納付が進学前なら、予約採用の通知だけで入学金の現金支払が済むわけではありません。[支援の還付と初回入金](/guide/tuition-before-grant-reimbursement)は入学後の確認が必要な場合を説明します。教育費の支出月と、奨学金の本人名義口座への振込月を別の行に記録してください。" },
       { h2: "候補・採用・振込の三段階", body: "申請前の希望額、採用候補の通知額、採用決定後に実際に振り込まれる額を一つの確定収入にまとめません。給付か貸与かで将来の返還も変わります。[給付と貸与](/guide/scholarship-grant-vs-loan-budget)の区分を確認し、月次資金計画には入金が確認できた月だけを現金として足します。" },
       { h2: "納付日から逆算する例", body: "入学金の納付が3月、初回振込の見込みが4月以降という仮定なら、4月の予定収入を3月の使える現金へ足せません。3月に必要な30万円と手元現金20万円の差10万円を、別の確実な資金でいつ用意できるか確認します。30万円・20万円は説明用の金額です。学校の期限とJASSOの本人通知を確認し、[教育費の複数納付月](/guide/school-fees-staggered-payments)へ実際の期日を整理します。" },
+      { h2: "4月分が後からまとまる場合の現金表", body: "JASSOは予約採用で採用候補となった人の初回振込を、進学届の提出時期に応じて4〜6月のいずれかと案内します。架空に4月・5月の生活費が毎月8万円、奨学金の仮の月額が4万円、初回振込が5月に2か月分8万円だったとしても、4月の生活費8万円は当月に別の現金で払います。5月に受け取った8万円は5月の入金行に一度だけ置き、4月に使った預金を消したうえで5月の資産にさらに足す二重計上を避けます。入金月・対象月・額は本人の採用通知と口座で確認し、候補決定だけで採用や入金を保証しません。", sourceLinks: [{ label: "JASSO：予約採用の進学届と初回振込月", href: "https://www.jasso.go.jp/shogakukin/saiyochu/kyufu/tuuti.html" }, { label: "JASSO：貸与奨学金の初回振込月", href: "https://www.jasso.go.jp/shogakukin/saiyochu/taiyo/saiyo_tsuchi.html" }] },
     ], fundCards: [], simRows: [], faqs: [{ q: "予約採用の候補者なら入学前に必ず振り込まれますか？", a: "候補者決定と初回振込は別の手続きです。進学届や学校の納付期限、本人の採用通知を確認してください。" }], relatedGuides: ["tuition-before-grant-reimbursement", "scholarship-grant-vs-loan-budget", "school-fees-staggered-payments"], recommendHeading: "三つの日付", recommendFor: ["申込・候補決定", "学校への納付", "初回振込"],
   },
   {
@@ -286,7 +287,7 @@ export const PHASE11_PLANNING_GUIDES: GuidePage[] = [
   {
     slug: "pension-deferral-bridge-and-withdrawal",
     metaTitle: "年金繰下げまでの生活費｜受給増額と取り崩しを二段階で計算",
-    metaDescription: "日本年金機構の繰下げ受給条件を確認し、年金開始前の現金不足と開始後の月々の不足を別計画へ。資産を二重に割り当てない。",
+    metaDescription: "繰下げ申出の翌月分から支給対象でも、初回銀行振込は別。繰下げ待機中と申出後の入金前、その後の不足を三段階で計算する。",
     h1: "年金を繰り下げる間の生活費を、運用資産だけで払える？",
     intro: "年金繰下げは受給開始後の年金額に影響しますが、繰下げ中に必要な生活費を消すものではありません。開始までの不足額と開始後の不足額を分け、同じ預貯金や投資資産を二度配分しない計画が必要です。",
     lastUpdated: "2026年12月",
@@ -297,6 +298,7 @@ export const PHASE11_PLANNING_GUIDES: GuidePage[] = [
       { h2: "前半の不足に必要な現金を先に引く", body: "生活費のうち給与やその他の収入で賄えない月額を開始前の各月に記録します。退職時の資産をすべて将来の取り崩し開始残高として残したまま、前半の生活費にも同額を使ったことにはできません。[退職直後とその後の二段階計画](/guide/retirement-income-gap-bridge-vs-lifetime)で前半の支払月を決めます。" },
       { h2: "開始後に改めて資産寿命を試す", body: "正式な受給見込額と生活費との差から開始後の不足月額を作り、前半の支出後に残った仮定資産を[取り崩し計算](/tools/withdrawal)へ入れます。繰下げで増えた年金と、そのために先に減った資産は同時に見る必要があります。将来の運用利回り、物価、受給額の変化はいずれも仮定と明示し、個別の繰下げ選択を推奨しません。" },
       { h2: "前半に使った資産を引き継ぐ", body: "説明用に受給開始まで24か月、毎月の不足が10万円で、運用損益・税・物価をいったん0とすると、前半に必要な現金は240万円です。退職時資産1,000万円を後半へそのまま入力せず、残る760万円を開始残高にします。実際は各月の支出と運用結果で残高が変わるため、この単純計算を予測額とせず、[取り崩し計算](/tools/withdrawal)の将来仮定と本人の受給月を分けて検討します。" },
+      { h2: "申出後も初回振込まで現金を残す", body: "日本年金機構は繰下げを請求した月の翌月分から対象と案内しますが、対象となる月と銀行に初めて振り込まれる月は別です。架空に10月に繰下げ申出、11月からの年金が対象、本人通知による初回入金が翌年2月、その他収入を差し引いた月の不足が12万円とします。11〜1月の入金前の三か月には36万円の確定現金が必要です。2月に対象月分がまとまって振り込まれても、11月に払った12万円を当時の手元現金として前倒しせず、2月入金として一度だけ記録します。申出月、受給要件、振込予定と手取りは本人の通知で置き換えます。", sourceLinks: [{ label: "日本年金機構：繰下げ受給の請求翌月分から", href: "https://www.nenkin.go.jp/service/pamphlet/kyufu.files/65ikou.pdf#page=3" }, { label: "日本年金機構：請求後の年金証書と初回振込", href: "https://www.nenkin.go.jp/service/jukyu/tetsuduki/rourei/seikyu/gaiyou.html" }] },
     ], fundCards: [], simRows: [], faqs: [{ q: "年金を遅く受け取れば資産寿命は必ず延びますか？", a: "開始後の年金額だけでなく、開始前の生活費に使った資産や収入条件で結果が変わります。両期間を分けて確認してください。" }], relatedGuides: ["retirement-income-gap-bridge-vs-lifetime", "retirement-pension-gap-monthly", "withdrawal-cash-buffer"], recommendHeading: "二つの期間の入力", recommendFor: ["本人の受給見込額", "受給前の不足月", "前半支出後の資産"],
   },
   {
