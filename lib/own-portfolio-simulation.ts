@@ -54,10 +54,11 @@ export function compareOwnPortfolio(first: ReturnMonth[], second: ReturnMonth[],
       return record;
     });
     const principalYen = monthlyYen * aRows.length;
-    const finalValueYen = Math.round(a + b);
+    const unroundedFinalValueYen = a + b;
+    const finalValueYen = Math.round(unroundedFinalValueYen);
     const finalAYen = Math.round(a);
     return {
-      principalYen, finalValueYen, profitYen: finalValueYen - principalYen,
+      principalYen, finalValueYen, unroundedFinalValueYen, profitYen: finalValueYen - principalYen,
       // Reconcile the displayed holdings to the displayed total. The actual
       // share is computed before rounding so small balances cannot skew it.
       finalAYen, finalBYen: finalValueYen - finalAYen,
@@ -98,6 +99,8 @@ export function summarizeOwnPortfolioRolling(first: ReturnMonth[], second: Retur
       startMonth: aRows[index].month, endMonth: aRows[index + windowMonths - 1].month,
       noRebalanceYen: compared.contributionsOnly.finalValueYen,
       rebalancedYen: compared.monthlyRebalanced.finalValueYen,
+      noRebalancePreciseYen: compared.contributionsOnly.unroundedFinalValueYen,
+      rebalancedPreciseYen: compared.monthlyRebalanced.unroundedFinalValueYen,
       rebalancingDifferenceYen: compared.monthlyRebalanced.finalValueYen - compared.contributionsOnly.finalValueYen,
       tradedYen: compared.monthlyRebalanced.tradedYen,
     };
@@ -118,8 +121,10 @@ export function summarizeOwnPortfolioRolling(first: ReturnMonth[], second: Retur
     lowerQuartileRebalancedYen: percentile(windows.map(row => row.rebalancedYen), 0.25),
     upperQuartileRebalancedYen: percentile(windows.map(row => row.rebalancedYen), 0.75),
     medianPairedDifferenceYen: percentile(windows.map(row => row.rebalancingDifferenceYen), 0.5),
-    noRebalanceLossCount: windows.filter(row => row.noRebalanceYen < principalYen).length,
-    rebalancedLossCount: windows.filter(row => row.rebalancedYen < principalYen).length,
+    // Loss classification precedes yen display rounding, matching the local
+    // single-series window summary for the same contribution schedule.
+    noRebalanceLossCount: windows.filter(row => row.noRebalancePreciseYen < principalYen).length,
+    rebalancedLossCount: windows.filter(row => row.rebalancedPreciseYen < principalYen).length,
     rebalancedHigherCount: windows.filter(row => row.rebalancingDifferenceYen > 0).length,
     noRebalanceHigherCount: windows.filter(row => row.rebalancingDifferenceYen < 0).length,
     equalCount: windows.filter(row => row.rebalancingDifferenceYen === 0).length,
