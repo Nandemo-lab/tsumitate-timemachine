@@ -195,6 +195,51 @@ const decisionExamples: Record<string, GuideSection> = {
   },
 };
 
+// A second, distinct decision case for guides where an annualized total can
+// conceal a payment-month cash gap. Amounts are invented household arithmetic.
+const decisionFollowups: Record<string, GuideSection> = {
+  "education-retirement-budget-allocation": {
+    h2: "同じ預金を教育と老後の初期額に二回置かない",
+    body: `架空に現金100万円から来年の入学時に70万円、翌年の授業料に30万円を払うなら、100万円はすでに教育費へ全額割り当てています。[二目標の予算配分](${goals})で老後の現在資産にも100万円を入れると、家計に現金200万円がある計算になります。老後へ別に回す資産がなければ初期額は0円とし、教育支払後に新たに生まれた毎月の余力だけを追加します。期限と額は説明用です。`,
+  },
+  "income-drop-contribution-reset": {
+    h2: "減額せず続けた場合の現金不足も書く",
+    body: `収入減前の月末余力が5万円、毎月の積立が4万円、収入減が月3万円という架空例では、収入減後の余力は2万円です。積立4万円を3か月維持すれば、毎月2万円、計6万円を別の現金から補う必要があります。積立を月2万円へ下げる案なら新規元本は3か月で6万円少なくなりますが、この6万円は運用損失ではなく入金しなかった額です。[3計画比較](${plan})の休止開始が整数年の境界なら、実際の収入減月は家計表へ別に記録します。`,
+  },
+  "temporary-expense-investment-plan": {
+    h2: "売却額面より支払可能な手取を先に確かめる",
+    body: `修繕費120万円、預金80万円、運用資産を40万円分売る予定という架空案でも、税・費用控除後の実受取が仮に38万円なら支払日は2万円不足します。必要な売却額を40万円と固定せず、注文日・受渡日と手取を確認します。預金から払う80万円を[3計画比較](${plan})の運用資産の一時支出にも入力すると二重計上です。38万円は特定商品の課税額や実際の手取を示しません。`,
+  },
+  "goal-gap-monthly-budget": {
+    h2: "毎月の入金日が納付日の前か後か",
+    body: `10か月後に100万円の納付があり、現在の現金60万円と月3万円を10回確保するなら、現金は90万円で10万円不足します。月額を4万円に変えれば算術上は100万円ですが、10回目の4万円が納付日の翌日に入るなら、当日の現金は96万円です。[目標と月予算の不足](/tools/budget-shortfall)の年単位の期末額とは別に、納付日までに確定した入金回数を月別表で数えます。`,
+  },
+  "bonus-variable-investing": {
+    h2: "賞与の総額から支払予定を一度ずつ引く",
+    body: `架空に12月の手取り賞与が40万円、同月の保険更新15万円と帰省費10万円があるなら、当月の追加投資の上限候補は残り15万円です。夏の教育費を同じ冬の賞与で既に立て替えたなら、その返済も差し引く必要があります。[3計画比較](${plan})へ年40万円の追加投資を入れる案と、支払い後の15万円を入れる案は元本だけで年25万円異なり、期末差を運用成果だけと呼べません。`,
+  },
+  "withdrawal-transition-check": {
+    h2: "生活費を現金と運用資産の両方から引かない",
+    body: `運用資産440万円と別の生活費用現金60万円があり、毎月10万円を払う架空例では、最初の6か月を現金で賄う案ならその期間に運用資産から同じ60万円を売却しません。[取り崩し](${withdrawal})へ440万円と月10万円を入力した結果は、初月から毎月投資資産を売る別案です。現金先行案の7か月目にはその時点の実評価額から新たに試算し、6か月の支出を初期運用額から再び引きません。`,
+  },
+  "start-delay-vs-budget-increase": {
+    h2: "遅れた元本だけを埋める最低月額",
+    body: `年率・費用を0とする架空の1年間で、月2万円を12回積み立てると元本24万円です。6か月遅れて残り6回で元本24万円へ揃えるだけでも月4万円が必要になります。月4万円の家計余力がない場合、後から年率を高く入力するだけで不足を確定解消したとは扱えません。[開始時期の比較](/tools/start-five-years)の固定例と違い、ここでは12か月の元本だけを検算しています。`,
+  },
+  "two-deadlines-cash-boundary": {
+    h2: "最初の支払後の残高から次を数える",
+    body: `架空に現在の現金100万円があり、半年後の入学金70万円と1年後の授業料50万円を同じ預金から払うなら、最初の支払後は30万円で、次の期限までに少なくとも20万円を追加で確保する必要があります。最初の70万円を支払った後も[二つの目標](${goals})の現在資産を100万円として再利用しません。1年後の50万円を運用益で確実に埋める前提にもせず、現金の入金月と使える額を確認します。`,
+  },
+  "negative-return-budget-stress": {
+    h2: "価格下落と家計の拠出減を別の事象にする",
+    body: `架空に運用資産100万円が1年で5％下落し、生活費から出せる月額が2万円から1万円へ減るなら、既存資産の年末評価は新規積立や費用を除くと95万円、拠出元本の差は年間12万円です。下落分5万円と拠出減12万円をともに「運用損失17万円」とは呼びません。[3計画比較](${plan})の一定年率と月額変更を別に動かし、支出月の手元現金も確認します。`,
+  },
+  "gold-stock-role-comparison": {
+    h2: "別資産を持っても円の支払不足は起こる",
+    body: `説明用に円建て株式評価100万円と米ドル建て金の円評価100万円を持ち、支払月に株式が10％下落、金の米ドル価格は変わらず円高で円評価が10％下がるなら、両方とも90万円、合計180万円です。合計200万円の学費に使うなら20万円不足します。金が必ず株式の値下がりを相殺するという条件は置けません。金指標と購入した商品、売却時の円手取は[商品確認表](/tools/product-check)で別に確かめます。`,
+  },
+};
+
 export const PHASE4_PLANNING_GUIDES: GuidePage[] = decisions.map((item) => ({
   slug: item.slug,
   metaTitle: item.title,
@@ -204,7 +249,7 @@ export const PHASE4_PLANNING_GUIDES: GuidePage[] = decisions.map((item) => ({
   lastUpdated: "2026年11月",
   conclusion: [item.points[0], item.points[1], item.points[2]],
   points: item.points.map((title, index) => ({ title, body: item.sections[index * 2 + 1] })),
-  sections: [...[0, 2, 4].map((offset, index) => ({ h2: item.sections[offset], body: `${item.sections[offset + 1]} ${index === 2 ? `試算条件は各ツールで変更できます。[この判断を試算する](${item.tool})。` : ""}`, sourceLinks: index === 2 ? [SOURCE, ...(INDEX_SOURCES[item.slug] ?? [])] : undefined })), ...(decisionExamples[item.slug] ? [decisionExamples[item.slug]] : [])],
+  sections: [...[0, 2, 4].map((offset, index) => ({ h2: item.sections[offset], body: `${item.sections[offset + 1]} ${index === 2 ? `試算条件は各ツールで変更できます。[この判断を試算する](${item.tool})。` : ""}`, sourceLinks: index === 2 ? [SOURCE, ...(INDEX_SOURCES[item.slug] ?? [])] : undefined })), ...(decisionExamples[item.slug] ? [decisionExamples[item.slug]] : []), ...(decisionFollowups[item.slug] ? [decisionFollowups[item.slug]] : [])],
   fundCards: [], simRows: [],
   faqs: [{ q: item.faq[0], a: item.faq[1] }, { q: "将来の金額が保証されますか？", a: "いいえ。一定年率、費用、物価上昇率は利用者が入力する仮定です。価格変動、税金、個別商品や口座の条件は別途確認してください。" }],
   relatedGuides: item.related,
