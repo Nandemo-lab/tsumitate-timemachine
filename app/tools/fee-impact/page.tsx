@@ -27,7 +27,7 @@ export default function FeeImpactPage() {
         <p>同じ積立元本、同じ運用年率でも、費用は毎月の運用残高に応じて差し引かれます。「資産差」は累積費用の単純な差だけではありません。早期に差し引かれた額が後の運用へ回らなかった効果を含みます。</p></section>
       <section className="space-y-3"><h2 className="text-lg font-semibold">費用と失われる複利を分ける</h2>
         <p>このモデルでは、月初の拠出後に年率を月率に換算して運用し、その月の費用を残高から引きます。累積費用は各月に実際に差し引いた仮定額の合計です。費用ゼロの仮定での最終残高から、費用ありの最終残高を引くと、累積費用と後の運用に回らなかった効果の合計になります。</p>
-        <p>20年の例では、年0.1%条件の累積費用は{yen(rows[1].a.directFeesYen)}、後の運用の差は{yen(rows[1].a.compoundingEffectYen)}。年1%条件ではそれぞれ{yen(rows[1].b.directFeesYen)}、{yen(rows[1].b.compoundingEffectYen)}です。運用年率がマイナスなら後者の符号が逆になる場合があり、常に追加費用と呼べるものではありません。</p></section>
+        <p>20年の例では、年0.1%条件の累積費用は{yen(rows[1].a.directFeesYen)}、後の運用の差は{yen(rows[1].a.compoundingEffectYen)}。年1%条件ではそれぞれ{yen(rows[1].b.directFeesYen)}、{yen(rows[1].b.compoundingEffectYen)}です。運用年率がマイナスなら後者の符号が逆になる場合があり、常に追加費用と呼べるものではありません。</p><p>この差を実際の商品比較に使う前に、指数の対象範囲、通貨、分配の扱い、同じ起点の費用率を確認します。ここでは同じ運用対象・同じ拠出日・同じ想定年率を置き、費用率だけを変えています。異なる指数の過去実績の差を「信託報酬の差」とは扱いません。{process.env.RIGHTS_SAFE_CANDIDATE !== "1" && <Link href="/tools/product-check" className="underline underline-offset-4">商品と指数を分ける確認表</Link>}</p></section>
       <section className="space-y-3"><h2 className="text-lg font-semibold">物価上昇を考慮した見方</h2>
         <p>将来の名目額を年2%の物価上昇で割り戻した値を「今の購買力」と表示しています。運用年率から物価上昇を先に引いてから、もう一度将来額を割り戻す二重計算はしていません。物価も運用も年ごとに変動するため、一定率の表示は生活費の確約ではありません。</p>
         <p>目標に必要な積立額は別の問いです。同じ目標額へ達するための月額を見たいときは、<Link href="/tools/goal-cost" className="underline underline-offset-4">目標額と費用差の計算機</Link>で年率、月額、物価上昇率を自分の仮定に変えてください。積立額を増やすべきだという助言ではありません。</p></section>
