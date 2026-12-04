@@ -258,3 +258,35 @@ try {
     assert.equal(await page.getByLabel("変更後の月額").inputValue(), "45000");
     assert.equal(await page.getByLabel("積立停止の開始月").inputValue(), "49");
     assert.equal(await page.getByLabel("停止する月数", { exact: true }).inputValue(), "6");
+    assert.equal(await page.getByLabel("一時支出の希望額", { exact: true }).inputValue(), "0");
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth <= 1), `goal history overflow ${width}px`);
+    for (const route of ["scenario/equal-principal-timing", "scenario/expense-peak-pause", "scenario/negative-rate-stress", "scenario/two-education-deadlines"]) {
+      await page.goto(`${origin}/tools/${route}/`, { waitUntil: "networkidle" });
+      assert.ok((await page.locator("h1").innerText()).length > 15);
+      assert.equal(await page.locator("table tbody tr").count(), 2);
+      assert.ok((await page.locator("a[href*='/tools/compare-plans']").count()) > 0);
+      const horizontalOverflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+      assert.ok(horizontalOverflow <= 1, `${route} overflow ${horizontalOverflow}px at ${width}px`);
+    }
+    await page.goto(`${origin}/tools/compare-plans/`, { waitUntil: "networkidle" });
+    await page.getByLabel("共通の到達期間").fill("5");
+    for (const index of [2, 3]) await page.locator("fieldset").nth(index).getByLabel("開始から何年後に変更（0なら変更なし）").fill("2");
+    await page.locator("fieldset").nth(2).getByLabel("開始から何年後に休止").fill("2");
+    await page.getByRole("button", { name: "同じ条件で比較する" }).click();
+    await page.getByRole("heading", { name: "期間末の比較" }).waitFor();
+    const shortHandoff = await page.getByRole("link", { name: "月予算と長期目標を二つの目標へ渡す" }).getAttribute("href");
+    assert.equal(new URL(shortHandoff, origin).searchParams.get("earlyYears"), "2");
+    await page.goto(`${origin}${shortHandoff}`, { waitUntil: "networkidle" });
+    await page.getByRole("heading", { name: "二つの目標の不足額" }).waitFor();
+    assert.equal(await page.getByLabel("早い目標の期限").inputValue(), "2");
+    await page.goto(`${origin}/tools/compare-plans/`, { waitUntil: "networkidle" });
+    await page.getByLabel("共通の到達期間").fill("1");
+    for (const index of [2, 3]) await page.locator("fieldset").nth(index).getByLabel("開始から何年後に変更（0なら変更なし）").fill("0");
+    await page.locator("fieldset").nth(2).getByLabel("開始から何年後に休止").fill("0");
+    await page.getByRole("button", { name: "同じ条件で比較する" }).click();
+    await page.getByRole("heading", { name: "期間末の比較" }).waitFor();
+    assert.equal(await page.getByRole("link", { name: "月予算と長期目標を二つの目標へ渡す" }).count(), 0);
+    await page.close();
+  }
+  console.log("Browser planning smoke passed: 3 phone widths, three-plan/share/withdrawal handoff, dual-goal allocation, decision guides; no external requests");
+} finally { await browser.close(); }
