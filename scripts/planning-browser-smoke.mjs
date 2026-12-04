@@ -155,7 +155,7 @@ try {
     assert.equal(await shockTable.locator("tbody tr").count(), 2);
     assert.match(await shockTable.innerText(), /過去の指数や投資商品の実績ではなく/);
     await page.getByLabel("開始時の資産").fill("1200");
-    await page.getByLabel("最初の月の取崩額").fill("100");
+    await page.getByLabel("最初の月の定期支出（収入を引く前）").fill("100");
     await page.getByLabel("取り崩す期間").fill("3");
     await page.getByLabel("費用控除後の想定年率").fill("0");
     await page.getByLabel("取崩額に反映する物価上昇率").fill("0");
@@ -170,7 +170,7 @@ try {
     assert.match(temporaryIncomeResult, /通常の月額は3年目1か月目、別の一時支出は設定なし/);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth <= 1), `withdrawal income overflow ${width}px`);
     await page.getByLabel("開始時の資産").fill("300");
-    await page.getByLabel("最初の月の取崩額").fill("100");
+    await page.getByLabel("最初の月の定期支出（収入を引く前）").fill("100");
     await page.getByLabel("取り崩す期間").fill("1");
     await page.getByLabel("費用控除後の想定年率").fill("0");
     await page.getByLabel("取崩額に反映する物価上昇率").fill("0");

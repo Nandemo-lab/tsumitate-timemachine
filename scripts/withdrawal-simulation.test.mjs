@@ -141,6 +141,14 @@ assert.deepEqual([temporaryIncome.incomeAppliedYen, temporaryIncome.totalWithdra
   'income end year covers only its inclusive calendar years and never funds later spending');
 assert.deepEqual(temporaryIncome.yearly.map(row => row.incomeAppliedYen), [0, 1_200, 1_200],
   'annual cumulative income stops increasing after the selected final year');
+const temporaryIncomePlan = { ...monthlyPlan, monthlyYen: 100, years: 3,
+  incomeStartYear: 2, incomeEndYear: 2, monthlyIncomeYen: 100 };
+assert.equal(requiredStartingAssets(temporaryIncomePlan), 2_400,
+  'the starting-asset solver subtracts temporary income only during its inclusive year');
+assert.equal(sustainableMonthlyWithdrawal({ ...temporaryIncomePlan, initialYen: 2_400 }), 100,
+  'the gross-spending ceiling remains funded when assets cover years before and after temporary income');
+assert.equal(sustainableMonthlyWithdrawal({ ...temporaryIncomePlan, initialYen: 2_399 }), 99,
+  'one missing yen cannot be hidden by income that ended in the prior year');
 assert.throws(() => projectWithdrawal({ ...base, years: 3, incomeStartYear: 2, incomeEndYear: 1, monthlyIncomeYen: 1 }), /定額収入/);
 assert.throws(() => projectWithdrawal({ ...base, years: 3, incomeStartYear: 0, incomeEndYear: 2, monthlyIncomeYen: 0 }), /定額収入/);
 assert.throws(() => projectWithdrawal({ ...base, years: 3, incomeStartYear: 1, incomeEndYear: 4, monthlyIncomeYen: 1 }), /定額収入/);

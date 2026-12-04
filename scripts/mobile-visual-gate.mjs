@@ -62,7 +62,7 @@ try {
         // Exercise the delayed fixed-income path added to the withdrawal planner,
         // rather than accepting a result produced only from the legacy defaults.
         await page.getByLabel('開始時の資産').fill('1200')
-        await page.getByLabel('最初の月の取崩額（収入で補う前）').fill('100')
+        await page.getByLabel('最初の月の定期支出（収入を引く前）').fill('100')
         await page.getByLabel('取り崩す期間').fill('3')
         await page.getByLabel('費用控除後の想定年率').fill('0')
         await page.getByLabel('取崩額に反映する物価上昇率').fill('0')
