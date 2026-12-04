@@ -105,6 +105,19 @@ assert.deepEqual([delayedIncome.shortfallMonth, delayedIncome.endingBalance, del
   'income beginning in year two offsets only regular spending from month 13 onward');
 assert.deepEqual(delayedIncome.yearly.map(row => [row.withdrawn, row.incomeAppliedYen]), [[1_200, 0], [1_200, 1_200]],
   'annual rows reconcile asset withdrawals and outside income separately');
+// The retirement guide's gross-spending example: 25万円 for all 72 months,
+// with 10万円 of outside income only from the start of year six.
+const retirementExample = { initialYen: 16_800_000, monthlyYen: 250_000, years: 6,
+  annualReturnPercent: 0, annualInflationPercent: 0, incomeStartYear: 6, monthlyIncomeYen: 100_000 };
+const retirementResult = projectWithdrawal(retirementExample);
+assert.deepEqual([retirementResult.shortfallMonth, retirementResult.endingBalance,
+  retirementResult.totalWithdrawn, retirementResult.incomeAppliedYen], [null, 0, 16_800_000, 1_200_000],
+  'the year-six income reduces withdrawals only after the first five years');
+assert.deepEqual(retirementResult.yearly.map(row => row.withdrawn),
+  [3_000_000, 6_000_000, 9_000_000, 12_000_000, 15_000_000, 16_800_000],
+  'the example distinguishes gross regular spending from assets actually withdrawn');
+assert.equal(requiredStartingAssets(retirementExample), 16_800_000,
+  'the income handoff must not be subtracted twice from gross spending');
 const incomeStartsTooLate = projectWithdrawal({ ...base, initialYen: 1_100, monthlyYen: 100, years: 2,
   incomeStartYear: 2, monthlyIncomeYen: 100 });
 assert.deepEqual([incomeStartsTooLate.firstRegularShortfallMonth, incomeStartsTooLate.regularUnfundedYen], [12, 100],
@@ -128,6 +141,14 @@ assert.deepEqual([temporaryIncome.incomeAppliedYen, temporaryIncome.totalWithdra
   'income end year covers only its inclusive calendar years and never funds later spending');
 assert.deepEqual(temporaryIncome.yearly.map(row => row.incomeAppliedYen), [0, 1_200, 1_200],
   'annual cumulative income stops increasing after the selected final year');
+const temporaryIncomePlan = { ...monthlyPlan, monthlyYen: 100, years: 3,
+  incomeStartYear: 2, incomeEndYear: 2, monthlyIncomeYen: 100 };
+assert.equal(requiredStartingAssets(temporaryIncomePlan), 2_400,
+  'the starting-asset solver subtracts temporary income only during its inclusive year');
+assert.equal(sustainableMonthlyWithdrawal({ ...temporaryIncomePlan, initialYen: 2_400 }), 100,
+  'the gross-spending ceiling remains funded when assets cover years before and after temporary income');
+assert.equal(sustainableMonthlyWithdrawal({ ...temporaryIncomePlan, initialYen: 2_399 }), 99,
+  'one missing yen cannot be hidden by income that ended in the prior year');
 assert.throws(() => projectWithdrawal({ ...base, years: 3, incomeStartYear: 2, incomeEndYear: 1, monthlyIncomeYen: 1 }), /定額収入/);
 assert.throws(() => projectWithdrawal({ ...base, years: 3, incomeStartYear: 0, incomeEndYear: 2, monthlyIncomeYen: 0 }), /定額収入/);
 assert.throws(() => projectWithdrawal({ ...base, years: 3, incomeStartYear: 1, incomeEndYear: 4, monthlyIncomeYen: 1 }), /定額収入/);

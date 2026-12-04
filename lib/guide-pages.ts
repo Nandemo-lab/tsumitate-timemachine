@@ -69,6 +69,7 @@ import { PHASE72_SWITCHING_GUIDES } from "./planning-guides-phase72-switching";
 import { PHASE77_FIXED_INCOME_GUIDES } from "./planning-guides-phase77-fixed-income";
 import { enrichPhase77ExistingGuide } from "./planning-guides-phase77-enrich";
 import { PHASE78_PRODUCT_DECISION_GUIDES, enrichPhase78ProductDecision } from "./planning-guides-phase78-product-decisions";
+import { PHASE79_RETURN_DECISION_GUIDES, enrichPhase79ReturnDecision } from "./planning-guides-phase79-return-decisions";
 import { enrichPhase40 } from "./planning-guides-phase40-enrich";
 import { enrichPhase43 } from "./planning-guides-phase43-enrich";
 import { enrichPhase37 } from "./planning-guides-phase37-enrich";
@@ -202,6 +203,7 @@ export interface GuidePage {
 }
 
 export const GUIDE_PAGES: GuidePage[] = [
+  ...PHASE79_RETURN_DECISION_GUIDES,
   ...PHASE78_PRODUCT_DECISION_GUIDES,
   ...PHASE77_FIXED_INCOME_GUIDES,
   ...PHASE65_ADJUDICATED_AMOUNTS_GUIDES,
@@ -3508,7 +3510,7 @@ export const GUIDE_PAGES: GuidePage[] = [
     recommendFor: ["投資へ回す金額を決めたい方", "近い時期に大きな支出がある方"],
     commonMistakes: [{ label: "余裕資金を『今口座に残っている金額』だけで決める", body: "将来の支払予定と急な支出を差し引いてから、長く使わない金額を確認します。" }],
   },
-].map(enrichPhase23Content).map(enrichPhase24Content).map(enrichPhase26Content).map(enrichPhase27Content).map(enrichPhase29Content).map(enrichPhase30Content).map(enrichPhase31Content).map(enrichPhase32Content).map(enrichPhase36Content).map(enrichPhase37).map(enrichPhase40).map(enrichPhase43).map(enrichPhase77ExistingGuide).map(enrichPhase78ProductDecision);
+].map(enrichPhase23Content).map(enrichPhase24Content).map(enrichPhase26Content).map(enrichPhase27Content).map(enrichPhase29Content).map(enrichPhase30Content).map(enrichPhase31Content).map(enrichPhase32Content).map(enrichPhase36Content).map(enrichPhase37).map(enrichPhase40).map(enrichPhase43).map(enrichPhase77ExistingGuide).map(enrichPhase78ProductDecision).map(enrichPhase79ReturnDecision);
 
 export function getGuidePage(slug: string): GuidePage | undefined {
   return GUIDE_PAGES.find((p) => p.slug === slug);

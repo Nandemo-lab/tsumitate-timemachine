@@ -109,6 +109,8 @@ test('local household budget conditions hand off only exact year boundaries to t
   assert.equal(params.has('historyBalance'), false);
   assert.equal(goalBudgetCashflowHref(source.toString(), 60000, { ...change, changeAfterMonth: 13 }), null);
   assert.equal(goalBudgetCashflowHref(source.toString(), 60000, { ...change, pauseStartMonth: 24 }), null);
+  assert.equal(goalBudgetCashflowHref(source.toString(), 60000, { ...change, pauseStartMonth: -11 }), null,
+    'a negative start is not a valid month even if the modulo check accepts its year boundary');
   assert.equal(goalBudgetCashflowHref(source.toString(), 30000, change), null, 'existing goal allocations exceed revised budget');
   assert.equal(goalBudgetCashflowHref(source.toString().replace('threeGoals=1', 'threeGoals=0'), 60000, change), null);
   assert.equal(goalBudgetCashflowHref(source.toString(), 60000, { ...change, pauseStartMonth: 301 }), null);
@@ -192,6 +194,8 @@ test('explicit local cashflow return replaces plan A schedule without transferri
   assert.equal(future.nominalYen, local.scenario.endingBalanceYen + 500000);
   assert.equal(planCashflowReturnHref(source, '60000', { ...change, changeAfterMonth: 13 }), null);
   assert.equal(planCashflowReturnHref(source, '60000', { ...change, pauseStartMonth: 24 }), null);
+  assert.equal(planCashflowReturnHref(source, '60000', { ...change, pauseStartMonth: -11 }), null,
+    'negative month cannot become a negative pause year in the destination URL');
   assert.equal(planCashflowReturnHref(source, '60000', { ...change, spendingYen: 10000001 }), null);
 });
 
