@@ -165,7 +165,9 @@ try {
     await page.getByRole("button", { name: "取り崩しを試算する" }).click();
     assert.match(await page.locator("main").innerText(), /定額収入：2年目から2年目まで月100円/);
     assert.match(await page.locator("main").innerText(), /期間中に定期支出へ充てた総額は1,200円/);
-    assert.match(await page.locator("main").innerText(), /資金不足：通常の月額は3年目1か月目/);
+    const temporaryIncomeResult = await page.locator("main").innerText();
+    assert.match(temporaryIncomeResult, /資金不足：3年目の1か月目/);
+    assert.match(temporaryIncomeResult, /通常の月額は3年目1か月目、別の一時支出は設定なし/);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth <= 1), `withdrawal income overflow ${width}px`);
     await page.getByLabel("開始時の資産").fill("300");
     await page.getByLabel("最初の月の取崩額").fill("100");

@@ -1,0 +1,55 @@
+name: Phase N rights-safe mobile candidate
+on:
+  push:
+    branches: ['codex/phase-n-tsum-39-release-readiness-*']
+  pull_request:
+    branches: ['codex/phase-n-tsum-release-20261204']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  isolated-mobile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: Install isolated browser
+        run: |
+          npm install --prefix "$RUNNER_TEMP/rights-safe-playwright" --no-save --package-lock=false playwright@1.64.1
+          ln -s "$RUNNER_TEMP/rights-safe-playwright/node_modules/playwright" node_modules/playwright
+          "$RUNNER_TEMP/rights-safe-playwright/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Build only for extraction
+        env:
+          RIGHTS_SAFE_CANDIDATE: '1'
+          NEXT_PUBLIC_RIGHTS_SAFE_CANDIDATE: '1'
+        run: npm run build
+      - name: Run content and calculation checks
+        env:
+          RIGHTS_SAFE_CANDIDATE: '1'
+        run: |
+          npm run qa
+          node scripts/goal-fee-simulation.test.mjs
+          node scripts/withdrawal-simulation.test.mjs
+          node scripts/dual-goal-budget.test.mjs
+          node scripts/funding-timing.test.mjs
+          node scripts/plan-comparison.test.mjs
+          node --test scripts/plan-handoff.test.mjs
+      - name: Package and audit 39 isolated routes
+        env:
+          RIGHTS_SAFE_PUBLIC_ORIGIN: https://plan.tsumitate-timemachine.com
+        run: |
+          node scripts/package-rights-safe-candidate.mjs
+          node scripts/prepare-rights-safe-public.mjs
+          node scripts/audit-rights-safe-public.mjs
+          npx wrangler deploy --dry-run --config wrangler.rights-safe-static.jsonc --outdir "$RUNNER_TEMP/wrangler-dry-run"
+      - name: Start local candidate server
+        run: |
+          python3 -m http.server 4178 --bind 127.0.0.1 --directory rights-safe-public-candidate > "$RUNNER_TEMP/rights-safe-http.log" 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4178/tools/plan/ >/dev/null && break; sleep 1; done
+      - name: Inspect all routes at three mobile widths
+        run: node scripts/rights-safe-mobile-gate.mjs
