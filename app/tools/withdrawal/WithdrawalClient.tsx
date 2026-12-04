@@ -15,7 +15,7 @@ const examples = [
 ] as const;
 const inputs: { key: keyof WithdrawalInputs; label: string; max: number; min: number; step: string; unit: string }[] = [
   { key: "initialYen", label: "開始時の資産", min: 0, max: 1_000_000_000, step: "1", unit: "円" },
-  { key: "monthlyYen", label: "最初の月の取崩額（収入で補う前）", min: 0, max: 10_000_000, step: "1", unit: "円" },
+  { key: "monthlyYen", label: "最初の月の定期支出（収入を引く前）", min: 0, max: 10_000_000, step: "1", unit: "円" },
   { key: "years", label: "取り崩す期間", min: 1, max: 50, step: "1", unit: "年" },
   { key: "annualReturnPercent", label: "費用控除後の想定年率", min: -20, max: 20, step: "any", unit: "%" },
   { key: "annualInflationPercent", label: "取崩額に反映する物価上昇率", min: -2, max: 10, step: "0.1", unit: "%" },
@@ -109,7 +109,7 @@ export default function WithdrawalClient() {
     <PlannerSteps current="withdrawal" />
     <header className="space-y-3"><p className="text-xs text-slate-600">実績データを使わない試算</p>
       <h1 className="text-2xl font-semibold leading-snug sm:text-3xl">資産取り崩しシミュレーション</h1>
-      <p className="text-sm leading-7 text-slate-700">最初の定期支出を物価上昇率に合わせて毎月調整し、年金など開始年が決まった定額収入で補った残りを資産から取り崩します。別の一時支出は指定年の最初の月に一度だけ引く概算です。</p></header>
+      <p className="text-sm leading-7 text-slate-700">最初の定期支出を物価上昇率に合わせて毎月調整し、年金など開始年が決まった定額収入で補った残りを資産から取り崩します。定期支出には収入を差し引く前の生活費を入力してください。別の一時支出は指定年の最初の月に一度だけ引く概算です。</p></header>
     <div className="flex flex-wrap items-center gap-2" aria-label="入力例"><span className="mr-1 text-sm text-slate-600">入力例</span>
       {examples.map(example => <button key={example.label} type="button" className="min-h-11 rounded-md border border-slate-400 bg-white px-3 text-sm" onClick={() => updateFields({ initialYen: String(example.initialYen), monthlyYen: String(example.monthlyYen), years: String(example.years) })}>{example.label}</button>)}
     </div>
@@ -133,17 +133,17 @@ export default function WithdrawalClient() {
       <p className="text-sm font-bold">資金不足：{result.shortfallMonth === null ? "指定期間中は発生しない計算" : `${Math.ceil(result.shortfallMonth / 12)}年目の${(result.shortfallMonth - 1) % 12 + 1}か月目`}</p>
       {result.shortfallMonth !== null && <p className="text-sm leading-6">不足の種類別の初回：通常の月額は<strong>{shortage(result.firstRegularShortfallMonth)}</strong>、別の一時支出は<strong>{Number(fields.expenseYear) > 0 ? shortage(result.firstExpenseShortfallMonth) : "設定なし"}</strong>。同じ月とは限らないため、通常支出と一時支出の資金手当てを分けて確認できます。</p>}
       {result.regularUnfundedYen > 0 && <p className="text-sm">通常の月額について、期間中に希望額まで取り崩せなかった累計：<strong>{yen(result.regularUnfundedYen)}</strong>。一時支出の不足とは別に集計しています。上の総取崩額は実際に取り崩せた額です。</p>}
-      <p className="text-sm">同じ条件で期間中に不足しない最初の月額の上限（1円単位）：<strong>{sustainable === null ? "一時支出だけでも不足" : yen(sustainable)}</strong></p>
+      <p className="text-sm">同じ条件で期間中に不足しない最初の月の定期支出上限（収入控除前・1円単位）：<strong>{sustainable === null ? "一時支出だけでも不足" : yen(sustainable)}</strong></p>
       <p className="text-sm">入力した月額と一時支出を期間中に全額支払うための開始資産の下限（1円単位）：<strong>{requiredAssets === null ? "10億円の入力上限でも不足" : yen(requiredAssets)}</strong>。下限−入力した開始資産は{requiredAssets === null ? "この入力範囲では算出できません" : yen(requiredAssets - Number(fields.initialYen))}です。</p>
       {sustainable !== null && <button type="button" onClick={() => updateFields({ monthlyYen: String(sustainable) })} className="min-h-11 rounded-md border border-[#526D82] bg-white px-4 py-2 text-sm font-semibold text-[#263A53]">この月額を入力して再計算</button>}
-      <p className="text-xs leading-6 text-slate-600">月額上限と必要開始資産の下限は、入力した一定年率・物価上昇率と一時支出の下だけで成立します。月額を変えたら再計算して結果を確認してください。積立計画の目標へ含めた同じ費用を再入力すると二重計上になります。</p>
+      <p className="text-xs leading-6 text-slate-600">定期支出上限は収入も充てる金額で、資産から毎月取り崩せる額そのものではありません。必要開始資産の下限とともに、入力した一定年率・物価上昇率と一時支出の下だけで成立します。月額を変えたら再計算して結果を確認してください。積立計画の目標へ含めた同じ費用を再入力すると二重計上になります。</p>
       {shockResults && <section className="space-y-2 border-t border-slate-200 pt-4" aria-label="下落年の順序比較">
         <h3 className="font-semibold">下落が早い年か遅い年かを比較</h3>
         <p className="text-sm leading-6">入力した年率を通常年に置き、1年だけ費用控除後の想定年率を−20%にした仮定です。初年と最終年を入れ替え、同じ定期支出・物価調整・定額収入・別の一時支出を使います。</p>
         <div className="overflow-x-auto"><table className="w-full min-w-[420px] text-right text-sm"><caption className="pb-2 text-left">毎月初めに同額を取り崩し、物価による月額変更も共通</caption><thead><tr className="border-b"><th scope="col" className="py-2 text-left">下落年</th><th scope="col">期間末残高</th><th scope="col">実際に取り崩せた額</th><th scope="col">初めて不足する月</th></tr></thead><tbody>{([
           ["初年", shockResults.early], ["最終年", shockResults.late],
         ] as const).map(([name, row]) => <tr className="border-b border-slate-100" key={name}><th scope="row" className="py-2 text-left">{name}</th><td>{yen(row.endingBalance)}</td><td>{yen(row.totalWithdrawn)}</td><td>{shortage(row.shortfallMonth)}</td></tr>)}</tbody></table></div>
-        <p className="text-sm">両方の下落順序で期間中に不足しない最初の月額の上限（1円単位）：<strong>{shockMonthlyCeiling === null ? "一時支出だけでも不足" : yen(shockMonthlyCeiling)}</strong>。上の一定年率だけの月額上限とは別の感度確認です。</p>
+        <p className="text-sm">両方の下落順序で期間中に不足しない最初の月の定期支出上限（収入控除前・1円単位）：<strong>{shockMonthlyCeiling === null ? "一時支出だけでも不足" : yen(shockMonthlyCeiling)}</strong>。上の一定年率だけの定期支出上限とは別の感度確認です。</p>
         <p className="text-sm">入力した月額と一時支出を両方の下落順序で全額支払うための開始資産の下限（1円単位）：<strong>{shockRequiredAssets === null ? "10億円の入力上限でも不足" : yen(shockRequiredAssets)}</strong>。現在の開始資産との差は{shockRequiredAssets === null ? "この入力範囲では算出できません" : yen(shockRequiredAssets - Number(fields.initialYen))}です。</p>
         <p className="text-xs leading-6 text-slate-600">これは過去の指数や投資商品の実績ではなく、二つの順序を置いた感度確認です。−20%の発生確率や将来の値動きは示しません。定額収入の実際の受給額、税金、改定、開始日は反映しないため、通知書などで別途確認してください。{!process.env.NEXT_PUBLIC_RIGHTS_SAFE_CANDIDATE && <Link className="underline underline-offset-4" href="/guide/withdrawal-return-order-risk">計算結果の読み方</Link>}</p>
       </section>}
