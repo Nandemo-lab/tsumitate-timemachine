@@ -2,6 +2,8 @@ name: Phase N rights-safe mobile candidate
 on:
   push:
     branches: ['codex/phase-n-tsum-39-release-readiness-*']
+  pull_request:
+    branches: ['codex/phase-n-tsum-release-20261204']
   workflow_dispatch:
 permissions:
   contents: read
