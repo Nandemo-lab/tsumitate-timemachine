@@ -22,7 +22,12 @@ const pages = [
 const widths = [375, 390, 430]
 const results = []
 await mkdir('mobile-evidence', { recursive: true })
-const browser = await chromium.launch({ headless: true })
+const browser = await chromium.launch({
+  headless: true,
+  ...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE
+    ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE }
+    : {}),
+})
 try {
   for (const width of widths) {
     const context = await browser.newContext({ viewport: { width, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true })
@@ -53,7 +58,19 @@ try {
         await page.getByRole('button', { name: '端末内で計算' }).click()
       }
       if (path === '/tools/goal-cost') await page.getByRole('button', { name: '必要な月額を比較する' }).click()
-      if (path === '/tools/withdrawal') await page.getByRole('button', { name: '取り崩しを試算する' }).click()
+      if (path === '/tools/withdrawal') {
+        // Exercise the delayed fixed-income path added to the withdrawal planner,
+        // rather than accepting a result produced only from the legacy defaults.
+        await page.getByLabel('開始時の資産').fill('1200')
+        await page.getByLabel('最初の月の取崩額（収入で補う前）').fill('100')
+        await page.getByLabel('取り崩す期間').fill('3')
+        await page.getByLabel('費用控除後の想定年率').fill('0')
+        await page.getByLabel('取崩額に反映する物価上昇率').fill('0')
+        await page.getByLabel('定額収入の開始年（0ならなし）').fill('2')
+        await page.getByLabel('定額収入の終了年（0なら期間末まで）').fill('2')
+        await page.getByLabel('開始後の月額収入（将来の名目額）').fill('100')
+        await page.getByRole('button', { name: '取り崩しを試算する' }).click()
+      }
       const layout = await page.evaluate(async () => ({
         viewport: innerWidth,
         documentWidth: document.documentElement.scrollWidth,
@@ -79,6 +96,13 @@ try {
         ['100000', ['毎月10万円', '330万円']],
       ])
       const shareAmount = path.startsWith('/share') && amountChecks.get(new URLSearchParams(path.split('?')[1]).get('a'))
+      // The result table gained separate unpaid-regular and one-off columns.
+      // Check its accessible caption and headers instead of a stale caption literal.
+      const withdrawalTable = path === '/tools/withdrawal' ? page.getByRole('table', { name: /年末残高.*累計/ }) : null
+      const withdrawalColumnsVisible = withdrawalTable !== null &&
+        await withdrawalTable.count() === 1 &&
+        await withdrawalTable.getByRole('columnheader', { name: '定期支出の不足' }).count() === 1 &&
+        await withdrawalTable.getByRole('columnheader', { name: '別の一時支出の不足' }).count() === 1
       const resultVisible = path === '/tools/own-data'
         ? layout.text.includes('60,000円') && layout.text.includes('56,700円') && layout.text.includes('元本割れ月数')
         : path === '/tools/plan'
@@ -88,7 +112,11 @@ try {
           (layout.text.includes('必要月額が、費用') || layout.text.includes('AとBの必要月額は同じです')) &&
           layout.text.includes('1円単位で切り上げ')
         : path === '/tools/withdrawal'
-        ? layout.text.includes('資金不足：') && layout.text.includes('年末残高の推移') && layout.text.includes('年末残高と累計取崩額')
+        ? layout.text.includes('定額収入：2年目から2年目まで月100円') &&
+          layout.text.includes('期間中に定期支出へ充てた総額は1,200円') &&
+          layout.text.includes('資金不足：3年目の1か月目') &&
+          layout.text.includes('通常の月額は3年目1か月目、別の一時支出は設定なし') &&
+          layout.text.includes('年末残高の推移') && withdrawalColumnsVisible
         : path.includes('amount=50000')
         ? layout.text.includes('毎月5万円') && layout.text.includes('165万円') && layout.text.includes('221万円')
         : path.includes('a=0') ? layout.text.includes('共有条件を確認できません')
@@ -96,6 +124,7 @@ try {
             : true
       const ogAccurate = !path.startsWith('/share') || (!layout.ogDescription.includes('3万円') && !layout.ogDescription.includes('30000'))
       const { text, ...metrics } = layout
+      void text
       results.push({ path, width, status: response?.status(), ...metrics, resultVisible, ogAccurate, errors })
       await page.close()
     }

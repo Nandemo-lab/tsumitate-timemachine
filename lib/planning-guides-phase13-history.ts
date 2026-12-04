@@ -1,4 +1,6 @@
 import type { GuidePage } from "./guide-pages";
+import { enrichPhase74HistoryExample } from "./planning-guides-phase74-history-examples";
+import { enrichPhase75WindowExample } from "./planning-guides-phase75-window-examples";
 
 type Case = {
   slug: string; title: string; description: string; question: string; intro: string;
@@ -78,7 +80,7 @@ const cases: Case[] = [
     question: "同じ毎月の利回りなら、取崩す日付は無視できる？", intro: "月初に引くならその月の運用対象額が減ります。月末引きとは同じ残高推移になりません。",
     input: "月初引きは期首残高から支出を引いて残りへ月次変化をかけ、月末引きは月次変化の後に支出を引きます。実際の支払日が月初なのに月末引きを選ぶと、一か月分の運用を余分に見積もることがあります。",
     read: "値下がり月ではどちらが残高に厳しいかも一律ではなく、支出額と順序に依存します。資金不足時は希望支出額と実際に引けた額を分け、残高を負数にして将来の回復を仮装しません。",
-    decision: "年金入金月と家賃・生活費の支払日を並べ、使う前に売却や現金準備が必要かを確認します。[取崩し計算機](/tools/withdrawal)のタイミング仮定を結果と一緒に保存します。",
+    decision: "月初残高100万円、10万円を引き、月の変化率を説明用に＋1％と置けば、月初引きは(100−10)×1.01＝90.9万円、月末引きは100×1.01−10＝91万円です。差1,000円は費用や確定利回りでなく順序の差です。[取崩し計算機](/tools/withdrawal)は月初に引いて残高へ年率から換算した月率を適用し、月末引きに切り替える欄はありません。年金入金日と家賃・生活費の支払日を別の月次表に並べ、売却受渡日前の現金を確認します。",
     related: ["withdrawal-return-order-risk", "pension-bimonthly-cashflow-vs-monthly-withdrawal"], source: { label: "金融庁：資産形成と取崩しの基本", href: "https://www.fsa.go.jp/policy/nisa2/invest/" }, faq: { q: "月初引きと月末引きの差は手数料ですか？", a: "いいえ。運用にさらす期間の差で、費用は別に扱います。" },
   },
   {
@@ -182,4 +184,4 @@ export const PHASE13_HISTORY_GUIDES: GuidePage[] = cases.map((item) => ({
   ],
   fundCards: [], simRows: [], faqs: [item.faq], relatedGuides: item.related,
   recommendHeading: "先に揃える条件", recommendFor: ["入力系列の利用条件と共通期間", "入金元本・通貨・費用", "過去の観測と将来計画の区別"],
-}));
+})).map(enrichPhase74HistoryExample).map(enrichPhase75WindowExample);

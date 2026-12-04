@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
+import { rightsSafeRoutes } from "./rights-safe-routes.mjs";
 
 const origin = process.env.PLANNING_BROWSER_ORIGIN || "http://127.0.0.1:4178";
 const browser = await chromium.launch({ headless: true, ...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE } : {}) });
@@ -8,6 +9,17 @@ try {
     const page = await browser.newPage({ viewport: { width, height: 812 }, deviceScaleFactor: 1 });
     // No third-party calls or analytics events from the browser test.
     await page.route("**/*", route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
+    const pageErrors = [];
+    page.on("pageerror", error => pageErrors.push(error.message));
+    for (const route of rightsSafeRoutes) {
+      const response = await page.goto(`${origin}/tools/${route}/`, { waitUntil: "domcontentloaded" });
+      assert.equal(response?.status(), 200, `${route} status at ${width}px`);
+      assert.equal(await page.locator("h1").count(), 1, `${route} h1 count at ${width}px`);
+      assert.ok((await page.locator("h1").innerText()).trim().length >= 4, `${route} h1 text at ${width}px`);
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth <= 1), `${route} overflow at ${width}px`);
+      assert.deepEqual(await page.locator("img").evaluateAll(images => images.filter(image => !image.complete || image.naturalWidth === 0).map(image => image.getAttribute("src"))), [], `${route} broken images at ${width}px`);
+    }
+    assert.deepEqual(pageErrors, [], `candidate page errors at ${width}px`);
     await page.goto(`${origin}/tools/compare-plans/`, { waitUntil: "networkidle" });
     assert.match(await page.title(), /3計画で比較/);
     assert.equal(await page.locator("input[type=number]").count(), 33);
@@ -28,7 +40,7 @@ try {
     const twoGoalHandoff = await page.getByRole("link", { name: "月予算と長期目標を二つの目標へ渡す" }).getAttribute("href");
     assert.match(twoGoalHandoff, /monthlyBudgetYen=50000/);
     assert.match(twoGoalHandoff, /initialYen=100000&earlyInitialYen=0/);
-    const threeFromPlan = await page.getByRole("link", { name: "同じ月予算と資産を三つの目標へ渡す" }).getAttribute("href");
+    const threeFromPlan = await page.getByRole("link", { name: "計画Aの月予算・変更・休止を三つの目標へ渡す" }).getAttribute("href");
     assert.match(threeFromPlan, /threeGoals=1/);
     assert.match(threeFromPlan, /monthlyBudgetYen=50000/);
     assert.match(threeFromPlan, /initialYen=100000/);
@@ -142,6 +154,33 @@ try {
     const shockTable = page.getByRole("region", { name: "下落年の順序比較" });
     assert.equal(await shockTable.locator("tbody tr").count(), 2);
     assert.match(await shockTable.innerText(), /過去の指数や投資商品の実績ではなく/);
+    await page.getByLabel("開始時の資産").fill("1200");
+    await page.getByLabel("最初の月の取崩額").fill("100");
+    await page.getByLabel("取り崩す期間").fill("3");
+    await page.getByLabel("費用控除後の想定年率").fill("0");
+    await page.getByLabel("取崩額に反映する物価上昇率").fill("0");
+    await page.getByLabel("定額収入の開始年（0ならなし）").fill("2");
+    await page.getByLabel("定額収入の終了年（0なら期間末まで）").fill("2");
+    await page.getByLabel("開始後の月額収入（将来の名目額）").fill("100");
+    await page.getByRole("button", { name: "取り崩しを試算する" }).click();
+    assert.match(await page.locator("main").innerText(), /定額収入：2年目から2年目まで月100円/);
+    assert.match(await page.locator("main").innerText(), /期間中に定期支出へ充てた総額は1,200円/);
+    const temporaryIncomeResult = await page.locator("main").innerText();
+    assert.match(temporaryIncomeResult, /資金不足：3年目の1か月目/);
+    assert.match(temporaryIncomeResult, /通常の月額は3年目1か月目、別の一時支出は設定なし/);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth <= 1), `withdrawal income overflow ${width}px`);
+    await page.getByLabel("開始時の資産").fill("300");
+    await page.getByLabel("最初の月の取崩額").fill("100");
+    await page.getByLabel("取り崩す期間").fill("1");
+    await page.getByLabel("費用控除後の想定年率").fill("0");
+    await page.getByLabel("取崩額に反映する物価上昇率").fill("0");
+    await page.getByLabel("別の一時支出の年（0ならなし）").fill("1");
+    await page.getByLabel("別の一時支出額").fill("500");
+    await page.getByLabel("定額収入の開始年（0ならなし）").fill("0");
+    await page.getByLabel("定額収入の終了年（0なら期間末まで）").fill("0");
+    await page.getByLabel("開始後の月額収入（将来の名目額）").fill("0");
+    await page.getByRole("button", { name: "取り崩しを試算する" }).click();
+    assert.match(await page.locator("main").innerText(), /通常の月額は1年目2か月目、別の一時支出は1年目1か月目/);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth <= 1), `withdrawal sequence overflow ${width}px`);
     await page.goto(`${origin}/tools/compare-plans/`, { waitUntil: "networkidle" });
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
@@ -200,6 +239,27 @@ try {
     assert.match(await page.locator("p[role='alert']").innerText(), /配分合計/);
     const twoGoalOverflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     assert.ok(twoGoalOverflow <= 1, `three-goal page overflow ${twoGoalOverflow}px at ${width}px`);
+    await page.getByLabel("最初の期間に中間目標へ配分").fill("20000");
+    await page.getByRole("button", { name: "三つの期限で計算する" }).click();
+    await page.getByLabel("家計月予算を変える時期（0なら変更なし）").fill("2");
+    await page.getByLabel("変更後の毎月合計予算").fill("45000");
+    await page.getByLabel("積立を停止する時期").fill("4");
+    await page.getByLabel("積立停止の長さ（0なら停止なし）").fill("6");
+    await page.getByRole("button", { name: "家計変更後の不足額を計算する" }).click();
+    const changedWithdrawal = await page.getByRole("link", { name: "変更後の残高で取り崩し試算へ渡す" }).getAttribute("href");
+    const baselineWithdrawal = await page.getByRole("link", { name: "取り崩しへ期末名目額を渡す" }).getAttribute("href");
+    assert.notEqual(new URL(changedWithdrawal, origin).searchParams.get("initialYen"), new URL(baselineWithdrawal, origin).searchParams.get("initialYen"));
+    assert.doesNotMatch(changedWithdrawal, /ownReturns|historyBalance|annualFeePercent/);
+    const totalHistory = await page.getByRole("link", { name: /三目標の合計月予算.*手元の月次データで確認/ }).getAttribute("href");
+    assert.doesNotMatch(totalHistory, /ownReturns|historyBalance|2025-01/);
+    await page.goto(`${origin}${totalHistory}`, { waitUntil: "networkidle" });
+    assert.equal(await page.getByLabel("毎月の積立額（円）").inputValue(), "50000");
+    assert.equal(await page.getByLabel("月額変更までの月数").inputValue(), "24");
+    assert.equal(await page.getByLabel("変更後の月額").inputValue(), "45000");
+    assert.equal(await page.getByLabel("積立停止の開始月").inputValue(), "49");
+    assert.equal(await page.getByLabel("停止する月数", { exact: true }).inputValue(), "6");
+    assert.equal(await page.getByLabel("一時支出の希望額", { exact: true }).inputValue(), "0");
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth <= 1), `goal history overflow ${width}px`);
     for (const route of ["scenario/equal-principal-timing", "scenario/expense-peak-pause", "scenario/negative-rate-stress", "scenario/two-education-deadlines"]) {
       await page.goto(`${origin}/tools/${route}/`, { waitUntil: "networkidle" });
       assert.ok((await page.locator("h1").innerText()).length > 15);

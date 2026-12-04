@@ -5,6 +5,7 @@ export type OwnReturnPoint = { month: string; principal: number; value: number; 
 const monthPattern = /^(\d{4})-(0[1-9]|1[0-2])$/;
 const MAX_MONTHS = 600;
 const MAX_MONTHLY_AMOUNT = 1_000_000;
+const YEN_ROUNDING_TOLERANCE = 1e-7;
 
 /** Linear interpolation at (n - 1) × p, rounded only for displayed yen. */
 function percentileYen(sorted: number[], p: number): number {
@@ -31,6 +32,18 @@ export function parseOwnReturns(raw: string): ReturnMonth[] {
     if (!Number.isFinite(rate) || rate < -1 || rate > 10) throw new RangeError(`${index + 1}行目の騰落率は-100%〜1000%の範囲にしてください`);
     return { month: cells[0], rate };
   });
+  // This Japanese-language tool treats a month as completed on the Japanese
+  // calendar, regardless of the device or CI server time zone. Around 00:00
+  // JST on the first day, UTC is still in the previous month.
+  const currentParts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Asia/Tokyo", year: "numeric", month: "2-digit",
+  }).formatToParts(new Date());
+  const currentYear = currentParts.find(part => part.type === "year")!.value;
+  const currentNumber = currentParts.find(part => part.type === "month")!.value;
+  const currentMonth = `${currentYear}-${currentNumber}`;
+  if (rows.at(-1)!.month >= currentMonth) {
+    throw new RangeError("月次騰落率は確定済みの月までを入力してください。当月と未来月は過去実績に含められません");
+  }
   for (let i = 1; i < rows.length; i++) {
     if (rows[i].month !== nextMonth(rows[i - 1].month)) throw new RangeError(`${i + 1}行目の月が連続していません`);
   }
@@ -46,6 +59,7 @@ function simulateContributions(rows: ReturnMonth[], contributionAt: (index: numb
   let peakMonth = "開始直前", maxDrawdownPeakMonth: string | null = null;
   let maxDrawdownTroughMonth: string | null = null, maxDrawdownRecoveryMonth: string | null = null, drawdownPeakIndex = 1;
   let savingsPeakYen = 0, savingsPeakMonth: string | null = null, savingsBalanceMaxDrawdown = 0;
+  let peakPrincipalShortfallYen = 0, peakPrincipalShortfallMonth: string | null = null;
   let savingsBalanceDrawdownPeakMonth: string | null = null, savingsBalanceDrawdownTroughMonth: string | null = null;
   const points: OwnReturnPoint[] = [];
   rows.forEach(({ month, rate }, index) => {
@@ -77,6 +91,12 @@ function simulateContributions(rows: ReturnMonth[], contributionAt: (index: numb
       maxDrawdownRecoveryMonth = month;
     }
     if (value < principal) {
+      // A rounded monthly display can equal principal despite a real
+      // fractional-yen deficit. Round the amount needed to close it upward.
+      const shortfallYen = Math.ceil(principal - value);
+      if (shortfallYen > peakPrincipalShortfallYen) {
+        peakPrincipalShortfallYen = shortfallYen; peakPrincipalShortfallMonth = month;
+      }
       underwaterMonths++; underwaterStreak++;
       if (firstUnderwaterIndex < 0) { firstUnderwaterIndex = index; firstUnderwaterMonth = month; }
     } else {
@@ -91,10 +111,12 @@ function simulateContributions(rows: ReturnMonth[], contributionAt: (index: numb
   });
   return {
     principal, finalValue: Math.round(value), profit: Math.round(value) - principal,
+    unroundedFinalValueYen: value,
     // One unit held throughout the input period, without the monthly deposits.
     // This is a cumulative change, never an annualized investor return.
     unitGrowthPercent: (growthIndex - 1) * 100,
     maxDrawdown, underwaterMonths, longestUnderwaterStreakMonths,
+    peakPrincipalShortfallYen, peakPrincipalShortfallMonth,
     // This is the observed balance path INCLUDING new cash contributions. It
     // can hide a price fall and must not be labeled as the fund's drawdown.
     savingsBalanceMaxDrawdown, savingsBalanceDrawdownPeakMonth, savingsBalanceDrawdownTroughMonth,
@@ -134,7 +156,10 @@ export function compareOwnCashflowChange(rows: ReturnMonth[], monthlyAmount: num
   integerIn(change.monthlyAfterYen, 0, MAX_MONTHLY_AMOUNT, "変更後月額");
   integerIn(change.pauseStartMonth, 0, rows.length, "停止開始時期");
   integerIn(change.pauseMonths, 0, rows.length, "停止月数");
-  if ((change.pauseStartMonth === 0) !== (change.pauseMonths === 0) || change.pauseStartMonth + change.pauseMonths > rows.length) {
+  // The first paused month is 1-based and included in the pause duration.
+  // Starting at month 1 for a full-length pause ends at month rows.length.
+  if ((change.pauseStartMonth === 0) !== (change.pauseMonths === 0) ||
+      (change.pauseMonths > 0 && change.pauseStartMonth + change.pauseMonths - 1 > rows.length)) {
     throw new RangeError("停止開始月と停止月数を両方指定し、入力期間内に収めてください");
   }
   integerIn(change.spendingMonth, 0, rows.length, "一時支出月");
@@ -148,11 +173,15 @@ export function compareOwnCashflowChange(rows: ReturnMonth[], monthlyAmount: num
     const paused = change.pauseMonths > 0 && monthNumber >= change.pauseStartMonth && monthNumber < change.pauseStartMonth + change.pauseMonths;
     const deposit = paused ? 0 : change.changeAfterMonth > 0 && monthNumber > change.changeAfterMonth ? change.monthlyAfterYen : monthlyAmount;
     const requested = monthNumber === change.spendingMonth ? change.spendingYen : 0;
-    const paid = Math.min(balance + deposit, requested);
+    // A holding can include fractional yen after a return, but cash spending
+    // is settled in whole yen. The new deposit is already an integer; floor
+    // the existing holding before adding it, never rounding an insufficient
+    // fractional balance up into a spendable yen.
+    const paid = Math.min(Math.floor(balance) + deposit, requested);
     if (paid < requested) { unfundedYen += requested - paid; firstShortfallMonth = month; }
     contributedYen += deposit;
     withdrawnYen += paid;
-    balance = (balance + deposit - paid) * (1 + rate);
+    balance = Math.max(0, balance + deposit - paid) * (1 + rate);
     if (!Number.isFinite(balance) || balance > Number.MAX_SAFE_INTEGER) throw new RangeError("計算額が安全な表示範囲を超えました");
     return { month, contributedYen, withdrawnYen, nominalYen: Math.round(balance) };
   });
@@ -202,6 +231,10 @@ export function compareOwnReturns(first: ReturnMonth[], second: ReturnMonth[], m
  */
 export function compareOwnReturnsOnOverlap(first: ReturnMonth[], second: ReturnMonth[], monthlyAmount: number) {
   if (!first.length || !second.length) throw new RangeError("比較する月次データを両方入力してください");
+  // Do not let malformed months outside the intersection disappear before
+  // validation. Both supplied histories must be continuous and in range.
+  simulateOwnReturns(first, monthlyAmount);
+  simulateOwnReturns(second, monthlyAmount);
   const start = first[0].month > second[0].month ? first[0].month : second[0].month;
   const end = first.at(-1)!.month < second.at(-1)!.month ? first.at(-1)!.month : second.at(-1)!.month;
   if (start > end) throw new RangeError("共通する年月がありません。期間を確認してください");
@@ -245,12 +278,17 @@ export function summarizeOwnRollingStarts(rows: ReturnMonth[], monthlyAmount: nu
   simulateOwnReturns(rows, monthlyAmount);
   const windows = Array.from({ length: rows.length - windowMonths + 1 }, (_, index) => {
     const result = simulateOwnReturns(rows.slice(index, index + windowMonths), monthlyAmount);
+    // The worst interim cash shortfall is based on the unrounded balance, so
+    // an underwater month cannot disappear when a point rounds to principal.
     return {
       startMonth: rows[index].month,
       endMonth: rows[index + windowMonths - 1].month,
       principalYen: result.principal,
       finalValueYen: result.finalValue,
+      unroundedFinalValueYen: result.unroundedFinalValueYen,
       profitYen: result.profit,
+      peakPrincipalShortfallYen: result.peakPrincipalShortfallYen,
+      peakPrincipalShortfallMonth: result.peakPrincipalShortfallMonth,
       underwaterMonths: result.underwaterMonths,
       longestUnderwaterStreakMonths: result.longestUnderwaterStreakMonths,
       ongoingUnderwaterStreakMonths: result.ongoingUnderwaterStreakMonths,
@@ -263,13 +301,19 @@ export function summarizeOwnRollingStarts(rows: ReturnMonth[], monthlyAmount: nu
       savingsBalanceMaxDrawdownPercent: result.savingsBalanceMaxDrawdown * 100,
     };
   });
-  const ordered = [...windows].sort((a, b) => a.finalValueYen - b.finalValueYen || a.startMonth.localeCompare(b.startMonth));
+  // Choose the actual lowest and highest window before whole-yen display
+  // rounding. Two windows can both display as 2 yen while their precise
+  // balances are 1.98 and 2.00 yen; a calendar tie-break would then name the
+  // wrong period as the minimum or maximum.
+  const ordered = [...windows].sort((a, b) =>
+    a.unroundedFinalValueYen - b.unroundedFinalValueYen || a.startMonth.localeCompare(b.startMonth));
   const middle = Math.floor(ordered.length / 2);
   const finalValues = ordered.map(window => window.finalValueYen);
   const medianFinalValueYen = percentileYen(finalValues, 0.5);
   const streaks = [...windows].sort((a, b) => a.longestUnderwaterStreakMonths - b.longestUnderwaterStreakMonths);
   const sortedUnitDrawdowns = windows.map(window => window.unitMaxDrawdownPercent).sort((a, b) => a - b);
   const sortedBalanceDrawdowns = windows.map(window => window.savingsBalanceMaxDrawdownPercent).sort((a, b) => a - b);
+  const sortedInterimShortfalls = windows.map(window => window.peakPrincipalShortfallYen).sort((a, b) => a - b);
   const medianLongestUnderwaterStreakMonths = streaks.length % 2
     ? streaks[middle].longestUnderwaterStreakMonths
     : (streaks[middle - 1].longestUnderwaterStreakMonths + streaks[middle].longestUnderwaterStreakMonths) / 2;
@@ -282,7 +326,11 @@ export function summarizeOwnRollingStarts(rows: ReturnMonth[], monthlyAmount: nu
     lowerQuartileProfitYen: percentileYen(finalValues, 0.25) - windows[0].principalYen,
     upperQuartileProfitYen: percentileYen(finalValues, 0.75) - windows[0].principalYen,
     spreadYen: ordered.at(-1)!.finalValueYen - ordered[0].finalValueYen,
-    lossCount: windows.filter(window => window.profitYen < 0).length,
+    // A 1.99-yen balance still falls short of 2 yen of principal, even if the
+    // displayed whole-yen balance and profit round to 2 yen and 0 yen.
+    lossCount: windows.filter(window => window.unroundedFinalValueYen < window.principalYen).length,
+    medianPeakPrincipalShortfallYen: percentileYen(sortedInterimShortfalls, 0.5),
+    worstInterimShortfall: [...windows].sort((a, b) => b.peakPrincipalShortfallYen - a.peakPrincipalShortfallYen || a.startMonth.localeCompare(b.startMonth))[0],
     anyUnderwaterCount: windows.filter(window => window.underwaterMonths > 0).length,
     noFirstSavingsRecoveryCount: windows.filter(window => window.firstUnderwaterMonth && !window.firstSavingsRecoveryMonth).length,
     unrecoveredUnitDrawdownCount: windows.filter(window => window.unitMaxDrawdownPercent > 0 && !window.unitDrawdownRecoveryMonth).length,
@@ -313,12 +361,29 @@ export function compareOwnRollingSeries(first: ReturnMonth[], second: ReturnMont
     differenceYen: window.finalValueYen - b.windows[index].finalValueYen,
   }));
   const differences = pairs.map(pair => pair.differenceYen).sort((left, right) => left - right);
+  const preciseDifferences = a.windows.map((window, index) =>
+    window.unroundedFinalValueYen - b.windows[index].unroundedFinalValueYen);
+  // A higher ending balance can still be below the common principal. Pair the
+  // same calendar windows when describing that downside; comparing two separate
+  // loss totals cannot reveal whether the losses happened at the same time.
+  const pairedLosses = a.windows.reduce((counts, window, index) => {
+    const aLoss = window.unroundedFinalValueYen < window.principalYen;
+    const bLoss = b.windows[index].unroundedFinalValueYen < b.windows[index].principalYen;
+    if (aLoss && bLoss) counts.both++;
+    else if (aLoss) counts.aOnly++;
+    else if (bLoss) counts.bOnly++;
+    else counts.neither++;
+    return counts;
+  }, { both: 0, aOnly: 0, bOnly: 0, neither: 0 });
   return {
-    a, b, pairs, count: pairs.length, firstMonth, lastMonth,
+    a, b, pairs, pairedLosses, count: pairs.length, firstMonth, lastMonth,
     excludedA: common.excludedA, excludedB: common.excludedB,
-    aHigherCount: pairs.filter(pair => pair.differenceYen > 0).length,
-    bHigherCount: pairs.filter(pair => pair.differenceYen < 0).length,
-    equalCount: pairs.filter(pair => pair.differenceYen === 0).length,
+    // Classify the paired result before whole-yen display rounding. Otherwise
+    // 1.99 yen and 2.00 yen both display as 2 yen and are incorrectly counted
+    // as an equal historical window.
+    aHigherCount: preciseDifferences.filter(difference => difference > YEN_ROUNDING_TOLERANCE).length,
+    bHigherCount: preciseDifferences.filter(difference => difference < -YEN_ROUNDING_TOLERANCE).length,
+    equalCount: preciseDifferences.filter(difference => Math.abs(difference) <= YEN_ROUNDING_TOLERANCE).length,
     lowerQuartileDifferenceYen: percentileYen(differences, 0.25),
     medianDifferenceYen: percentileYen(differences, 0.5),
     upperQuartileDifferenceYen: percentileYen(differences, 0.75),
@@ -360,7 +425,7 @@ export function compareOwnRollingFeeInflation(rows: ReturnMonth[], monthlyAmount
     beforeFeeYen: window.finalValueYen,
     afterFeeNominalYen: withFee.windows[index].finalValueYen,
     // Purchasing power is expressed in the money value of each window's start.
-    afterFeeStartMonthValueYen: Math.round(withFee.windows[index].finalValueYen / inflationFactor),
+    afterFeeStartMonthValueYen: Math.round(withFee.windows[index].unroundedFinalValueYen / inflationFactor),
     additionalFeeDifferenceYen: window.finalValueYen - withFee.windows[index].finalValueYen,
   }));
   const orderedReal = windows.map(row => row.afterFeeStartMonthValueYen).sort((a, b) => a - b);
@@ -458,25 +523,32 @@ export function compareOwnWithdrawalStarts(rows: ReturnMonth[], monthlyAmount: n
   const activeMonths = rows.length - stoppedMonths;
   const run = (delay: number) => {
     let balance = 0, withdrawn = 0, firstShortfallMonth: string | null = null;
+    let fullyFundedWithdrawalMonths = 0;
     const firstWithdrawalIndex = activeMonths + delay;
     rows.forEach(({ month, rate }, index) => {
       const deposit = index < activeMonths ? monthlyAmount : 0;
       const requested = index >= firstWithdrawalIndex ? monthlyWithdrawalYen : 0;
-      const actual = Math.min(balance + deposit, requested);
-      if (actual + 0.000001 < requested && firstShortfallMonth === null) firstShortfallMonth = month;
+      // Monthly cash withdrawals settle in whole yen. Deposits are whole yen;
+      // keep fractional holdings invested without rounding them into cash.
+      const actual = Math.min(Math.floor(balance) + deposit, requested);
+      if (actual < requested && firstShortfallMonth === null) firstShortfallMonth = month;
+      if (requested > 0 && actual === requested) fullyFundedWithdrawalMonths++;
       withdrawn += actual;
-      balance = (balance + deposit - actual) * (1 + rate);
+      balance = Math.max(0, balance + deposit - actual) * (1 + rate);
       if (!Number.isFinite(balance) || !Number.isFinite(withdrawn) || balance > Number.MAX_SAFE_INTEGER) {
         throw new RangeError("入力系列の計算額が安全な表示範囲を超えました。期間か騰落率を確認してください");
       }
     });
     const requestedTotalYen = monthlyWithdrawalYen * (rows.length - firstWithdrawalIndex);
-    const actualWithdrawnYen = Math.round(withdrawn);
+    const actualWithdrawnYen = withdrawn;
+    const unfundedYen = Math.max(0, requestedTotalYen - actualWithdrawnYen);
     return {
       firstWithdrawalMonth: rows[firstWithdrawalIndex].month,
+      requestedWithdrawalMonths: rows.length - firstWithdrawalIndex,
+      fullyFundedWithdrawalMonths,
       requestedTotalYen, actualWithdrawnYen,
-      unfundedYen: Math.max(0, requestedTotalYen - actualWithdrawnYen),
-      endingBalanceYen: Math.round(balance), firstShortfallMonth,
+      unfundedYen,
+      endingBalanceYen: Math.round(balance), firstShortfallMonth: unfundedYen > 0 ? firstShortfallMonth : null,
     };
   };
   return {

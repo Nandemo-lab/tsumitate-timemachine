@@ -219,6 +219,9 @@ export default function ArticleContent({ meta }: { meta: ArticleMeta }) {
         <p className="text-sm text-slate-700 leading-relaxed">
           分配実績を比べる場合は、対象期間・基準日・集計方法をそろえる必要があります。このページでは同一条件の一次資料による増配率を確認していないため、商品設計の違いに限定して整理します。
         </p>
+        <p className="text-sm text-slate-700 leading-relaxed">
+          家計に毎月4,000円の支出がある架空例では、四半期に1万2,000円の分配金を受け取れても、入金前の2か月に各4,000円を払う現金が別に必要です。分配予定日、実際の円での受取日、税や為替交換後の手取を分けて記録します。この金額はSCHD・VYMの分配実績や予測ではありません。分配を受け取った後もETFの評価額を分配前のまま足し戻して家計資産を二重計上しません。
+        </p>
         <div className="space-y-3">
           {[
             {
@@ -263,6 +266,9 @@ export default function ArticleContent({ meta }: { meta: ArticleMeta }) {
         </p>
         <p className="text-sm text-slate-700 leading-relaxed">
           NISA口座で米国ETFを保有する場合も、米国側の外国源泉税や取扱証券会社の分配金処理を確認する必要があります。分配金を受け取るか再投資するかも含めて商品性を確認してください。
+        </p>
+        <p className="text-sm text-slate-700 leading-relaxed">
+          二本を併用するときは、各ETFへ投じた金額に、その企業の各ETF内の保有比率を掛けて合算します。例えば架空にSCHDへ60万円、VYMへ40万円を持ち、同じ企業の構成比率が各2%と1%なら、その企業への概算投資額は1万2,000円＋4,000円＝1万6,000円です。実際の組入れと比率は日々変わるため、同じ基準日の両社の保有明細で確認します。ETFを二本にしただけで投資先企業がすべて別になるわけではありません。
         </p>
         <div className="rounded-xl bg-white border border-[#DDE6EA] p-4 space-y-3">
           <p className="text-xs font-bold text-slate-700">新NISAで選ぶ際のポイント</p>

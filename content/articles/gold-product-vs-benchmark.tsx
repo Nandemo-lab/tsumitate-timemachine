@@ -32,6 +32,7 @@ export default function ArticleContent({ meta: article }: { meta: ArticleMeta })
     <section className="space-y-4">
       <SectionHeading index={1} title="円の教育費を金の値上がりで確定させない" />
       <p className="text-sm leading-7 text-slate-700">たとえば米ドル建て金価格が変わらず、円／ドルが150円から135円になるなら、費用を無視した同量の金の円評価は90％になります。これは為替のみの架空の算数例です。逆に金価格が上がっていても、円換算や売却時の費用で必要額に届くとは限りません。数年以内に使う教育費・住宅資金を金の上昇だけで満たす計画にはしないでください。</p>
+      <p className="text-sm leading-7 text-slate-700">同じ架空の為替条件で、金のドル価格が10％上がっても、円換算の倍率は1.10×（135÷150）＝0.99です。10％の値上がりと10％の円高を足し引きして「変化なし」とせず、費用前の円評価は当初の99％、つまり1％下がります。ETFや地金の売買差と税はさらに別です。特定商品の値動きや為替見通しを示す数値ではありません。</p>
       <p className="text-sm leading-7 text-slate-700">株式と金を併用しても、金が株式下落時に必ず値上がりする逆相関の保証はありません。生活費の支払月に必要な円現金と、価格変動を受ける投資残高は別欄に置きます。金商品の分配がない場合は、支出のために売却する口数と時点を確認します。</p>
     </section>
     <section className="space-y-4">

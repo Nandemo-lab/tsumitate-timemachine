@@ -181,6 +181,9 @@ export default function ArticleContent({ meta }: { meta: ArticleMeta }) {
         <p className="text-xs text-slate-500 leading-relaxed">
           ※VTI本体の経費率とオルカンの信託報酬は異なる商品の費用で、為替交換・売買費用・税金を含む総額ではありません。楽天VTI（国内投信）はここで比較するVTI本体とは別の信託報酬です。いずれも購入前に運用会社の最新版で確認してください。
         </p>
+        <p className="text-sm text-slate-700 leading-relaxed">
+          二本を組み合わせるときは、オルカン内の米国株を無視して「米国と世界を半分ずつ」とは数えません。架空に運用資産の60%をオルカン、40%をVTIへ配分し、同じ基準日のオルカン内の米国比率を <em>w</em> とすれば、米国株への概算比率は <strong>0.6×w＋0.4</strong> です。<em>w</em> は運用会社の直近資料で確認する値で、ここでは特定の固定比率を置きません。両商品の実際の組入銘柄比率と為替影響も別に確認してください。
+        </p>
       </section>
 
       {/* 4. 過去シミュレーション */}

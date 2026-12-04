@@ -18,13 +18,18 @@ export function compareOwnPortfolio(first: ReturnMonth[], second: ReturnMonth[],
   const start = samePeriod.a.points[0].month, end = samePeriod.a.points.at(-1)!.month;
   const aRows = first.filter(row => row.month >= start && row.month <= end);
   const bRows = second.filter(row => row.month >= start && row.month <= end);
-  const depositA = Math.floor(monthlyYen * allocationAPercent / 100);
-  const depositB = monthlyYen - depositA; // one-yen remainder always stays in B
+  // Carry integer-yen remainders across months so small budgets do not
+  // silently turn a 50/50 contribution plan into 0/100 every month.
+  const cumulativeA = (months: number) => Math.floor(monthlyYen * months * allocationAPercent / 100);
+  const firstDepositA = cumulativeA(1);
+  const firstDepositB = monthlyYen - firstDepositA;
   const run = (rebalance: boolean) => {
-    let a = 0, b = 0, underwaterMonths = 0;
+    let a = 0, b = 0, underwaterMonths = 0, peakPrincipalShortfallYen = 0;
     let tradedYen = 0, rebalanceCount = 0;
-    let firstUnderwaterMonth: string | null = null;
+    let firstUnderwaterMonth: string | null = null, peakPrincipalShortfallMonth: string | null = null;
     const checkpoints = aRows.map((row, index) => {
+      const depositA = cumulativeA(index + 1) - cumulativeA(index);
+      const depositB = monthlyYen - depositA;
       a = (a + depositA) * (1 + row.rate);
       b = (b + depositB) * (1 + bRows[index].rate);
       const total = a + b, contributedYen = monthlyYen * (index + 1);
@@ -34,6 +39,11 @@ export function compareOwnPortfolio(first: ReturnMonth[], second: ReturnMonth[],
       if (total < contributedYen) {
         underwaterMonths++;
         if (firstUnderwaterMonth === null) firstUnderwaterMonth = row.month;
+        const shortfallYen = Math.ceil(contributedYen - total);
+        if (shortfallYen > peakPrincipalShortfallYen) {
+          peakPrincipalShortfallYen = shortfallYen;
+          peakPrincipalShortfallMonth = row.month;
+        }
       }
       const record = { month: row.month, contributedYen, nominalYen: Math.round(total) };
       if (rebalance && index < aRows.length - 1) {
@@ -49,10 +59,16 @@ export function compareOwnPortfolio(first: ReturnMonth[], second: ReturnMonth[],
       return record;
     });
     const principalYen = monthlyYen * aRows.length;
-    const finalValueYen = Math.round(a + b);
+    const unroundedFinalValueYen = a + b;
+    const finalValueYen = Math.round(unroundedFinalValueYen);
+    const finalAYen = Math.round(a);
     return {
-      principalYen, finalValueYen, profitYen: finalValueYen - principalYen,
-      underwaterMonths, firstUnderwaterMonth, checkpoints,
+      principalYen, finalValueYen, unroundedFinalValueYen, profitYen: finalValueYen - principalYen,
+      // Reconcile the displayed holdings to the displayed total. The actual
+      // share is computed before rounding so small balances cannot skew it.
+      finalAYen, finalBYen: finalValueYen - finalAYen,
+      finalAllocationAPercent: finalValueYen > 0 ? Math.round(a / (a + b) * 1_000) / 10 : null,
+      underwaterMonths, firstUnderwaterMonth, peakPrincipalShortfallYen, peakPrincipalShortfallMonth, checkpoints,
       // The single-side amount transferred between the two holdings, not a
       // buy+sell double count. The last month's closing trade is unnecessary.
       tradedYen: Math.round(tradedYen), rebalanceCount,
@@ -62,7 +78,9 @@ export function compareOwnPortfolio(first: ReturnMonth[], second: ReturnMonth[],
     firstMonth: start, lastMonth: end, months: aRows.length,
     excludedA: samePeriod.excludedA, excludedB: samePeriod.excludedB,
     allocationAPercent, allocationBPercent: 100 - allocationAPercent,
-    monthlyDepositAYen: depositA, monthlyDepositBYen: depositB,
+    monthlyDepositAYen: firstDepositA, monthlyDepositBYen: firstDepositB,
+    cumulativeDepositAYen: cumulativeA(aRows.length),
+    cumulativeDepositBYen: monthlyYen * aRows.length - cumulativeA(aRows.length),
     singleA: samePeriod.a, singleB: samePeriod.b,
     contributionsOnly: run(false), monthlyRebalanced: run(true),
   };
@@ -86,6 +104,10 @@ export function summarizeOwnPortfolioRolling(first: ReturnMonth[], second: Retur
       startMonth: aRows[index].month, endMonth: aRows[index + windowMonths - 1].month,
       noRebalanceYen: compared.contributionsOnly.finalValueYen,
       rebalancedYen: compared.monthlyRebalanced.finalValueYen,
+      noRebalancePreciseYen: compared.contributionsOnly.unroundedFinalValueYen,
+      rebalancedPreciseYen: compared.monthlyRebalanced.unroundedFinalValueYen,
+      noRebalancePeakShortfallYen: compared.contributionsOnly.peakPrincipalShortfallYen,
+      rebalancedPeakShortfallYen: compared.monthlyRebalanced.peakPrincipalShortfallYen,
       rebalancingDifferenceYen: compared.monthlyRebalanced.finalValueYen - compared.contributionsOnly.finalValueYen,
       tradedYen: compared.monthlyRebalanced.tradedYen,
     };
@@ -106,8 +128,12 @@ export function summarizeOwnPortfolioRolling(first: ReturnMonth[], second: Retur
     lowerQuartileRebalancedYen: percentile(windows.map(row => row.rebalancedYen), 0.25),
     upperQuartileRebalancedYen: percentile(windows.map(row => row.rebalancedYen), 0.75),
     medianPairedDifferenceYen: percentile(windows.map(row => row.rebalancingDifferenceYen), 0.5),
-    noRebalanceLossCount: windows.filter(row => row.noRebalanceYen < principalYen).length,
-    rebalancedLossCount: windows.filter(row => row.rebalancedYen < principalYen).length,
+    // Loss classification precedes yen display rounding, matching the local
+    // single-series window summary for the same contribution schedule.
+    noRebalanceLossCount: windows.filter(row => row.noRebalancePreciseYen < principalYen).length,
+    rebalancedLossCount: windows.filter(row => row.rebalancedPreciseYen < principalYen).length,
+    medianNoRebalancePeakShortfallYen: percentile(windows.map(row => row.noRebalancePeakShortfallYen), 0.5),
+    medianRebalancedPeakShortfallYen: percentile(windows.map(row => row.rebalancedPeakShortfallYen), 0.5),
     rebalancedHigherCount: windows.filter(row => row.rebalancingDifferenceYen > 0).length,
     noRebalanceHigherCount: windows.filter(row => row.rebalancingDifferenceYen < 0).length,
     equalCount: windows.filter(row => row.rebalancingDifferenceYen === 0).length,

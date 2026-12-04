@@ -258,12 +258,12 @@ export default async function FundPage({ params }: Props) {
             <h2 id="product-scope-title" className="text-base font-bold text-[#263A53]">この商品の指数・通貨・費用を分けて読む</h2>
             <p>{productChoice.universe}を対象とする参考商品の一例です。{productChoice.diversification}。主な注意点は{productChoice.mainRisk}です。指数そのものを商品として無費用で買えるわけではありません。</p>
             <dl className="grid gap-3 sm:grid-cols-2">
-              <div><dt className="font-semibold">参照する指数・構成ルール</dt><dd><a href={productChoice.indexUrl} className="underline underline-offset-4">{productChoice.benchmark}の公式資料</a></dd></div>
+              <div><dt className="font-semibold">参照する指数・構成ルール</dt><dd><a href={productChoice.indexUrl} className="underline underline-offset-4">{productChoice.benchmark}の公式資料</a>{productChoice.sourceCheckedAt && <span className="mt-1 block">指数・商品原典確認 {productChoice.sourceCheckedAt}</span>}</dd></div>
               <div><dt className="font-semibold">参考商品の費用と最新資料</dt><dd>{formatExpenseRatio(page.fundId)}（商品資料の表示値）。<a href={productChoice.issuerUrl ?? returnDefinition.sourceUrl} className="underline underline-offset-4">運用会社の商品資料</a>で信託報酬または経費率、その他費用を確認</dd></div>
               <div><dt className="font-semibold">評価通貨</dt><dd>{productChoice.currency}</dd></div>
               <div><dt className="font-semibold">検証済み実績の範囲</dt><dd>{returnDefinition.quality === "A" ? `${returnDefinition.startMonth}〜${returnDefinition.endMonth}、${returnDefinition.currency}。原典確認${returnDefinition.retrievedAt}` : "原典未検証。実績比較はしない"}</dd></div>
             </dl>
-            <p>判断の問い：{productChoice.question}。この指数と別の投資商品を比べる際は、通貨・費用・配当・期間を揃えてください。掲載した月次実績を将来の一定年率には置き換えません。</p>
+            <p>判断の問い：{productChoice.question}。この指数と別の投資商品を比べる際は、通貨・費用・配当・期間を揃えてください。{isVerifiedSeries ? "掲載した月次実績を将来の一定年率には置き換えません。" : "この商品の月次系列は原典未検証です。指数や他商品の実績を代用しません。"}</p>
             <p><Link href="/tools/product-check" className="underline underline-offset-4">全世界・米国・日本株・金の対象を比較</Link>してから、<Link href="/tools/compare-plans" className="underline underline-offset-4">実績を使わない3計画比較</Link>で家計の積立・休止・支出を試算できます。費用だけの差は<Link href="/tools/fee-impact" className="underline underline-offset-4">年率費用の仮定比較</Link>で確認してください。</p>
           </section>}
 

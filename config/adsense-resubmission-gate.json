@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "purpose": "owner-review-gate-not-google-approval-prediction",
+  "minimumStagedRoutes": 39,
+  "officialPolicyReferences": [
+    {
+      "id": "adsense-site-readiness",
+      "classification": "official_policy",
+      "url": "https://support.google.com/adsense/answer/7299563",
+      "scope": "quality content, navigation and a complete site"
+    },
+    {
+      "id": "adsense-publisher-policies",
+      "classification": "official_policy",
+      "url": "https://support.google.com/adsense/answer/10502938",
+      "scope": "publisher policy compliance"
+    }
+  ],
+  "criteria": [
+    {
+      "id": "independent-value",
+      "title": "独自計算と具体的な判断材料",
+      "classification": "internal_quality_gate",
+      "developmentState": "complete",
+      "evidenceFiles": [
+        "scripts/cd-value-sprint-audit.mjs",
+        "scripts/content-trust-audit.mjs",
+        "lib/planning-guides-phase77-fixed-income.ts"
+      ],
+      "productionChecks": ["stagedRoutesReachable", "uniqueExamplesVisible"]
+    },
+    {
+      "id": "sources-and-rights",
+      "title": "公式出典と第三者データの権利境界",
+      "classification": "internal_quality_gate",
+      "developmentState": "complete_for_rights_safe_scope",
+      "evidenceFiles": [
+        "docs/COMMERCIAL_DATA_LICENSE_GATE.md",
+        "scripts/audit-rights-safe-public.mjs"
+      ],
+      "productionChecks": ["rightsSafeRoutesOnly", "officialSourcesReachable"],
+      "unresolvedChecks": ["thirdPartySeriesCommercialRightsDecision"]
+    },
+    {
+      "id": "calculation-transparency",
+      "title": "計算方法と将来仮定の透明性",
+      "classification": "internal_quality_gate",
+      "developmentState": "complete",
+      "evidenceFiles": [
+        "app/tools/withdrawal/page.tsx",
+        "lib/withdrawal-simulation.ts",
+        "scripts/withdrawal-simulation.test.mjs"
+      ],
+      "productionChecks": ["calculationAssumptionsVisible", "historicalAndFutureSeparated"]
+    },
+    {
+      "id": "content-and-mobile",
+      "title": "薄い・重複コンテンツ抑制とスマホ操作",
+      "classification": "internal_quality_gate",
+      "developmentState": "complete",
+      "evidenceFiles": [
+        "scripts/qa-check.mjs",
+        "scripts/mobile-visual-gate.mjs",
+        "scripts/cd-value-sprint-audit.mjs"
+      ],
+      "productionChecks": ["canonicalSitemapRobotsVerified", "mobileWidthsVerified", "noActionableThinContent"]
+    },
+    {
+      "id": "operator-and-monetization",
+      "title": "運営者情報・訂正方法・収益導線の透明性",
+      "classification": "internal_quality_gate",
+      "developmentState": "complete",
+      "evidenceFiles": [
+        "app/about/page.tsx",
+        "app/contact/page.tsx",
+        "app/privacy/page.tsx",
+        "app/disclaimer/page.tsx",
+        "config/monetization.json"
+      ],
+      "productionChecks": ["operatorPagesReachable", "disabledOffersRemainHidden"]
+    }
+  ]
+}

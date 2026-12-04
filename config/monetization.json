@@ -1,0 +1,35 @@
+{
+  "globalEnabled": false,
+  "offers": [
+    {
+      "id": "securities-account",
+      "category": "securities_account",
+      "status": "disabled",
+      "label": "証券口座関連サービス",
+      "href": null,
+      "termsSource": null,
+      "termsCheckedAt": null,
+      "ownerApprovedAt": null
+    },
+    {
+      "id": "household-budget",
+      "category": "household_budget",
+      "status": "disabled",
+      "label": "家計管理関連サービス",
+      "href": null,
+      "termsSource": null,
+      "termsCheckedAt": null,
+      "ownerApprovedAt": null
+    },
+    {
+      "id": "asset-planning",
+      "category": "asset_planning",
+      "status": "disabled",
+      "label": "資産形成関連サービス",
+      "href": null,
+      "termsSource": null,
+      "termsCheckedAt": null,
+      "ownerApprovedAt": null
+    }
+  ]
+}
