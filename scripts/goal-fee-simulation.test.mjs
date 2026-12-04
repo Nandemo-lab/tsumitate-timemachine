@@ -72,6 +72,14 @@ assert.equal(noFee[0].b.directFeesYen, 0);
 assert.equal(noFee[2].differenceYen, 0);
 const withFees = compareFeeHorizons({ ...base, years: 20, targetToday: 1_200_000, grossAnnualPercent: 4, inflationAnnualPercent: 2, annualFeeLowPercent: 0.1, annualFeeHighPercent: 1 }, 10_000);
 assert.ok(withFees.every(row => row.a.nominalYen > row.b.nominalYen && row.b.directFeesYen > row.a.directFeesYen));
+const identicalFeeRows = compareFeeHorizons({ ...base, years: 20, targetToday: 1_200_000,
+  grossAnnualPercent: 4, inflationAnnualPercent: 2, annualFeeLowPercent: 0.5, annualFeeHighPercent: 0.5 }, 10_000);
+for (const row of identicalFeeRows) {
+  assert.deepEqual(row.a, row.b, 'the fee-only comparison must show no difference when both fees match');
+  assert.equal(row.differenceYen, 0);
+  assert.equal(row.contributionsYen, 10_000 * row.years * 12,
+    'both conditions use the same contribution schedule, rather than a product return series');
+}
 assert.ok(withFees[0].differenceYen < withFees[1].differenceYen && withFees[1].differenceYen < withFees[2].differenceYen);
 assert.ok(withFees[1].a.realYen < withFees[1].a.nominalYen);
 assert.equal(withFees[1].a.totalFeeImpactYen,
