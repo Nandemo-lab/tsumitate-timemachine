@@ -56,7 +56,7 @@ const [userVerified, subdomain, preview, scripts, subscriptions, accountSettings
   read('/user/tokens/verify'),
   read(root + '/workers/subdomain'),
   read(root + '/workers/scripts/tsumitate-isolated-preview/subdomain'),
-  read(root + '/workers/scripts?per_page=100'),
+  read(root + '/workers/scripts'),
   read(root + '/subscriptions?per_page=100'),
   read(root + '/workers/account-settings'),
   read(root + '/billable-usage/info'),
@@ -67,8 +67,8 @@ const verified = userVerified.success ? userVerified : await read(root + '/token
 const active = verified.success && verified.result?.status === 'active'
 const origin = subdomain.success && subdomain.result?.subdomain === 'nandemomail24'
 const previewVisible = preview.success && preview.result?.enabled === true
-const count = scripts.success && Number.isSafeInteger(scripts.info?.total_count) ? scripts.info.total_count : null
-const allScriptsVisible = count !== null && scripts.result?.length === count
+const allScriptsVisible = scripts.success && Array.isArray(scripts.result)
+const count = allScriptsVisible ? scripts.result.length : null
 const targetUnused = allScriptsVisible && !scripts.result.some(row => row.id === 'tsumitate-plan')
 const workersSubs = subscriptions.success && Array.isArray(subscriptions.result)
   ? subscriptions.result.filter(row => /workers/i.test(String(row?.rate_plan?.public_name ?? '') + ' ' + String(row?.rate_plan?.id ?? '')))
