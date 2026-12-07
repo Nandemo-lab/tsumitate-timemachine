@@ -74,6 +74,7 @@ jobs:
               new Set(manifest.routes).size !== 39) process.exit(1)
           NODE
           find rights-safe-public-candidate -type f -print0 | sort -z | xargs -0 sha256sum > rights-safe-public-candidate.sha256
+          test "$(wc -l < rights-safe-public-candidate.sha256)" -eq 62
       - uses: actions/upload-artifact@v4
         with:
           name: reviewed-39-route-candidate
@@ -119,6 +120,7 @@ jobs:
           test "$ENABLED" = 'yes'
           test -n "$ACCOUNT"
           sha256sum -c rights-safe-public-candidate.sha256 >/dev/null
+          test "$(wc -l < rights-safe-public-candidate.sha256)" -eq 62
           node --input-type=module <<'NODE'
           import { readFileSync } from 'node:fs'
           const m = JSON.parse(readFileSync('rights-safe-public-candidate/manifest.json'))
