@@ -661,12 +661,12 @@ export const GUIDE_PAGES: GuidePage[] = [
       "積立では元本と期間を先に確認し、将来の評価額を確定値として扱いません。",
       "退職時期が近づくほど、価格変動と資金を使う時期を分けて考えます。",
     ],
-    lastUpdated: "2026年8月",
+    lastUpdated: "2026年12月",
     systemCheck: [
       {
-        topic: "iDeCoの加入区分別掛金上限と2026年12月施行予定の拠出限度額改正",
-        lastConfirmed: "2026-08-21",
-        source: "厚生労働省 確定拠出年金制度の拠出限度額・2025年制度改正",
+        topic: "2026年12月施行のiDeCo拠出限度額改正と加入区分別の条件",
+        lastConfirmed: "2026-12-07",
+        source: "厚生労働省 2025年の制度改正・iDeCo拠出限度額",
         sourceUrl: "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/nenkin/nenkin/kyoshutsu/2025kaisei.html",
       },
     ],
@@ -720,7 +720,8 @@ export const GUIDE_PAGES: GuidePage[] = [
       },
       {
         h2: "iDeCoと新NISAの使い分け——制度上の違いを確認",
-        body: "iDeCoの掛金は全額所得控除ですが、所得税・住民税の軽減額は所得や他の控除によって異なります。2026年8月時点の会社員の上限は、企業年金がない場合は月2.3万円、企業年金がある場合は原則月2万円以内かつ企業型DCの事業主掛金額・DB等の他制度掛金相当額に応じて変わります。2026年12月には拠出限度額の改正が予定されています。iDeCoは原則60歳まで引き出せないため、流動性のある新NISAとの優先順位は資金の使用時期で判断します。",
+        body: "iDeCoの掛金は全額所得控除ですが、所得税・住民税の軽減額は所得や他の控除によって異なります。厚生労働省による2026年12月1日施行の改正では、第2号加入者の企業年金との共通拠出限度額は月6.2万円、第1号加入者の国民年金基金等との共通限度額は月7.5万円です。企業年金加入者がiDeCoへ拠出できる額は企業型DCの事業主掛金やDB等の他制度掛金相当額を差し引くため、全員が上限額を使えるわけではありません。iDeCo公式は2026年12月分（2027年1月引落分）からの取扱いを案内しています。本人の加入区分と勤務先の情報を確認し、近い教育・住宅費に使う現金は別に確保します。",
+        sourceLinks: [{ label: "厚生労働省：2026年12月施行のiDeCo制度改正", href: "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/nenkin/nenkin/kyoshutsu/2025kaisei.html" }, { label: "iDeCo公式：掛金変更手続きと適用月", href: "https://www.ideco-koushiki.jp/news/procedure/" }],
       },
       {
         h2: "積立期間ごとの元本と確認手順",
