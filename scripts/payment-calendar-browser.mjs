@@ -29,7 +29,7 @@ try {
     assert.match(await page.locator("main").innerText(), /確定済みの条件だけ[\s\S]*追加で先に必要な現金 220,000円/);
     await page.screenshot({ path: `payment-calendar-evidence/${width}.png`, fullPage: true });
     await page.locator("fieldset").last().getByLabel("開始から何か月目").fill("13");
-    assert.match(await page.getByRole("alert").innerText(), /期間・月・金額/);
+    assert.match(await page.locator("main p[role=alert]").innerText(), /期間・月・金額/);
     assert.deepEqual(errors, []);
     await page.close();
   }
