@@ -12,6 +12,18 @@
 
 `node scripts/tsum-137-readiness-audit.mjs <固定manifest> docs/production-baseline-2026-12-04.json` は経路とSHAを照合し、**公開可能とは出力しない**。2026-12-08 JSTのVercel実測はこの古いJSONを上書きしておらず、固定manifestの旧Source SHAとも異なるため、再照合blockerは維持する。固定manifestは現在の開発ブランチに混ぜず、PR #223の正確な版を指定する。出力にはDNSのTXT本文や認証情報を含めない。
 
+## 現行98の読み取り専用監査（2026-12-08 07:40 JST）
+
+[98件の経路別HTTP・canonical・robotsと内部リンク先記録](./phase-r-live-98-readonly-2026-12-08.json) は本番のサイトマップをGETしてから4並列・各20秒以内の読み取りだけで取得した。`node scripts/audit-live-98-readonly.mjs <保存先> <PR223の固定manifest>` で再実行できる。固定PR #223 manifestの`existingPaths` 98件と本番サイトマップ98件は集合として完全一致し、差分・重複は0。これは**旧manifestに書かれたSource SHAが現行である証明ではない**。Vercelの現行Git source `e3567040cb15c096d869f5c69c1fdfda5ef954b5` と旧 `aa4db6f038cfb1a1392cad326cbd7df5646fd2e1` は異なり、固定候補SHA `7b8ff2f7dcd396604867fed44a540f309a7e6573` をそのまま公開してよい理由にはならない。
+
+| 本番で観測した項目 | 結果 | この検査でわからないこと |
+| --- | --- | --- |
+| サイトマップ・既存98 | 98/98 HTTP 200、98/98 self-canonicalが各1件、サイトマップ内noindex 0、98/98 HSTSヘッダーあり。 | 内容の権利、計算正確性、移行後の同等性、Google登録状況。 |
+| HTMLの内部リンク | 98 HTMLから抽出した同一ドメインの異なるリンク先137件をGET。98件はサイトマップ内、残る39件もHTTP 200でリンク切れ0。サイトマップ外39件の内訳はnoindex 36件とindexableだが非掲載のカテゴリハブ `/guide/booraku`、`/guide/system`、`/guide/tax` の3件。 | 本文のリンク意図や非掲載ハブ3件の索引方針の適否。39件は承認済み新規ツール39経路ではない。 |
+| robots・転送・TLS | `robots.txt` HTTP 200、`Allow: /` とサイトマップURLを確認。www→apex、HTTP→HTTPSはそれぞれ308。apex HTTPSの`curl`証明書検証結果0、HTTP 200。 | 証明書期限、DNS切替後のSSLとメール、将来の到達性。 |
+
+監査にDNS、Cloudflare、Vercel、GSCへの書き込みは含まれない。サイトマップ外のnoindexは配信されている事実を示すだけで、第三者系列の再利用許諾は証明しない。移行直前には同じ監査を再実行し、現行aliasと切り戻しdeployment IDを再確認する。
+
 Cloudflare公式の[FreeはFull DNSのみ](https://developers.cloudflare.com/dns/zone-setups/full-setup/setup/)・[Partial CNAMEはBusiness/Enterpriseのみ](https://developers.cloudflare.com/dns/zone-setups/partial-setup/)・[Workers Custom DomainはCloudflare zone内](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/)という条件から、現行のお名前.com権威NSを保持したままapexのAやwwwのCNAMEだけを差し替えてFreeのWorkerへ直結する計画は採用しない。
 
 ## 権利とAdSenseの未解決条件
