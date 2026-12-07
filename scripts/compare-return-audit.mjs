@@ -405,20 +405,20 @@ const schdBody = schdHtml.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, "").repl
 for (const label of ["ボラティリティ", "リスクレベル", "推奨投資期間", "こんな人におすすめ", "VYMより質の高い", "高品質銘柄", "財務優良銘柄", "成長株より値上がり益が小さい"]) {
   if (schdBody.includes(label)) throw new Error(`SCHD rendered unsupported assessment: ${label}`);
 }
-for (const required of [FUNDS.schd.encyclopedia.catchCopy, "G品質", "原典未検証", "リスク等級や下落耐性は判定していない"]) {
+for (const required of ["原典未検証", "従来の過去実績結果は利用できなくなります", "分配ゼロの月", "Schwab Asset Management"]) {
   if (!schdBody.includes(required)) throw new Error(`SCHD rendered boundary missing: ${required}`);
 }
 for (const forbidden of ["もし2020年から積み立てていたら？", "現在資産", "積立推移チャート", "SCHDでシミュレーション開始"]) {
   if (schdBody.includes(forbidden)) throw new Error(`SCHD rendered unverified result: ${forbidden}`);
 }
-for (const required of ["参考系列のため積立評価額は掲載していません", "データ品質の基準を見る"]) {
+for (const required of ["目標額・期間・利回りを自分で入力して試算", "SCHD連動投信を別の商品として確認"]) {
   if (!schdBody.includes(required)) throw new Error(`SCHD G-quality explanation missing: ${required}`);
 }
 const otherFundHtml = read(".next/server/app/fund/sp500.html");
 for (const label of ["ボラティリティ", "リスクレベル", "推奨投資期間", "こんな人におすすめ"]) {
   if (otherFundHtml.includes(label)) throw new Error(`Subjective fund assessment restored: ${label}`);
 }
-for (const required of ["商品選択時の確認ポイント", "商品設計・確認できる特徴"]) {
+for (const required of ["商品情報と過去実績の境界", "購入前に家計へ当てはめる", "S&P500商品資料"]) {
   if (!otherFundHtml.includes(required)) throw new Error(`Objective fund guidance missing: ${required}`);
 }
 console.log("PASS: rendered assessment boundaries and objective fund guidance");
@@ -450,7 +450,7 @@ for (const phrase of ["G品質（参考データ・原典未検証）", "値動�
 }
 const sitemapSource = read("app/sitemap.ts");
 const staticParamSource = read("app/[slug]/page.tsx");
-const proxySource = read("proxy.ts");
+const proxySource = read("middleware.ts");
 if (!sitemapSource.includes('p.slug !== "schd"') || !staticParamSource.includes('p.slug !== "schd"')) throw new Error("legacy /schd is still generated or included in sitemap");
 if (!proxySource.includes('"/schd": "/fund/schd"')) throw new Error("legacy /schd permanent redirect missing");
 console.log("PASS: /schd consolidation and dividend category evidence boundaries");

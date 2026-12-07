@@ -28,6 +28,8 @@ try {
         orukan: "オルカンの世界分散を家計の複数目標に当てはめる",
         sp500: "S&P500投信を買う前に米国集中と円の出口を確認",
         schd: "SCHDの分配を生活費に使う前に現金不足を検算",
+        nasdaq100: "NASDAQ100投信の集中度と支払期限を別々に確認",
+        vti: "VTIの米国市場全体とETFの円支払条件を読む",
       }[slug];
       if (rewrittenHeading) {
         await page.getByRole("heading", { name: rewrittenHeading }).waitFor();
