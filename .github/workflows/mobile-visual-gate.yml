@@ -28,10 +28,13 @@ jobs:
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:3000/ >/dev/null && break; sleep 1; done
       - run: node scripts/mobile-visual-gate.mjs
       - run: node scripts/receipt-delay-stress-browser.mjs
+      - run: node scripts/parental-leave-cash-browser.mjs
       - run: npm run browser:ranking-adsense-phase-m
       - uses: actions/upload-artifact@v5
         if: always()
         with:
           name: mobile-evidence
-          path: mobile-evidence/
+          path: |
+            mobile-evidence/
+            parental-leave-cash-evidence/
           retention-days: 7
