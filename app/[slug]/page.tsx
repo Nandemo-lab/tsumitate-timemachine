@@ -13,8 +13,10 @@ import { getReturnSeriesDefinition } from "@/lib/return-series";
 import { getFundPageSlug } from "@/lib/fund-seo-pages";
 import Breadcrumbs from "@/components/layout/Breadcrumbs";
 import { analyzeSimulationPath } from "@/lib/simulation-insights";
+import RightsSafeFundLanding, { type RightsSafeSlug } from "./RightsSafeFundLanding";
 
 const BASE_URL = "https://tsumitate-timemachine.com";
+const rightsSafeSlugs = new Set<string>(["orukan", "sp500", "nasdaq100", "vti", "vt"]);
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -29,6 +31,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (slug === "schd") return {};
   const page = getFundSeoPage(slug);
   if (!page) return {};
+  if (rightsSafeSlugs.has(slug)) {
+    const fund = FUNDS[page.fundId];
+    const title = `${fund.shortName}の投資対象と家計の積立額を考える`;
+    const description = `${fund.name}の対象範囲と費用を公式資料で確認。家計の目標額・積立額・年率を自分で入力し、過去実績を転用せず不足額を試算します。`;
+    return { title, description, alternates: { canonical: `${BASE_URL}/${slug}` },
+      openGraph: { title, description, url: `${BASE_URL}/${slug}`, type: "article", siteName: "積立タイムマシン", locale: "ja_JP", images: [`${BASE_URL}/api/og?static=1`] },
+      twitter: { card: "summary_large_image", title, description, images: [`${BASE_URL}/api/og?static=1`] },
+    };
+  }
   const fund = FUNDS[page.fundId];
   return {
     title: page.metaTitle,
@@ -77,6 +88,7 @@ export default async function FundLandingPage({ params }: Props) {
   if (slug === "schd") permanentRedirect("/fund/schd");
   const page = getFundSeoPage(slug);
   if (!page) notFound();
+  if (rightsSafeSlugs.has(slug)) return <RightsSafeFundLanding slug={slug as RightsSafeSlug} />;
 
   const fund = FUNDS[page.fundId];
   const fundDetailSlug = getFundPageSlug(page.fundId);
