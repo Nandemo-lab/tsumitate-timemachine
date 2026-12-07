@@ -18,6 +18,10 @@
 
 参考: [Workers pricing](https://developers.cloudflare.com/workers/platform/pricing/)、[Workers account settings API](https://developers.cloudflare.com/api/resources/workers/subresources/account_settings/methods/get/)、[Billable usage API](https://developers.cloudflare.com/api/resources/billing/subresources/usage/methods/get_account_usage_v1/)。
 
+## 事前作成する停止版Workerの監査条件
+
+新しい `tsumitate-plan` がまだ存在しない場合は従来どおり空き名と残枠を確認する。OWNERが別途Cloudflare Workers Freeの実表示を確認し、同じアカウントへ停止版を事前作成した場合だけ、読み取り専用監査はWorker一覧に存在する名前を受け入れる。その際はCloudflare APIでworkers.dev bindingがenabled、公開originの `/robots.txt` がHTTP 200で本文 `User-agent: *` 改行 `Disallow: /` 改行と完全一致、`/`・`/sitemap.xml`・`/tools/plan/` がHTTP 404、`X-Robots-Tag: noindex, nofollow`、本文 `TSUMITATE_PLAN_HOLD` 改行と完全一致を要求する。応答のHTTP状態・真偽だけを記録し、内容はログに出さない。どれか不一致・リダイレクト・ネットワーク失敗ならfail-closed。停止版の作成自体や単一Worker Editor tokenの設定は本監査では行わず、OWNERの別の最終判断と保護環境で扱う。Freeプランの証拠や第三者過去系列の公開ゲートを緩めない。
+
 ## OWNERによる一度の設定（実施済み、将来の更新用）
 
 1. [Cloudflareダッシュボード](https://dash.cloudflare.com/) で `tsumitate-isolated-preview.nandemomail24.workers.dev` を保有する**既存の正しいアカウント**を選び、Manage account → Account API tokens（新UIでは Settings → Account settings → Account API tokens）→ Create token → Start from scratch。`TSUMITATE read-only account audit` などの名前で、選んだEntire Accountの範囲に `Billing Read`（subscription）、`Account Analytics Read`（合算利用量）、Workers製品 `Metadata Read-Only`（全Workerの一覧と設定）だけを付ける。`Edit`/`Write`/`Admin`、DNS、支払い変更権限を付けない。期限は `1 year` を選び、期限前に更新する。固定IP制限はGitHub hosted runnerのIPが固定できないため付けない。Review tokenで対象アカウントと権限を確かめて作成する。トークンは作成時に一度だけ表示される。
