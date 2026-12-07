@@ -4,8 +4,10 @@ import { readFile } from "node:fs/promises";
 
 const phasePath = new URL("../lib/planning-guides-phase79-return-decisions.ts", import.meta.url);
 const registryPath = new URL("../lib/guide-pages.ts", import.meta.url);
+const guideRoutePath = new URL("../app/guide/[slug]/page.tsx", import.meta.url);
 const source = await readFile(phasePath, "utf8");
 const registry = await readFile(registryPath, "utf8");
+const guideRoute = await readFile(guideRoutePath, "utf8");
 
 const newSlugs = [
   "arithmetic-average-return-vs-compound-cagr",
@@ -40,4 +42,9 @@ test("five existing guides receive reciprocal decision links", () => {
     "drawdown-index-vs-savings",
   ];
   for (const slug of targets) assert.match(source, new RegExp(`\\"${slug}\\": \\{`), slug);
+});
+
+test("related guide links fall back to the article h1 instead of an internal slug", () => {
+  assert.match(guideRoute, /GUIDE_LABELS\[s\] \?\? relatedPage\?\.h1 \?\? s/);
+  assert.doesNotMatch(guideRoute, /label: GUIDE_LABELS\[s\] \?\? s/);
 });

@@ -26,10 +26,17 @@ export function withdrawalHandoff(nominalEndYen: number, grossAnnualPercent: num
  */
 export function plannedWithdrawalHandoff(plan: { nominalYen: number; withdrawalStartYen?: number; unfundedSpendingYen: number },
   grossAnnualPercent: number, annualFeePercent: number, inflationAnnualPercent: number) {
-  if (!Number.isFinite(plan.unfundedSpendingYen) || plan.unfundedSpendingYen < 0) throw new RangeError("未払の一時支出額が不正です");
+  if (!Number.isSafeInteger(plan.unfundedSpendingYen) || plan.unfundedSpendingYen < 0 ||
+      plan.unfundedSpendingYen > 1_000_000_000) throw new RangeError("未払の一時支出額が不正です");
   const startingYen = plan.withdrawalStartYen ?? plan.nominalYen;
-  if (plan.unfundedSpendingYen > 0 || !Number.isSafeInteger(startingYen) ||
-      startingYen < 0 || startingYen > 1_000_000_000) return null;
+  // A handoff may use the whole-yen floor of a fractional plan valuation, but
+  // it must never create assets by exceeding the displayed nominal balance.
+  // Validate the source balance even when an explicit floor is supplied so a
+  // malformed plan cannot bypass the source boundary.
+  if (plan.unfundedSpendingYen > 0 || !Number.isSafeInteger(plan.nominalYen) ||
+      plan.nominalYen < 0 || plan.nominalYen > 1_000_000_000 ||
+      !Number.isSafeInteger(startingYen) || startingYen < 0 ||
+      startingYen > plan.nominalYen) return null;
   return withdrawalHandoff(startingYen, grossAnnualPercent, annualFeePercent, inflationAnnualPercent);
 }
 

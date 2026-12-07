@@ -150,10 +150,15 @@ export default async function GuidePage({ params }: Props) {
   });
 
   // 関連ガイドのラベル取得
-  const relatedGuideItems = page.relatedGuides.map((s) => ({
-    slug: s,
-    label: GUIDE_LABELS[s] ?? s,
-  }));
+  const relatedGuideItems = page.relatedGuides.map((s) => {
+    const relatedPage = getGuidePage(s);
+    return {
+      slug: s,
+      // New planning guides are added more frequently than this short editorial
+      // label map. Never expose an internal slug as the visible link question.
+      label: GUIDE_LABELS[s] ?? relatedPage?.h1 ?? s,
+    };
+  });
   const readingJourney: ReadingJourneyItem[] = KODOMO_READING_JOURNEYS[slug] ?? relatedGuideItems.slice(0, 3).map(({ slug: relatedSlug, label }) => {
     const relatedPage = getGuidePage(relatedSlug);
     return {
