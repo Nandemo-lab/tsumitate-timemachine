@@ -30,7 +30,9 @@ try {
         personalDecision: document.body.innerText.includes("予備費を守った支払準備不足") &&
           document.body.innerText.includes("過去実績順位の公開を保留") &&
           document.querySelectorAll('input[type="number"]').length === 5 &&
-          [...document.querySelectorAll("a[href]")].some(a => a.href.includes("fund.sc.mufg.jp")),
+          !document.body.innerText.includes("期間末評価額") &&
+          [...document.querySelectorAll("a[href]")].filter(a => a.href.includes("fund.sc.mufg.jp")).length === 2 &&
+          [...document.querySelectorAll("a[href]")].some(a => a.href.includes("www.daiwa-am.co.jp/funds/detail/3373/")),
       }), expected);
       const held = route === "/ranking" || route === "/ranking/high-return";
       if (response?.status() !== 200 || !result.expectedVisible || result.overflow || result.sponsoredLinks !== 0 || errors.length ||
