@@ -1,7 +1,7 @@
 name: Mobile visual gate
 on:
   pull_request:
-    branches: [main, 'codex/phase*-continuation-*', 'codex/phase*-integrated-*']
+    branches: [main, 'codex/phase*-continuation-*', 'codex/phase*-integrated-*', 'codex/newchat-tsumitate-integrated-wave58-20261203']
 permissions:
   contents: read
 jobs:
