@@ -23,7 +23,7 @@ try {
     if (width < 520) assert.ok(await page.locator("table").evaluate(el => el.parentElement.scrollWidth > el.parentElement.clientWidth && getComputedStyle(el.parentElement).overflowX === "auto"));
     await page.screenshot({ path: `payday-debit-evidence/${width}.png`, fullPage: true });
     await page.locator("fieldset").first().getByLabel("日（1〜28）").first().fill("31");
-    assert.match(await page.locator("[role=alert]").innerText(), /期間は12か月以内/);
+    assert.match(await page.locator("main p[role=alert]").innerText(), /期間は12か月以内/);
     assert.deepEqual(errors, []);
     await page.close();
   }
