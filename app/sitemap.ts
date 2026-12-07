@@ -43,12 +43,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.9,
   }));
 
-  // 年別総合ランキングページ（/from/[year]）
-  const fromYearPages: MetadataRoute.Sitemap = [2019, 2020, 2021, 2022, 2023, 2024].map((y) => ({
-    url: `${BASE_URL}/from/${y}`,
-    changeFrequency: "monthly" as const,
-    priority: 0.85,
-  }));
+  // /from/{year} は本人記録の noindex 保留経路。索引対象のサイトマップへ含めない。
 
   // 月額別シミュレーションページ（/[slug]/monthly/[amount]）
   const monthlyAmountPages: MetadataRoute.Sitemap = MONTHLY_PAGES
@@ -108,7 +103,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...fundLandingPages,
     ...fundArticlePages,
     ...comparePages,
-    ...fromYearPages,
     ...monthlyAmountPages,
     ...guideArticlePages,
     ...guideIndexPage,

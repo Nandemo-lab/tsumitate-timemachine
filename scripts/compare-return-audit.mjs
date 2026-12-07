@@ -310,16 +310,10 @@ for (const [fundId, question, years] of [
 }
 
 const fromSource = read("app/from/[year]/page.tsx");
-for (const reference of [
-  'formatAnnualReturn("sp500", 2019)',
-  'formatAnnualReturn("sp500", 2022)',
-  'formatAnnualReturn("nasdaq100", 2022)',
-  'formatAnnualReturn("fangplus", 2022)',
-  'formatAnnualReturn("nasdaq100", 2023)',
-  'formatAnnualReturn("fangplus", 2023)',
-  'formatAnnualReturn("orcan", 2024)',
-]) {
-  if (!fromSource.includes(reference)) throw new Error(`from page SSOT reference missing: ${reference}`);
+if (!fromSource.includes('robots: { index: false, follow: true }') ||
+    !fromSource.includes('<FromYearDecision startYear={startYear} />') ||
+    /formatAnnualReturn|simulate\(|getReturnSeriesDefinition/.test(fromSource)) {
+  throw new Error("/from year pages must use only visitor records and remain noindex");
 }
 for (const obsolete of ["S&P500が年間+31%", "S&P500約−18%", "NASDAQ100約−37%", "FANG+約−44%", "NASDAQ100が年間+53%", "年間50〜70%", "最高の買い場", "最大の勝ち組", "最善策", "安定して高いリターン", "複利効果が重要", "その恩恵を受けています", "長期では高いリターンを記録する傾向"]) {
   if (fromSource.includes(obsolete)) throw new Error(`obsolete from page claim remains: ${obsolete}`);
@@ -339,7 +333,7 @@ if (process.argv.includes("--server")) {
   if (sitemapResponse.status !== 200) throw new Error("sitemap HTTP error");
   const sitemap = await sitemapResponse.text();
   const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
-  if (urls.length !== 99) throw new Error(`sitemap count ${urls.length}`);
+  if (urls.length !== 93 || urls.some(url => /\/from\/\d{4}$/.test(url))) throw new Error(`sitemap rights hold count ${urls.length}`);
   const htmlByPath = new Map();
   for (let index = 0; index < urls.length; index += 8) {
     await Promise.all(urls.slice(index, index + 8).map(async (url) => {
@@ -380,12 +374,15 @@ if (process.argv.includes("--server")) {
     }
   }
   for (const year of [2019, 2020, 2021, 2022, 2023, 2024]) {
-    const html = htmlByPath.get(`/from/${year}`);
-    if (!html?.includes("円ベース・分配金再投資込みの暦年リターン")) throw new Error(`/from/${year} return definition missing`);
+    const response = await fetch(`${server}/from/${year}`, { redirect: "manual" });
+    const html = await response.text();
+    if (response.status !== 200 || !/<meta name="robots" content="noindex, follow"/.test(html) ||
+        /rel="canonical"|data-ranked-fund-id|api\/og\?fund=/.test(html) ||
+        !html.includes("実際の拠出元本")) throw new Error(`/from/${year} rights-safe hold missing`);
   }
   const orcanGuideHtml = htmlByPath.get("/guide/orukan-yameta-houga-ii");
   if (!orcanGuideHtml?.includes(formatAnnualReturn("orcan", 2022)) || !orcanGuideHtml.includes("公式な円建て・分配金再投資基準価額")) throw new Error("orcan guide rendered data explanation mismatch");
-  console.log("PASS: sitemap 99/99 direct 200; redirect/404/5xx/noindex/canonical errors 0; JSON-LD parse PASS; contextual links 5/5 once each; simulate noindex preserved");
+  console.log("PASS: sitemap 93 indexable routes; six /from routes separately noindex; contextual links 5/5; simulate noindex preserved");
 }
 
 
