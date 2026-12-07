@@ -348,10 +348,14 @@ if (process.argv.includes("--server")) {
       htmlByPath.set(pathname, html);
     }));
   }
+  // Fund routes now render RightsSafeProductProfile, not the old
+  // FUND_PAGES.contextualComparison text. Verify actual user-facing links.
   const links = [
-    ["/fund/orukan", "/compare/orukan-vs-schd", "オルカンと米国ETF SCHDの比較"],
-    ["/fund/vti", "/compare/vti-vs-nasdaq100", "VTIとNASDAQ100の比較"],
-    ["/fund/vym", "/compare/orukan-vs-vym", "VYMとオルカンの違い"],
+    ["/fund/orukan", "/compare/orukan-vs-sp500", "全世界と米国大型株の重複を比べる"],
+    ["/fund/sp500", "/compare/sp500-vs-nasdaq100", "米国大型株の重複と集中を比べる"],
+    ["/fund/vti", "/compare/vti-vs-sp500", "米国全体ETFと大型株投信の違いを見る"],
+    ["/fund/schd", "/compare/schd-vs-vym", "二つの米国配当ETFの指数と現金化を比べる"],
+    ["/fund/nasdaq100", "/compare/sp500-vs-nasdaq100", "米国大型株との重複を比較する"],
     ["/guide/shinnisa-schd-kaeru", "/compare/orukan-vs-schd", "オルカンと米国ETF SCHDの比較"],
     ["/guide/orukan-ippon-de-ii", "/compare/vt-vs-orukan", "VTとオルカンの違い"],
   ];
@@ -369,8 +373,23 @@ if (process.argv.includes("--server")) {
   }
   for (const [fundId, years] of [["sp500", [2022, 2023]], ["nasdaq100", [2022]], ["fangplus", [2022]]]) {
     const html = htmlByPath.get(`/fund/${fundId}`);
-    for (const year of years) {
-      if (!html?.includes(formatAnnualReturn(fundId, year))) throw new Error(`/fund/${fundId} rendered return mismatch ${year}`);
+    if (!html?.includes("商品情報と過去実績の境界") ||
+        !html.includes("従来の過去実績結果は利用できなくなります") ||
+        years.some(year => html.includes(formatAnnualReturn(fundId, year)))) {
+      throw new Error(`/fund/${fundId} rights-safe performance boundary missing`);
+    }
+  }
+  for (const [slug, officialHost] of [
+    ["orukan", "fund.sc.mufg.jp"], ["sp500", "fund.sc.mufg.jp"],
+    ["nasdaq100", "www.daiwa-am.co.jp"], ["fangplus", "www.daiwa-am.co.jp"],
+    ["vti", "advisors.vanguard.com"], ["vym", "advisors.vanguard.com"],
+    ["schd", "www.schwabassetmanagement.com"],
+  ]) {
+    const html = htmlByPath.get(`/fund/${slug}`);
+    if (!html?.includes(officialHost) || !html.includes('href="/tools/goal-cost"') ||
+        !html.includes("公式資料と比較を確認") || !html.includes("購入前に家計へ当てはめる") ||
+        /data-ranked-fund-id|data-winner-fund-id|api\/og\?fund=/.test(html)) {
+      throw new Error(`/fund/${slug} official source, user decision or rights boundary missing`);
     }
   }
   for (const year of [2019, 2020, 2021, 2022, 2023, 2024]) {
@@ -382,7 +401,7 @@ if (process.argv.includes("--server")) {
   }
   const orcanGuideHtml = htmlByPath.get("/guide/orukan-yameta-houga-ii");
   if (!orcanGuideHtml?.includes(formatAnnualReturn("orcan", 2022)) || !orcanGuideHtml.includes("公式な円建て・分配金再投資基準価額")) throw new Error("orcan guide rendered data explanation mismatch");
-  console.log("PASS: sitemap 593 indexable routes; six /from routes separately noindex; contextual links 5/5; simulate noindex preserved");
+  console.log("PASS: sitemap 593 indexable routes; six /from routes separately noindex; current fund comparisons 5/5, guide links 2/2, official sources 7/7; simulate noindex preserved");
 }
 
 
