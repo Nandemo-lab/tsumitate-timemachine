@@ -1,0 +1,36 @@
+name: Phase T payday debit gate
+on:
+  pull_request:
+    branches: ['codex/phase-n-cont-integrated-20261204']
+    paths:
+      - '.github/workflows/phase-t-payday-debit-gate.yml'
+      - 'app/tools/payday-debit-order/**'
+      - 'lib/payday-debit-order.ts'
+      - 'scripts/payday-debit-order*.mjs'
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: node --test scripts/payday-debit-order.test.mjs
+      - run: npm install --no-save --package-lock=false playwright@1.64.1
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - name: Start local candidate
+        run: |
+          ./node_modules/.bin/next start -p 4178 -H 127.0.0.1 > /tmp/phase-t-payday-debit.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4178/tools/payday-debit-order >/dev/null && break; sleep 1; done
+      - run: node scripts/payday-debit-order-browser.mjs
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: phase-t-payday-debit-views
+          path: payday-debit-evidence/
+          retention-days: 7
