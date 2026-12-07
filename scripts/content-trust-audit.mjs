@@ -56,7 +56,7 @@ assert(!guides.includes("評価額は約162万円"), "再現不能なNISA評価�
 assert(guides.includes("nisaMonthly10kExample.finalValue"), "NISA実績例がsimulate結果を参照していない");
 assert(!years.includes("年間リターンは約−18%"), "S&P500の旧固定リターンが再混入");
 assert(!years.includes("2023年に約+26%の反発"), "S&P500の旧固定リターンが再混入");
-assert(years.includes("formatAnnualReturn(config.fundId, year)"), "年次リターンが動的SSOT参照ではない");
+assert(years.includes("本人の入金記録と評価額を照合") && !/formatAnnualReturn|simulate\(|getReturnSeriesDefinition/.test(years), "年次ページが本人記録を使わず第三者過去系列を表示している");
 assert(!years.includes("yearFaqs"), "未使用の旧年次FAQ定義が残っている");
 assert(shareCard.includes("buildShareUrl") && !shareCard.includes('const url = "https://tsumitate-timemachine.com"'), "ShareCardが条件付きURLを保持していない");
 assert(shareUrl.includes("fundB?: FundId") && shareUrl.includes("endYear: number") && shareUrl.includes("endMonth: number"), "共有URLが比較商品または終了年月を保持していない");
@@ -88,8 +88,8 @@ assert(home.includes("条件を選んで積立実績を調べる"), "トップ�
 assert(home.indexOf("条件を選んで積立実績を調べる") < home.indexOf("条件別の検証例"), "トップで検証例が主行動より先に表示される");
 assert(home.includes("getAvailableStartMonth") && home.includes("effectiveStartMonth"), "トップが商品設定月より前の開始月を計算する可能性がある");
 assert(timeMachine.includes("resultSection?.focus({ preventScroll: true })") && timeMachine.includes("tabIndex={-1}"), "試算後に結果へフォーカスが移らない");
-assert(fromPage.includes("積立損益率＝（期間末評価額−累計元本）÷累計元本") && !fromPage.includes("確認された期間</th>"), "Fromが積立損益率または非連続の元本割れ月を誤解させる");
-assert(fromPage.includes("元本割れ率が最大だった月（差額）") && !fromPage.includes('"最大元本割れ額"'), "Fromが最大元本割れ率の月を最大円損失と誤表示している");
+assert(fromPage.includes("本人の記録から計算") && fromPage.includes("robots: { index: false, follow: true }") &&
+  !/formatAnnualReturn|simulate\(|getReturnSeriesDefinition/.test(fromPage), "Fromが過去系列表示を維持している");
 assert(comparePage.includes('hasReferenceSeries ? "商品構造とデータ品質を確認する"'), "G品質Compareの役割説明が数値比較を案内している");
 assert(compareClient.includes("tab=compare&fund=") && homePage.includes("parseComparePreset"), "静的Compareから同じ2商品の比較フォームへ条件を引き継いでいない");
 assert(analytics.includes("trackShareSuccess") && !analytics.includes('track("compare_click", params);\n  track("compare_start", params);'), "共有成功または比較開始の計測定義がクリックと混在している");
