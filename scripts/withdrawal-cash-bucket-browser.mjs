@@ -19,11 +19,11 @@ try {
       "https://tsumitate-timemachine.com/tools/withdrawal-cash-bucket");
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `${width}px overflow`);
     assert.match(await page.locator("main").innerText(), /下落なしと仮の下落を比較/);
-    await page.getByLabel("売却代金が使える月（0なら売却なし）").fill("1");
+    await page.getByLabel("売却1の月").fill("1");
     await page.locator("details").first().locator("summary").click();
     assert.match(await page.locator("details").first().innerText(), /売却から現金へ移した額：通常 2,000,000円/);
-    await page.getByLabel("売却予定額（万円）").fill("0");
-    assert.match(await page.locator("main p[role=alert]").innerText(), /月と金額の組/);
+    await page.getByLabel("売却1の金額（万円）").fill("0");
+    assert.match(await page.locator("main p[role=alert]").innerText(), /月と金額/);
     assert.deepEqual(errors, []);
     await page.screenshot({ path: `withdrawal-cash-bucket-evidence/${width}.png`, fullPage: true });
     await page.close();
