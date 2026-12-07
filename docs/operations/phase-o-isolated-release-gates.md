@@ -4,7 +4,7 @@
 
 ## 現在の保全基準
 
-- 本ドメイン98 URL: Vercel Git配信 `dpl_9QpwEAP8HMx4mX3PTsaFMZDFJU3v`、Source SHA `15953cf0238a0f4df7eef521d513d79df622eb7b`。配信alias、DNS、既存ページ、広告は変更しない。
+- 本ドメイン98 URL: Vercel Git配信。2026-12-07の接続済みVercel照合ではSource SHA `aa4db6f038cfb1a1392cad326cbd7df5646fd2e1`。過去の固定資料にある `dpl_9QpwEAP8HMx4mX3PTsaFMZDFJU3v`／`15953cf0238a0f4df7eef521d513d79df622eb7b` は古い基準点であり、現行aliasの切り戻し先として使わない。配信alias、DNS、既存ページ、広告は変更しない。
 - 候補39経路: 固定開発SHA `7b8ff2f7dcd396604867fed44a540f309a7e6573` から第三者の過去系列・広告を除外。別originへの自己canonicalと別サイトマップを生成する。未公開経路は404。Google登録申請はワークフローに含めない。
 - `tsumitate-isolated-preview.nandemomail24.workers.dev` は既存プレビューとして触れない。公開名は新しい `tsumitate-plan` に固定。Cloudflare Workers Freeの契約と当日のアカウント合算利用量は公開直前の読み取り専用監査が必ず判定する。曖昧なら失敗する。
 
@@ -20,4 +20,4 @@
 
 ## 同一ドメインで39経路を出す場合
 
-無料の構成としては、Cloudflareに本ドメインのzoneを置き、既存98経路を維持しつつ `/tools/` をWorkerに振り分ける案がある。ただしCloudflare route/custom domainには対象zoneと適切なproxied DNSが必要で、DNS・SSL・Vercel alias・キャッシュ・canonical・広告・切り戻しを含めた**サイト移行**になる。既存のVercel Hobbyは商用利用条件に合わないため、単に同プランへ39経路を足す方法は採れない。別origin先行公開か、同一ドメイン移行かをOWNERが決めるまで両方とも配信しない。
+無料の構成としては、Cloudflareに本ドメインのzoneを置き、既存98経路を維持しつつ `/tools/` をWorkerに振り分ける案がある。ただしCloudflare route/custom domainには対象zoneと適切なproxied DNSが必要で、DNS・SSL・Vercel alias・キャッシュ・canonical・広告・切り戻しを含めた**サイト移行**になる。Vercel DNS設定APIの2026-12-07照合ではnameserversは `01.dnsv.jp`〜`04.dnsv.jp`、DNSサービスはexternalで、現状Cloudflare NSではない。現在の積立read-only tokenにZone Read権限はなく、Cloudflare zone所有とroute権限は未確認。移行案の選定時にOWNERが同じアカウントのzoneを確認するか、対象zone限定の読み取り権限で別途検査する。既存のVercel Hobbyは商用利用条件に合わないため、単に同プランへ39経路を足す方法は採れない。別origin先行公開か、同一ドメイン移行かをOWNERが決めるまで両方とも配信しない。
