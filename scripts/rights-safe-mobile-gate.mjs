@@ -4,7 +4,7 @@ import { rightsSafeRoutes } from "./rights-safe-routes.mjs";
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
 const origin = process.argv[2] ?? "http://127.0.0.1:4178";
-const expectedOrigin = process.argv[3] ?? "https://plan.tsumitate-timemachine.com";
+const expectedOrigin = process.argv[3] ?? "https://tsumitate-plan.nandemomail24.workers.dev";
 const browser = await chromium.launch({ headless: true });
 const failures = [];
 let observed = 0;

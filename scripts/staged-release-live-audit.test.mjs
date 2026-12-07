@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { auditStagedRelease } from "./staged-release-live-audit.mjs";
 
-const origin = "https://plan.tsumitate-timemachine.com";
+const origin = "https://tsumitate-plan.nandemomail24.workers.dev";
 const evidence = {
   approvalState: "OWNER_APPROVAL_REQUIRED",
   publicationPerformed: false,

@@ -22,6 +22,9 @@ export function createApprovalEvidence(manifest, liveXml, candidateSha, hostingB
       manifest.requiresOwnerApproval !== true || manifest.noHistoricalSeries !== true) {
     throw new Error("unexpected independent candidate manifest");
   }
+  if (!/^https:\/\/tsumitate-plan\.[a-z0-9-]+\.workers\.dev$/.test(manifest.origin)) {
+    throw new Error("candidate requires a dedicated workers.dev origin without DNS changes");
+  }
   const livePaths = sitemapPaths(liveXml);
   const candidatePaths = manifest.routes.map(route => route.endsWith("/") ? route : `${route}/`);
   if (new Set(candidatePaths).size !== candidatePaths.length) throw new Error("duplicate candidate path");

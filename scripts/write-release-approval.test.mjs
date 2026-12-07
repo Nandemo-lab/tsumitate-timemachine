@@ -7,7 +7,7 @@ const manifest = {
   purpose: "unpublished-independent-calculator-release-candidate",
   requiresOwnerApproval: true,
   noHistoricalSeries: true,
-  origin: "https://plan.tsumitate-timemachine.com",
+  origin: "https://tsumitate-plan.nandemomail24.workers.dev",
   routes: ["/tools/plan/", "/tools/withdrawal/"],
 };
 const baseline = {
@@ -60,4 +60,5 @@ test("records the verified Git SHA in the owner review packet", () => {
 
 test("rejects candidates without the rights-safe approval contract", () => {
   assert.throws(() => createApprovalEvidence({ ...manifest, noHistoricalSeries: false }, sitemap("/"), "a".repeat(40)), /unexpected independent candidate manifest/);
+  assert.throws(() => createApprovalEvidence({ ...manifest, origin: "https://plan.tsumitate-timemachine.com" }, sitemap("/"), "a".repeat(40)), /without DNS changes/);
 });

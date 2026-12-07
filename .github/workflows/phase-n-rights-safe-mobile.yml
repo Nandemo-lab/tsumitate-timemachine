@@ -41,7 +41,7 @@ jobs:
           node --test scripts/plan-handoff.test.mjs
       - name: Package and audit 39 isolated routes
         env:
-          RIGHTS_SAFE_PUBLIC_ORIGIN: https://plan.tsumitate-timemachine.com
+          RIGHTS_SAFE_PUBLIC_ORIGIN: https://tsumitate-plan.nandemomail24.workers.dev
         run: |
           node scripts/package-rights-safe-candidate.mjs
           node scripts/prepare-rights-safe-public.mjs

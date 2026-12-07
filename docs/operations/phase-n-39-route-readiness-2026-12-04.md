@@ -12,7 +12,7 @@
 - `scripts/rights-safe-routes.mjs` の39件を単一の公開対象リストとする。第三者過去系列のページ・データを含む全ビルドを直接公開しない。
 - `RIGHTS_SAFE_CANDIDATE=1 NEXT_PUBLIC_RIGHTS_SAFE_CANDIDATE=1 npm run build` から `package-rights-safe-candidate.mjs` で参照アセットだけを抜き出し、`prepare-rights-safe-public.mjs` で候補originに自己canonical・39件サイトマップを設定する。`audit-rights-safe-public.mjs` が広告マーカー・第三者系列マーカー、孤立アセット、候補外へのツールリンクを拒否する。
 - 想定利回りは利用者の入力であり、過去実績を暗示しない。金融計算は `funding-timing`、`goal-fee-simulation`、`plan-comparison`、`dual-goal-budget`、`withdrawal-simulation`、`plan-handoff` などの既存監査を通す。39経路の375/390/430px操作、共有URL復元、計算結果、Console errorは候補の実ブラウザで最終確認する。
-- `wrangler.rights-safe-static.jsonc` は候補専用の静的アセット構成。`workers_dev: true`、カスタムドメイン・route指定なし、未知URLは404。GitHub pushだけでは配信されない。実際の `*.workers.dev` origin とアカウント無料枠を確認して候補を再生成し、固定SHAの保護環境承認を受けるまで deploy しない。現在のCIで使う `plan.tsumitate-timemachine.com` は未検証の候補originであり、このホストへ公開できると認定しない。
+- `wrangler.rights-safe-static.jsonc` は候補専用の静的アセット構成。`workers_dev: true`、カスタムドメイン・route指定なし、未知URLは404。GitHub pushだけでは配信されない。候補originは `https://tsumitate-plan.nandemomail24.workers.dev` に揃え、カスタムドメインを受け付けない生成・承認ゲートを置いた。これは既存の隔離Workerから推定した**予定origin**であり、実際のaccount subdomainと無料枠は別途読取確認する。違えば候補を新originで再生成・CI再実行し、固定SHAの保護環境承認を受けるまで deploy しない。
 - 今回の隔離ビルドは779静的ページを生成したが、配信候補へ抽出したのは39経路、62実ファイル、参照静的アセット15件、約2.3 MiBのみ。候補全件監査、QA 770ページ（error 0 / warning 0）、計画・取崩しの計算テスト、引継ぎ境界21テスト、Wranglerの `deploy --dry-run` が成功。dry-runは公開操作ではない。
 - 最新固定候補SHAは `9e8a9cb226f414a68bfbfdb649e5fa2940cce563`。PR #207/#209の定額収入・生活防衛資金の二重計上防止を含む。隔離CI [47258883233](https://github.com/Nandemo-lab/tsumitate-timemachine/actions/runs/47258883233) は成功し、QA 770ページ（error 0 / warning 0）、第三者過去系列・広告を含まない39経路/62実ファイルの抽出、計算・引継ぎテスト、Wrangler dry-run、375/390/430px × 39経路 = 117画面、主要2計算機の操作を確認した。これはローカル候補artifactの検証であり、本番公開や実originの確認ではない。
 
@@ -29,4 +29,4 @@
 3. 承認された静的候補のみCloudflareへ配信する。`tsumitate-timemachine.com` のDNSと既存Vercel aliasは変更しない。実HTTP、自己canonical、robots、39件サイトマップ、アセット、スマホ操作、計算境界を検査する。
 4. 不具合時はCloudflare Workerの直前版へ戻し、HTTP/robots/sitemapを再確認する。既存Vercel版は一切変更せず保持する。Googleへの送信は実際の公開URLと検査が成功した後のみ、通常のSearch Console経路を使う。
 
-状態: **隔離CI成功、公開未承認、公開未実施**。実際の `workers.dev` origin、Cloudflare Freeアカウントと合算利用量、公開直前の固定artifact SHA、保護環境のOWNER承認は未確認／未実施。広告掲載・AdSense再申請・DNS変更・追加課金も未実施。
+状態: **隔離CI成功、公開未承認、公開未実施**。上記の候補originへの再固定後はCIを再実行する。実際の `workers.dev` origin、Cloudflare Freeアカウントと合算利用量、公開直前の固定artifact SHA、保護環境のOWNER承認は未確認／未実施。広告掲載・AdSense再申請・DNS変更・追加課金も未実施。
