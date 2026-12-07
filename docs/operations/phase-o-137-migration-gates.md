@@ -4,10 +4,10 @@
 
 ## 実際の配信境界
 
-- 現行98パス: Vercel project `tsumitate-timemachine`。2026-12-07のVercel照合時の本番Source SHAは `aa4db6f038cfb1a1392cad326cbd7df5646fd2e1`。README等の旧deployment IDを切り戻しに流用せず、移行直前にaliasと該当READY deploymentを再記録する。
+- 現行98パス: Vercel project `tsumitate-timemachine`。2026-12-08 JSTの正規Vercel読み取りで、apex/www aliasを持つREADY deployment `dpl_HphcVq2gQv7qTvoax9fuApxWbxW9`、本番Source SHA `e3567040cb15c096d869f5c69c1fdfda5ef954b5` を照合。旧 `aa4db6f038cfb1a1392cad326cbd7df5646fd2e1` は現在の配信起点ではない。[98 URLのライブ監査PR #234](https://github.com/Nandemo-lab/tsumitate-timemachine/pull/234)で実sitemapと固定`existingPaths`の集合差0、全98 HTTP200・自己canonical・HTTPS/HSTS、www→apex 308を確認した。CIは今回のSource SHAやdeployment aliasをVercel APIで自動照合するものではないため、移行直前にalias/READY/source/切り戻しIDを再取得する。
 - 候補39パス: 権利分離済み開発SHA `7b8ff2f7dcd396604867fed44a540f309a7e6573`。CI artifactは現在のVercel本ドメインでは配信されていない。候補にある `workers.dev` 自己canonicalを本ドメインへそのまま使わない。
 - VercelのDNS設定APIは本ドメインのNSを `01.dnsv.jp`〜`04.dnsv.jp`、サービスをexternal、Aを `216.198.79.1` と返した。Cloudflare zoneへの権限、既存MX/TXT/CNAME/CAA、レジストラの操作権限は未確認。既存の積立API tokenはZone Readを持たない。
-- [公開DNSの読み取り専用CI](https://github.com/Nandemo-lab/tsumitate-timemachine/actions/runs/47850003641)（artifact記録時刻 2026-12-07T15:07:20Z）は、NS 4件、apex A `216.198.79.1`、www CNAME `cname.vercel-dns.com`、apex TXT 1件を観測した。apex MX/AAAA/CAA、DMARCは当該公開再帰問い合わせで値を得られず、**レジストラの完全ゾーンに無いという証明ではない**。7日保持artifactのレコード集合SHA256は `05a76d6d578d0a66cf4685c989942987bdeb0d1983fde02343dd322f2196ced8`。TXT本文はここに転記しない。
+- [公開DNSの読み取り専用CI](https://github.com/Nandemo-lab/tsumitate-timemachine/actions/runs/47850003641)（artifact記録時刻 2026-12-07T15:07:20Z）は、NS 4件、apex A `216.198.79.1`、www CNAME `cname.vercel-dns.com`、apex TXT 1件を観測した。さらに[PR #239の権威NS＋2公開再帰DNSの検査](https://github.com/Nandemo-lab/tsumitate-timemachine/actions/runs/47943624961)は、2026-12-08 08:22 JSTに同じNS/A/CNAME、apex TXT1（Google確認1）、TTL3600、apex MX/AAAA/CAA0、親DS0を実測した。**これでもレジストラの完全ゾーンやメール転送設定に無いという証明ではない**。古い7日保持artifactのレコード集合SHA256は `05a76d6d578d0a66cf4685c989942987bdeb0d1983fde02343dd322f2196ced8`。TXT本文はここに転記しない。
 - 現行98には第三者月次実績系列がある。[9系列と日銀為替の権利台帳](./phase-o-137-rights-ledger.md)に取得元・影響機能・商用再配信の未確認箇所と解決案を記録した。Cloudflare上での複製・再配信の権利は未検証。公開許諾を推定しない。
 - [過去系列を除く具体的差分案](./phase-o-137-assumption-alternative.md)は、旧98を9群に分類し、内容が直接変わる少なくとも44パスと、旧検索意図を保全できない理由を記録した。独立の利用者仮定計算核だけを試作し、本番ページには接続していない。
 
@@ -19,7 +19,7 @@
 | Cloudflareで39、98はVercelへプロキシ | 98をVercelへ転送せず同URLで代理取得 | `/tools/` の39をWorkerが提供 | Vercel Hobbyの商用利用条件は残る。プロキシの速度、キャッシュ、ログ、Cookie、地域差、無料上限、権利上の再配信扱いを審査する必要がある |
 | 別`workers.dev`に39のみ | 本ドメイン98はそのまま | 別originの39 | 本ドメインは137にならず、SEO・AdSense審査を本サイト改善として数えられない。別サイト公開の事業判断が必要 |
 
-Vercel Hobbyの商用利用制約を考えると、上記のプロキシ案は収益化の解決にならない。どの案も現在は公開可能と認定しない。
+[Vercel公式利用規約](https://vercel.com/legal/terms)はHobbyを個人・非商用の利用に限定し、[Fair Use](https://vercel.com/docs/limits/fair-use-guidelines)は金銭的利益を目的とする配信を商用利用に含める。サイトの収益化方針を踏まえると、Hobbyで旧98を継続的に配信する上記のプロキシ案は解決にならない。移行中の短いVercel復旧段階も現契約との適合を別途確認し、追加課金やVercel Pro移行を前提にしない。どの案も現在は公開可能と認定しない。
 
 ## 全137案の公開前ゲート（すべて揃うまで実行不可）
 

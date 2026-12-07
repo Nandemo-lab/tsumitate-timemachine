@@ -1,8 +1,9 @@
 {
   "schemaVersion": 1,
-  "recordedDate": "2026-12-07",
+  "recordedDate": "2026-12-08",
   "origin": "https://tsumitate-timemachine.com",
-  "existingVercelSourceSha": "aa4db6f038cfb1a1392cad326cbd7df5646fd2e1",
+  "existingVercelSourceSha": "e3567040cb15c096d869f5c69c1fdfda5ef954b5",
+  "existingVercelDeploymentId": "dpl_HphcVq2gQv7qTvoax9fuApxWbxW9",
   "isolatedCandidateSha": "7b8ff2f7dcd396604867fed44a540f309a7e6573",
   "existingPaths": [
     "/",
