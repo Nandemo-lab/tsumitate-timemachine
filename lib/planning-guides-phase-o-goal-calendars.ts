@@ -65,5 +65,13 @@ const additions: Record<string, GuideSection> = {
 export function enrichPhaseOGoalCalendars(page: GuidePage): GuidePage {
   const section = additions[page.slug];
   if (!section) return page;
-  return { ...page, sections: [...(page.sections ?? []), section] };
+  const sections = page.sections ?? [];
+  if (sections.length === 0) return page;
+  // The template displays only its first section open by default, so keep a
+  // short calculator entry visible while the detailed worked example is below.
+  const first = {
+    ...sections[0],
+    body: `${sections[0].body} 支払月と入金月を本人の資料で確認したら、[月別の現金計算](/tools/payment-calendar)で確定条件の不足を先に検算できます。未確定の入金は別案へ分けます。`,
+  };
+  return { ...page, sections: [first, ...sections.slice(1), section] };
 }

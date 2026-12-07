@@ -74,6 +74,14 @@ try {
         await page.getByLabel('開始後の月額収入（将来の名目額）').fill('100')
         await page.getByRole('button', { name: '取り崩しを試算する' }).click()
       }
+      if (path.includes('/guide/') && path !== '/guide/orukan-ippon-de-ii') {
+        // The article template keeps later sections inside collapsed details.
+        // Keep one immediate entry visible, then open the detailed example.
+        if (await page.getByRole('link', { name: '月別の現金計算' }).count() !== 1) {
+          throw new Error(`${path} at ${width}px: first-section cash calculation entry missing`)
+        }
+        await page.locator('.tm-guide-section').last().locator('summary').click()
+      }
       const layout = await page.evaluate(async () => ({
         viewport: innerWidth,
         documentWidth: document.documentElement.scrollWidth,
@@ -93,7 +101,7 @@ try {
       if (path.includes('/guide/') && path !== '/guide/orukan-ippon-de-ii') {
         const cashLinks = await page.getByRole('link', { name: '月別の現金計算' }).count()
         if (!layout.text.includes('月別の現金計算') || cashLinks === 0) {
-          throw new Error(`${path} at ${width}px: guide cash calculation link missing (URL=${page.url()}, text=${layout.text.includes('月別の現金計算')}, links=${cashLinks}, excerpt=${layout.text.slice(0, 250)})`)
+          throw new Error(`${path} at ${width}px: expanded guide cash calculation link missing`)
         }
       }
       const slug = path === '/' ? 'home' : path.replace(/\W+/g, '-').replace(/^-|-$/g, '')
