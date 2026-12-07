@@ -52,7 +52,7 @@ async function readDailyUsage() {
   }
 }
 
-const [userVerified, subdomain, preview, scripts, subscriptions, accountSettings, billableInfo, usage] = await Promise.all([
+const [userVerified, subdomain, preview, scripts, subscriptions, accountSettings, billableInfo, billableUsage, usage] = await Promise.all([
   read('/user/tokens/verify'),
   read(root + '/workers/subdomain'),
   read(root + '/workers/scripts/tsumitate-isolated-preview/subdomain'),
@@ -60,6 +60,7 @@ const [userVerified, subdomain, preview, scripts, subscriptions, accountSettings
   read(root + '/subscriptions?per_page=50'),
   read(root + '/workers/account-settings'),
   read(root + '/billable-usage/info'),
+  read(root + '/billable-usage'),
   readDailyUsage(),
 ])
 const verified = userVerified.success ? userVerified : await read(root + '/tokens/verify')
@@ -81,6 +82,12 @@ const free = currentWorkersSubs.length === 1 && currentWorkersSubs[0].price === 
   /free/i.test(String(currentWorkersSubs[0].rate_plan?.public_name ?? '') + ' ' + String(currentWorkersSubs[0].rate_plan?.id ?? ''))
 const plan = paid ? 'Paid detected' : free ? 'Workers Free explicitly confirmed' : 'unverified'
 const underRequestLimit = usage.requests !== null && usage.requests < 100000
+const billableCovered = billableInfo.success && billableInfo.result?.covered === true
+const meteredWorkersRows = billableCovered && billableUsage.success && Array.isArray(billableUsage.result)
+  ? billableUsage.result.filter(row => row.ServiceFamilyName === 'Workers') : null
+const meteredWorkersCost = meteredWorkersRows?.length > 0 &&
+  meteredWorkersRows.every(row => Number.isFinite(row.ContractedCost) && row.ContractedCost >= 0)
+  ? meteredWorkersRows.reduce((sum, row) => sum + row.ContractedCost, 0) : null
 
 const lines = [
   '# Tsumitate Workers account check (read only)',
@@ -99,6 +106,8 @@ const lines = [
   '- Paid Workers subscription detected: ' + (subscriptionsComplete ? paid : 'unverified'),
   '- Workers account settings endpoint HTTP: ' + accountSettings.status,
   '- Billable usage info endpoint HTTP: ' + billableInfo.status,
+  '- Current-period billable usage endpoint HTTP: ' + billableUsage.status,
+  '- Current-period Workers metered cost is zero: ' + (meteredWorkersCost === null ? 'unverified' : meteredWorkersCost === 0),
   '- Separate deploy-token write permission: not evaluated by this read-only token',
   '- Account Workers requests today UTC (GraphQL): ' + (usage.requests ?? 'unverified'),
   '- Account Workers requests under Free daily limit: ' + (usage.requests === null ? 'unverified' : underRequestLimit),
