@@ -40,6 +40,26 @@ export type LeaveCashScenario = {
   lowestCashYen: number;
 };
 
+/** Largest constant monthly contribution satisfying the entered reserve floor
+ * at every month-end. null means even a zero contribution leaves a cash gap. */
+export function calculateConstantContributionCeiling(input: ParentalLeaveCashInput): {
+  ceilingYen: number | null;
+  zeroContributionOpeningGapYen: number;
+  bindingMonth: number | null;
+} {
+  const [zero] = calculateParentalLeaveCash({ ...input, monthlyContributionYen: 0 });
+  const gap = zero.additionalOpeningCashYen;
+  if (gap > 0) return { ceilingYen: null, zeroContributionOpeningGapYen: gap,
+    bindingMonth: zero.rows.find(row => row.endingCashYen === zero.lowestCashYen)?.month ?? 0 };
+  let ceilingYen = 100_000_000;
+  let bindingMonth: number | null = null;
+  zero.rows.forEach(row => {
+    const limit = Math.floor((row.endingCashYen - input.reserveFloorYen) / row.month);
+    if (limit < ceilingYen) { ceilingYen = limit; bindingMonth = row.month; }
+  });
+  return { ceilingYen, zeroContributionOpeningGapYen: 0, bindingMonth };
+}
+
 export function calculateParentalLeaveCash(input: ParentalLeaveCashInput): LeaveCashScenario[] {
   const yen = (n: number) => Number.isSafeInteger(n) && n >= 0 && n <= 100_000_000;
   const { months } = input;
