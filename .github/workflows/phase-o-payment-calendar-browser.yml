@@ -1,0 +1,35 @@
+name: Phase O payment calendar browser
+on:
+  pull_request:
+    branches: ['codex/phase-n-cont-integrated-20261204']
+    paths:
+      - '.github/workflows/phase-o-payment-calendar-browser.yml'
+      - 'app/tools/payment-calendar/**'
+      - 'lib/payment-calendar.ts'
+      - 'scripts/payment-calendar-browser.mjs'
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm install --no-save --package-lock=false playwright@1.64.1
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - name: Start local candidate
+        run: |
+          ./node_modules/.bin/next start -p 4177 -H 127.0.0.1 > /tmp/phase-o-payment-calendar.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4177/tools/payment-calendar >/dev/null && break; sleep 1; done
+      - run: node scripts/payment-calendar-browser.mjs
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: phase-o-payment-calendar-views
+          path: payment-calendar-evidence/
+          retention-days: 7

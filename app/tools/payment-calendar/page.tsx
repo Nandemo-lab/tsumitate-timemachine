@@ -1,0 +1,20 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import PaymentCalendarClient from "./PaymentCalendarClient";
+
+export const metadata: Metadata = {
+  title: "教育費・住宅費の支払月と現金不足を確認｜月別資金表",
+  description: "複数の請求月、確定済みの入金、未確定の給付を分け、月末の現金不足と開始時点で必要な追加現金を端末内で計算します。",
+  robots: { index: false, follow: false },
+  alternates: { canonical: "https://tsumitate-timemachine.com/tools/payment-calendar" },
+  openGraph: { title: "支払月と現金不足を確認", description: "月別の請求と入金を分ける端末内計算機", url: "https://tsumitate-timemachine.com/tools/payment-calendar" },
+};
+
+export default function PaymentCalendarPage() {
+  return <main className="min-h-dvh bg-[#FAFAF7] px-4 py-8 text-[#263A53]"><article className="mx-auto max-w-3xl space-y-6">
+    <Link href="/tools/plan" className="inline-flex min-h-11 items-center text-sm underline underline-offset-4">資産計画の入口へ</Link>
+    <header><p className="text-sm text-slate-600">教育・住宅・老後の支払日を整理</p><h1 className="mt-2 text-2xl font-semibold leading-snug">請求が来る月に、現金は足りる？</h1><p className="mt-3 text-sm leading-7 text-slate-700">長期の積立計算で目標残高に届いても、先に届く請求を払えるかは別です。確定済みの入金だけで月ごとの現金を差し引き、未確定の給付は別案として確認します。</p></header>
+    <PaymentCalendarClient />
+    <section className="space-y-2 border-t border-slate-300 pt-5 text-sm leading-7 text-slate-700"><h2 className="text-lg font-medium">長期の積立とつなぐ</h2><p><Link href="/tools/two-goals" className="underline underline-offset-4">二つ・三つの目標の計画</Link>で投資の元本と将来仮定を試し、こちらには確保済みの現金と実際の請求月を入れます。同じ資産を投資の開始残高とこの表の現金へ満額ずつ入力しないでください。<Link href="/tools/withdrawal" className="underline underline-offset-4">取り崩し計算</Link>も現金化日や月内の支払順序は再現しません。</p></section>
+  </article></main>;
+}
