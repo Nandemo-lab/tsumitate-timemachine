@@ -4,6 +4,13 @@ import { fileURLToPath } from "node:url";
 
 const normalize = (path) => path === "/" ? "/" : path.replace(/\/+$/, "");
 const fullSha = /^[0-9a-f]{40}$/;
+// These existing URLs answer a historical-result query or aggregate historical
+// rankings. Keep their addresses, but do not infer that this development tree
+// has already removed all third-party output and indexable derivatives.
+export const historicalHoldPaths = [
+  "/", "/orukan/monthly/30000", "/ranking", "/ranking/high-return",
+  ...Array.from({ length: 6 }, (_, index) => `/from/${2019 + index}`),
+];
 
 export function assess137Manifest(manifest, baseline) {
   const existing = manifest.existingPaths?.map(normalize) ?? [];
@@ -24,6 +31,7 @@ export function assess137Manifest(manifest, baseline) {
   }
   // These four evidence classes cannot be proved by a source tree or public DNS lookup.
   blockers.push("第三者9系列と日銀為替の商用再配信許諾、または全該当表示・配信物の除去を確認");
+  if (historicalHoldPaths.some((path) => !existing.includes(path))) blockers.push("過去結果の要個別審査URLが固定98から欠落");
   blockers.push("レジストラの全DNSレコード、MX/TXT/DKIM/DMARC、DNSSEC/DSとTTLを認証済み画面で固定");
   blockers.push("FreeではCloudflare Full zoneと割当NSの確認が必要。現行お名前.com NS上のA/CNAME変更だけでWorkerへ移行不可");
   blockers.push("Cloudflare実アカウントのFree契約、権限、合算利用量、追加請求0を確認");
@@ -33,6 +41,7 @@ export function assess137Manifest(manifest, baseline) {
     manifestValid,
     manifestBlocked: manifest.blocked === true,
     counts: { existing: existing.length, added: added.length, total: new Set([...existing, ...added]).size, overlap: overlap.length },
+    historicalHoldPaths: historicalHoldPaths.filter((path) => existing.includes(path)),
     fixedCandidateSha: manifest.isolatedCandidateSha ?? null,
     currentBaselineEvidenceDate: baseline?.verifiedDate ?? null,
     blockers,

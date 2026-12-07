@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { assess137Manifest } from "./tsum-137-readiness-audit.mjs";
+import { assess137Manifest, historicalHoldPaths } from "./tsum-137-readiness-audit.mjs";
 
 const sha = "a".repeat(40);
 const manifest = () => ({
@@ -11,6 +11,16 @@ const manifest = () => ({
   blocked: true,
 });
 const baseline = { origin: "https://tsumitate-timemachine.com", sourceSha: sha, verifiedDate: "2026-12-07" };
+
+test("historical hold inventory remains explicit even when no routes are published", () => {
+  assert.equal(historicalHoldPaths.length, 10);
+  assert.deepEqual(historicalHoldPaths.slice(-6), [2019, 2020, 2021, 2022, 2023, 2024].map((year) => `/from/${year}`));
+  const known = manifest();
+  known.existingPaths.splice(1, 9, ...historicalHoldPaths.slice(1));
+  const result = assess137Manifest(known, baseline);
+  assert.equal(result.releaseAllowed, false);
+  assert.equal(result.historicalHoldPaths.length, 10);
+});
 
 test("98+39 manifest cannot claim release readiness without independent evidence", () => {
   const result = assess137Manifest(manifest(), baseline);
