@@ -1,0 +1,50 @@
+name: Cloudflare account read-only audit
+
+on:
+  pull_request:
+    paths:
+      - .github/workflows/cloudflare-account-readonly.yml
+      - .github/scripts/cloudflare-account-readonly.mjs
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/cloudflare-account-readonly.yml
+      - .github/scripts/cloudflare-account-readonly.mjs
+  schedule:
+    - cron: '17 1 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  syntax:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: node --check .github/scripts/cloudflare-account-readonly.mjs
+      - name: Assert read-only query and separated credentials
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFileSync } from 'node:fs'
+          const script = readFileSync('.github/scripts/cloudflare-account-readonly.mjs', 'utf8')
+          const workflow = readFileSync('.github/workflows/cloudflare-account-readonly.yml', 'utf8')
+          if ((script.match(/method:\s*'POST'/g) ?? []).length !== 1 || !script.includes("base + '/graphql'")) process.exit(1)
+          if (!script.includes('const query = `query(') || /method:\s*'(?:PUT|PATCH|DELETE)'/.test(script)) process.exit(1)
+          const inspect = workflow.slice(workflow.lastIndexOf('  inspect:'))
+          if (!inspect.includes('runs-on: ubuntu') || !inspect.includes('TSUMITATE_CF_READ_TOKEN') || !inspect.includes('TSUMITATE_CF_ACCOUNT_ID')) process.exit(1)
+          if (inspect.includes('CARVISTA_CF_DEPLOY_TOKEN') || inspect.includes('carvista-production')) process.exit(1)
+          NODE
+
+  inspect:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Inspect account plan, origin and daily usage without mutations
+        env:
+          CF_API_TOKEN: ${{ secrets.TSUMITATE_CF_READ_TOKEN }}
+          CF_ACCOUNT_ID: ${{ vars.TSUMITATE_CF_ACCOUNT_ID }}
+        run: node .github/scripts/cloudflare-account-readonly.mjs
