@@ -54,10 +54,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.85,
     }));
 
-  // ランキングページ（/ranking, /ranking/[category]）
+  // 旧実績順位の /ranking と /ranking/high-return は noindex 公開保留。
+  // 制度・分配の公式資料を中心とする2経路だけを索引候補に保つ。
   const rankingPages: MetadataRoute.Sitemap = [
-    { url: `${BASE_URL}/ranking`, changeFrequency: "monthly" as const, priority: 0.9 },
-    ...RANKING_CATEGORY_SLUGS.map((s) => ({
+    ...RANKING_CATEGORY_SLUGS.filter((s) => s !== "high-return").map((s) => ({
       url: `${BASE_URL}/ranking/${s}`,
       changeFrequency: "monthly" as const,
       priority: 0.9,

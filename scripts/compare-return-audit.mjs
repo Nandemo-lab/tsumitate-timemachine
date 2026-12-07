@@ -333,7 +333,7 @@ if (process.argv.includes("--server")) {
   if (sitemapResponse.status !== 200) throw new Error("sitemap HTTP error");
   const sitemap = await sitemapResponse.text();
   const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
-  if (urls.length !== 593 || urls.some(url => /\/from\/\d{4}$/.test(url))) throw new Error(`sitemap rights hold count ${urls.length}`);
+  if (urls.length !== 591 || urls.some(url => /\/from\/\d{4}$|\/ranking(?:\/high-return)?$/.test(url))) throw new Error(`sitemap rights hold count ${urls.length}`);
   const htmlByPath = new Map();
   for (let index = 0; index < urls.length; index += 8) {
     await Promise.all(urls.slice(index, index + 8).map(async (url) => {
@@ -401,7 +401,16 @@ if (process.argv.includes("--server")) {
   }
   const orcanGuideHtml = htmlByPath.get("/guide/orukan-yameta-houga-ii");
   if (!orcanGuideHtml?.includes(formatAnnualReturn("orcan", 2022)) || !orcanGuideHtml.includes("公式な円建て・分配金再投資基準価額")) throw new Error("orcan guide rendered data explanation mismatch");
-  console.log("PASS: sitemap 593 indexable routes; six /from routes separately noindex; current fund comparisons 5/5, guide links 2/2, official sources 7/7; simulate noindex preserved");
+  for (const route of ["/ranking", "/ranking/high-return"]) {
+    const response = await fetch(`${server}${route}`, { redirect: "manual" });
+    const html = await response.text();
+    if (response.status !== 200 || !/<meta name="robots" content="noindex, follow"/.test(html) ||
+        /rel="canonical"|data-ranked-fund-id|api\/og\?fund=/.test(html) ||
+        !html.includes("現時点の支払準備不足") || !html.includes("過去実績順位の公開を保留")) {
+      throw new Error(`${route} rights-safe hold missing`);
+    }
+  }
+  console.log("PASS: sitemap 591 indexable routes; six /from and two /ranking routes separately noindex; current fund comparisons 5/5, guide links 2/2, official sources 7/7; simulate noindex preserved");
 }
 
 
