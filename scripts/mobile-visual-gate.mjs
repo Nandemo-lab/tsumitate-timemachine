@@ -124,8 +124,9 @@ try {
           (!layout.text.includes('外部提供元の過去月次系列を転載・加工した積立評価額を表示しません') ||
            !layout.text.includes('従来の過去積立結果は利用できなくなります') ||
            await page.getByRole('heading', { name: '過去実績と仮定の区別' }).count() !== 1 ||
-           await page.getByLabel('SCHDに仮定する年率', { exact: true }).count() !== 1 ||
-           await page.getByLabel('S&P500に仮定する年率', { exact: true }).count() !== 1 ||
+           // The visible unit (%) is inside each label's accessible name.
+           await page.getByRole('spinbutton', { name: /^SCHDに仮定する年率\s*%$/ }).count() !== 1 ||
+           await page.getByRole('spinbutton', { name: /^S&P500に仮定する年率\s*%$/ }).count() !== 1 ||
            await page.getByRole('button', { name: '入力条件で比較する' }).count() !== 1)) {
         throw new Error(`${path} at ${width}px: rights boundary or independent assumption inputs missing`)
       }
