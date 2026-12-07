@@ -15,6 +15,7 @@ import ReturnQualityPill from "@/components/common/ReturnQualityPill";
 import { getCommonEndMonth, getReturnSeriesDefinition, isVerifiedReturnSeries } from "@/lib/return-series";
 import PageRoleGuide from "@/components/common/PageRoleGuide";
 import Breadcrumbs from "@/components/layout/Breadcrumbs";
+import SchdCashDecision from "./SchdCashDecision";
 
 const BASE_URL = "https://tsumitate-timemachine.com";
 
@@ -192,13 +193,15 @@ export default async function ComparePage({ params }: Props) {
           <div id="comparison-result" className="scroll-mt-4">
           {hasReferenceSeries ? (
             <section className="rounded-2xl border border-amber-300 bg-amber-50 p-5 space-y-2">
-              <h2 className="text-sm font-bold text-amber-950">この組み合わせは商品属性だけを比較します</h2>
+              <h2 className="text-sm font-bold text-amber-950">未検証系列を使う収益グラフは表示しません</h2>
               <p className="text-xs leading-relaxed text-slate-600">
                 G品質系列を含むため、評価額・利益・推移グラフは表示しません。投資対象、銘柄選定、分散範囲、費用、分配方法を確認できます。月次原典、通貨、配当、費用、為替の扱いを検証できるまでは、A品質商品との実績優劣を数値で示しません。
               </p>
             </section>
           ) : resultA && resultB && <ComparePageClient resultA={resultA} resultB={resultB} />}
           </div>
+
+          {slug === "schd-vs-sp500" && <SchdCashDecision />}
 
           {/* ── 比較表 ─────────────────────────────────────────── */}
           <section id="product-differences" className="scroll-mt-4">
@@ -232,12 +235,14 @@ export default async function ComparePage({ params }: Props) {
           </section>
 
           <PageRoleGuide
-            label={hasReferenceSeries ? "商品構造とデータ品質を確認する" : "同じ開始月・月額・共通終端で数値を比べる"}
-            description={hasReferenceSeries
+            label={slug === "schd-vs-sp500" ? "分配月の現金不足を検算する" : hasReferenceSeries ? "商品構造とデータ品質を確認する" : "同じ開始月・月額・共通終端で数値を比べる"}
+            description={slug === "schd-vs-sp500"
+              ? "この比較ページでは、入金を当てにしない案と、仮定の入金が請求前に届く案の現金不足を計算します。商品設計とデータ品質の詳しい解説は比較コラムへ。"
+              : hasReferenceSeries
               ? "G品質の参考系列を含むため、未検証の評価額・利益・優劣は表示しません。投資対象、費用、商品設定日、公式出典を確認できます。"
               : "元本をそろえ、期間末評価額と推移を検証済み月次系列で比較します。商品構造や選択時の確認事項は比較コラムと役割を分けています。"}
             counterpartHref={relatedArticle ? `/articles/${relatedArticle.slug}` : undefined}
-            counterpartLabel={relatedArticle ? "商品構造と比較結果の読み方を見る" : undefined}
+            counterpartLabel={relatedArticle ? slug === "schd-vs-sp500" ? "商品構造とデータ品質を詳しく読む" : "商品構造と比較結果の読み方を見る" : undefined}
           />
 
           {!hasReferenceSeries && resultA && resultB && page.mixExamples && page.mixExamples.length > 0 && (
