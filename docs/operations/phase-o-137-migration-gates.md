@@ -1,0 +1,31 @@
+# 積立 本ドメイン137経路移行の固定基準（公開不可）
+
+この文書と[固定manifest](./tsumitate-137-migration-manifest.json)は、2026-12-07に現行本番 `https://tsumitate-timemachine.com/sitemap.xml` から取得した98 URLと、未公開・第三者過去系列なしの候補39経路を合わせた**137の重複しないパス**を記録する。`blocked: true` を維持し、DNS、Worker、Vercel、広告、Google登録は変更しない。[読み取り専用CI](../../.github/workflows/tsumitate-137-readonly-audit.yml)は現行98 URLのHTTP 200、自己canonical、主要静的アセットとサイトマップの固定一致だけを検証する。候補39経路が本ドメインで公開済みだとは扱わない。
+
+## 実際の配信境界
+
+- 現行98パス: Vercel project `tsumitate-timemachine`。2026-12-07のVercel照合時の本番Source SHAは `aa4db6f038cfb1a1392cad326cbd7df5646fd2e1`。README等の旧deployment IDを切り戻しに流用せず、移行直前にaliasと該当READY deploymentを再記録する。
+- 候補39パス: 権利分離済み開発SHA `7b8ff2f7dcd396604867fed44a540f309a7e6573`。CI artifactは現在のVercel本ドメインでは配信されていない。候補にある `workers.dev` 自己canonicalを本ドメインへそのまま使わない。
+- VercelのDNS設定APIは本ドメインのNSを `01.dnsv.jp`〜`04.dnsv.jp`、サービスをexternal、Aを `216.198.79.1` と返した。Cloudflare zoneへの権限、既存MX/TXT/CNAME/CAA、レジストラの操作権限は未確認。既存の積立API tokenはZone Readを持たない。
+- 現行98には第三者月次実績系列がある。Cloudflare上での複製・再配信の権利は未検証。公開許諾を推定しない。
+
+## 同じcanonical originを実現する案
+
+| 案 | 現行98 | 新39 | 未解決の条件 |
+| --- | --- | --- | --- |
+| 全137をCloudflare Workers Freeで配信 | 98を新originに再ビルドし既存URLと同内容で保全 | `/tools/` の39を同ドメインに配信 | 第三者系列の再配信権利、Next/OpenNextのWorker互換とFree制限、全98機能・画像・広告、DNS/メールの無停止切替 |
+| Cloudflareで39、98はVercelへプロキシ | 98をVercelへ転送せず同URLで代理取得 | `/tools/` の39をWorkerが提供 | Vercel Hobbyの商用利用条件は残る。プロキシの速度、キャッシュ、ログ、Cookie、地域差、無料上限、権利上の再配信扱いを審査する必要がある |
+| 別`workers.dev`に39のみ | 本ドメイン98はそのまま | 別originの39 | 本ドメインは137にならず、SEO・AdSense審査を本サイト改善として数えられない。別サイト公開の事業判断が必要 |
+
+Vercel Hobbyの商用利用制約を考えると、上記のプロキシ案は収益化の解決にならない。どの案も現在は公開可能と認定しない。
+
+## 全137案の公開前ゲート（すべて揃うまで実行不可）
+
+1. **権利と運用費**: 旧98の月次系列・画像・広告の再配信許諾を資料で確認する。Cloudflare実アカウントのWorkers Freeと合算利用量、Worker数、静的アセット容量、CPU・リクエスト上限を読み取り専用で確認する。有料変更、Billing Write、Vercel Proは許さない。
+2. **現行DNSの完全スナップショット**: レジストラ/GMO DNSからゾーンのA/AAAA/CNAME/MX/TXT/CAA/NS/DNSSEC/TTLを取得し、メールと本人認証用TXTを含む全レコードを固定する。Vercelの現在のaliasとGit source、TLS/HTTPS、wwwリダイレクトも記録する。Cloudflareにzoneが存在し操作可能かを対象zone限定で確認する。DNS変更前にCloudflare側で同内容を再現し、メールMX/TXTを優先照合する。
+3. **候補の隔離**: 公開前のCloudflare Workerは別のnoindex停止originとし、検索エンジンに137版の重複を見せない。候補139等の未承認パスを含めない。固定manifestの98と39だけを作り、既存98のcanonicalは本ドメイン、39のcanonicalも本ドメインに揃え、サイトマップは137件にする。第三者系列が候補39の配信物へ混入しないよう別監査する。
+4. **全量の保全検査**: 旧98と候補98をURLごとにHTTP 200、canonical、H1/title、内部リンク、画像/静的アセット、主要計算結果を比較する。現行98に対し375/390/430pxのモバイル回帰と1440pxの表示を検査する。39候補の計算テスト、117モバイル画面、共有URL復元を再実行する。Next由来の動的機能・クライアントhydration、フォーム、広告設定、運営情報も実ブラウザで確認する。単なるURL数一致では移行可能としない。
+5. **OWNERの一回限りのDNS移行判断**: DNSレコード完全照合、実際のFree契約、固定137 SHA、全CI、現行Vercel切り戻しID、移行時刻と検査手順を一枚にして承認を受ける。保護環境レビューとは別に、レジストラNSとCloudflare zone移行の判断を明示する。DNS変更の実行はこの設計PRに含めない。
+6. **切替後の公開監査と切り戻し**: 本ドメイン98+39の全137 HTTP/canonical/内部リンク/アセット/計算/スマホ、robotsとサイトマップを確認し、旧Vercelへの誘導の有無、メール配送とTXT検証、www/TLS、GSCのcanonicalを確認する。失敗時は旧NS/レコードと現行Vercel aliasへ戻し、伝播中の混在を監視する。Googleのサイトマップ送信とURL検査は成功後だけ、申請とインデックス確認を別計上する。
+
+現段階では権利、zone権限、全DNSレコード、98のCloudflare同等ビルド、保護環境、OWNERのDNS判断が揃わない。固定manifestと現行98の読み取り監査は公開の承認ではない。
