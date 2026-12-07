@@ -26,7 +26,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: node --check ops/tsumitate-plan-stub.mjs && node --check ops/tsumitate-release-audit.mjs
-      - run: node --test ops/tsumitate-plan-stub.test.mjs ops/tsumitate-free-attestation.test.mjs
+      - run: node --test ops/tsumitate-plan-stub.test.mjs ops/tsumitate-free-attestation.test.mjs ops/tsumitate-readonly-owner-gate.test.mjs
 
   package:
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.confirm_origin == 'RELEASE_SEPARATE_WORKERS_DEV_ORIGIN'
@@ -95,8 +95,7 @@ jobs:
         env:
           CF_API_TOKEN: ${{ secrets.TSUMITATE_CF_READ_TOKEN }}
           CF_ACCOUNT_ID: ${{ vars.TSUMITATE_CF_ACCOUNT_ID }}
-          TSUMITATE_OWNER_FREE_ATTESTATION_PENDING: '1'
-        run: node .github/scripts/cloudflare-account-readonly.mjs
+        run: node ops/tsumitate-readonly-owner-gate.mjs
 
   publish:
     needs: [package, account]
