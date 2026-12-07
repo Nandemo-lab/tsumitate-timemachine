@@ -333,7 +333,7 @@ if (process.argv.includes("--server")) {
   if (sitemapResponse.status !== 200) throw new Error("sitemap HTTP error");
   const sitemap = await sitemapResponse.text();
   const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
-  if (urls.length !== 93 || urls.some(url => /\/from\/\d{4}$/.test(url))) throw new Error(`sitemap rights hold count ${urls.length}`);
+  if (urls.length !== 593 || urls.some(url => /\/from\/\d{4}$/.test(url))) throw new Error(`sitemap rights hold count ${urls.length}`);
   const htmlByPath = new Map();
   for (let index = 0; index < urls.length; index += 8) {
     await Promise.all(urls.slice(index, index + 8).map(async (url) => {
@@ -382,7 +382,7 @@ if (process.argv.includes("--server")) {
   }
   const orcanGuideHtml = htmlByPath.get("/guide/orukan-yameta-houga-ii");
   if (!orcanGuideHtml?.includes(formatAnnualReturn("orcan", 2022)) || !orcanGuideHtml.includes("公式な円建て・分配金再投資基準価額")) throw new Error("orcan guide rendered data explanation mismatch");
-  console.log("PASS: sitemap 93 indexable routes; six /from routes separately noindex; contextual links 5/5; simulate noindex preserved");
+  console.log("PASS: sitemap 593 indexable routes; six /from routes separately noindex; contextual links 5/5; simulate noindex preserved");
 }
 
 
