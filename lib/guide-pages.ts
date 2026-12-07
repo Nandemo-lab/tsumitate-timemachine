@@ -74,6 +74,7 @@ import { enrichPhase80CalculationTransparency } from "./planning-guides-phase80-
 import { enrichPhase81GoalBoundaries } from "./planning-guides-phase81-goal-boundaries";
 import { enrichPhaseOPaymentCalendar } from "./planning-guides-phase-o-payment-calendar";
 import { enrichPhaseOGoalCalendars } from "./planning-guides-phase-o-goal-calendars";
+import { enrichPhasePLiveQuality } from "./planning-guides-phase-p-live-quality";
 import { enrichPhase40 } from "./planning-guides-phase40-enrich";
 import { enrichPhase43 } from "./planning-guides-phase43-enrich";
 import { enrichPhase37 } from "./planning-guides-phase37-enrich";
@@ -581,7 +582,7 @@ export const GUIDE_PAGES: GuidePage[] = [
     points: [
       {
         title: "購入時期を一度に決めない仕組みを確認",
-        body: "毎月同じ日に同じ金額を積み立てるだけ。市場が上昇していても下落していても、ルール通りに買い続けることで心理的なストレスなく投資を継続できます。プロの投資家でも相場の底・天井を正確に当てることはできません。",
+        body: "毎月同じ日に同じ金額を買うと、購入時点を一度に決めずに済みます。ただし、定期買付でも価格変動の不安や家計の負担は残ります。買付額と資金の使用時期を自分の条件で確かめます。",
       },
       {
         title: "価格が下がった月は、同じ金額で購入口数が増える",
@@ -641,7 +642,7 @@ export const GUIDE_PAGES: GuidePage[] = [
       },
       {
         label: "毎日残高を確認して一喜一憂する",
-        body: "日々の残高変動に一喜一憂すると、下落時に感情的な売却判断をしやすくなります。積立投資は「月1回の確認」程度で十分です。毎日残高を見る習慣は精神衛生上も長続きしない運用につながります。",
+        body: "残高の確認頻度だけで成果は決まりません。家計の変化、資金を使う時期、商品や制度の変更を確認できる頻度を決め、値動きだけを理由に売買する前に当初の条件を見直します。",
       },
     ],
   },
@@ -3514,7 +3515,7 @@ export const GUIDE_PAGES: GuidePage[] = [
     recommendFor: ["投資へ回す金額を決めたい方", "近い時期に大きな支出がある方"],
     commonMistakes: [{ label: "余裕資金を『今口座に残っている金額』だけで決める", body: "将来の支払予定と急な支出を差し引いてから、長く使わない金額を確認します。" }],
   },
-].map(enrichPhase23Content).map(enrichPhase24Content).map(enrichPhase26Content).map(enrichPhase27Content).map(enrichPhase29Content).map(enrichPhase30Content).map(enrichPhase31Content).map(enrichPhase32Content).map(enrichPhase36Content).map(enrichPhase37).map(enrichPhase40).map(enrichPhase43).map(enrichPhase77ExistingGuide).map(enrichPhase78ProductDecision).map(enrichPhase79ReturnDecision).map(enrichPhase80CalculationTransparency).map(enrichPhase81GoalBoundaries).map(enrichPhaseOPaymentCalendar).map(enrichPhaseOGoalCalendars);
+].map(enrichPhase23Content).map(enrichPhase24Content).map(enrichPhase26Content).map(enrichPhase27Content).map(enrichPhase29Content).map(enrichPhase30Content).map(enrichPhase31Content).map(enrichPhase32Content).map(enrichPhase36Content).map(enrichPhase37).map(enrichPhase40).map(enrichPhase43).map(enrichPhase77ExistingGuide).map(enrichPhase78ProductDecision).map(enrichPhase79ReturnDecision).map(enrichPhase80CalculationTransparency).map(enrichPhase81GoalBoundaries).map(enrichPhaseOPaymentCalendar).map(enrichPhaseOGoalCalendars).map(enrichPhasePLiveQuality);
 
 export function getGuidePage(slug: string): GuidePage | undefined {
   return GUIDE_PAGES.find((p) => p.slug === slug);

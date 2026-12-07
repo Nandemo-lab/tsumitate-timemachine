@@ -510,13 +510,14 @@ export const COMPARE_PAGES: ComparePage[] = [
     slug: "schd-vs-sp500",
     fundAId: "schd",
     fundBId: "sp500",
-    metaTitle: "SCHD vs S&P500 どっちがいい？高配当 vs 成長インデックスを比較",
+    metaTitle: "SCHDとS&P500比較｜分配月の現金不足を計算",
     metaDescription:
-      "米国ETF SCHDとeMAXIS Slim 米国株式（S&P500）の商品形態・分配方針・費用・データ品質を比較します。",
+      "SCHDの分配予定を確定現金にせず、入金月と毎月の請求から不足額を検算。S&P500投信との商品形態とデータ品質も区別します。",
     relatedDescription: "高配当 vs 成長インデックス",
-    h1: "SCHDとS&P500、配当 vs 成長インデックスどっちがいい？",
+    h1: "SCHDとS&P500｜分配月の現金不足を比べる",
     intro:
-      "四半期分配を行うUSD建て米国ETF SCHDと、円建て国内投信のeMAXIS Slim 米国株式（S&P500）について、商品形態・分配方針・費用を整理します。SCHDのリターン系列はG品質です。",
+      "四半期分配を行うUSD建て米国ETF SCHDと、ファンド内で再投資する円建てS&P500投信の現金受取の違いを確認します。SCHDのリターン系列はG品質のため、両商品を同条件の収益グラフで比較しません。",
+    searchIntentAnswer: "分配が必要なら、入金がない月の支払用現金を先に確認します。下の計算欄は仮定の受取額・月を自分で置いた現金不足だけを検算し、SCHDの分配額やS&P500投信の売却手取を予測しません。",
     conclusionA: "四半期分配を行うUSD建てETF → SCHD",
     conclusionB: "分配金再投資基準価額で検証する円建て投信 → S&P500",
     simYear: 2020,

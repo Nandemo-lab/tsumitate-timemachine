@@ -4,6 +4,7 @@ import { mkdir, writeFile } from 'node:fs/promises'
 const base = 'http://127.0.0.1:3000'
 const pages = [
   '/', '/compare/orukan-vs-sp500', '/compare/orukan-vs-nasdaq100',
+  '/compare/schd-vs-sp500',
   '/compare/vti-vs-sp500', '/simulate/orcan/2024',
   '/simulate/orcan/2024?amount=50000',
   '/share?f=orcan&y=2024&m=1&ey=2026&em=9&a=50000',
@@ -13,6 +14,7 @@ const pages = [
   '/share?f=orcan&fb=sp500&y=2024&m=1&ey=2026&em=9&a=50000',
   '/share?f=orcan&y=2024&m=1&ey=2026&em=9&a=0',
   '/guide/orukan-ippon-de-ii',
+  '/guide/dollar-cost-averaging',
   '/guide/education-two-children-payment-calendar',
   '/guide/housing-savings-payroll-vs-down-payment-cash',
   '/guide/pension-bimonthly-cashflow-vs-monthly-withdrawal',
@@ -98,6 +100,13 @@ try {
         ogDescription: document.querySelector('meta[property="og:description"]')?.content || '',
         bytes: performance.getEntriesByType('resource').reduce((n, r) => n + (r.transferSize || 0), 0),
       }))
+      if (path === '/compare/schd-vs-sp500' &&
+          (!layout.text.includes('分配の入金月に現金が足りるか') ||
+           !layout.text.includes('先に必要な現金 4万円') ||
+           !layout.text.includes('先に必要な現金 0万円') ||
+           !layout.text.includes('収益グラフは表示しません'))) {
+        throw new Error(`${path} at ${width}px: conditional cash worksheet or rights boundary missing`)
+      }
       if (path.includes('/guide/') && path !== '/guide/orukan-ippon-de-ii') {
         const cashLinks = await page.getByRole('link', { name: '月別の現金計算' }).count()
         if (!layout.text.includes('月別の現金計算') || cashLinks === 0) {
