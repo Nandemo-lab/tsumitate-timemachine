@@ -8,9 +8,10 @@
 
 ## OWNERによる一度の設定
 
-1. 正しい積立プレビューを保有する既存Cloudflareアカウントで、**そのアカウントだけ**に限定した新しい読み取り専用APIトークンを作成する。Account `Billing Read`（subscription照会に必要）、Account `Account Analytics Read`（合算Workers呼出数）、Workers製品 `Metadata Read-Only`（subdomain/binding/全script一覧）のみ。`Edit`/`Write`/`Admin`、DNS、支払い変更権限を付けない。Cloudflareの権限名は作成時の実UIで再確認する。
+1. [Cloudflareダッシュボード](https://dash.cloudflare.com/) で `tsumitate-isolated-preview.nandemomail24.workers.dev` を保有する**既存の正しいアカウント**を選び、Manage account → Account API tokens（新UIでは Settings → Account settings → Account API tokens）→ Create token → Start from scratch。`TSUMITATE read-only account audit` などの名前で、選んだEntire Accountの範囲に `Billing Read`（subscription）、`Account Analytics Read`（合算利用量）、Workers製品 `Metadata Read-Only`（全Workerの一覧と設定）だけを付ける。`Edit`/`Write`/`Admin`、DNS、支払い変更権限を付けない。期限は `1 year` を選び、期限前に更新する。固定IP制限はGitHub hosted runnerのIPが固定できないため付けない。Review tokenで対象アカウントと権限を確かめて作成する。トークンは作成時に一度だけ表示される。
 2. [積立GitHub Actions secrets](https://github.com/Nandemo-lab/tsumitate-timemachine/settings/secrets/actions) に `TSUMITATE_CF_READ_TOKEN` を登録する。[Actions variables](https://github.com/Nandemo-lab/tsumitate-timemachine/settings/variables/actions) に同じCloudflareアカウントIDを `TSUMITATE_CF_ACCOUNT_ID` として登録する。値をIssue/PR/ログ/チャットに貼らない。
-3. 次の毎日自動実行か、[Actions](https://github.com/Nandemo-lab/tsumitate-timemachine/actions) の `Cloudflare account read-only audit` をmainで手動起動して結果を確認する。PRでは構文チェックのみで秘密を渡さない。
+3. 次の毎日自動実行か、[Actions](https://github.com/Nandemo-lab/tsumitate-timemachine/actions) の `Cloudflare account read-only audit` をmainで手動起動して結果を確認する。PRやforkにはsecretを渡さず、mainのみ実API検査する。`contents: read` だけ、未設定は失敗、ログはHTTP状態・真偽・件数だけ。保護環境の承認設定は触れない。
+4. subscription APIでFree行が出ない場合、CIは`unverified`として失敗する。OWNERが[Workers & Pages](https://dash.cloudflare.com/?to=/:account/workers-and-pages)で同じアカウントを選び、現在のWorkersプランが `Free`、課金額／利用量、既存preview名が確認できる画面を一度保存する。トークン、決済情報、個人情報は隠し、プラン名・対象アカウント・確認日が読める証拠をrootへ渡す。APIの有料subscriptionなしという結果だけでFreeを断定しない。
 
 ## 判定
 
