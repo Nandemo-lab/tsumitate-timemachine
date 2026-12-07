@@ -1,0 +1,21 @@
+name: Tsumitate 137 route migration baseline, read only
+on:
+  pull_request:
+    paths:
+      - 'docs/operations/tsumitate-137-migration-manifest.json'
+      - 'scripts/tsumitate-137-readonly-audit.mjs'
+      - '.github/workflows/tsumitate-137-readonly-audit.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  baseline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Verify fixed 137 manifest and existing 98 live pages, canonical and assets
+        run: node scripts/tsumitate-137-readonly-audit.mjs --live
