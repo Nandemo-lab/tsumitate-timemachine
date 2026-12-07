@@ -22,7 +22,7 @@ Vercel Hobbyの商用利用制約を考えると、上記のプロキシ案は�
 ## 全137案の公開前ゲート（すべて揃うまで実行不可）
 
 1. **権利と運用費**: 旧98の月次系列・画像・広告の再配信許諾を資料で確認する。Cloudflare実アカウントのWorkers Freeと合算利用量、Worker数、静的アセット容量、CPU・リクエスト上限を読み取り専用で確認する。有料変更、Billing Write、Vercel Proは許さない。
-2. **現行DNSの完全スナップショット**: レジストラ/GMO DNSからゾーンのA/AAAA/CNAME/MX/TXT/CAA/NS/DNSSEC/TTLを取得し、メールと本人認証用TXTを含む全レコードを固定する。Vercelの現在のaliasとGit source、TLS/HTTPS、wwwリダイレクトも記録する。Cloudflareにzoneが存在し操作可能かを対象zone限定で確認する。DNS変更前にCloudflare側で同内容を再現し、メールMX/TXTを優先照合する。
+2. **現行DNSの完全スナップショット**: 読み取り専用CIの短期artifactは公開DNSのNS/SOA/A/AAAA/MX/TXT/CAAとwww、DMARCだけを記録する。これはゾーン全件の証明ではない。レジストラ/GMO DNSの認証済み管理画面から全ゾーンのA/AAAA/CNAME/MX/TXT/CAA/NS/DNSSEC/DS/TTLを取得し、メールと本人認証用TXT、未公開のサブドメインを含む全レコードを固定する。Vercelの現在のaliasとGit source、TLS/HTTPS、wwwリダイレクトも記録する。Cloudflareにzoneが存在し操作可能かを対象zone限定で確認する。DNS変更前にCloudflare側で同内容を再現し、メールMX/TXTを優先照合する。
 3. **候補の隔離**: 公開前のCloudflare Workerは別のnoindex停止originとし、検索エンジンに137版の重複を見せない。未承認パスを含めない。固定manifestの98と39だけを作り、既存98のcanonicalは本ドメイン、39のcanonicalも本ドメインに揃え、サイトマップは137件にする。第三者系列が候補39の配信物へ混入しないよう別監査する。
 4. **全量の保全検査**: 旧98と候補98をURLごとにHTTP 200、canonical、H1/title、内部リンク、画像/静的アセット、主要計算結果を比較する。現行98に対し375/390/430pxのモバイル回帰と1440pxの表示を検査する。39候補の計算テスト、117モバイル画面、共有URL復元を再実行する。Next由来の動的機能・クライアントhydration、フォーム、広告設定、運営情報も実ブラウザで確認する。単なるURL数一致では移行可能としない。
 5. **OWNERの一回限りのDNS移行判断**: DNSレコード完全照合、実際のFree契約、固定137 SHA、全CI、現行Vercel切り戻しID、移行時刻と検査手順を一枚にして承認を受ける。保護環境レビューとは別に、レジストラNSとCloudflare zone移行の判断を明示する。DNS変更の実行はこの設計PRに含めない。
