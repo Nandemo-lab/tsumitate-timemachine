@@ -162,6 +162,10 @@ export default function WithdrawalClient() {
       <p className="text-xs leading-6 text-slate-600">不足額は各年末までの累計です。通常の月額と別の一時支出を分け、最終行は上の全期間の不足額と一致します。小さな画面では表を横へスクロールできます。</p>
       <button type="button" onClick={share} className="min-h-11 rounded-lg border border-indigo-700 px-4 py-2 text-sm font-bold text-indigo-800">この条件のURLをコピー</button><p role="status" className="text-sm">{shareStatus}</p>
     </section>}
+    <aside className="rounded-xl border border-slate-300 bg-white p-4 text-sm leading-7 text-slate-700">
+      <h2 className="text-base font-bold text-[#263A53]">売却代金が入るまでの生活費も確認</h2>
+      <p>この長期試算は運用資産を月ごとに取り崩します。売却入金日より前の生活費や、住宅修繕・教育費など複数の支払月は、現金と運用資産を分けて確認してください。{!process.env.NEXT_PUBLIC_RIGHTS_SAFE_CANDIDATE && <>複数の支払月を入力できる<Link href="/tools/withdrawal-cash-bucket" className="underline underline-offset-4">月別の現金・売却計算</Link>も利用できます。</>}同じ金融資産を現金と運用に重ねて入力しないでください。</p>
+    </aside>
     <section className="space-y-2 text-xs leading-6 text-slate-700"><h2 className="text-base font-bold">計算条件と限界</h2>
       <p>毎月初めに物価調整後の定期支出から月額収入を控除し、残りを資産から取り崩します。収入は開始年の初月から、終了年を指定した場合はその年の最終月までの一定名目額です。終了年0は試算期間末までとします。物価連動、税・社会保険料、減額・増額を自動反映しません。収入がその月の定期支出を超えても、余りを投資残高へ加算しません。指定年の初月に別の一時支出を引いた後、残高へ想定年率を月率換算して適用します。残高不足は将来月へ自動繰越せず、期末残高もマイナスにしません。試算は将来の結果や安全な取崩率を保証しません。</p>
       <p>月額の上限は指定した一定年率が続くと仮定した数学上の値です。生活費全体や個別の金融商品への推奨ではありません。<a href="https://www.fsa.go.jp/policy/nisa2/invest/" className="underline">金融庁の資産形成の説明</a>もご確認ください。</p>

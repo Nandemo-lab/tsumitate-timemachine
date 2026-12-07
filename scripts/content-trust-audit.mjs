@@ -127,7 +127,8 @@ assert(winnerBanner.includes('n >= 0 ? "+" : ""') && winnerBanner.includes('winn
 assert(winnerBanner.includes('winner.profit >= 0 ? "#10b981" : "#ef4444"'), "比較UIが負の損益を利益色で表示する可能性がある");
 assert(dataSourcesPage.includes("現在の収録最終月は2026年9月です"), "Data SourcesがA品質系列の最新終端2026年9月を明示していない");
 assert(dataSourcesPage.includes("9つのA系列"), "Data Sourcesが最新終端の対象をA品質9系列に限定していない");
-assert(dataSourcesPage.includes("SP500_EXAMPLE_MONTH") && dataSourcesPage.includes("sp500Example.monthlyReturn"), "Data Sourcesの1か月計算例が検証台帳を参照していない");
+assert(dataSourcesPage.includes("ASSUMPTION_EXAMPLE_ANNUAL_RATE") && dataSourcesPage.includes("assumptionExampleMonthlyRate") && !dataSourcesPage.includes('data/verified/sp500-monthly.json'), "Data Sourcesの1か月仮定例が第三者過去系列から分離されていない");
+assert(dataSourcesPage.includes("数値の照合済みという表示は") && dataSourcesPage.includes("商用再利用できる許諾を意味しません"), "Data Sourcesが照合と再利用許諾を区別していない");
 assert(returnDataSources.includes('dataThrough: verified ? definition.endMonth : "原典検証待ち（公開計算の対象外）"'), "Data SourcesがG品質系列を検証済み終端として表示する可能性がある");
 assert(returnDataSources.includes('granularity: verified ? `${definition.startMonth}〜${definition.endMonth}の月次データ` : "検証済み月次系列なし"'), "Data SourcesがG品質系列を検証済み月次系列として表示する可能性がある");
 for (const phrase of ["配当・分配金を含む総合リターン", "ファンド内部の運用費用控除後", "欠損値を補間せず、別系列でも補わない"]) {

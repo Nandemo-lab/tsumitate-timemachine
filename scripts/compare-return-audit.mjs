@@ -27,7 +27,9 @@ const { MONTHLY_PAGES } = require(path.join(root, "lib/monthly-pages.ts"));
 const baselineModule = new Module(path.join(root, "lib/compare-pages-baseline.ts"));
 baselineModule.filename = path.join(root, "lib/compare-pages-baseline.ts");
 baselineModule.paths = Module._nodeModulePaths(path.join(root, "lib"));
-baselineModule._compile(ts.transpileModule(execFileSync("git", ["show", "afc2f0fbbf816a0ef823b1816b9b849c20015ec2:lib/compare-pages.ts"], { encoding: "utf8" }), {
+// Compare this phase with the last fully integrated development snapshot.
+// The older afc2 baseline predates approved FAQ corrections and rejects them.
+baselineModule._compile(ts.transpileModule(execFileSync("git", ["show", "7d758b34293de7a0064d4b3152104844eeb1016b:lib/compare-pages.ts"], { encoding: "utf8" }), {
   compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
 }).outputText, baselineModule.filename);
 for (const previous of baselineModule.exports.COMPARE_PAGES) {
@@ -219,21 +221,18 @@ const schdDrawdownFaq = schdPage.faqs.find((faq) => faq.q === "暴落時に強�
 if (!schdDrawdownFaq.a.includes(formatAnnualReturn("sp500", 2022)) || !schdDrawdownFaq.a.includes("G品質") || /約−18%|約-18%/.test(schdDrawdownFaq.a)) throw new Error("SCHD/S&P500 quality-aware return explanation mismatch");
 const orcanNasdaqArticle = read("content/articles/orukan-vs-nasdaq100.tsx");
 for (const reference of [
-  'formatAnnualReturn("orcan", 2020)',
-  'formatAnnualReturn("orcan", 2022)',
-  'formatAnnualReturn("orcan", 2023)',
-  'formatAnnualReturn("nasdaq100", 2020)',
-  'formatAnnualReturn("nasdaq100", 2022)',
-  'formatAnnualReturn("nasdaq100", 2023)',
   'formatExpenseRatio("orcan")',
   'formatExpenseRatio("nasdaq100")',
   "FUNDS.orcan.shareCount",
   "FUNDS.nasdaq100.shareCount",
+  'https://www.msci.com/indexes/index/892400/msci-acwi-index',
+  'https://indexes.nasdaq.com/Index/Overview/NDX',
+  'href="/compare/orukan-vs-nasdaq100"',
 ]) {
-  if (!orcanNasdaqArticle.includes(reference)) throw new Error(`orukan/NASDAQ100 article SSOT reference missing: ${reference}`);
+  if (!orcanNasdaqArticle.includes(reference)) throw new Error(`orukan/NASDAQ100 decision source or comparison missing: ${reference}`);
 }
 if (/\+48\.8%|\+53\.8%|-33\.0%|2022年-33%|-18〜20%/.test(orcanNasdaqArticle)) throw new Error("orukan/NASDAQ100 article hard-coded return remains");
-if (!orcanNasdaqArticle.includes("最大下落率ではありません") || !orcanNasdaqArticle.includes("回復期間を示すものではありません")) throw new Error("orukan/NASDAQ100 return-type distinction missing");
+if (!orcanNasdaqArticle.includes("最大下落率や回復期間を判断できない") || !orcanNasdaqArticle.includes("将来の値動きや優劣の予測として扱いません")) throw new Error("orukan/NASDAQ100 return-type distinction missing");
 const schdSpArticle = read("content/articles/schd-vs-sp500.tsx");
 for (const reference of ['formatAnnualReturn("sp500", 2022)', 'formatExpenseRatio("schd")', 'formatExpenseRatio("sp500")', "FUNDS.schd.shareCount", "FUNDS.sp500.shareCount"]) {
   if (!schdSpArticle.includes(reference)) throw new Error(`SCHD/S&P500 article SSOT reference missing: ${reference}`);
@@ -405,20 +404,20 @@ const schdBody = schdHtml.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, "").repl
 for (const label of ["ボラティリティ", "リスクレベル", "推奨投資期間", "こんな人におすすめ", "VYMより質の高い", "高品質銘柄", "財務優良銘柄", "成長株より値上がり益が小さい"]) {
   if (schdBody.includes(label)) throw new Error(`SCHD rendered unsupported assessment: ${label}`);
 }
-for (const required of [FUNDS.schd.encyclopedia.catchCopy, "G品質", "原典未検証", "リスク等級や下落耐性は判定していない"]) {
+for (const required of ["原典未検証", "従来の過去実績結果は利用できなくなります", "分配ゼロの月", "Schwab Asset Management"]) {
   if (!schdBody.includes(required)) throw new Error(`SCHD rendered boundary missing: ${required}`);
 }
 for (const forbidden of ["もし2020年から積み立てていたら？", "現在資産", "積立推移チャート", "SCHDでシミュレーション開始"]) {
   if (schdBody.includes(forbidden)) throw new Error(`SCHD rendered unverified result: ${forbidden}`);
 }
-for (const required of ["参考系列のため積立評価額は掲載していません", "データ品質の基準を見る"]) {
+for (const required of ["目標額・期間・利回りを自分で入力して試算", "SCHD連動投信を別の商品として確認"]) {
   if (!schdBody.includes(required)) throw new Error(`SCHD G-quality explanation missing: ${required}`);
 }
 const otherFundHtml = read(".next/server/app/fund/sp500.html");
 for (const label of ["ボラティリティ", "リスクレベル", "推奨投資期間", "こんな人におすすめ"]) {
   if (otherFundHtml.includes(label)) throw new Error(`Subjective fund assessment restored: ${label}`);
 }
-for (const required of ["商品選択時の確認ポイント", "商品設計・確認できる特徴"]) {
+for (const required of ["商品情報と過去実績の境界", "購入前に家計へ当てはめる", "公式資料と比較を確認", "https://fund.sc.mufg.jp/mumss/"]) {
   if (!otherFundHtml.includes(required)) throw new Error(`Objective fund guidance missing: ${required}`);
 }
 console.log("PASS: rendered assessment boundaries and objective fund guidance");
@@ -450,7 +449,7 @@ for (const phrase of ["G品質（参考データ・原典未検証）", "値動�
 }
 const sitemapSource = read("app/sitemap.ts");
 const staticParamSource = read("app/[slug]/page.tsx");
-const proxySource = read("proxy.ts");
+const proxySource = read("middleware.ts");
 if (!sitemapSource.includes('p.slug !== "schd"') || !staticParamSource.includes('p.slug !== "schd"')) throw new Error("legacy /schd is still generated or included in sitemap");
 if (!proxySource.includes('"/schd": "/fund/schd"')) throw new Error("legacy /schd permanent redirect missing");
 console.log("PASS: /schd consolidation and dividend category evidence boundaries");
@@ -474,7 +473,12 @@ for (const file of [
   ".next/server/app/compare/vti-vs-sp500.html",
 ]) {
   const html = read(file);
-  if (!html.includes(vtiShareCount)) throw new Error(`VTI SSOT share count missing: ${file}`);
+  // Rights-safe product/comparison pages omit a time-sensitive count and link
+  // directly to Vanguard's current product disclosure instead.
+  const rightsSafePage = file !== ".next/server/app/fund/vti.html" &&
+    html.includes("advisors.vanguard.com/investments/products/vti/") &&
+    html.includes("目論見書");
+  if (!html.includes(vtiShareCount) && !rightsSafePage) throw new Error(`VTI SSOT count or official-source guidance missing: ${file}`);
   for (const stale of ["約3,700銘柄", "約3700銘柄", "約4,000社", "約4,000"]) {
     if (html.includes(stale)) throw new Error(`stale VTI share count rendered in ${file}: ${stale}`);
   }

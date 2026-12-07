@@ -263,7 +263,15 @@ try {
     for (const route of ["scenario/equal-principal-timing", "scenario/expense-peak-pause", "scenario/negative-rate-stress", "scenario/two-education-deadlines"]) {
       await page.goto(`${origin}/tools/${route}/`, { waitUntil: "networkidle" });
       assert.ok((await page.locator("h1").innerText()).length > 15);
-      assert.equal(await page.locator("table tbody tr").count(), 2);
+      const comparisonTable = page.getByRole("table", { name: "このページの計算条件から算出した例。実績や将来予測ではありません" });
+      assert.equal(await comparisonTable.locator("tbody tr").count(), 2);
+      if (["scenario/expense-peak-pause", "scenario/two-education-deadlines"].includes(route)) {
+        const cashTable = page.getByRole("table", { name: "請求、収入減、月額変更・休止の節目（月末現金）" });
+        assert.ok(await cashTable.locator("tbody tr").count() >= 2, `${route}: cash checkpoints missing`);
+        assert.equal(await cashTable.getByRole("columnheader", { name: "Aの現金" }).count(), 1);
+        assert.equal(await cashTable.getByRole("columnheader", { name: "Bの現金" }).count(), 1);
+        assert.ok(await page.getByText(/途中の現金不足を後の手取りで遡って消しません/).count() > 0);
+      }
       assert.ok((await page.locator("a[href*='/tools/compare-plans']").count()) > 0);
       const horizontalOverflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
       assert.ok(horizontalOverflow <= 1, `${route} overflow ${horizontalOverflow}px at ${width}px`);

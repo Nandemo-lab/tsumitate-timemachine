@@ -2,7 +2,6 @@ import Breadcrumbs from "@/components/layout/Breadcrumbs";
 import SiteFooter from "@/components/layout/SiteFooter";
 import RightsSafePairClient from "./RightsSafePairClient";
 
-export type RightsSafeComparisonSlug = "orukan-vs-sp500" | "vti-vs-orukan";
 const pairs = {
   "orukan-vs-sp500": {
     first: "オルカン", second: "S&P500",
@@ -26,7 +25,158 @@ const pairs = {
     checkB: "全世界の国・地域の範囲、国内投信の積立方法",
     extra: "費用の数字を比較する時は、ETF経費率と国内投信の信託報酬に加え、購入時の取引・換金費用が別に生じ得ることを確認します。ここでは過去の円換算リターンを表示しません。",
   },
+  "orukan-vs-schd": {
+    first: "オルカン", second: "SCHD",
+    title: "オルカンとSCHD、全世界投信と米国配当ETFの役割を比較",
+    answer: "オルカンは世界の株式を対象とする国内投信、SCHDは米国の配当株式を対象にしたETFです。SCHDの当サイト内月次系列は原典未検証であり、過去成績の順位や下落耐性を判定できません。",
+    decision: "分配金を生活費に充てる場合、その受取月と支払月が一致するかを確認します。地域分散を増やしたい場合、オルカンに含まれる米国株とSCHDの保有額を合算します。",
+    sourceA: { label: "三菱UFJアセットマネジメント：オルカン", url: "https://fund.sc.mufg.jp/mumss/qsearch.exe?F=tp%2Fdetail_open&KEY1=0331418A" },
+    sourceB: { label: "Schwab Asset Management：SCHD", url: "https://www.schwabassetmanagement.com/products/schd" },
+    checkA: "世界株式への投資範囲と国内投信内の分配方針",
+    checkB: "米国配当株の選定方法、ETFの取引通貨と分配時期",
+    extra: "入力年率をSCHDの未検証系列から埋めません。比較の数字は同じ積立予算と期間で自分が置いた仮定の差だけで、実際の分配金や税引後額を含みません。",
+  },
+  "vt-vs-orukan": {
+    first: "VT", second: "オルカン",
+    title: "VTとオルカン、全世界ETFと国内投信の違いを家計で確認",
+    answer: "どちらも世界株式を対象にしますが、VTは米国上場ETFで、オルカンは国内投信です。投資対象を二倍に広げる二商品ではなく、注文通貨・分配・税務・費用の扱いが異なります。",
+    decision: "円で教育費を支払う予定なら、VTの市場売却から外貨を円に替えて使えるまでの時間を確かめます。仮定年率が同じでも、ETFの取引費用と投信内費用を一つの数字へ混ぜません。",
+    sourceA: { label: "Vanguard Advisors：VT", url: "https://advisors.vanguard.com/investments/products/vt/vanguard-total-world-stock-etf" },
+    sourceB: { label: "三菱UFJアセットマネジメント：オルカン", url: "https://fund.sc.mufg.jp/mumss/qsearch.exe?F=tp%2Fdetail_open&KEY1=0331418A" },
+    checkA: "ETFの注文単位、市場価格、分配と外貨の扱い",
+    checkB: "国内投信の基準価額、積立方法、分配の取扱い",
+    extra: "世界株式を二本にした額を地域分散の追加分と数えません。実際に支払う円額には売却価格と為替・課税が関わるため、下の一定年率計算から取引後の受取額を決められません。",
+  },
+  "vti-vs-nasdaq100": {
+    first: "VTI", second: "NASDAQ100",
+    title: "VTIとNASDAQ100、米国市場全体と大型非金融株の重なり",
+    answer: "VTIは米国の大型株から小型株まで対象とするETFです。iFreeNEXT NASDAQ100はNasdaq上場の大型非金融企業を対象とする国内投信で、VTIの対象と大きく重なる企業があります。",
+    decision: "NASDAQ100を追加した時に増えるのは独立した地域ではなく、特定の大型企業への比重です。使う年が近い資金と高い集中度を取る余裕を分けて考えます。",
+    sourceA: { label: "Vanguard Advisors：VTI", url: "https://advisors.vanguard.com/investments/products/vti/vanguard-total-stock-market-etf" },
+    sourceB: { label: "大和アセットマネジメント：NASDAQ100", url: "https://www.daiwa-am.co.jp/funds/detail/3373/detail_top.html" },
+    checkA: "米国市場全体の株式規模とETFの外貨売買",
+    checkB: "大型非金融企業の対象範囲、国内投信の費用と基準価額",
+    extra: "同じ米国企業を持つ比率を最新組入表で確認します。ETFと国内投信を比べる時、年率費用のほか為替交換や注文単位も家計の円の支払条件に含めます。",
+  },
+  "schd-vs-sp500": {
+    first: "SCHD", second: "S&P500",
+    title: "SCHDとS&P500、米国配当株と大型株指数の目的を分ける",
+    answer: "SCHDは米国の配当株式を選ぶETF、eMAXIS Slim米国株式（S&P500）は米国大型株指数への連動を目指す国内投信です。両者の保有企業は重なり得ますが、銘柄選定と分配の扱いが違います。",
+    decision: "生活費への分配を考える際は、税引後の受取と支出の時期を確認します。SCHDの当サイト内月次系列は原典未検証のため、実績の優劣や下落耐性を数値判定しません。",
+    sourceA: { label: "Schwab Asset Management：SCHD", url: "https://www.schwabassetmanagement.com/products/schd" },
+    sourceB: { label: "三菱UFJアセットマネジメント：S&P500", url: "https://fund.sc.mufg.jp/mumss/qsearch.exe?F=tpsp%2Fdetail_open&KEY1=03311187" },
+    checkA: "配当株の選定ルール、米国ETFの分配・外貨・課税",
+    checkB: "米国大型株の指数範囲、国内投信の分配方針",
+    extra: "分配金の有無を利回りの上乗せと二重計上しません。将来の分配額や基準価額の変化は、同じ家計条件の仮定計算だけでは再現できません。",
+  },
+  "orukan-vs-nasdaq100": {
+    first: "オルカン", second: "NASDAQ100",
+    title: "オルカンとNASDAQ100、世界分散に米国大型株を足す意味",
+    answer: "オルカンは先進国・新興国の株式を対象とし、iFreeNEXT NASDAQ100はNasdaq上場の大型非金融企業を対象とします。後者を追加しても保有地域が増えるわけではなく、共通の米国企業への配分が高まります。",
+    decision: "教育費を払う年が近い資金と、値動きの大きい株式へ回せる資金を分けます。二本の投資割合を決める前に、各商品の同日付の組入資料で共通企業に何円配分するか確かめます。",
+    sourceA: { label: "三菱UFJアセットマネジメント：オルカン", url: "https://fund.sc.mufg.jp/mumss/qsearch.exe?F=tp%2Fdetail_open&KEY1=0331418A" },
+    sourceB: { label: "大和アセットマネジメント：NASDAQ100", url: "https://www.daiwa-am.co.jp/funds/detail/3373/detail_top.html" },
+    checkA: "世界株式の地域・企業比率と国内投信内の費用",
+    checkB: "Nasdaq上場大型非金融株の範囲と国内投信の費用",
+    extra: "両商品の同じ企業を別々の分散先として数えません。下の年率は本人が置く仮定であり、地域配分や指数の組入変更、将来の成績差を計算したものではありません。",
+  },
+  "sp500-vs-nasdaq100": {
+    first: "S&P500", second: "NASDAQ100",
+    title: "S&P500とNASDAQ100、米国大型株の重複と集中を確認",
+    answer: "eMAXIS Slim米国株式（S&P500）は米国大型株指数、iFreeNEXT NASDAQ100はNasdaq上場の大型非金融企業の指数への連動を目指します。銘柄は一部重なり、NASDAQ100を追加すると同じ企業への配分が増えます。",
+    decision: "新しい投資先の国を増やす目的なら二本化だけでは足りません。家計の支払期限から株式に置ける期間を決め、投資先が重複する円額を組入資料で確認してから配分を検討します。",
+    sourceA: { label: "三菱UFJアセットマネジメント：S&P500", url: "https://fund.sc.mufg.jp/mumss/qsearch.exe?F=tpsp%2Fdetail_open&KEY1=03311187" },
+    sourceB: { label: "大和アセットマネジメント：NASDAQ100", url: "https://www.daiwa-am.co.jp/funds/detail/3373/detail_top.html" },
+    checkA: "米国大型株の対象範囲と国内投信の費用",
+    checkB: "Nasdaq上場企業の選定範囲と同日付の組入企業",
+    extra: "二つの指数の過去順位で将来の優劣を決めません。両商品を合計した予算を維持したまま仮定を入力し、支払予定額への不足がどう変わるかを確認します。",
+  },
+  "nasdaq100-vs-fangplus": {
+    first: "NASDAQ100", second: "FANG+",
+    title: "NASDAQ100とFANG+、大型株と少数銘柄への集中を比べる",
+    answer: "iFreeNEXT NASDAQ100はNasdaq上場の大型非金融企業、iFreeNEXT FANG+はNYSE FANG+指数の少数の大型企業への連動を目指します。保有企業の重複があり、FANG+の追加を銘柄分散と取り違えないことが大切です。",
+    decision: "家計の株式予算内で、特定企業の業績が悪化した時に支払期限まで保有できる金額を先に決めます。指数の定期見直しがあるため、同日付の組入一覧で重複を確認します。",
+    sourceA: { label: "大和アセットマネジメント：NASDAQ100", url: "https://www.daiwa-am.co.jp/funds/detail/3373/detail_top.html" },
+    sourceB: { label: "大和アセットマネジメント：FANG+", url: "https://www.daiwa-am.co.jp/funds/detail/3346/detail_top.html" },
+    checkA: "Nasdaq上場大型非金融株の指数範囲と費用",
+    checkB: "NYSE FANG+指数の銘柄数、見直し、費用",
+    extra: "指数の当初等ウェイトを現在の投信の保有比率として固定しません。下の計算に入力した年率は独自の家計仮定で、少数銘柄特有の値動きを再現しません。",
+  },
+  "schd-vs-vym": {
+    first: "SCHD", second: "VYM",
+    title: "SCHDとVYM、米国配当ETFの指数ルールと現金収入",
+    answer: "SCHDはDow Jones U.S. Dividend 100 Index、VYMはFTSE High Dividend Yield Indexへの連動を目指す米国ETFです。どちらも米国配当株が中心で、二本に分けても保有地域は増えません。",
+    decision: "生活費を分配で賄う場合、受取月と支払月のずれを生活防衛資金で埋められるか確認します。重複企業の保有額と、売却して現金にする選択肢を分けて検討します。",
+    sourceA: { label: "Schwab Asset Management：SCHD", url: "https://www.schwabassetmanagement.com/products/schd" },
+    sourceB: { label: "Vanguard Advisors：VYM", url: "https://advisors.vanguard.com/investments/products/vym/vanguard-high-dividend-yield-etf" },
+    checkA: "配当株の選定ルール、分配時期、取引通貨",
+    checkB: "配当利回りを使う指数範囲、分配時期、費用",
+    extra: "SCHDの当サイト内月次系列は原典未検証のため、VYMとの過去成績や元本割れ期間を順位付けしません。分配を受け取る案と再投資する案で同じお金を二重に足さないでください。",
+  },
+  "orukan-vs-vym": {
+    first: "オルカン", second: "VYM",
+    title: "オルカンとVYM、世界株の蓄積と米国配当の現金化",
+    answer: "オルカンは全世界株式に投資する国内投信、VYMは米国の高配当株式を対象とするETFです。二本を合わせてもVYM側は世界の別地域を増やさず、米国株の比率と分配金の受け取り方が変わります。",
+    decision: "生活費に使う現金が必要な月を決め、分配金の入金日と売却資金の受渡日を分けて確認します。外貨の分配をそのまま円の生活費とせず、換金と税を家計表へ別行で置きます。",
+    sourceA: { label: "三菱UFJアセットマネジメント：オルカン", url: "https://fund.sc.mufg.jp/mumss/qsearch.exe?F=tp%2Fdetail_open&KEY1=0331418A" },
+    sourceB: { label: "Vanguard Advisors：VYM", url: "https://advisors.vanguard.com/investments/products/vym/vanguard-high-dividend-yield-etf" },
+    checkA: "全世界株の地域配分、国内投信の換金条件と費用",
+    checkB: "米国高配当株の選定、外貨分配の時期と売買条件",
+    extra: "受け取る分配金を同時に再投資元本と生活費へ二重に入れません。下の計算は分配の受取月・税・為替を再現しない一定年率の仮定です。",
+    scenario: "例：毎年の固定費を配当で賄う計画なら、年額の平均だけでは月々の請求に足りるか分かりません。分配が入らない月の円現金も先に書き出します。",
+  },
+  "orukan-vs-fangplus": {
+    first: "オルカン", second: "FANG+",
+    title: "オルカンとFANG+、世界分散への少数企業の上乗せ",
+    answer: "オルカンは世界各国の株式、iFreeNEXT FANG+は少数の大型企業を対象とする国内投信です。FANG+の組入企業がオルカン側にも含まれ得るため、二本化は地域分散を増やす行為ではありません。",
+    decision: "住宅頭金を使う予定の年を先に決め、下落時にその支払いへ回せなくてもよい部分だけを株式予算として分けます。同じ企業への合計円額は同日付の組入資料で確認します。",
+    sourceA: { label: "三菱UFJアセットマネジメント：オルカン", url: "https://fund.sc.mufg.jp/mumss/qsearch.exe?F=tp%2Fdetail_open&KEY1=0331418A" },
+    sourceB: { label: "大和アセットマネジメント：FANG+", url: "https://www.daiwa-am.co.jp/funds/detail/3346/detail_top.html" },
+    checkA: "世界株の対象範囲と現在の上位組入企業",
+    checkB: "少数企業の指数ルール、組入見直しと国内投信の費用",
+    extra: "指数の均等配分ルールを今日の投信保有比率として固定しません。過去の上昇順位を年率入力へ自動転記せず、自分の仮定として幅を試します。",
+    scenario: "例：頭金の期限が近い家計では、価格が下がってから支払うまでに回復するとの前提を置かず、必要額を投資口座とは別に確保します。",
+  },
+  "vti-vs-sp500": {
+    first: "VTI", second: "S&P500",
+    title: "VTIとS&P500、米国全体ETFと大型株投信の使い分け",
+    answer: "VTIは米国の大型株から小型株までを対象とするETF、eMAXIS Slim米国株式（S&P500）は大型株指数への連動を目指す国内投信です。対象企業に大きな重複があり、追加購入だけで新たな国へ分散しません。",
+    decision: "毎月の購入額がETFの口数単位に合うか、円の自動積立を使うかを金融機関で確認します。売却日に必要な円額を考える際、ETFの市場価格、外貨換金、国内投信の受渡を同一条件と仮定しません。",
+    sourceA: { label: "Vanguard Advisors：VTI", url: "https://advisors.vanguard.com/investments/products/vti/vanguard-total-stock-market-etf" },
+    sourceB: { label: "三菱UFJアセットマネジメント：S&P500", url: "https://fund.sc.mufg.jp/mumss/qsearch.exe?F=tpsp%2Fdetail_open&KEY1=03311187" },
+    checkA: "米国小型株を含む範囲、ETFの注文単位と取引通貨",
+    checkB: "大型株の対象範囲、国内投信の積立・換金条件",
+    extra: "上場ETF経費率と国内投信信託報酬だけで実際の購入総費用を確定できません。取引費用や円への交換は下の一定年率計算に含めません。",
+    scenario: "例：一定額を毎月円で積み立てるなら、ETFの一口価格を下回る月の未投資現金と翌月への繰越を別に記録します。",
+  },
+  "vt-vs-sp500": {
+    first: "VT", second: "S&P500",
+    title: "VTとS&P500、世界株ETFと米国大型株投信の違い",
+    answer: "VTは世界の株式を対象とする米国上場ETF、eMAXIS Slim米国株式（S&P500）は米国大型株を対象とする国内投信です。VTにも米国企業が含まれるため、二本を持つと米国部分は重なります。",
+    decision: "地理的な分散を求めるのか、米国大型株の比重を増やすのかを先に書き分けます。円の教育費へ充てる場合はVTの外貨売却・換金と国内投信の受渡時期を確認します。",
+    sourceA: { label: "Vanguard Advisors：VT", url: "https://advisors.vanguard.com/investments/products/vt/vanguard-total-world-stock-etf" },
+    sourceB: { label: "三菱UFJアセットマネジメント：S&P500", url: "https://fund.sc.mufg.jp/mumss/qsearch.exe?F=tpsp%2Fdetail_open&KEY1=03311187" },
+    checkA: "世界各国の構成、ETF分配と外貨の扱い",
+    checkB: "米国大型株の対象と国内投信の円積立・換金",
+    extra: "VTの世界株投資額とS&P500の米国株額を足した後、VT内の米国分も地域別に数えます。二つの年率の差を過去実績の差とみなしません。",
+    scenario: "例：進学費用を円で支払う年が決まっているなら、直前の為替・市場価格の変動を一定年率だけで吸収できると仮定せず、現金化日を早めに計画します。",
+  },
+  "india-vs-emerging": {
+    first: "INDA", second: "EEM",
+    title: "インド株INDAと新興国株EEM、国の重複と為替を分ける",
+    answer: "iShares INDAはインド株式を対象とするETF、EEMは複数の新興国の大型・中型株式を対象とするETFです。EEMにもインド企業が組み入れられ得るため、INDAを足すと特定国への配分が高まります。",
+    decision: "家計で許容する一国への投資額を先に決め、EEM内のインド比率とINDAの円換算保有額を同日付の資料で合算します。二つとも外貨で売買する場合、円の支払期限と換金条件も確認します。",
+    sourceA: { label: "iShares：INDA", url: "https://www.ishares.com/us/products/239659/ishares-msci-india-etf-inda" },
+    sourceB: { label: "iShares：EEM", url: "https://www.ishares.com/us/products/239637/ishares-msci-emerging-markets-etf-eem" },
+    checkA: "インド一国の対象指数、現行組入とETF費用",
+    checkB: "複数新興国の対象範囲、インド比率とETF費用",
+    extra: "国別比率は変わります。過去の経済成長や指数リターンを将来の年率として自動入力せず、家計に必要な円額と仮定の幅だけを試します。",
+    scenario: "例：既に全世界株の投信を保有する場合は、その中のインド株も合算してから一国集中の上限と比べます。",
+  },
 } as const;
+
+export type RightsSafeComparisonSlug = keyof typeof pairs;
+export const rightsSafeComparisonInfo = pairs;
 
 export default function RightsSafeComparison({ slug }: { slug: RightsSafeComparisonSlug }) {
   const pair = pairs[slug];
@@ -34,8 +184,8 @@ export default function RightsSafeComparison({ slug }: { slug: RightsSafeCompari
     <Breadcrumbs items={[{ label: "比較", href: "/compare" }, { label: `${pair.first} vs ${pair.second}` }]} />
     <header className="border-b border-slate-300 pb-7"><h1 className="text-2xl font-bold leading-snug sm:text-3xl">{pair.title}</h1><p className="mt-4 text-sm leading-7">{pair.answer}</p><p className="mt-3 text-sm leading-7">{pair.decision}</p></header>
     <section className="rounded-xl border border-amber-300 bg-amber-50 p-5 text-sm leading-7" aria-labelledby="rights-boundary"><h2 id="rights-boundary" className="text-lg font-bold">過去実績と仮定の区別</h2><p className="mt-2">この比較では外部提供元の過去月次系列を転載・加工した積立評価額を表示しません。従来の過去積立結果は利用できなくなります。下の計算は入力した年率・費用だけを適用し、商品の実績や将来の優劣を示しません。</p></section>
-    <section aria-labelledby="pair-facts" className="space-y-4 text-sm leading-7"><h2 id="pair-facts" className="text-lg font-bold">同じ条件で比較する前に</h2><dl className="grid gap-3 sm:grid-cols-2"><div className="rounded-xl border border-slate-300 bg-white p-4"><dt className="font-bold">{pair.first}</dt><dd>{pair.checkA}</dd></div><div className="rounded-xl border border-slate-300 bg-white p-4"><dt className="font-bold">{pair.second}</dt><dd>{pair.checkB}</dd></div></dl><p>{pair.extra}</p></section>
+    <section aria-labelledby="pair-facts" className="space-y-4 text-sm leading-7"><h2 id="pair-facts" className="text-lg font-bold">同じ条件で比較する前に</h2><dl className="grid gap-3 sm:grid-cols-2"><div className="rounded-xl border border-slate-300 bg-white p-4"><dt className="font-bold">{pair.first}</dt><dd>{pair.checkA}</dd></div><div className="rounded-xl border border-slate-300 bg-white p-4"><dt className="font-bold">{pair.second}</dt><dd>{pair.checkB}</dd></div></dl><p>{pair.extra}</p>{"scenario" in pair && <p className="rounded-lg border-l-4 border-[#236B8E] bg-[#F1F7F8] p-4">{pair.scenario}</p>}</section>
     <RightsSafePairClient labelA={pair.first} labelB={pair.second} />
-    <section className="rounded-xl border border-[#D2DEE4] bg-white p-5 text-sm leading-7" aria-labelledby="official-sources"><h2 id="official-sources" className="text-lg font-bold">商品条件の一次資料</h2><ul className="mt-2 list-disc space-y-2 pl-5"><li><a className="font-bold text-[#236B8E] underline underline-offset-4" href={pair.sourceA.url} target="_blank" rel="noopener noreferrer">{pair.sourceA.label}</a></li><li><a className="font-bold text-[#236B8E] underline underline-offset-4" href={pair.sourceB.url} target="_blank" rel="noopener noreferrer">{pair.sourceB.label}</a></li></ul><p className="mt-3">投資対象や費用は更新されます。確認日：2026-12-08。購入前には各社の最新の目論見書と取扱金融機関の条件を確認してください。</p></section>
+    <section className="rounded-xl border border-[#D2DEE4] bg-white p-5 text-sm leading-7" aria-labelledby="official-sources"><h2 id="official-sources" className="text-lg font-bold">商品条件の一次資料</h2><ul className="mt-2 list-disc space-y-2 pl-5"><li><a className="font-bold text-[#236B8E] underline underline-offset-4" href={pair.sourceA.url} target="_blank" rel="noopener noreferrer">{pair.sourceA.label}</a></li><li><a className="font-bold text-[#236B8E] underline underline-offset-4" href={pair.sourceB.url} target="_blank" rel="noopener noreferrer">{pair.sourceB.label}</a></li></ul><p className="mt-3">ページ更新日：2026-12-08。投資対象や費用は更新されます。購入前には各社の最新の目論見書と取扱金融機関の条件を確認してください。</p></section>
   </main><SiteFooter /></div>;
 }

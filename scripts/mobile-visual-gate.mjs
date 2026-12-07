@@ -121,11 +121,14 @@ try {
         bytes: performance.getEntriesByType('resource').reduce((n, r) => n + (r.transferSize || 0), 0),
       }))
       if (path === '/compare/schd-vs-sp500' &&
-          (!layout.text.includes('分配の入金月に現金が足りるか') ||
-           !layout.text.includes('先に必要な現金 4万円') ||
-           !layout.text.includes('先に必要な現金 0万円') ||
-           !layout.text.includes('収益グラフは表示しません'))) {
-        throw new Error(`${path} at ${width}px: conditional cash worksheet or rights boundary missing`)
+          (!layout.text.includes('外部提供元の過去月次系列を転載・加工した積立評価額を表示しません') ||
+           !layout.text.includes('従来の過去積立結果は利用できなくなります') ||
+           await page.getByRole('heading', { name: '過去実績と仮定の区別' }).count() !== 1 ||
+           // The visible unit (%) is inside each label's accessible name.
+           await page.getByRole('spinbutton', { name: /^SCHDに仮定する年率\s*%$/ }).count() !== 1 ||
+           await page.getByRole('spinbutton', { name: /^S&P500に仮定する年率\s*%$/ }).count() !== 1 ||
+           await page.getByRole('button', { name: '入力条件で比較する' }).count() !== 1)) {
+        throw new Error(`${path} at ${width}px: rights boundary or independent assumption inputs missing`)
       }
       if (path.includes('/guide/') && path !== '/guide/orukan-ippon-de-ii') {
         const cashLinks = await page.getByRole('link', { name: '月別の現金計算' }).count()
