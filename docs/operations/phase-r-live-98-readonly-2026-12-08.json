@@ -1,0 +1,1303 @@
+{
+  "checkedAt": "2026-12-07T22:40:56.282Z",
+  "origin": "https://tsumitate-timemachine.com",
+  "sitemap": {
+    "status": 200,
+    "count": 98
+  },
+  "fixedSetComparison": {
+    "fixedCount": 98,
+    "uniqueCount": 98,
+    "missingFromLive": [],
+    "missingFromFixed": [],
+    "fixedCandidateSha": "7b8ff2f7dcd396604867fed44a540f309a7e6573",
+    "fixedExistingSourceSha": "aa4db6f038cfb1a1392cad326cbd7df5646fd2e1"
+  },
+  "pages": [
+    {
+      "path": "/",
+      "status": 200,
+      "canonical": [
+        "https://tsumitate-timemachine.com"
+      ],
+      "robots": "index, follow",
+      "hsts": true,
+      "internalLinks": 45
+    },
+    {
+      "path": "/about",
+      "status": 200,
+      "canonical": [
+        "https://tsumitate-timemachine.com/about"
+      ],
+      "robots": "index, follow",
+      "hsts": true,
+      "internalLinks": 41
+    },
+    {
+      "path": "/about/data-sources",
+      "status": 200,
+      "canonical": [
+        "https://tsumitate-timemachine.com/about/data-sources"
+      ],
+      "robots": "index, follow",
+      "hsts": true,
+      "internalLinks": 41
+    },
+    {
+      "path": "/terms",
+      "status": 200,
+      "canonical": [
+        "https://tsumitate-timemachine.com/terms"
+      ],
+      "robots": "index, follow",
+      "hsts": true,
+      "internalLinks": 41
+    },
+    {
+      "path": "/privacy",
+      "status": 200,
+      "canonical": [
+        "https://tsumitate-timemachine.com/privacy"
+      ],
+      "robots": "index, follow",
+      "hsts": true,
+      "internalLinks": 41
+    },
+    {
+      "path": "/disclaimer",
+      "status": 200,
+      "canonical": [
+        "https://tsumitate-timemachine.com/disclaimer"
+      ],
+      "robots": "index, follow",
+      "hsts": true,
+      "internalLinks": 41
+    },
+    {
+      "path": "/ad-policy",
+      "status": 200,
+      "canonical": [
+        "https://tsumitate-timemachine.com/ad-policy"
+      ],
+      "robots": "index, follow",
+      "hsts": true,
+      "internalLinks": 41
+    },
+    {
+      "path": "/contact",
+      "status": 200,
+      "canonical": [
+        "https://tsumitate-timemachine.com/contact"
+      ],
+      "robots": "index, follow",
+      "hsts": true,
+      "internalLinks": 41
+    },
+    {
+      "path": "/orukan",
+      "status": 200,
+      "canonical": [
+        "https://tsumitate-timemachine.com/orukan"
+      ],
+      "robots": "index, follow",
+      "hsts": true,
+      "internalLinks": 47
+    },
+    {
+      "path": "/sp500",
+      "status": 200,
+      "canonical": [
+        "https://tsumitate-timemachine.com/sp500"
+      ],
+      "robots": "index, follow",
+      "hsts": true,
+      "internalLinks": 47
+    },
+    {
+      "path": "/nasdaq100",
+      "status": 200,
+      "canonical": [
+        "https://tsumitate-timemachine.com/nasdaq100"
+      ],
+      "robots": "index, follow",
+      "hsts": true,
+      "internalLinks": 47
+    },
+    {
+      "path": "/vti",
+      "status": 200,
+      "canonical": [
+        "https://tsumitate-timemachine.com/vti"
+      ],
+      "robots": "index, follow",
+      "hsts": true,
+      "internalLinks": 47
+    },
+    {
+      "path": "/vt",
+      "status": 200,
+      "canonical": [
+        "https://tsumitate-timemachine.com/vt"
+      ],
+      "robots": "index, follow",
+      "hsts": true,
+      "internalLinks": 46
+    },
+    {
+      "path": "/fund/orukan",
+      "status": 200,
+      "canonical": [
+        "https://tsumitate-timemachine.com/fund/orukan"
+      ],
+      "robots": "index, follow",
+      "hsts": true,
+      "internalLinks": 52
+    },
+    {
+      "path": "/fund/sp500",
+      "status": 200,
+      "canonical": [
+        "https://tsumitate-timemachine.com/fund/sp500"
+      ],
+      "robots": "index, follow",
+      "hsts": true,
+      "internalLinks": 53
+    },
+    {
+      "path": "/fund/nasdaq100",
+      "status": 200,
+      "canonical": [
+        "https://tsumitate-timemachine.com/fund/nasdaq100"
+      ],
+      "robots": "index, follow",
+      "hsts": true,
+      "internalLinks": 52
+    },
+    {
+      "path": "/fund/schd",
+      "status": 200,
+      "canonical": [
+        "https://tsumitate-timemachine.com/fund/schd"
+      ],
+      "robots": "index, follow",
+      "hsts": true,
+      "internalLinks": 45
+    },
+    {
+      "path": "/fund/vym",
+      "status": 200,
+      "canonical": [
+        "https://tsumitate-timemachine.com/fund/vym"
+      ],
+      "robots": "index, follow",
+      "hsts": true,
+      "internalLinks": 46
+    },
+    {
+      "path": "/fund/vti",
+      "status": 200,
+      "canonical": [
+        "https://tsumitate-timemachine.com/fund/vti"
+      ],
+      "robots": "index, follow",
+      "hsts": true,
+      "internalLinks": 53
+    },
+    {
+      "path": "/fund/fangplus",
+      "status": 200,
+      "canonical": [
+        "https://tsumitate-timemachine.com/fund/fangplus"
+      ],
+      "robots": "index, follow",
+      "hsts": true,
+      "internalLinks": 46
+    },
+    {
+      "path": "/compare/orukan-vs-sp500",
+      "status": 200,
+      "canonical": [
+        "https://tsumitate-timemachine.com/compare/orukan-vs-sp500"
+      ],
+      "robots": "index, follow",
+      "hsts": true,
+      "internalLinks": 51
+    },
+    {
+      "path": "/compare/sp500-vs-nasdaq100",
+      "status": 200,
+      "canonical": [
+        "https://tsumitate-timemachine.com/compare/sp500-vs-nasdaq100"
+      ],
+      "robots": "index, follow",
+      "hsts": true,
+      "internalLinks": 52
+    },
+    {
+      "path": "/compare/orukan-vs-nasdaq100",
+      "status": 200,
+      "canonical": [
+        "https://tsumitate-timemachine.com/compare/orukan-vs-nasdaq100"
+      ],
+      "robots": "index, follow",
+      "hsts": true,
+      "internalLinks": 50
+    },
+    {
+      "path": "/compare/vti-vs-orukan",
+      "status": 200,
+      "canonical": [
+        "https://tsumitate-timemachine.com/compare/vti-vs-orukan"
+      ],
+      "robots": "index, follow",
+      "hsts": true,
+      "internalLinks": 52
+    },
+    {
+      "path": "/compare/schd-vs-vym",
+      "status": 200,
+      "canonical": [
+        "https://tsumitate-timemachine.com/compare/schd-vs-vym"
+      ],
+      "robots": "index, follow",
+      "hsts": true,
+      "internalLinks": 47
+    },
+    {
+      "path": "/compare/nasdaq100-vs-fangplus",
+      "status": 200,
+      "canonical": [
+        "https://tsumitate-timemachine.com/compare/nasdaq100-vs-fangplus"
+      ],
+      "robots": "index, follow",
+      "hsts": true,
+      "internalLinks": 52
+    },
+    {
+      "path": "/compare/vt-vs-orukan",
+      "status": 200,
+      "canonical": [
+        "https://tsumitate-timemachine.com/compare/vt-vs-orukan"
+      ],
+      "robots": "index, follow",
+      "hsts": true,
+      "internalLinks": 50
+    },
+    {
+      "path": "/compare/vti-vs-sp500",
+      "status": 200,
+      "canonical": [
+        "https://tsumitate-timemachine.com/compare/vti-vs-sp500"
+      ],
+      "robots": "index, follow",
+      "hsts": true,
+      "internalLinks": 50
+    },
+    {
+      "path": "/compare/schd-vs-sp500",
+      "status": 200,
+      "canonical": [
+        "https://tsumitate-timemachine.com/compare/schd-vs-sp500"
+      ],
+      "robots": "index, follow",
+      "hsts": true,
+      "internalLinks": 49
+    },
+    {
+      "path": "/compare/orukan-vs-schd",
+      "status": 200,
+      "canonical": [
+        "https://tsumitate-timemachine.com/compare/orukan-vs-schd"
+      ],
+      "robots": "index, follow",
+      "hsts": true,
+      "internalLinks": 49
+    },
+    {
+      "path": "/compare/orukan-vs-fangplus",
+      "status": 200,
+      "canonical": [
+        "https://tsumitate-timemachine.com/compare/orukan-vs-fangplus"
+      ],
+      "robots": "index, follow",
+      "hsts": true,
+      "internalLinks": 51
+    },
+    {
+      "path": "/compare/vt-vs-sp500",
+      "status": 200,
+      "canonical": [
+        "https://tsumitate-timemachine.com/compare/vt-vs-sp500"
+      ],
+      "robots": "index, follow",
+      "hsts": true,
+      "internalLinks": 50
+    },
+    {
+      "path": "/compare/orukan-vs-vym",
+      "status": 200,
+      "canonical": [
+        "https://tsumitate-timemachine.com/compare/orukan-vs-vym"
+      ],
+      "robots": "index, follow",
+      "hsts": true,
+      "internalLinks": 50
+    },
+    {
+      "path": "/compare/vti-vs-nasdaq100",
+      "status": 200,
+      "canonical": [
+        "https://tsumitate-timemachine.com/compare/vti-vs-nasdaq100"
+      ],
+      "robots": "index, follow",
+      "hsts": true,
+      "internalLinks": 51
+    },
+    {
+      "path": "/compare/india-vs-emerging",
+      "status": 200,
+      "canonical": [
+        "https://tsumitate-timemachine.com/compare/india-vs-emerging"
+      ],
+      "robots": "index, follow",
+      "hsts": true,
+      "internalLinks": 44
+    },
+    {
+      "path": "/from/2019",
+      "status": 200,
+      "canonical": [
+        "https://tsumitate-timemachine.com/from/2019"
+      ],
+      "robots": "index, follow",
+      "hsts": true,
+      "internalLinks": 51
+    },
+    {
+      "path": "/from/2020",
+      "status": 200,
+      "canonical": [
+        "https://tsumitate-timemachine.com/from/2020"
+      ],
+      "robots": "index, follow",
+      "hsts": true,
+      "internalLinks": 53
+    },
+    {
+      "path": "/from/2021",
+      "status": 200,
+      "canonical": [
+        "https://tsumitate-timemachine.com/from/2021"
+      ],
+      "robots": "index, follow",
+      "hsts": true,
+      "internalLinks": 53
+    },
+    {
+      "path": "/from/2022",
+      "status": 200,
+      "canonical": [
+        "https://tsumitate-timemachine.com/from/2022"
+      ],
+      "robots": "index, follow",
+      "hsts": true,
+      "internalLinks": 54
+    },
+    {
+      "path": "/from/2023",
+      "status": 200,
+      "canonical": [
+        "https://tsumitate-timemachine.com/from/2023"
+      ],
+      "robots": "index, follow",
+      "hsts": true,
+      "internalLinks": 54
+    },
+    {
+      "path": "/from/2024",
+      "status": 200,
+      "canonical": [
+        "https://tsumitate-timemachine.com/from/2024"
+      ],
+      "robots": "index, follow",
+      "hsts": true,
+      "internalLinks": 54
+    },
+    {
+      "path": "/orukan/monthly/30000",
+      "status": 200,
+      "canonical": [
+        "https://tsumitate-timemachine.com/orukan/monthly/30000"
+      ],
+      "robots": "index, follow",
+      "hsts": true,
+      "internalLinks": 55
+    },
+    {
+      "path": "/guide/nisa-beginner",
+      "status": 200,
+      "canonical": [
+        "https://tsumitate-timemachine.com/guide/nisa-beginner"
+      ],
+      "robots": "index, follow",
+      "hsts": true,
+      "internalLinks": 50
+    },
+    {
+      "path": "/guide/index-investing",
+      "status": 200,
+      "canonical": [
+        "https://tsumitate-timemachine.com/guide/index-investing"
+      ],
+      "robots": "index, follow",
+      "hsts": true,
+      "internalLinks": 51
+    },
+    {
+      "path": "/guide/how-to-start",
+      "status": 200,
+      "canonical": [
+        "https://tsumitate-timemachine.com/guide/how-to-start"
+      ],
+      "robots": "index, follow",
+      "hsts": true,
+      "internalLinks": 47
+    },
+    {
+      "path": "/guide/dollar-cost-averaging",
+      "status": 200,
+      "canonical": [
+        "https://tsumitate-timemachine.com/guide/dollar-cost-averaging"
+      ],
+      "robots": "index, follow",
+      "hsts": true,
+      "internalLinks": 50
+    },
+    {
+      "path": "/guide/retirement-investing",
+      "status": 200,
+      "canonical": [
+        "https://tsumitate-timemachine.com/guide/retirement-investing"
+      ],
+      "robots": "index, follow",
+      "hsts": true,
+      "internalLinks": 48
+    },
+    {
+      "path": "/guide/orukan-yameta-houga-ii",
+      "status": 200,
+      "canonical": [
+        "https://tsumitate-timemachine.com/guide/orukan-yameta-houga-ii"
+      ],
+      "robots": "index, follow",
+      "hsts": true,
+      "internalLinks": 47
+    },
+    {
+      "path": "/guide/sp500-booraku-taisho",
+      "status": 200,
+      "canonical": [
+        "https://tsumitate-timemachine.com/guide/sp500-booraku-taisho"
+      ],
+      "robots": "index, follow",
+      "hsts": true,
+      "internalLinks": 48
+    },
+    {
+      "path": "/guide/orukan-ippon-de-ii",
+      "status": 200,
+      "canonical": [
+        "https://tsumitate-timemachine.com/guide/orukan-ippon-de-ii"
+      ],
+      "robots": "index, follow",
+      "hsts": true,
+      "internalLinks": 51
+    },
+    {
+      "path": "/guide/nisa-tsumitate-ikura",
+      "status": 200,
+      "canonical": [
+        "https://tsumitate-timemachine.com/guide/nisa-tsumitate-ikura"
+      ],
+      "robots": "index, follow",
+      "hsts": true,
+      "internalLinks": 49
+    },
+    {
+      "path": "/guide/nisa-wariate-osusume",
+      "status": 200,
+      "canonical": [
+        "https://tsumitate-timemachine.com/guide/nisa-wariate-osusume"
+      ],
+      "robots": "index, follow",
+      "hsts": true,
+      "internalLinks": 52
+    },
+    {
+      "path": "/guide/tsumitate-nansnen-keizoku",
+      "status": 200,
+      "canonical": [
+        "https://tsumitate-timemachine.com/guide/tsumitate-nansnen-keizoku"
+      ],
+      "robots": "index, follow",
+      "hsts": true,
+      "internalLinks": 47
+    },
+    {
+      "path": "/guide/index-shippai-pattern",
+      "status": 200,
+      "canonical": [
+        "https://tsumitate-timemachine.com/guide/index-shippai-pattern"
+      ],
+      "robots": "index, follow",
+      "hsts": true,
+      "internalLinks": 47
+    },
+    {
+      "path": "/guide/tsumitate-vs-ikkatu",
+      "status": 200,
+      "canonical": [
+        "https://tsumitate-timemachine.com/guide/tsumitate-vs-ikkatu"
+      ],
+      "robots": "index, follow",
+      "hsts": true,
+      "internalLinks": 47
+    },
+    {
+      "path": "/guide/tsumitate-torikuzushi",
+      "status": 200,
+      "canonical": [
+        "https://tsumitate-timemachine.com/guide/tsumitate-torikuzushi"
+      ],
+      "robots": "index, follow",
+      "hsts": true,
+      "internalLinks": 47
+    },
+    {
+      "path": "/guide/nisa-tsumitate-vs-seicho",
+      "status": 200,
+      "canonical": [
+        "https://tsumitate-timemachine.com/guide/nisa-tsumitate-vs-seicho"
+      ],
+      "robots": "index, follow",
+      "hsts": true,
+      "internalLinks": 49
+    },
+    {
+      "path": "/guide/nisa-vs-tokutei-tax",
+      "status": 200,
+      "canonical": [
+        "https://tsumitate-timemachine.com/guide/nisa-vs-tokutei-tax"
+      ],
+      "robots": "index, follow",
+      "hsts": true,
+      "internalLinks": 51
+    },
+    {
+      "path": "/guide/nisa-waku-tsukaikitta-ato",
+      "status": 200,
+      "canonical": [
+        "https://tsumitate-timemachine.com/guide/nisa-waku-tsukaikitta-ato"
+      ],
+      "robots": "index, follow",
+      "hsts": true,
+      "internalLinks": 53
+    },
+    {
+      "path": "/guide/bunpaikin-to-zeikin",
+      "status": 200,
+      "canonical": [
+        "https://tsumitate-timemachine.com/guide/bunpaikin-to-zeikin"
+      ],
+      "robots": "index, follow",
+      "hsts": true,
+      "internalLinks": 53
+    },
+    {
+      "path": "/guide/songai-tsuusan-kurikoshi-koujo",
+      "status": 200,
+      "canonical": [
+        "https://tsumitate-timemachine.com/guide/songai-tsuusan-kurikoshi-koujo"
+      ],
+      "robots": "index, follow",
+      "hsts": true,
+      "internalLinks": 53
+    },
+    {
+      "path": "/guide/gaikoku-zeigaku-koujo",
+      "status": 200,
+      "canonical": [
+        "https://tsumitate-timemachine.com/guide/gaikoku-zeigaku-koujo"
+      ],
+      "robots": "index, follow",
+      "hsts": true,
+      "internalLinks": 53
+    },
+    {
+      "path": "/guide/tokutei-ippan-nisa-kouza-chigai",
+      "status": 200,
+      "canonical": [
+        "https://tsumitate-timemachine.com/guide/tokutei-ippan-nisa-kouza-chigai"
+      ],
+      "robots": "index, follow",
+      "hsts": true,
+      "internalLinks": 53
+    },
+    {
+      "path": "/guide/haitoukin-uketori-houhou",
+      "status": 200,
+      "canonical": [
+        "https://tsumitate-timemachine.com/guide/haitoukin-uketori-houhou"
+      ],
+      "robots": "index, follow",
+      "hsts": true,
+      "internalLinks": 52
+    },
+    {
+      "path": "/guide/toushi-kakuteishinkoku-necessary-cases",
+      "status": 200,
+      "canonical": [
+        "https://tsumitate-timemachine.com/guide/toushi-kakuteishinkoku-necessary-cases"
+      ],
+      "robots": "index, follow",
+      "hsts": true,
+      "internalLinks": 53
+    },
+    {
+      "path": "/guide/kyuu-nisa-kara-ikou",
+      "status": 200,
+      "canonical": [
+        "https://tsumitate-timemachine.com/guide/kyuu-nisa-kara-ikou"
+      ],
+      "robots": "index, follow",
+      "hsts": true,
+      "internalLinks": 53
+    },
+    {
+      "path": "/guide/junior-nisa-shuuryou-go",
+      "status": 200,
+      "canonical": [
+        "https://tsumitate-timemachine.com/guide/junior-nisa-shuuryou-go"
+      ],
+      "robots": "index, follow",
+      "hsts": true,
+      "internalLinks": 53
+    },
+    {
+      "path": "/guide/nisa-kinyuukikan-henkou",
+      "status": 200,
+      "canonical": [
+        "https://tsumitate-timemachine.com/guide/nisa-kinyuukikan-henkou"
+      ],
+      "robots": "index, follow",
+      "hsts": true,
+      "internalLinks": 53
+    },
+    {
+      "path": "/guide/booraku-tsumitate-yameru",
+      "status": 200,
+      "canonical": [
+        "https://tsumitate-timemachine.com/guide/booraku-tsumitate-yameru"
+      ],
+      "robots": "index, follow",
+      "hsts": true,
+      "internalLinks": 50
+    },
+    {
+      "path": "/guide/shinnisa-booraku-dousuru",
+      "status": 200,
+      "canonical": [
+        "https://tsumitate-timemachine.com/guide/shinnisa-booraku-dousuru"
+      ],
+      "robots": "index, follow",
+      "hsts": true,
+      "internalLinks": 52
+    },
+    {
+      "path": "/guide/lehman-kyuu-tsumitate-kensho",
+      "status": 200,
+      "canonical": [
+        "https://tsumitate-timemachine.com/guide/lehman-kyuu-tsumitate-kensho"
+      ],
+      "robots": "index, follow",
+      "hsts": true,
+      "internalLinks": 51
+    },
+    {
+      "path": "/guide/shinnisa-schd-kaeru",
+      "status": 200,
+      "canonical": [
+        "https://tsumitate-timemachine.com/guide/shinnisa-schd-kaeru"
+      ],
+      "robots": "index, follow",
+      "hsts": true,
+      "internalLinks": 49
+    },
+    {
+      "path": "/guide/ikkatsu-vs-tsumitate-booraku",
+      "status": 200,
+      "canonical": [
+        "https://tsumitate-timemachine.com/guide/ikkatsu-vs-tsumitate-booraku"
+      ],
+      "robots": "index, follow",
+      "hsts": true,
+      "internalLinks": 51
+    },
+    {
+      "path": "/guide/kodomo-nisa",
+      "status": 200,
+      "canonical": [
+        "https://tsumitate-timemachine.com/guide/kodomo-nisa"
+      ],
+      "robots": "index, follow",
+      "hsts": true,
+      "internalLinks": 48
+    },
+    {
+      "path": "/guide/kodomo-nisa-tsumitate-ikura",
+      "status": 200,
+      "canonical": [
+        "https://tsumitate-timemachine.com/guide/kodomo-nisa-tsumitate-ikura"
+      ],
+      "robots": "index, follow",
+      "hsts": true,
+      "internalLinks": 50
+    },
+    {
+      "path": "/guide/kodomo-nisa-orukan-vs-sp500",
+      "status": 200,
+      "canonical": [
+        "https://tsumitate-timemachine.com/guide/kodomo-nisa-orukan-vs-sp500"
+      ],
+      "robots": "index, follow",
+      "hsts": true,
+      "internalLinks": 50
+    },
+    {
+      "path": "/guide/kodomo-nisa-vs-gakushi-hoken",
+      "status": 200,
+      "canonical": [
+        "https://tsumitate-timemachine.com/guide/kodomo-nisa-vs-gakushi-hoken"
+      ],
+      "robots": "index, follow",
+      "hsts": true,
+      "internalLinks": 47
+    },
+    {
+      "path": "/guide/kodomo-nisa-hikidashi",
+      "status": 200,
+      "canonical": [
+        "https://tsumitate-timemachine.com/guide/kodomo-nisa-hikidashi"
+      ],
+      "robots": "index, follow",
+      "hsts": true,
+      "internalLinks": 44
+    },
+    {
+      "path": "/guide/kodomo-nisa-daigaku-shikin-deguchi",
+      "status": 200,
+      "canonical": [
+        "https://tsumitate-timemachine.com/guide/kodomo-nisa-daigaku-shikin-deguchi"
+      ],
+      "robots": "index, follow",
+      "hsts": true,
+      "internalLinks": 50
+    },
+    {
+      "path": "/guide/kodomo-nisa-nansai-kara",
+      "status": 200,
+      "canonical": [
+        "https://tsumitate-timemachine.com/guide/kodomo-nisa-nansai-kara"
+      ],
+      "robots": "index, follow",
+      "hsts": true,
+      "internalLinks": 44
+    },
+    {
+      "path": "/guide/kodomo-nisa-oya-nisa-tsukaiwake",
+      "status": 200,
+      "canonical": [
+        "https://tsumitate-timemachine.com/guide/kodomo-nisa-oya-nisa-tsukaiwake"
+      ],
+      "robots": "index, follow",
+      "hsts": true,
+      "internalLinks": 45
+    },
+    {
+      "path": "/guide/saving-vs-investing",
+      "status": 200,
+      "canonical": [
+        "https://tsumitate-timemachine.com/guide/saving-vs-investing"
+      ],
+      "robots": "index, follow",
+      "hsts": true,
+      "internalLinks": 46
+    },
+    {
+      "path": "/guide/stock-fund-etf-difference",
+      "status": 200,
+      "canonical": [
+        "https://tsumitate-timemachine.com/guide/stock-fund-etf-difference"
+      ],
+      "robots": "index, follow",
+      "hsts": true,
+      "internalLinks": 44
+    },
+    {
+      "path": "/guide/money-not-to-invest",
+      "status": 200,
+      "canonical": [
+        "https://tsumitate-timemachine.com/guide/money-not-to-invest"
+      ],
+      "robots": "index, follow",
+      "hsts": true,
+      "internalLinks": 47
+    },
+    {
+      "path": "/guide",
+      "status": 200,
+      "canonical": [
+        "https://tsumitate-timemachine.com/guide"
+      ],
+      "robots": "index, follow",
+      "hsts": true,
+      "internalLinks": 42
+    },
+    {
+      "path": "/compare",
+      "status": 200,
+      "canonical": [
+        "https://tsumitate-timemachine.com/compare"
+      ],
+      "robots": "index, follow",
+      "hsts": true,
+      "internalLinks": 52
+    },
+    {
+      "path": "/fund",
+      "status": 200,
+      "canonical": [
+        "https://tsumitate-timemachine.com/fund"
+      ],
+      "robots": "index, follow",
+      "hsts": true,
+      "internalLinks": 48
+    },
+    {
+      "path": "/articles",
+      "status": 200,
+      "canonical": [
+        "https://tsumitate-timemachine.com/articles"
+      ],
+      "robots": "index, follow",
+      "hsts": true,
+      "internalLinks": 41
+    },
+    {
+      "path": "/articles/orukan-vs-sp500",
+      "status": 200,
+      "canonical": [
+        "https://tsumitate-timemachine.com/articles/orukan-vs-sp500"
+      ],
+      "robots": "index, follow",
+      "hsts": true,
+      "internalLinks": 43
+    },
+    {
+      "path": "/articles/orukan-vs-nasdaq100",
+      "status": 200,
+      "canonical": [
+        "https://tsumitate-timemachine.com/articles/orukan-vs-nasdaq100"
+      ],
+      "robots": "index, follow",
+      "hsts": true,
+      "internalLinks": 44
+    },
+    {
+      "path": "/articles/sp500-vs-nasdaq100",
+      "status": 200,
+      "canonical": [
+        "https://tsumitate-timemachine.com/articles/sp500-vs-nasdaq100"
+      ],
+      "robots": "index, follow",
+      "hsts": true,
+      "internalLinks": 44
+    },
+    {
+      "path": "/articles/schd-vs-vym",
+      "status": 200,
+      "canonical": [
+        "https://tsumitate-timemachine.com/articles/schd-vs-vym"
+      ],
+      "robots": "index, follow",
+      "hsts": true,
+      "internalLinks": 45
+    },
+    {
+      "path": "/articles/schd-vs-sp500",
+      "status": 200,
+      "canonical": [
+        "https://tsumitate-timemachine.com/articles/schd-vs-sp500"
+      ],
+      "robots": "index, follow",
+      "hsts": true,
+      "internalLinks": 46
+    },
+    {
+      "path": "/articles/vti-vs-orukan",
+      "status": 200,
+      "canonical": [
+        "https://tsumitate-timemachine.com/articles/vti-vs-orukan"
+      ],
+      "robots": "index, follow",
+      "hsts": true,
+      "internalLinks": 45
+    },
+    {
+      "path": "/ranking",
+      "status": 200,
+      "canonical": [
+        "https://tsumitate-timemachine.com/ranking"
+      ],
+      "robots": "index, follow",
+      "hsts": true,
+      "internalLinks": 55
+    },
+    {
+      "path": "/ranking/nisa",
+      "status": 200,
+      "canonical": [
+        "https://tsumitate-timemachine.com/ranking/nisa"
+      ],
+      "robots": "index, follow",
+      "hsts": true,
+      "internalLinks": 52
+    },
+    {
+      "path": "/ranking/high-return",
+      "status": 200,
+      "canonical": [
+        "https://tsumitate-timemachine.com/ranking/high-return"
+      ],
+      "robots": "index, follow",
+      "hsts": true,
+      "internalLinks": 48
+    },
+    {
+      "path": "/ranking/high-dividend",
+      "status": 200,
+      "canonical": [
+        "https://tsumitate-timemachine.com/ranking/high-dividend"
+      ],
+      "robots": "index, follow",
+      "hsts": true,
+      "internalLinks": 48
+    }
+  ],
+  "pageErrors": [],
+  "internalLinks": {
+    "unique": 137,
+    "inSitemap": 98,
+    "outsideSitemap": [
+      {
+        "path": "/guide/booraku",
+        "status": 200,
+        "location": null,
+        "robots": "index, follow",
+        "canonical": "https://tsumitate-timemachine.com/guide/booraku"
+      },
+      {
+        "path": "/guide/system",
+        "status": 200,
+        "location": null,
+        "robots": "index, follow",
+        "canonical": "https://tsumitate-timemachine.com/guide/system"
+      },
+      {
+        "path": "/guide/tax",
+        "status": 200,
+        "location": null,
+        "robots": "index, follow",
+        "canonical": "https://tsumitate-timemachine.com/guide/tax"
+      },
+      {
+        "path": "/nasdaq100/2020",
+        "status": 200,
+        "location": null,
+        "robots": "noindex, follow",
+        "canonical": null
+      },
+      {
+        "path": "/nasdaq100/2021",
+        "status": 200,
+        "location": null,
+        "robots": "noindex, follow",
+        "canonical": null
+      },
+      {
+        "path": "/nasdaq100/2022",
+        "status": 200,
+        "location": null,
+        "robots": "noindex, follow",
+        "canonical": null
+      },
+      {
+        "path": "/nasdaq100/2023",
+        "status": 200,
+        "location": null,
+        "robots": "noindex, follow",
+        "canonical": null
+      },
+      {
+        "path": "/nasdaq100/2024",
+        "status": 200,
+        "location": null,
+        "robots": "noindex, follow",
+        "canonical": null
+      },
+      {
+        "path": "/nasdaq100/monthly/30000",
+        "status": 200,
+        "location": null,
+        "robots": "noindex, follow",
+        "canonical": null
+      },
+      {
+        "path": "/orukan/2020",
+        "status": 200,
+        "location": null,
+        "robots": "noindex, follow",
+        "canonical": null
+      },
+      {
+        "path": "/orukan/2021",
+        "status": 200,
+        "location": null,
+        "robots": "noindex, follow",
+        "canonical": null
+      },
+      {
+        "path": "/orukan/2022",
+        "status": 200,
+        "location": null,
+        "robots": "noindex, follow",
+        "canonical": null
+      },
+      {
+        "path": "/orukan/2023",
+        "status": 200,
+        "location": null,
+        "robots": "noindex, follow",
+        "canonical": null
+      },
+      {
+        "path": "/orukan/2024",
+        "status": 200,
+        "location": null,
+        "robots": "noindex, follow",
+        "canonical": null
+      },
+      {
+        "path": "/orukan/monthly/10000",
+        "status": 200,
+        "location": null,
+        "robots": "noindex, follow",
+        "canonical": null
+      },
+      {
+        "path": "/orukan/monthly/100000",
+        "status": 200,
+        "location": null,
+        "robots": "noindex, follow",
+        "canonical": null
+      },
+      {
+        "path": "/orukan/monthly/50000",
+        "status": 200,
+        "location": null,
+        "robots": "noindex, follow",
+        "canonical": null
+      },
+      {
+        "path": "/simulate/emerging/2020",
+        "status": 200,
+        "location": null,
+        "robots": "noindex, follow",
+        "canonical": null
+      },
+      {
+        "path": "/simulate/fangplus/2020",
+        "status": 200,
+        "location": null,
+        "robots": "noindex, follow",
+        "canonical": null
+      },
+      {
+        "path": "/simulate/india/2020",
+        "status": 200,
+        "location": null,
+        "robots": "noindex, follow",
+        "canonical": null
+      },
+      {
+        "path": "/simulate/nasdaq100/2020",
+        "status": 200,
+        "location": null,
+        "robots": "noindex, follow",
+        "canonical": null
+      },
+      {
+        "path": "/simulate/orcan/2020",
+        "status": 200,
+        "location": null,
+        "robots": "noindex, follow",
+        "canonical": null
+      },
+      {
+        "path": "/simulate/sp500/2020",
+        "status": 200,
+        "location": null,
+        "robots": "noindex, follow",
+        "canonical": null
+      },
+      {
+        "path": "/simulate/vt/2020",
+        "status": 200,
+        "location": null,
+        "robots": "noindex, follow",
+        "canonical": null
+      },
+      {
+        "path": "/simulate/vti/2020",
+        "status": 200,
+        "location": null,
+        "robots": "noindex, follow",
+        "canonical": null
+      },
+      {
+        "path": "/simulate/vym/2020",
+        "status": 200,
+        "location": null,
+        "robots": "noindex, follow",
+        "canonical": null
+      },
+      {
+        "path": "/sp500/2020",
+        "status": 200,
+        "location": null,
+        "robots": "noindex, follow",
+        "canonical": null
+      },
+      {
+        "path": "/sp500/2021",
+        "status": 200,
+        "location": null,
+        "robots": "noindex, follow",
+        "canonical": null
+      },
+      {
+        "path": "/sp500/2022",
+        "status": 200,
+        "location": null,
+        "robots": "noindex, follow",
+        "canonical": null
+      },
+      {
+        "path": "/sp500/2023",
+        "status": 200,
+        "location": null,
+        "robots": "noindex, follow",
+        "canonical": null
+      },
+      {
+        "path": "/sp500/2024",
+        "status": 200,
+        "location": null,
+        "robots": "noindex, follow",
+        "canonical": null
+      },
+      {
+        "path": "/sp500/monthly/10000",
+        "status": 200,
+        "location": null,
+        "robots": "noindex, follow",
+        "canonical": null
+      },
+      {
+        "path": "/sp500/monthly/30000",
+        "status": 200,
+        "location": null,
+        "robots": "noindex, follow",
+        "canonical": null
+      },
+      {
+        "path": "/sp500/monthly/50000",
+        "status": 200,
+        "location": null,
+        "robots": "noindex, follow",
+        "canonical": null
+      },
+      {
+        "path": "/vti/2020",
+        "status": 200,
+        "location": null,
+        "robots": "noindex, follow",
+        "canonical": null
+      },
+      {
+        "path": "/vti/2021",
+        "status": 200,
+        "location": null,
+        "robots": "noindex, follow",
+        "canonical": null
+      },
+      {
+        "path": "/vti/2022",
+        "status": 200,
+        "location": null,
+        "robots": "noindex, follow",
+        "canonical": null
+      },
+      {
+        "path": "/vti/2023",
+        "status": 200,
+        "location": null,
+        "robots": "noindex, follow",
+        "canonical": null
+      },
+      {
+        "path": "/vti/2024",
+        "status": 200,
+        "location": null,
+        "robots": "noindex, follow",
+        "canonical": null
+      }
+    ],
+    "indexableOutsideSitemap": [
+      "/guide/booraku",
+      "/guide/system",
+      "/guide/tax"
+    ],
+    "errors": []
+  },
+  "edge": {
+    "robots": {
+      "status": 200,
+      "error": null,
+      "sitemapDirective": true,
+      "disallowAll": false
+    },
+    "www": {
+      "status": 308,
+      "error": null,
+      "location": "https://tsumitate-timemachine.com/"
+    },
+    "http": {
+      "status": 308,
+      "method": "curl HEAD",
+      "error": null,
+      "location": "https://tsumitate-timemachine.com/"
+    }
+  }
+}
