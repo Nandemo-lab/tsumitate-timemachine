@@ -22,6 +22,7 @@ const pages = [
   '/tools/own-data',
   '/tools/goal-cost',
   '/tools/goal-cash-allocation',
+  '/tools/receipt-delay-stress',
   '/tools/plan',
   '/tools/withdrawal',
 ]
@@ -71,6 +72,15 @@ try {
         await page.getByLabel('教育用に毎月残す現金（万円）').fill('4')
         if (!await page.getByText('6か月目から発生').count()) {
           throw new Error(`${path} at ${width}px: edited allocation did not recalculate`)
+        }
+      }
+      if (path === '/tools/receipt-delay-stress') {
+        if (!await page.getByText('予備費を守るため初月に追加する現金：170,000円').count()) {
+          throw new Error(`${path} at ${width}px: delayed receipt result missing`)
+        }
+        await page.getByLabel('予定入金月（開始から何か月目）').fill('6')
+        if (!await page.getByText('予備費を守るため初月に追加する現金：180,000円').count()) {
+          throw new Error(`${path} at ${width}px: delay recalculation missing`)
         }
       }
       if (path === '/tools/withdrawal') {
