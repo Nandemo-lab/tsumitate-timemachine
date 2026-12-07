@@ -24,10 +24,10 @@ import PageRoleGuide from "@/components/common/PageRoleGuide";
 import { getReturnSeriesDefinition } from "@/lib/return-series";
 import { productChoiceForFund } from "@/lib/product-selection";
 import Breadcrumbs from "@/components/layout/Breadcrumbs";
-import RightsSafeProductProfile, { type RightsSafeProductSlug } from "./RightsSafeProductProfile";
+import RightsSafeProductProfile, { rightsSafeProductInfo, type RightsSafeProductSlug } from "./RightsSafeProductProfile";
 
 const BASE_URL = "https://tsumitate-timemachine.com";
-const rightsSafeProducts = new Set<string>(["vym", "fangplus"]);
+const rightsSafeProducts = new Set<string>(Object.keys(rightsSafeProductInfo));
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -43,8 +43,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!page) return {};
   const fund = FUNDS[page.fundId];
   if (rightsSafeProducts.has(slug)) {
-    const title = slug === "vym" ? "VYMの分配と家計の支払時期を確認" : "FANG+の集中度と家計資金を確認";
-    const description = `${fund.name}の投資対象、重複保有、支出期限を公式資料と照合。第三者の過去系列を転載せず、利用者の家計条件から判断します。`;
+    const profile = rightsSafeProductInfo[slug as RightsSafeProductSlug];
+    const title = profile.heading;
+    const description = `${profile.scope} ${profile.distinct}`;
     const url = `${BASE_URL}/fund/${slug}`;
     const image = `${BASE_URL}/api/og?static=1`;
     return { title, description, alternates: { canonical: url }, openGraph: { title, description, url, type: "article", siteName: "積立タイムマシン", locale: "ja_JP", images: [image] }, twitter: { card: "summary_large_image", title, description, images: [image] } };
