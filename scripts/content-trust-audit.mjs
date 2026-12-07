@@ -41,6 +41,8 @@ const rootLayout = read("app/layout.tsx");
 const recentConditions = read("components/simulation/RecentConditions.tsx");
 const fromPage = read("app/from/[year]/page.tsx");
 const comparePage = read("app/compare/[slug]/page.tsx");
+const rightsSafePair = read("app/compare/[slug]/RightsSafePairClient.tsx");
+const rightsSafeComparison = read("app/compare/[slug]/RightsSafeComparison.tsx");
 const fundDetailPage = read("app/fund/[slug]/page.tsx");
 const funds = read("lib/funds.ts");
 
@@ -90,8 +92,9 @@ assert(home.includes("getAvailableStartMonth") && home.includes("effectiveStartM
 assert(timeMachine.includes("resultSection?.focus({ preventScroll: true })") && timeMachine.includes("tabIndex={-1}"), "試算後に結果へフォーカスが移らない");
 assert(fromPage.includes("本人の記録から計算") && fromPage.includes("robots: { index: false, follow: true }") &&
   !/formatAnnualReturn|simulate\(|getReturnSeriesDefinition/.test(fromPage), "Fromが過去系列表示を維持している");
-assert(comparePage.includes('hasReferenceSeries ? "商品構造とデータ品質を確認する"'), "G品質Compareの役割説明が数値比較を案内している");
-assert(compareClient.includes("tab=compare&fund=") && homePage.includes("parseComparePreset"), "静的Compareから同じ2商品の比較フォームへ条件を引き継いでいない");
+assert(comparePage.includes("<RightsSafeComparison") && !/simulate\(|ComparePageClient|return-series/.test(comparePage), "静的Compareに過去系列の旧描画分岐が残っている");
+assert(rightsSafeComparison.includes("外部提供元の過去月次系列を転載・加工した積立評価額を表示しません") &&
+  rightsSafePair.includes("evaluateMonthlyBudget"), "静的Compareが権利境界と本人入力型の比較を保持していない");
 assert(analytics.includes("trackShareSuccess") && !analytics.includes('track("compare_click", params);\n  track("compare_start", params);'), "共有成功または比較開始の計測定義がクリックと混在している");
 assert(analytics.includes('mode === "compare" ? "compare_start" : "simulation_start"'), "比較開始と単一シミュレーション開始のイベントが分離されていない");
 assert(validateCalculateEvents(analytics), "計算完了イベントの分離・入力値除去・固定mode制限を満たしていない");
@@ -103,7 +106,7 @@ assert(!timeMachine.includes('text-xl font-black text-white">{formatCurrency(mon
 assert(!analytics.includes("final_value") && !analytics.includes("profit") && !analytics.includes("return_rate"), "GA4へ評価額・損益・利益率を送信する可能性がある");
 assert(timeMachine.indexOf("markSimulationStart();") < timeMachine.indexOf("trackCalculate({ mode: subMode"), "単一シミュレーションでstartより先にcompleteを送信する可能性がある");
 assert(compareView.indexOf("markSimulationStart();") < compareView.indexOf('trackCalculate({ mode: "compare"'), "比較でstartより先にcompleteを送信する可能性がある");
-assert(compareClient.includes("repeat(2,minmax(0,1fr))") && compareClient.includes("min-w-0 space-y-3"), "Compare結果カードがモバイル幅を押し広げる可能性がある");
+assert(rightsSafePair.includes("min-h-11 min-w-0 w-full") && rightsSafePair.includes("sm:grid-cols-2"), "本人入力型Compareがモバイル幅で入力しづらい");
 assert(homePage.includes("parseComparePreset"), "比較条件のURL復元が欠落している");
 assert(!timeMachine.includes("2025 + 5 / 12") && timeMachine.includes("getAvailableEndMonth"), "期間表示が旧終端2025年6月へ固定されている");
 assert(timeMachine.includes("year: startYear, month: startMonth, amount: monthlyAmount") && homePage.includes("initialAmount={displayedComparePreset.amount}"), "単一結果から比較へ開始年月・月額を引き継いでいない");
@@ -118,7 +121,8 @@ assert(animatedNumber.includes("useState(value)") && animatedNumber.includes("us
 assert(!compareView.includes("が勝った理由") && compareView.includes("比較する商品の確認事項"), "比較結果から未検証の勝因を断定している");
 assert(compareView.includes("resultA.finalValue === resultB.finalValue") && compareView.includes("この条件では期間末評価額が同額です"), "比較UIが同額時に片側だけを優位表示する可能性がある");
 assert(compareView.includes("Math.abs(resultA.finalValue - resultB.finalValue)"), "比較フォームの差額が円単位の期間末評価額から算出されていない");
-assert(compareClient.includes("Math.abs(resultA.finalValue - resultB.finalValue)"), "静的Compareの差額が円単位の期間末評価額から算出されていない");
+assert(rightsSafePair.includes("evaluateMonthlyBudget(base") && rightsSafePair.includes("evaluateMonthlyBudget({ ...base") &&
+  rightsSafePair.includes("data.shortfallA"), "静的Compareが各仮定の目標不足を区別していない");
 assert(shareCard.includes("Math.abs(winner.finalValue - loser.finalValue)"), "ShareCardの差額が円単位の期間末評価額から算出されていない");
 assert(emotional.includes("Math.trunc(difference / 10_000)"), "比較差額のカード表示と説明文で万円丸め規則が一致していない");
 assert(winnerBanner.includes("この条件で評価額が高い") && resultCard.includes("この条件で評価額が高い"), "比較UIの優位ラベルが条件限定であることを示していない");
