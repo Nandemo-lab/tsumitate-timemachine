@@ -27,6 +27,7 @@
 1. 実際の Cloudflare 無料アカウント・`workers.dev` origin・無料枠、公開候補artifactのSHAと39経路、計算・モバイルCIを再照合する。現行98 URL、Vercel aliasとSource SHAが変わっていないか再取得する。
 2. OWNERに公開対象、URL、確定SHA、切り戻し版を提示し、別途承認を受ける。保護環境での操作が必要なら直接URLとスマホ／PCの可否を示す。
 3. 承認された静的候補のみCloudflareへ配信する。`tsumitate-timemachine.com` のDNSと既存Vercel aliasは変更しない。実HTTP、自己canonical、robots、39件サイトマップ、アセット、スマホ操作、計算境界を検査する。
+   公開後HTTP監査は39件の200/自己canonical、参照静的アセットの200、候補外2経路の404まで検査し、逸脱時は次の切り戻しを行う。
 4. 不具合時はCloudflare Workerの直前版へ戻し、HTTP/robots/sitemapを再確認する。既存Vercel版は一切変更せず保持する。Googleへの送信は実際の公開URLと検査が成功した後のみ、通常のSearch Console経路を使う。
 
 状態: **隔離CI成功、公開未承認、公開未実施**。上記の候補originへの再固定後はCIを再実行する。実際の `workers.dev` origin、Cloudflare Freeアカウントと合算利用量、公開直前の固定artifact SHA、保護環境のOWNER承認は未確認／未実施。広告掲載・AdSense再申請・DNS変更・追加課金も未実施。
