@@ -91,8 +91,9 @@ try {
         bytes: performance.getEntriesByType('resource').reduce((n, r) => n + (r.transferSize || 0), 0),
       }))
       if (path.includes('/guide/') && path !== '/guide/orukan-ippon-de-ii') {
-        if (!layout.text.includes('月別の現金計算') || await page.locator('a[href="/tools/payment-calendar"]').count() === 0) {
-          throw new Error(`${path} at ${width}px: guide cash calculation link missing`)
+        const cashLinks = await page.getByRole('link', { name: '月別の現金計算' }).count()
+        if (!layout.text.includes('月別の現金計算') || cashLinks === 0) {
+          throw new Error(`${path} at ${width}px: guide cash calculation link missing (URL=${page.url()}, text=${layout.text.includes('月別の現金計算')}, links=${cashLinks}, excerpt=${layout.text.slice(0, 250)})`)
         }
       }
       const slug = path === '/' ? 'home' : path.replace(/\W+/g, '-').replace(/^-|-$/g, '')
