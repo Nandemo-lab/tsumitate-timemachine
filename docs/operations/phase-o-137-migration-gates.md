@@ -30,3 +30,13 @@ Vercel Hobbyの商用利用制約を考えると、上記のプロキシ案は�
 6. **切替後の公開監査と切り戻し**: 本ドメイン98+39の全137 HTTP/canonical/内部リンク/アセット/計算/スマホ、robotsとサイトマップを確認し、旧Vercelへの誘導の有無、メール配送とTXT検証、www/TLS、GSCのcanonicalを確認する。失敗時は旧NS/レコードと現行Vercel aliasへ戻し、伝播中の混在を監視する。Googleのサイトマップ送信とURL検査は成功後だけ、申請とインデックス確認を別計上する。
 
 現段階では権利、zone権限、全DNSレコード、98のCloudflare同等ビルド、保護環境、OWNERのDNS判断が揃わない。固定manifestと現行98の読み取り監査は公開の承認ではない。
+
+## OWNERの一度の設定資料と実行境界
+
+| 画面 | 現時点で必要な読み取り・準備 | 設定・切替の境界 |
+| --- | --- | --- |
+| [お名前.com Navi](https://navi.onamae.com/) → 対象ドメイン → ドメインDNS設定 | 全ゾーンのレコード/TTL、NS、DNSSEC/親DSの有無を管理画面で確認し、安全な方法で記録する。公開DNSスナップショットは代替不可 | NS変更は**別の最終承認後**。DNSSEC有効ならCloudflare公式手順に従い切替前の無効化・切替後の再設定を順序立てる |
+| [Cloudflare Domains](https://dash.cloudflare.com/) → 同一アカウントの対象ドメイン | Zoneの存在、Free表示、当月請求0、利用量、追加の有料サービスなしを同じアカウントで確認。未存在ならFree選択とDNSレコード複製を公開前に別途設計する | 決済手段、従量課金、NS変更、route有効化はこのPRで実施しない |
+| [GitHub Actions secrets](https://github.com/Nandemo-lab/tsumitate-timemachine/settings/secrets/actions) / [environments](https://github.com/Nandemo-lab/tsumitate-timemachine/settings/environments) | 本ドメイン用の固定137 artifact・権限分離・OWNER reviewerを設計確定後に設定する。既存workers.dev向け#221のsecret/環境は流用しない | 保護環境を迂回しない。公開ジョブは権利、全DNS、Free、98同等性、固定137、切戻しIDが揃って初めて作成・実行する |
+
+お名前.comの[DNS設定案内](https://www.onamae.com/guide/p/70)とCloudflareの[Full setup案内](https://developers.cloudflare.com/dns/zone-setups/full-setup/setup/)を操作の一次資料とする。Cloudflareの自動DNS検出では全レコードを保証しない。OWNERが画面確認を終えた事実だけで39経路を公開したり、137の保護環境ゲートを通過扱いにしたりしない。
