@@ -297,7 +297,7 @@ export const FUND_SEO_PAGES: FundSeoPage[] = [
       heading: "同じ全世界株でも小型株と商品形式が違う",
       body: `VTが追うFTSE Global All Capは先進国・新興国の大型・中型・小型株を含みます。オルカンの参照するMSCI ACWIは大型・中型株が対象です。VTの経費率は${formatExpenseRatio("vt")}。米国上場ETFの分配、外貨注文と売買価格は国内投信の円建て基準価額と同じ条件ではありません。当サイトの円換算NAV Total Returnは実際の約定価格・為替手数料・税引後受取額を示しません。`,
       sourceLabel: "VanguardのVT公式商品資料", sourceUrl: "https://advisors.vanguard.com/investments/products/vt/vanguard-total-world-stock-etf",
-      compareHref: "/compare/vt-vs-orukan", compareLabel: "オルカンとの共通期間比較",
+      compareHref: "/compare/vt-vs-orukan", compareLabel: "オルカンとの商品構造と家計条件の比較",
     },
     faqs: [
       { q: "VTとオルカンの違いは何ですか？", a: `どちらも全世界株式を対象としますが、VTは米国上場ETF、オルカンは国内投信です。構成銘柄数はVTが${FUNDS.vt.shareCount}、オルカンが${FUNDS.orcan.shareCount}で、指数、通貨、注文方法、分配、費用、税務も異なります。銘柄数だけで優劣は決まりません。` },

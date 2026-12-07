@@ -28,7 +28,7 @@ export const FUND_PAGES: FundPage[] = [
   // ── オルカン ─────────────────────────────────────────────────────────
   {
     slug: "orukan",
-    contextualComparison: "世界分散型と米国高配当型の違いは、[オルカンと米国ETF SCHDの比較](/compare/orukan-vs-schd)で確認できます。SCHDの数値は原典未検証の参考データです。",
+    contextualComparison: "世界分散型と米国高配当型の違いは、[オルカンと米国ETF SCHDの比較](/compare/orukan-vs-schd)で確認できます。SCHDの過去月次系列は原典未検証のため、同ページは過去収益の勝敗を示しません。",
     fundId: "orcan",
     metaTitle: "オルカン（全世界株式）とは？投資対象・費用・積立実績",
     metaDescription:

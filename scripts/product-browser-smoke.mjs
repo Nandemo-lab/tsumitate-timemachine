@@ -36,7 +36,18 @@ try {
       if (slug === "vti") assert.match(await page.locator("main, body").first().innerText(), /Morningstar US Total Market Index/);
       if (slug === "schd") assert.match(await page.locator("main, body").first().innerText(), /月次系列は原典未検証/);
     }
+    for (const [slug, subject] of [
+      ["orukan-vs-schd", "全世界投信と米国配当ETF"],
+      ["vt-vs-orukan", "全世界ETFと国内投信"],
+      ["vti-vs-nasdaq100", "米国市場全体と大型非金融株"],
+      ["schd-vs-sp500", "米国配当株と大型株指数"],
+    ]) {
+      await page.goto(`${origin}/compare/${slug}/`, { waitUntil: "networkidle" });
+      assert.match(await page.locator("main").innerText(), new RegExp(subject));
+      assert.ok(await page.getByText("入力条件で比較する").count());
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth <= 1), `${slug} overflow ${width}px`);
+    }
     await page.close();
   }
-  console.log("Product browser smoke passed: 8 categories and 7 fund pages at phone and desktop widths; no outbound requests");
+  console.log("Product browser smoke passed: 8 categories, 7 funds and 4 comparison pages at phone and desktop widths; no outbound requests");
 } finally { await browser.close(); }
