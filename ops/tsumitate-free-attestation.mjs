@@ -8,6 +8,7 @@ export function verifyFreeAttestation(raw, accountId, now = Date.now()) {
   const expires = Date.parse(item.expiresAt);
   if (!accountId || item.accountId !== accountId || item.source !== 'Cloudflare Workers & Pages dashboard' ||
       item.plan !== 'Workers Free' || item.monthlyPriceUsd !== 0 ||
+      item.currentPeriodWorkersBilledUsd !== 0 ||
       !Number.isFinite(observed) || !Number.isFinite(expires) ||
       observed > now || now >= expires || expires - observed > 24 * 60 * 60 * 1000) {
     throw new Error('Free-plan attestation absent, expired, or not for this account');
