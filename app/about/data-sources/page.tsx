@@ -6,27 +6,21 @@ import SiteFooter from "@/components/layout/SiteFooter";
 import { FUND_LIST, formatExpenseRatio } from "@/lib/funds";
 import { RETURN_DATA_SOURCES } from "@/lib/return-data-sources";
 import { PageVisualStory } from "@/components/visual/VisualStory";
-import sp500Verified from "@/data/verified/sp500-monthly.json";
 
 const BASE_URL = SITE_URL;
-const SP500_EXAMPLE_MONTH = "2021-01";
-const SP500_EXAMPLE_AMOUNT = 30000;
-const sp500Example = (() => {
-  const observation = sp500Verified.observations.find((item) => item.month === SP500_EXAMPLE_MONTH);
-  if (!observation) throw new Error(`Verified S&P 500 observation missing: ${SP500_EXAMPLE_MONTH}`);
-  return observation;
-})();
-
-const sp500ExampleValue = SP500_EXAMPLE_AMOUNT * (1 + sp500Example.monthlyReturn);
+const ASSUMPTION_EXAMPLE_AMOUNT = 30000;
+const ASSUMPTION_EXAMPLE_ANNUAL_RATE = 3;
+const assumptionExampleMonthlyRate = (1 + ASSUMPTION_EXAMPLE_ANNUAL_RATE / 100) ** (1 / 12) - 1;
+const assumptionExampleValue = ASSUMPTION_EXAMPLE_AMOUNT * (1 + assumptionExampleMonthlyRate);
 
 export const metadata: Metadata = {
   title: "データソース・計算方法",
   description:
-    "積立タイムマシンで使用する検証済み月次リターンの取得元・計算方法・利用可能期間を公開しています。",
+    "積立タイムマシンの月次実績の取得元と、本人入力による仮定計算を区別。データ照合と商用再利用許諾は別の確認事項です。",
   alternates: { canonical: `${BASE_URL}/about/data-sources` },
   openGraph: {
     title: `データソース・計算方法 | ${SITE_NAME}`,
-    description: "シミュレーションに使用する月次リターンの出典・計算方法を公開しています。",
+    description: "月次実績の出典・計算方法と、本人入力の仮定計算を区別します。",
     url: `${BASE_URL}/about/data-sources`,
     type: "article",
     siteName: SITE_NAME,
@@ -36,7 +30,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: `データソース・計算方法 | ${SITE_NAME}`,
-    description: "シミュレーションに使用する月次リターンの出典・計算方法を公開しています。",
+    description: "月次実績の出典・計算方法と、本人入力の仮定計算を区別します。",
     images: [`${BASE_URL}/api/og?static=1`],
   },
   robots: { index: true, follow: true },
@@ -71,6 +65,9 @@ export default function DataSourcesPage() {
           </h1>
           <p className="text-sm text-slate-600 leading-relaxed">
             9系列は一次情報から作成した検証済み月次データを使用します。米国ETFは配当を含む公式の基準価額リターンを日本銀行の月末為替で円換算し、国内投信は商品設定後の分配金再投資基準価額を使用します。SCHDだけは月次原典の検証が未完了のため参考データとして分離しています。
+          </p>
+          <p className="text-sm text-slate-600 leading-relaxed">
+            数値の照合済みという表示は、原資料や加工した値を別の配信基盤で商用再利用できる許諾を意味しません。第三者の過去系列と日銀為替の再配信条件は確認中です。商品情報を比べるページと本人入力の仮定計算は、過去の実績を表示するページと別のものとして扱います。
           </p>
         </header>
 
@@ -129,31 +126,31 @@ export default function DataSourcesPage() {
               1か月分の計算例
             </h2>
             <p className="text-sm leading-relaxed text-slate-600">
-              S&amp;P500投信へ2021年1月の月初に3万円を初めて積み立てた例です。数値は保存済みの検証台帳から表示しています。
+              実在商品の過去データを用いず、月初に{ASSUMPTION_EXAMPLE_AMOUNT.toLocaleString("ja-JP")}円を入れ、本人が年率{ASSUMPTION_EXAMPLE_ANNUAL_RATE}%と仮定した場合の式です。この年率は商品予測や推奨値ではありません。
             </p>
           </div>
           <ol className="grid gap-3 sm:grid-cols-3">
             <li className="border-l-2 border-[#8AB7C8] pl-4">
-              <p className="text-xs font-bold text-[#236B8E]">1　元データ</p>
+              <p className="text-xs font-bold text-[#236B8E]">1　本人の仮定</p>
               <p className="mt-1 text-sm leading-relaxed text-slate-700">
-                分配金再投資基準価額が{sp500Example.previousMonthEndReinvestedNav.toLocaleString("ja-JP")}から{sp500Example.monthEndReinvestedNav.toLocaleString("ja-JP")}へ変化。
+                元本{ASSUMPTION_EXAMPLE_AMOUNT.toLocaleString("ja-JP")}円、仮定年率{ASSUMPTION_EXAMPLE_ANNUAL_RATE}%を入力。過去の基準価額や為替を読み込みません。
               </p>
             </li>
             <li className="border-l-2 border-[#8AB7C8] pl-4">
-              <p className="text-xs font-bold text-[#236B8E]">2　月次リターン</p>
+              <p className="text-xs font-bold text-[#236B8E]">2　月率へ換算</p>
               <p className="mt-1 text-sm leading-relaxed text-slate-700">
-                {sp500Example.monthEndReinvestedNav.toLocaleString("ja-JP")} ÷ {sp500Example.previousMonthEndReinvestedNav.toLocaleString("ja-JP")} − 1 ＝ 約{(sp500Example.monthlyReturn * 100).toFixed(4)}%。
+                （1＋{ASSUMPTION_EXAMPLE_ANNUAL_RATE}%）の12分の1乗−1＝約{(assumptionExampleMonthlyRate * 100).toFixed(4)}%。
               </p>
             </li>
             <li className="border-l-2 border-[#8AB7C8] pl-4">
               <p className="text-xs font-bold text-[#236B8E]">3　積立結果へ反映</p>
               <p className="mt-1 text-sm leading-relaxed text-slate-700">
-                （0円＋3万円）×（1＋月次リターン）＝表示時に{Math.round(sp500ExampleValue).toLocaleString("ja-JP")}円。
+                （0円＋{ASSUMPTION_EXAMPLE_AMOUNT.toLocaleString("ja-JP")}円）×（1＋仮定月率）＝表示時に{Math.round(assumptionExampleValue).toLocaleString("ja-JP")}円。
               </p>
             </li>
           </ol>
           <p className="text-xs leading-relaxed text-slate-500">
-            国内投信は円建てのため、この例に為替換算はありません。米国ETFは公式の配当込み基準価額リターンに、前月末から当月末までの日銀USD/JPYの変化を掛けて円換算します。内部計算では小数を保持し、画面表示で円単位に丸めます。
+            この例は商品、為替、費用、税金と実際の値動きを含みません。小数を保持してから円単位に丸めます。自分の金額と利率を試すには<Link href="/tools/goal-cost" className="text-[#236B8E] underline underline-offset-2">目標額からの逆算</Link>、手元データの条件を使うには<Link href="/tools/own-data" className="text-[#236B8E] underline underline-offset-2">本人データの試算</Link>を利用できます。
           </p>
         </section>
 
