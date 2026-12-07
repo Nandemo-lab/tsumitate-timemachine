@@ -1,0 +1,188 @@
+name: Tsumitate isolated 39 route release
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/tsumitate-isolated-release.yml'
+      - 'ops/tsumitate-*'
+  workflow_dispatch:
+    inputs:
+      confirm_origin:
+        description: 'Type RELEASE_SEPARATE_WORKERS_DEV_ORIGIN to approve the separate workers.dev site (not the existing 98-URL domain)'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tsumitate-isolated-39-release
+  cancel-in-progress: false
+
+jobs:
+  syntax:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: node --check ops/tsumitate-plan-stub.mjs && node --check ops/tsumitate-release-audit.mjs
+      - run: node --test ops/tsumitate-plan-stub.test.mjs
+
+  package:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.confirm_origin == 'RELEASE_SEPARATE_WORKERS_DEV_ORIGIN'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      # Immutable source. No Cloudflare credentials are provided to this job.
+      - uses: actions/checkout@v4
+        with:
+          ref: 7b8ff2f7dcd396604867fed44a540f309a7e6573
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: Build and test the isolated source
+        env:
+          RIGHTS_SAFE_CANDIDATE: '1'
+          NEXT_PUBLIC_RIGHTS_SAFE_CANDIDATE: '1'
+        run: |
+          npm run build
+          npm run qa
+          node scripts/goal-fee-simulation.test.mjs
+          node scripts/withdrawal-simulation.test.mjs
+          node scripts/dual-goal-budget.test.mjs
+          node scripts/funding-timing.test.mjs
+          node scripts/plan-comparison.test.mjs
+          node --test scripts/plan-handoff.test.mjs
+      - name: Pin the separate public origin and verify all 39 routes
+        env:
+          RIGHTS_SAFE_PUBLIC_ORIGIN: https://tsumitate-plan.nandemomail24.workers.dev
+          RIGHTS_SAFE_SOURCE_SHA: 7b8ff2f7dcd396604867fed44a540f309a7e6573
+        run: |
+          node scripts/package-rights-safe-candidate.mjs
+          node scripts/prepare-rights-safe-public.mjs
+          node scripts/audit-rights-safe-public.mjs
+          npx wrangler deploy --dry-run --config wrangler.rights-safe-static.jsonc --outdir "$RUNNER_TEMP/wrangler-dry-run"
+          node --input-type=module <<'NODE'
+          import { readFileSync } from 'node:fs'
+          const manifest = JSON.parse(readFileSync('rights-safe-public-candidate/manifest.json'))
+          if (manifest.origin !== 'https://tsumitate-plan.nandemomail24.workers.dev' ||
+              manifest.sourceSha !== '7b8ff2f7dcd396604867fed44a540f309a7e6573' ||
+              manifest.noHistoricalSeries !== true || manifest.routes.length !== 39 ||
+              new Set(manifest.routes).size !== 39) process.exit(1)
+          NODE
+          find rights-safe-public-candidate -type f -print0 | sort -z | xargs -0 sha256sum > rights-safe-public-candidate.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reviewed-39-route-candidate
+          path: |
+            rights-safe-public-candidate/
+            rights-safe-public-candidate.sha256
+          retention-days: 2
+          if-no-files-found: error
+
+  account:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.confirm_origin == 'RELEASE_SEPARATE_WORKERS_DEV_ORIGIN'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Require current Workers Free proof and account usage
+        env:
+          CF_API_TOKEN: ${{ secrets.TSUMITATE_CF_READ_TOKEN }}
+          CF_ACCOUNT_ID: ${{ vars.TSUMITATE_CF_ACCOUNT_ID }}
+        run: node .github/scripts/cloudflare-account-readonly.mjs
+
+  publish:
+    needs: [package, account]
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: tsumitate-production
+    steps:
+      # The protection rule for tsumitate-production must require OWNER review.
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: reviewed-39-route-candidate
+      - name: Recheck immutable artifact and explicit release gate
+        env:
+          ENABLED: ${{ vars.TSUMITATE_RELEASE_GATE_ENABLED }}
+          ACCOUNT: ${{ vars.TSUMITATE_CF_ACCOUNT_ID }}
+        run: |
+          test "$ENABLED" = 'yes'
+          test -n "$ACCOUNT"
+          sha256sum -c rights-safe-public-candidate.sha256 >/dev/null
+          node --input-type=module <<'NODE'
+          import { readFileSync } from 'node:fs'
+          const m = JSON.parse(readFileSync('rights-safe-public-candidate/manifest.json'))
+          if (m.origin !== 'https://tsumitate-plan.nandemomail24.workers.dev' ||
+              m.sourceSha !== '7b8ff2f7dcd396604867fed44a540f309a7e6573' ||
+              m.noHistoricalSeries !== true || m.routes.length !== 39) process.exit(1)
+          NODE
+          node --check ops/tsumitate-plan-stub.mjs
+          node --test ops/tsumitate-plan-stub.test.mjs
+      - name: Install pinned Wrangler without Cloudflare credentials
+        run: npm install --prefix "$RUNNER_TEMP/tsumitate-wrangler" --no-save --package-lock=false wrangler@4.157.0
+      - name: Verify pre-created isolated Worker and stopping response
+        run: |
+          node --input-type=module <<'NODE'
+          const origin = 'https://tsumitate-plan.nandemomail24.workers.dev'
+          const robots = await fetch(origin + '/robots.txt', {redirect:'manual', signal:AbortSignal.timeout(15000)})
+          const body = await robots.text()
+          if (robots.status !== 200 || body !== 'User-agent: *\nDisallow: /\n') throw new Error('Stopping Worker robots mismatch')
+          for (const path of ['/', '/sitemap.xml', '/tools/plan/']) {
+            const response = await fetch(origin + path, {redirect:'manual', signal:AbortSignal.timeout(15000)})
+            if (response.status !== 404 || !/noindex/.test(response.headers.get('x-robots-tag') ?? '') ||
+                await response.text() !== 'TSUMITATE_PLAN_HOLD\n') {
+              throw new Error('Stopping Worker response mismatch')
+            }
+          }
+          NODE
+      - name: Write fixed Workers.dev-only configurations
+        run: |
+          cat > wrangler.isolated-public.jsonc <<'JSON'
+          {"name":"tsumitate-plan","compatibility_date":"2026-11-05","workers_dev":true,"preview_urls":false,"assets":{"directory":"./rights-safe-public-candidate","not_found_handling":"none"}}
+          JSON
+          cat > wrangler.isolated-stop.jsonc <<'JSON'
+          {"name":"tsumitate-plan","compatibility_date":"2026-11-05","workers_dev":true,"preview_urls":false,"main":"./ops/tsumitate-plan-stub.mjs"}
+          JSON
+          node --input-type=module <<'NODE'
+          import { readFileSync } from 'node:fs'
+          for (const file of ['wrangler.isolated-public.jsonc', 'wrangler.isolated-stop.jsonc']) {
+            const config = JSON.parse(readFileSync(file))
+            if (config.name !== 'tsumitate-plan' || config.workers_dev !== true ||
+                config.routes || config.route || config.custom_domains || config.account_id) process.exit(1)
+          }
+          NODE
+      - name: Publish only the isolated Worker
+        id: deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.TSUMITATE_CF_DEPLOY_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.TSUMITATE_CF_ACCOUNT_ID }}
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN"
+          test -n "$CLOUDFLARE_ACCOUNT_ID"
+          "$RUNNER_TEMP/tsumitate-wrangler/node_modules/.bin/wrangler" deploy --config wrangler.isolated-public.jsonc > "$RUNNER_TEMP/tsumitate-deploy.log" 2>&1 || { echo 'Isolated deploy failed; no credentials or API response printed'; exit 1; }
+          echo 'Isolated Workers.dev deploy completed; post-release audit pending.'
+      - name: Audit all 39 live URLs before any indexing request
+        run: node ops/tsumitate-release-audit.mjs
+      - name: Restore noindex stopping Worker on audit failure
+        if: failure() && steps.deploy.outcome == 'success'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.TSUMITATE_CF_DEPLOY_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.TSUMITATE_CF_ACCOUNT_ID }}
+        run: |
+          "$RUNNER_TEMP/tsumitate-wrangler/node_modules/.bin/wrangler" deploy --config wrangler.isolated-stop.jsonc > "$RUNNER_TEMP/tsumitate-stop.log" 2>&1 || { echo 'Automatic stopping Worker deploy failed; manual intervention required.'; exit 1; }
+          node --input-type=module <<'NODE'
+          const origin = 'https://tsumitate-plan.nandemomail24.workers.dev'
+          const r = await fetch(origin + '/tools/plan/', {signal: AbortSignal.timeout(15000)})
+          if (r.status !== 404 || !/noindex/.test(r.headers.get('x-robots-tag') ?? '')) process.exit(1)
+          NODE
+          echo 'Stopped isolated Worker after live audit failure.'
