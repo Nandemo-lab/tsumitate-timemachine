@@ -3,7 +3,8 @@ import { readFileSync } from 'node:fs';
 const manifest = JSON.parse(readFileSync(new URL('../docs/operations/tsumitate-137-migration-manifest.json', import.meta.url), 'utf8'));
 const { origin, existingPaths, newPaths } = manifest;
 if (origin !== 'https://tsumitate-timemachine.com' ||
-    manifest.existingVercelSourceSha !== 'aa4db6f038cfb1a1392cad326cbd7df5646fd2e1' ||
+    manifest.existingVercelSourceSha !== 'e3567040cb15c096d869f5c69c1fdfda5ef954b5' ||
+    manifest.existingVercelDeploymentId !== 'dpl_HphcVq2gQv7qTvoax9fuApxWbxW9' ||
     manifest.isolatedCandidateSha !== '7b8ff2f7dcd396604867fed44a540f309a7e6573' ||
     manifest.blocked !== true || existingPaths.length !== 98 || newPaths.length !== 39 ||
     new Set([...existingPaths, ...newPaths]).size !== 137 ||
