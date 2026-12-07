@@ -113,6 +113,66 @@ const pairs = {
     checkB: "配当利回りを使う指数範囲、分配時期、費用",
     extra: "SCHDの当サイト内月次系列は原典未検証のため、VYMとの過去成績や元本割れ期間を順位付けしません。分配を受け取る案と再投資する案で同じお金を二重に足さないでください。",
   },
+  "orukan-vs-vym": {
+    first: "オルカン", second: "VYM",
+    title: "オルカンとVYM、世界株の蓄積と米国配当の現金化",
+    answer: "オルカンは全世界株式に投資する国内投信、VYMは米国の高配当株式を対象とするETFです。二本を合わせてもVYM側は世界の別地域を増やさず、米国株の比率と分配金の受け取り方が変わります。",
+    decision: "生活費に使う現金が必要な月を決め、分配金の入金日と売却資金の受渡日を分けて確認します。外貨の分配をそのまま円の生活費とせず、換金と税を家計表へ別行で置きます。",
+    sourceA: { label: "三菱UFJアセットマネジメント：オルカン", url: "https://fund.sc.mufg.jp/mumss/qsearch.exe?F=tp%2Fdetail_open&KEY1=0331418A" },
+    sourceB: { label: "Vanguard Advisors：VYM", url: "https://advisors.vanguard.com/investments/products/vym/vanguard-high-dividend-yield-etf" },
+    checkA: "全世界株の地域配分、国内投信の換金条件と費用",
+    checkB: "米国高配当株の選定、外貨分配の時期と売買条件",
+    extra: "受け取る分配金を同時に再投資元本と生活費へ二重に入れません。下の計算は分配の受取月・税・為替を再現しない一定年率の仮定です。",
+    scenario: "例：毎年の固定費を配当で賄う計画なら、年額の平均だけでは月々の請求に足りるか分かりません。分配が入らない月の円現金も先に書き出します。",
+  },
+  "orukan-vs-fangplus": {
+    first: "オルカン", second: "FANG+",
+    title: "オルカンとFANG+、世界分散への少数企業の上乗せ",
+    answer: "オルカンは世界各国の株式、iFreeNEXT FANG+は少数の大型企業を対象とする国内投信です。FANG+の組入企業がオルカン側にも含まれ得るため、二本化は地域分散を増やす行為ではありません。",
+    decision: "住宅頭金を使う予定の年を先に決め、下落時にその支払いへ回せなくてもよい部分だけを株式予算として分けます。同じ企業への合計円額は同日付の組入資料で確認します。",
+    sourceA: { label: "三菱UFJアセットマネジメント：オルカン", url: "https://fund.sc.mufg.jp/mumss/qsearch.exe?F=tp%2Fdetail_open&KEY1=0331418A" },
+    sourceB: { label: "大和アセットマネジメント：FANG+", url: "https://www.daiwa-am.co.jp/funds/detail/3346/detail_top.html" },
+    checkA: "世界株の対象範囲と現在の上位組入企業",
+    checkB: "少数企業の指数ルール、組入見直しと国内投信の費用",
+    extra: "指数の均等配分ルールを今日の投信保有比率として固定しません。過去の上昇順位を年率入力へ自動転記せず、自分の仮定として幅を試します。",
+    scenario: "例：頭金の期限が近い家計では、価格が下がってから支払うまでに回復するとの前提を置かず、必要額を投資口座とは別に確保します。",
+  },
+  "vti-vs-sp500": {
+    first: "VTI", second: "S&P500",
+    title: "VTIとS&P500、米国全体ETFと大型株投信の使い分け",
+    answer: "VTIは米国の大型株から小型株までを対象とするETF、eMAXIS Slim米国株式（S&P500）は大型株指数への連動を目指す国内投信です。対象企業に大きな重複があり、追加購入だけで新たな国へ分散しません。",
+    decision: "毎月の購入額がETFの口数単位に合うか、円の自動積立を使うかを金融機関で確認します。売却日に必要な円額を考える際、ETFの市場価格、外貨換金、国内投信の受渡を同一条件と仮定しません。",
+    sourceA: { label: "Vanguard Advisors：VTI", url: "https://advisors.vanguard.com/investments/products/vti/vanguard-total-stock-market-etf" },
+    sourceB: { label: "三菱UFJアセットマネジメント：S&P500", url: "https://fund.sc.mufg.jp/mumss/qsearch.exe?F=tpsp%2Fdetail_open&KEY1=03311187" },
+    checkA: "米国小型株を含む範囲、ETFの注文単位と取引通貨",
+    checkB: "大型株の対象範囲、国内投信の積立・換金条件",
+    extra: "上場ETF経費率と国内投信信託報酬だけで実際の購入総費用を確定できません。取引費用や円への交換は下の一定年率計算に含めません。",
+    scenario: "例：一定額を毎月円で積み立てるなら、ETFの一口価格を下回る月の未投資現金と翌月への繰越を別に記録します。",
+  },
+  "vt-vs-sp500": {
+    first: "VT", second: "S&P500",
+    title: "VTとS&P500、世界株ETFと米国大型株投信の違い",
+    answer: "VTは世界の株式を対象とする米国上場ETF、eMAXIS Slim米国株式（S&P500）は米国大型株を対象とする国内投信です。VTにも米国企業が含まれるため、二本を持つと米国部分は重なります。",
+    decision: "地理的な分散を求めるのか、米国大型株の比重を増やすのかを先に書き分けます。円の教育費へ充てる場合はVTの外貨売却・換金と国内投信の受渡時期を確認します。",
+    sourceA: { label: "Vanguard Advisors：VT", url: "https://advisors.vanguard.com/investments/products/vt/vanguard-total-world-stock-etf" },
+    sourceB: { label: "三菱UFJアセットマネジメント：S&P500", url: "https://fund.sc.mufg.jp/mumss/qsearch.exe?F=tpsp%2Fdetail_open&KEY1=03311187" },
+    checkA: "世界各国の構成、ETF分配と外貨の扱い",
+    checkB: "米国大型株の対象と国内投信の円積立・換金",
+    extra: "VTの世界株投資額とS&P500の米国株額を足した後、VT内の米国分も地域別に数えます。二つの年率の差を過去実績の差とみなしません。",
+    scenario: "例：進学費用を円で支払う年が決まっているなら、直前の為替・市場価格の変動を一定年率だけで吸収できると仮定せず、現金化日を早めに計画します。",
+  },
+  "india-vs-emerging": {
+    first: "INDA", second: "EEM",
+    title: "インド株INDAと新興国株EEM、国の重複と為替を分ける",
+    answer: "iShares INDAはインド株式を対象とするETF、EEMは複数の新興国の大型・中型株式を対象とするETFです。EEMにもインド企業が組み入れられ得るため、INDAを足すと特定国への配分が高まります。",
+    decision: "家計で許容する一国への投資額を先に決め、EEM内のインド比率とINDAの円換算保有額を同日付の資料で合算します。二つとも外貨で売買する場合、円の支払期限と換金条件も確認します。",
+    sourceA: { label: "iShares：INDA", url: "https://www.ishares.com/us/products/239659/ishares-msci-india-etf-inda" },
+    sourceB: { label: "iShares：EEM", url: "https://www.ishares.com/us/products/239637/ishares-msci-emerging-markets-etf-eem" },
+    checkA: "インド一国の対象指数、現行組入とETF費用",
+    checkB: "複数新興国の対象範囲、インド比率とETF費用",
+    extra: "国別比率は変わります。過去の経済成長や指数リターンを将来の年率として自動入力せず、家計に必要な円額と仮定の幅だけを試します。",
+    scenario: "例：既に全世界株の投信を保有する場合は、その中のインド株も合算してから一国集中の上限と比べます。",
+  },
 } as const;
 
 export type RightsSafeComparisonSlug = keyof typeof pairs;
@@ -124,7 +184,7 @@ export default function RightsSafeComparison({ slug }: { slug: RightsSafeCompari
     <Breadcrumbs items={[{ label: "比較", href: "/compare" }, { label: `${pair.first} vs ${pair.second}` }]} />
     <header className="border-b border-slate-300 pb-7"><h1 className="text-2xl font-bold leading-snug sm:text-3xl">{pair.title}</h1><p className="mt-4 text-sm leading-7">{pair.answer}</p><p className="mt-3 text-sm leading-7">{pair.decision}</p></header>
     <section className="rounded-xl border border-amber-300 bg-amber-50 p-5 text-sm leading-7" aria-labelledby="rights-boundary"><h2 id="rights-boundary" className="text-lg font-bold">過去実績と仮定の区別</h2><p className="mt-2">この比較では外部提供元の過去月次系列を転載・加工した積立評価額を表示しません。従来の過去積立結果は利用できなくなります。下の計算は入力した年率・費用だけを適用し、商品の実績や将来の優劣を示しません。</p></section>
-    <section aria-labelledby="pair-facts" className="space-y-4 text-sm leading-7"><h2 id="pair-facts" className="text-lg font-bold">同じ条件で比較する前に</h2><dl className="grid gap-3 sm:grid-cols-2"><div className="rounded-xl border border-slate-300 bg-white p-4"><dt className="font-bold">{pair.first}</dt><dd>{pair.checkA}</dd></div><div className="rounded-xl border border-slate-300 bg-white p-4"><dt className="font-bold">{pair.second}</dt><dd>{pair.checkB}</dd></div></dl><p>{pair.extra}</p></section>
+    <section aria-labelledby="pair-facts" className="space-y-4 text-sm leading-7"><h2 id="pair-facts" className="text-lg font-bold">同じ条件で比較する前に</h2><dl className="grid gap-3 sm:grid-cols-2"><div className="rounded-xl border border-slate-300 bg-white p-4"><dt className="font-bold">{pair.first}</dt><dd>{pair.checkA}</dd></div><div className="rounded-xl border border-slate-300 bg-white p-4"><dt className="font-bold">{pair.second}</dt><dd>{pair.checkB}</dd></div></dl><p>{pair.extra}</p>{"scenario" in pair && <p className="rounded-lg border-l-4 border-[#236B8E] bg-[#F1F7F8] p-4">{pair.scenario}</p>}</section>
     <RightsSafePairClient labelA={pair.first} labelB={pair.second} />
     <section className="rounded-xl border border-[#D2DEE4] bg-white p-5 text-sm leading-7" aria-labelledby="official-sources"><h2 id="official-sources" className="text-lg font-bold">商品条件の一次資料</h2><ul className="mt-2 list-disc space-y-2 pl-5"><li><a className="font-bold text-[#236B8E] underline underline-offset-4" href={pair.sourceA.url} target="_blank" rel="noopener noreferrer">{pair.sourceA.label}</a></li><li><a className="font-bold text-[#236B8E] underline underline-offset-4" href={pair.sourceB.url} target="_blank" rel="noopener noreferrer">{pair.sourceB.label}</a></li></ul><p className="mt-3">ページ更新日：2026-12-08。投資対象や費用は更新されます。購入前には各社の最新の目論見書と取扱金融機関の条件を確認してください。</p></section>
   </main><SiteFooter /></div>;

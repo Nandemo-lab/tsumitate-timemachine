@@ -13,6 +13,14 @@ const routes = [
   { path: 'compare/sp500-vs-nasdaq100', unique: '米国大型株の重複と集中' },
   { path: 'compare/nasdaq100-vs-fangplus', unique: '大型株と少数銘柄への集中' },
   { path: 'compare/schd-vs-vym', unique: '米国配当ETFの指数ルールと現金収入' },
+  { path: 'compare/orukan-vs-vym', unique: '世界株の蓄積と米国配当の現金化' },
+  { path: 'compare/orukan-vs-fangplus', unique: '世界分散への少数企業の上乗せ' },
+  { path: 'compare/vti-vs-sp500', unique: '米国全体ETFと大型株投信の使い分け' },
+  { path: 'compare/vt-vs-sp500', unique: '世界株ETFと米国大型株投信の違い' },
+  { path: 'compare/india-vs-emerging', unique: '国の重複と為替を分ける' },
+  { path: 'fund/orukan', unique: '世界分散を家計の複数目標に当てはめる' },
+  { path: 'fund/sp500', unique: '米国集中と円の出口を確認' },
+  { path: 'fund/schd', unique: '分配を生活費に使う前に現金不足を検算' },
 ];
 for (const route of routes) {
   for (const extension of ['html', 'rsc']) {
@@ -32,4 +40,4 @@ for (const route of routes) {
     throw new Error(`${route.path} lost its own-input comparison`);
   }
 }
-console.log('Twelve rewritten product/comparison routes render distinct decision content, own assumptions and no old result in HTML/RSC. Remaining routes are not cleared.');
+console.log('Twenty rewritten product/comparison routes render distinct decision content and no old result in HTML/RSC. Comparison pages include own assumptions; remaining routes are not cleared.');
