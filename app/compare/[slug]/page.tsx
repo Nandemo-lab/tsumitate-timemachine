@@ -16,8 +16,10 @@ import { getCommonEndMonth, getReturnSeriesDefinition, isVerifiedReturnSeries } 
 import PageRoleGuide from "@/components/common/PageRoleGuide";
 import Breadcrumbs from "@/components/layout/Breadcrumbs";
 import SchdCashDecision from "./SchdCashDecision";
+import RightsSafeComparison, { type RightsSafeComparisonSlug } from "./RightsSafeComparison";
 
 const BASE_URL = "https://tsumitate-timemachine.com";
+const rightsSafePairs = new Set<string>(["orukan-vs-sp500", "vti-vs-orukan"]);
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -31,6 +33,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const page = getComparePage(slug);
   if (!page) return {};
+  if (rightsSafePairs.has(slug)) {
+    const title = slug === "orukan-vs-sp500" ? "オルカンとS&P500：投資地域と家計期限の比較" : "VTIとオルカン：米国ETFと全世界投信の比較";
+    const description = slug === "orukan-vs-sp500"
+      ? "オルカンの全世界分散とS&P500の米国大型株を、地域の重複・費用・教育費の期限で比較。家計の目標と二つの仮定年率を自分で入力します。"
+      : "VTIの米国ETF取引・外貨換金とオルカンの国内投信を、投資対象・費用・円の支払期限で比較。過去収益を転用せず二つの仮定を入力します。";
+    const url = `${BASE_URL}/compare/${slug}`;
+    const image = `${BASE_URL}/api/og?static=1`;
+    return { title, description, alternates: { canonical: url }, openGraph: { title, description, url, type: "article", siteName: "積立タイムマシン", locale: "ja_JP", images: [image] }, twitter: { card: "summary_large_image", title, description, images: [image] } };
+  }
   const fundA = FUNDS[page.fundAId];
   const fundB = FUNDS[page.fundBId];
   const hasReferenceSeries = getReturnSeriesDefinition(page.fundAId).quality === "G" || getReturnSeriesDefinition(page.fundBId).quality === "G";
@@ -72,6 +83,7 @@ export default async function ComparePage({ params }: Props) {
   const { slug } = await params;
   const page = getComparePage(slug);
   if (!page) notFound();
+  if (rightsSafePairs.has(slug)) return <RightsSafeComparison slug={slug as RightsSafeComparisonSlug} />;
 
   const fundA = FUNDS[page.fundAId];
   const fundB = FUNDS[page.fundBId];
