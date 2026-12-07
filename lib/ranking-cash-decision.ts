@@ -17,7 +17,9 @@ export function calculateRankingCashDecision(input: RankingCashInputs) {
     throw new RangeError("支払までの月数は1〜120か月です");
   }
   const cashAvailableWithoutReserveYen = Math.max(0, input.cashYen - input.reserveYen);
-  const paymentGapYen = Math.max(0, input.paymentYen - cashAvailableWithoutReserveYen);
+  // When current cash is below the reserve, rebuild that deficit before
+  // calling any monthly surplus available for investment.
+  const paymentGapYen = Math.max(0, input.paymentYen + input.reserveYen - input.cashYen);
   const monthlyEarmarkYen = Math.ceil(paymentGapYen / input.monthsUntilPayment);
   const monthlyInvestmentCapacityYen = Math.max(0, input.monthlySurplusYen - monthlyEarmarkYen);
   const monthlyUnfundedYen = Math.max(0, monthlyEarmarkYen - input.monthlySurplusYen);

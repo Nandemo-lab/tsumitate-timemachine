@@ -29,7 +29,7 @@ export default function RankingCashCalculator() {
     </label>)}</div>
     {result.error ? <p role="alert" className="rounded border border-rose-300 bg-rose-50 p-3">{result.error}</p> : result.value && <div aria-live="polite" className="space-y-2 rounded-xl bg-sky-50 p-4">
       <p>予備費を残して支払に使える現金：<strong>{format(result.value.cashAvailableWithoutReserveYen)}</strong></p>
-      <p>現時点の支払準備不足：<strong>{format(result.value.paymentGapYen)}</strong></p>
+      <p>予備費を守った支払準備不足（予備費自体の不足を含む）：<strong>{format(result.value.paymentGapYen)}</strong></p>
       <p>支払まで毎月取り分ける額：<strong>{format(result.value.monthlyEarmarkYen)}</strong></p>
       <p>取り分け後の毎月の積立可能額：<strong>{format(result.value.monthlyInvestmentCapacityYen)}</strong></p>
       {result.value.monthlyUnfundedYen > 0 && <p>家計余剰だけでは毎月<strong>{format(result.value.monthlyUnfundedYen)}</strong>不足します。予定支出や期限を見直してください。</p>}

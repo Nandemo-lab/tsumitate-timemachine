@@ -22,6 +22,11 @@ const short = calculateRankingCashDecision({ ...scenario, monthlySurplusYen: 40_
 if (short.monthlyInvestmentCapacityYen !== 0 || short.monthlyUnfundedYen !== 43_334) {
   throw new Error("Cash shortfall was hidden as investable balance");
 }
+const missingReserve = calculateRankingCashDecision({ ...scenario, cashYen: 100_000, reserveYen: 300_000, paymentYen: 0 });
+if (missingReserve.paymentGapYen !== 200_000 || missingReserve.monthlyEarmarkYen !== 16_667 ||
+    missingReserve.monthlyInvestmentCapacityYen !== 83_333) {
+  throw new Error("Existing reserve deficit was double-counted as investable cash");
+}
 for (const invalid of [{ ...scenario, monthsUntilPayment: 0 }, { ...scenario, paymentYen: -1 }, { ...scenario, cashYen: NaN }]) {
   try { calculateRankingCashDecision(invalid); throw new Error("Invalid account input accepted"); }
   catch (error) { if (!(error instanceof RangeError)) throw error; }
@@ -35,7 +40,7 @@ for (const relative of ["ranking", "ranking/high-return"]) {
   const html = fs.readFileSync(path.join(root, ".next/server/app", `${relative}.html`), "utf8");
   const rsc = fs.readFileSync(path.join(root, ".next/server/app", `${relative}.rsc`), "utf8");
   if (!/<meta name="robots" content="noindex, follow"/.test(html) || /rel="canonical"/.test(html) ||
-      !html.includes("現時点の支払準備不足") || !html.includes("過去実績順位の公開を保留") ||
+      !html.includes("予備費を守った支払準備不足") || !html.includes("過去実績順位の公開を保留") ||
       !html.includes("fund.sc.mufg.jp") || !html.includes("www.daiwa-am.co.jp") ||
       /data-ranked-|期間末評価額|monthlyReturn|observationCount|api\/og\?fund=/.test(html + rsc)) {
     throw new Error(`${relative} rendered rights boundary changed`);

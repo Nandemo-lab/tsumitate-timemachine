@@ -406,7 +406,7 @@ if (process.argv.includes("--server")) {
     const html = await response.text();
     if (response.status !== 200 || !/<meta name="robots" content="noindex, follow"/.test(html) ||
         /rel="canonical"|data-ranked-fund-id|api\/og\?fund=/.test(html) ||
-        !html.includes("現時点の支払準備不足") || !html.includes("過去実績順位の公開を保留")) {
+        !html.includes("予備費を守った支払準備不足") || !html.includes("過去実績順位の公開を保留")) {
       throw new Error(`${route} rights-safe hold missing`);
     }
   }
