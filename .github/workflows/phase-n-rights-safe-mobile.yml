@@ -47,8 +47,9 @@ jobs:
           node scripts/prepare-rights-safe-public.mjs
           node scripts/audit-rights-safe-public.mjs
           npx wrangler deploy --dry-run --config wrangler.rights-safe-static.jsonc --outdir "$RUNNER_TEMP/wrangler-dry-run"
+          npx wrangler deploy --dry-run --config wrangler.rights-safe-rollback.jsonc --outdir "$RUNNER_TEMP/wrangler-rollback-dry-run"
       - name: Check approval and post-release HTTP audit contracts
-        run: node --test scripts/write-release-approval.test.mjs scripts/staged-release-live-audit.test.mjs
+        run: node --test scripts/write-release-approval.test.mjs scripts/staged-release-live-audit.test.mjs scripts/rights-safe-rollback.test.mjs
       - name: Start local candidate server
         run: |
           python3 -m http.server 4178 --bind 127.0.0.1 --directory rights-safe-public-candidate > "$RUNNER_TEMP/rights-safe-http.log" 2>&1 &
