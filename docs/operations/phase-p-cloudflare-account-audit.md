@@ -10,6 +10,14 @@
 
 [run 47842592707](https://github.com/Nandemo-lab/tsumitate-timemachine/actions/runs/47842592707) はトークンactive、Workers subdomain一致、既存preview binding、Worker 5件、当日UTC 1,259リクエスト、account settings/billable usage HTTP 200を確認した。subscriptionの `per_page=100` はCloudflare公式APIの上限50を超えてHTTP 400だったため、上限50と全件確認を追加した。次の本番監査結果でFree/Paidを再判定する。無料subscriptionがAPIに明示されない場合は下記のダッシュボード確認を維持する。新Worker作成権限は引き続き未確認。
 
+## 2026-12-07 プラン確証の残課題
+
+[run 47843388190](https://github.com/Nandemo-lab/tsumitate-timemachine/actions/runs/47843388190) はsubscription HTTP 200・全件・有料Workers契約なし、Worker 5件、当日利用量が無料上限未満を示した。ただしCloudflare公式資料上、Workers Freeは既定プランで、subscription一覧にはFree行が現れない可能性がある。`workers/account-settings` にプラン名はなく、`billable-usage/info` はcoveredとsubscription metadataのみ。`entitlements` は割当一覧でプラン名がなく、現tokenにない`Account Read`権限を要する。**有料契約なしをFree確証に読み替えない**。
+
+追加の `GET /accounts/{account_id}/billable-usage` は今のBilling Read権限で当期Workers従量課金を確認する。料金額・契約IDはログに出さず、対象Workersの行が存在し正常値の場合に限りゼロか否かを記録する。行がない／対象外なら`unverified`で、プラン判定は引き続き失敗する。本人の最小操作は同一アカウントの[Workers & Pages](https://dash.cloudflare.com/?to=/:account/workers-and-pages)でプラン表示 `Free` と当日のアカウント利用量、既存 `tsumitate-isolated-preview` を一度確認し、日付がわかる画面を共有すること。トークン、決済、個人情報を写さない。新Worker作成権限は別途公開前に確認する。
+
+参考: [Workers pricing](https://developers.cloudflare.com/workers/platform/pricing/)、[Workers account settings API](https://developers.cloudflare.com/api/resources/workers/subresources/account_settings/methods/get/)、[Billable usage API](https://developers.cloudflare.com/api/resources/billing/subresources/usage/methods/get_account_usage_v1/)。
+
 ## OWNERによる一度の設定（実施済み、将来の更新用）
 
 1. [Cloudflareダッシュボード](https://dash.cloudflare.com/) で `tsumitate-isolated-preview.nandemomail24.workers.dev` を保有する**既存の正しいアカウント**を選び、Manage account → Account API tokens（新UIでは Settings → Account settings → Account API tokens）→ Create token → Start from scratch。`TSUMITATE read-only account audit` などの名前で、選んだEntire Accountの範囲に `Billing Read`（subscription）、`Account Analytics Read`（合算利用量）、Workers製品 `Metadata Read-Only`（全Workerの一覧と設定）だけを付ける。`Edit`/`Write`/`Admin`、DNS、支払い変更権限を付けない。期限は `1 year` を選び、期限前に更新する。固定IP制限はGitHub hosted runnerのIPが固定できないため付けない。Review tokenで対象アカウントと権限を確かめて作成する。トークンは作成時に一度だけ表示される。
