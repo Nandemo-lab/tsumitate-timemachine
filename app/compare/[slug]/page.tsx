@@ -16,10 +16,10 @@ import { getCommonEndMonth, getReturnSeriesDefinition, isVerifiedReturnSeries } 
 import PageRoleGuide from "@/components/common/PageRoleGuide";
 import Breadcrumbs from "@/components/layout/Breadcrumbs";
 import SchdCashDecision from "./SchdCashDecision";
-import RightsSafeComparison, { type RightsSafeComparisonSlug } from "./RightsSafeComparison";
+import RightsSafeComparison, { rightsSafeComparisonInfo, type RightsSafeComparisonSlug } from "./RightsSafeComparison";
 
 const BASE_URL = "https://tsumitate-timemachine.com";
-const rightsSafePairs = new Set<string>(["orukan-vs-sp500", "vti-vs-orukan"]);
+const rightsSafePairs = new Set<string>(Object.keys(rightsSafeComparisonInfo));
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -34,10 +34,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const page = getComparePage(slug);
   if (!page) return {};
   if (rightsSafePairs.has(slug)) {
-    const title = slug === "orukan-vs-sp500" ? "オルカンとS&P500：投資地域と家計期限の比較" : "VTIとオルカン：米国ETFと全世界投信の比較";
-    const description = slug === "orukan-vs-sp500"
-      ? "オルカンの全世界分散とS&P500の米国大型株を、地域の重複・費用・教育費の期限で比較。家計の目標と二つの仮定年率を自分で入力します。"
-      : "VTIの米国ETF取引・外貨換金とオルカンの国内投信を、投資対象・費用・円の支払期限で比較。過去収益を転用せず二つの仮定を入力します。";
+    const info = rightsSafeComparisonInfo[slug as RightsSafeComparisonSlug];
+    const title = info.title;
+    const description = `${info.answer} ${info.decision}`;
     const url = `${BASE_URL}/compare/${slug}`;
     const image = `${BASE_URL}/api/og?static=1`;
     return { title, description, alternates: { canonical: url }, openGraph: { title, description, url, type: "article", siteName: "積立タイムマシン", locale: "ja_JP", images: [image] }, twitter: { card: "summary_large_image", title, description, images: [image] } };
