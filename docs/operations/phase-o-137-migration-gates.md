@@ -7,7 +7,7 @@
 - 現行98パス: Vercel project `tsumitate-timemachine`。2026-12-07のVercel照合時の本番Source SHAは `aa4db6f038cfb1a1392cad326cbd7df5646fd2e1`。README等の旧deployment IDを切り戻しに流用せず、移行直前にaliasと該当READY deploymentを再記録する。
 - 候補39パス: 権利分離済み開発SHA `7b8ff2f7dcd396604867fed44a540f309a7e6573`。CI artifactは現在のVercel本ドメインでは配信されていない。候補にある `workers.dev` 自己canonicalを本ドメインへそのまま使わない。
 - VercelのDNS設定APIは本ドメインのNSを `01.dnsv.jp`〜`04.dnsv.jp`、サービスをexternal、Aを `216.198.79.1` と返した。Cloudflare zoneへの権限、既存MX/TXT/CNAME/CAA、レジストラの操作権限は未確認。既存の積立API tokenはZone Readを持たない。
-- 現行98には第三者月次実績系列がある。Cloudflare上での複製・再配信の権利は未検証。公開許諾を推定しない。
+- 現行98には第三者月次実績系列がある。[9系列と日銀為替の権利台帳](./phase-o-137-rights-ledger.md)に取得元・影響機能・商用再配信の未確認箇所と解決案を記録した。Cloudflare上での複製・再配信の権利は未検証。公開許諾を推定しない。
 
 ## 同じcanonical originを実現する案
 
@@ -23,7 +23,7 @@ Vercel Hobbyの商用利用制約を考えると、上記のプロキシ案は�
 
 1. **権利と運用費**: 旧98の月次系列・画像・広告の再配信許諾を資料で確認する。Cloudflare実アカウントのWorkers Freeと合算利用量、Worker数、静的アセット容量、CPU・リクエスト上限を読み取り専用で確認する。有料変更、Billing Write、Vercel Proは許さない。
 2. **現行DNSの完全スナップショット**: レジストラ/GMO DNSからゾーンのA/AAAA/CNAME/MX/TXT/CAA/NS/DNSSEC/TTLを取得し、メールと本人認証用TXTを含む全レコードを固定する。Vercelの現在のaliasとGit source、TLS/HTTPS、wwwリダイレクトも記録する。Cloudflareにzoneが存在し操作可能かを対象zone限定で確認する。DNS変更前にCloudflare側で同内容を再現し、メールMX/TXTを優先照合する。
-3. **候補の隔離**: 公開前のCloudflare Workerは別のnoindex停止originとし、検索エンジンに137版の重複を見せない。候補139等の未承認パスを含めない。固定manifestの98と39だけを作り、既存98のcanonicalは本ドメイン、39のcanonicalも本ドメインに揃え、サイトマップは137件にする。第三者系列が候補39の配信物へ混入しないよう別監査する。
+3. **候補の隔離**: 公開前のCloudflare Workerは別のnoindex停止originとし、検索エンジンに137版の重複を見せない。未承認パスを含めない。固定manifestの98と39だけを作り、既存98のcanonicalは本ドメイン、39のcanonicalも本ドメインに揃え、サイトマップは137件にする。第三者系列が候補39の配信物へ混入しないよう別監査する。
 4. **全量の保全検査**: 旧98と候補98をURLごとにHTTP 200、canonical、H1/title、内部リンク、画像/静的アセット、主要計算結果を比較する。現行98に対し375/390/430pxのモバイル回帰と1440pxの表示を検査する。39候補の計算テスト、117モバイル画面、共有URL復元を再実行する。Next由来の動的機能・クライアントhydration、フォーム、広告設定、運営情報も実ブラウザで確認する。単なるURL数一致では移行可能としない。
 5. **OWNERの一回限りのDNS移行判断**: DNSレコード完全照合、実際のFree契約、固定137 SHA、全CI、現行Vercel切り戻しID、移行時刻と検査手順を一枚にして承認を受ける。保護環境レビューとは別に、レジストラNSとCloudflare zone移行の判断を明示する。DNS変更の実行はこの設計PRに含めない。
 6. **切替後の公開監査と切り戻し**: 本ドメイン98+39の全137 HTTP/canonical/内部リンク/アセット/計算/スマホ、robotsとサイトマップを確認し、旧Vercelへの誘導の有無、メール配送とTXT検証、www/TLS、GSCのcanonicalを確認する。失敗時は旧NS/レコードと現行Vercel aliasへ戻し、伝播中の混在を監視する。Googleのサイトマップ送信とURL検査は成功後だけ、申請とインデックス確認を別計上する。
