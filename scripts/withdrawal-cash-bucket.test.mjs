@@ -5,9 +5,8 @@ import { calculateWithdrawalCashBucket } from "../lib/withdrawal-cash-bucket.ts"
 const input = {
   months: 4, openingCashYen: 100_000, openingInvestedYen: 500_000, reserveFloorYen: 0,
   monthlyConfirmedIncomeYen: 0, monthlyBillsYen: 200_000,
-  saleMonth: 3, saleRequestedYen: 400_000, shockMonth: 2, shockPercent: 50,
-  oneTimePaymentMonth: 0, oneTimePaymentYen: 0,
-  confirmedReceiptMonth: 0, confirmedReceiptYen: 0,
+  plannedSales: [{ month: 3, yen: 400_000 }], shockMonth: 2, shockPercent: 50,
+  oneTimePayments: [], confirmedReceipts: [],
 };
 
 test("sale is a transfer, limited by invested assets after an entered shock", () => {
@@ -32,8 +31,8 @@ test("a late sale cannot erase an earlier unpaid bill", () => {
 
 test("one-time receipt and payment are external cash flows only once", () => {
   const [base] = calculateWithdrawalCashBucket({ ...input, months: 2,
-    saleMonth: 0, saleRequestedYen: 0, oneTimePaymentMonth: 1, oneTimePaymentYen: 50_000,
-    confirmedReceiptMonth: 2, confirmedReceiptYen: 80_000 });
+    plannedSales: [], oneTimePayments: [{ month: 1, yen: 50_000 }],
+    confirmedReceipts: [{ month: 2, yen: 80_000 }] });
   assert.equal(base.rows[0].cashAfterBillsYen, -150_000);
   assert.equal(base.rows[1].cashAfterBillsYen, -270_000);
   assert.equal(base.endingInvestedYen, 500_000);
@@ -47,8 +46,24 @@ test("investment shock after sale affects only remaining investment", () => {
 });
 
 test("invalid dates, fractional cash and unsupported shock are rejected", () => {
-  assert.throws(() => calculateWithdrawalCashBucket({ ...input, saleMonth: 0 }), RangeError);
-  assert.throws(() => calculateWithdrawalCashBucket({ ...input, oneTimePaymentMonth: 2, oneTimePaymentYen: 0 }), RangeError);
+  assert.throws(() => calculateWithdrawalCashBucket({ ...input, plannedSales: [{ month: 0, yen: 400_000 }] }), RangeError);
+  assert.throws(() => calculateWithdrawalCashBucket({ ...input, oneTimePayments: [{ month: 2, yen: 0 }] }), RangeError);
   assert.throws(() => calculateWithdrawalCashBucket({ ...input, shockPercent: 81 }), RangeError);
   assert.throws(() => calculateWithdrawalCashBucket({ ...input, monthlyBillsYen: 0.5 }), RangeError);
+});
+
+test("multiple sales and deadlines reconcile without creating external income", () => {
+  const [base, shock] = calculateWithdrawalCashBucket({ ...input, months: 3,
+    plannedSales: [{ month: 1, yen: 100_000 }, { month: 3, yen: 350_000 }, { month: 3, yen: 100_000 }],
+    oneTimePayments: [{ month: 2, yen: 50_000 }, { month: 2, yen: 25_000 }],
+    confirmedReceipts: [{ month: 3, yen: 30_000 }, { month: 3, yen: 20_000 }] });
+  assert.equal(base.rows[0].saleTransferredYen, 100_000);
+  assert.equal(base.rows[1].oneTimePaymentYen, 75_000);
+  assert.equal(base.rows[2].confirmedReceiptYen, 50_000);
+  assert.equal(base.rows[2].saleTransferredYen, 400_000);
+  assert.equal(base.rows[2].saleUnfilledYen, 50_000);
+  assert.equal(base.endingInvestedYen, 0);
+  assert.equal(shock.rows[1].appliedShockYen, 200_000);
+  assert.equal(shock.rows[2].saleTransferredYen, 200_000);
+  assert.equal(shock.rows[2].saleUnfilledYen, 250_000);
 });
