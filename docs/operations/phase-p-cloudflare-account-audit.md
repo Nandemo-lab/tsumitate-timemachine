@@ -3,10 +3,14 @@
 ## 実測と分離
 
 - CarVista の既存 `CARVISTA_CF_DEPLOY_TOKEN` と `CARVISTA_CF_ACCOUNT_ID` は `carvista-production` 保護環境のまま維持する。2026-12-07 の [検査](https://github.com/Nandemo-lab/car-evolution/actions/runs/47835289589)ではトークンはactiveだが、積立プレビューのsubdomain/bindingを確認できず、subscriptions/settings/billing/token metadataはHTTP 403。これは積立のアカウントが別か、CarVista限定権限のためかを区別できない。
-- このリポジトリのActions secretsは現時点で空。積立のプレビュー `tsumitate-isolated-preview.nandemomail24.workers.dev` は公開noindexで動いているが、その事実だけで契約プランや新Worker作成権限は証明しない。
+- 初回調査時点ではこのリポジトリのActions secretsは空だった。2026-12-07にOWNERが監査専用secretとaccount IDを設定済み。積立のプレビュー `tsumitate-isolated-preview.nandemomail24.workers.dev` は公開noindexで動いているが、その事実だけで契約プランや新Worker作成権限は証明しない。
 - この監査はWorker、DNS、経路、課金、デプロイを変更しない。39経路は自動公開しない。
 
-## OWNERによる一度の設定
+## 2026-12-07 実アカウント再検査
+
+[run 47842592707](https://github.com/Nandemo-lab/tsumitate-timemachine/actions/runs/47842592707) はトークンactive、Workers subdomain一致、既存preview binding、Worker 5件、当日UTC 1,259リクエスト、account settings/billable usage HTTP 200を確認した。subscriptionの `per_page=100` はCloudflare公式APIの上限50を超えてHTTP 400だったため、上限50と全件確認を追加した。次の本番監査結果でFree/Paidを再判定する。無料subscriptionがAPIに明示されない場合は下記のダッシュボード確認を維持する。新Worker作成権限は引き続き未確認。
+
+## OWNERによる一度の設定（実施済み、将来の更新用）
 
 1. [Cloudflareダッシュボード](https://dash.cloudflare.com/) で `tsumitate-isolated-preview.nandemomail24.workers.dev` を保有する**既存の正しいアカウント**を選び、Manage account → Account API tokens（新UIでは Settings → Account settings → Account API tokens）→ Create token → Start from scratch。`TSUMITATE read-only account audit` などの名前で、選んだEntire Accountの範囲に `Billing Read`（subscription）、`Account Analytics Read`（合算利用量）、Workers製品 `Metadata Read-Only`（全Workerの一覧と設定）だけを付ける。`Edit`/`Write`/`Admin`、DNS、支払い変更権限を付けない。期限は `1 year` を選び、期限前に更新する。固定IP制限はGitHub hosted runnerのIPが固定できないため付けない。Review tokenで対象アカウントと権限を確かめて作成する。トークンは作成時に一度だけ表示される。
 2. [積立GitHub Actions secrets](https://github.com/Nandemo-lab/tsumitate-timemachine/settings/secrets/actions) に `TSUMITATE_CF_READ_TOKEN` を登録する。[Actions variables](https://github.com/Nandemo-lab/tsumitate-timemachine/settings/variables/actions) に同じCloudflareアカウントIDを `TSUMITATE_CF_ACCOUNT_ID` として登録する。値をIssue/PR/ログ/チャットに貼らない。

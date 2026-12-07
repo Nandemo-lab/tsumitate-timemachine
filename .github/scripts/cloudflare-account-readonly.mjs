@@ -57,7 +57,7 @@ const [userVerified, subdomain, preview, scripts, subscriptions, accountSettings
   read(root + '/workers/subdomain'),
   read(root + '/workers/scripts/tsumitate-isolated-preview/subdomain'),
   read(root + '/workers/scripts'),
-  read(root + '/subscriptions?per_page=100'),
+  read(root + '/subscriptions?per_page=50'),
   read(root + '/workers/account-settings'),
   read(root + '/billable-usage/info'),
   readDailyUsage(),
@@ -70,7 +70,9 @@ const previewVisible = preview.success && preview.result?.enabled === true
 const allScriptsVisible = scripts.success && Array.isArray(scripts.result)
 const count = allScriptsVisible ? scripts.result.length : null
 const targetUnused = allScriptsVisible && !scripts.result.some(row => row.id === 'tsumitate-plan')
-const workersSubs = subscriptions.success && Array.isArray(subscriptions.result)
+const subscriptionsComplete = subscriptions.success && Array.isArray(subscriptions.result) &&
+  Number.isSafeInteger(subscriptions.info?.total_count) && subscriptions.result.length === subscriptions.info.total_count
+const workersSubs = subscriptionsComplete
   ? subscriptions.result.filter(row => /workers/i.test(String(row?.rate_plan?.public_name ?? '') + ' ' + String(row?.rate_plan?.id ?? '')))
   : []
 const currentWorkersSubs = workersSubs.filter(row => !['Cancelled', 'Failed', 'Expired'].includes(row.state))
@@ -93,6 +95,8 @@ const lines = [
   '- Under Free 100-Worker limit with room for one: ' + (count === null ? 'unverified' : count < 100),
   '- Workers subscription tier: ' + plan,
   '- Subscription endpoint HTTP: ' + subscriptions.status,
+  '- Subscription listing complete: ' + subscriptionsComplete,
+  '- Paid Workers subscription detected: ' + (subscriptionsComplete ? paid : 'unverified'),
   '- Workers account settings endpoint HTTP: ' + accountSettings.status,
   '- Billable usage info endpoint HTTP: ' + billableInfo.status,
   '- Separate deploy-token write permission: not evaluated by this read-only token',
