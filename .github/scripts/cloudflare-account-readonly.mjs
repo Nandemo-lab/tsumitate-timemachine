@@ -84,9 +84,9 @@ async function inspectHoldStub() {
       const directives = (response.headers.get('x-robots-tag') ?? '')
         .toLowerCase().split(',').map(value => value.trim())
       const safe = path === '/robots.txt'
-        ? response.status === 200 && body === 'User-agent: *\\nDisallow: /\\n'
+        ? response.status === 200 && body === 'User-agent: *\nDisallow: /\n'
         : response.status === 404 && directives.includes('noindex') &&
-          directives.includes('nofollow') && body === 'TSUMITATE_PLAN_HOLD\\n'
+          directives.includes('nofollow') && body === 'TSUMITATE_PLAN_HOLD\n'
       return { status: response.status, safe }
     } catch {
       return { status: 'network_error', safe: false }
