@@ -84,7 +84,7 @@ export default function HouseholdCashBridgeClient({ slug, months, labels, plans 
         <thead><tr className="border-b border-slate-400"><th scope="col" className="text-left">月</th><th scope="col">手取り</th><th scope="col">請求</th><th scope="col">Aの積立</th><th scope="col">Aの現金</th><th scope="col">Bの積立</th><th scope="col">Bの現金</th></tr></thead>
         <tbody>{markers.map(month => { const a = result.value![0].rows[month - 1]; const b = result.value![1].rows[month - 1]; return <tr key={month} className="border-b border-slate-200"><th scope="row" className="py-2 text-left">{month}</th><td>{money(a.incomeYen)}</td><td>{money(a.billYen)}</td><td>{money(a.contributionYen)}</td><td>{money(a.cashYen)}</td><td>{money(b.contributionYen)}</td><td>{money(b.cashYen)}</td></tr>; })}</tbody>
       </table></div>
-      <p className="text-xs leading-6">表は確認すべき節目のみ表示しますが、不足と必要な追加現金は全{months}か月の月末（開始時点を含む）で判定します。途中の現金不足を後の手取りで遡って消しません。投資の想定リターンや元本を生活費に転用せず、税・賞与・物価・制度給付の変化は自動で含めません。退職後の生活費は別の取り崩し計算で確認してください。</p>
+      <p className="text-xs leading-6">表は確認すべき節目のみ表示しますが、不足と必要な追加現金は全{months}か月の月末（開始時点を含む）で判定します。同月の給与着金より前に請求が来る場合は、支払日時点の現金を別に確認してください。途中の現金不足を後の手取りで遡って消しません。投資の想定リターンや元本を生活費に転用せず、税・賞与・物価・制度給付の変化は自動で含めません。退職後の生活費は別の取り崩し計算で確認してください。</p>
     </div>}
   </section>;
 }
