@@ -105,6 +105,19 @@ assert.deepEqual([delayedIncome.shortfallMonth, delayedIncome.endingBalance, del
   'income beginning in year two offsets only regular spending from month 13 onward');
 assert.deepEqual(delayedIncome.yearly.map(row => [row.withdrawn, row.incomeAppliedYen]), [[1_200, 0], [1_200, 1_200]],
   'annual rows reconcile asset withdrawals and outside income separately');
+// The retirement guide's gross-spending example: 25万円 for all 72 months,
+// with 10万円 of outside income only from the start of year six.
+const retirementExample = { initialYen: 16_800_000, monthlyYen: 250_000, years: 6,
+  annualReturnPercent: 0, annualInflationPercent: 0, incomeStartYear: 6, monthlyIncomeYen: 100_000 };
+const retirementResult = projectWithdrawal(retirementExample);
+assert.deepEqual([retirementResult.shortfallMonth, retirementResult.endingBalance,
+  retirementResult.totalWithdrawn, retirementResult.incomeAppliedYen], [null, 0, 16_800_000, 1_200_000],
+  'the year-six income reduces withdrawals only after the first five years');
+assert.deepEqual(retirementResult.yearly.map(row => row.withdrawn),
+  [3_000_000, 6_000_000, 9_000_000, 12_000_000, 15_000_000, 16_800_000],
+  'the example distinguishes gross regular spending from assets actually withdrawn');
+assert.equal(requiredStartingAssets(retirementExample), 16_800_000,
+  'the income handoff must not be subtracted twice from gross spending');
 const incomeStartsTooLate = projectWithdrawal({ ...base, initialYen: 1_100, monthlyYen: 100, years: 2,
   incomeStartYear: 2, monthlyIncomeYen: 100 });
 assert.deepEqual([incomeStartsTooLate.firstRegularShortfallMonth, incomeStartsTooLate.regularUnfundedYen], [12, 100],

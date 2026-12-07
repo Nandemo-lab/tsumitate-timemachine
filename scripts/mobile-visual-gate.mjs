@@ -114,7 +114,8 @@ try {
         : path === '/tools/withdrawal'
         ? layout.text.includes('定額収入：2年目から2年目まで月100円') &&
           layout.text.includes('期間中に定期支出へ充てた総額は1,200円') &&
-          layout.text.includes('資金不足：通常の月額は3年目1か月目') &&
+          layout.text.includes('資金不足：3年目の1か月目') &&
+          layout.text.includes('通常の月額は3年目1か月目、別の一時支出は設定なし') &&
           layout.text.includes('年末残高の推移') && withdrawalColumnsVisible
         : path.includes('amount=50000')
         ? layout.text.includes('毎月5万円') && layout.text.includes('165万円') && layout.text.includes('221万円')

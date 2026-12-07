@@ -12,6 +12,12 @@ if (!publicOrigin || new URL(publicOrigin).origin !== publicOrigin || !publicOri
   throw new Error("RIGHTS_SAFE_PUBLIC_ORIGIN must be a bare HTTPS origin");
 }
 if (publicOrigin === oldOrigin) throw new Error("The independent release must use a separate origin");
+// This release has no authorization to add or alter DNS. Keep the candidate
+// bound to the dedicated Worker name until the actual account subdomain is
+// verified. A different subdomain must be reviewed by changing the CI input.
+if (!/^https:\/\/tsumitate-plan\.[a-z0-9-]+\.workers\.dev$/.test(publicOrigin)) {
+  throw new Error("The independent release must use the dedicated workers.dev origin without a DNS change");
+}
 
 const manifest = JSON.parse(await readFile(join(source, "manifest.json"), "utf8"));
 if (manifest.purpose !== "unpublished-rights-safe-candidate" ||

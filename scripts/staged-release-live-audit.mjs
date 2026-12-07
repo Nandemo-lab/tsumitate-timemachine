@@ -11,7 +11,7 @@ export async function auditStagedRelease(evidence, fetchImpl = fetch) {
     throw new Error("invalid pre-release approval evidence");
   }
   const origin = evidence.candidate.origin;
-  if (!origin?.startsWith("https://") || new URL(origin).origin !== origin) throw new Error("invalid staged origin");
+  if (!/^https:\/\/tsumitate-plan\.[a-z0-9-]+\.workers\.dev$/.test(origin)) throw new Error("invalid staged workers.dev origin");
   const routes = evidence.candidate.routes;
   const results = [];
   const get = async path => {
@@ -26,27 +26,41 @@ export async function auditStagedRelease(evidence, fetchImpl = fetch) {
   const sitemapUrls = [...sitemap.body.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
   if (JSON.stringify(sitemapUrls) !== JSON.stringify(routes.map(path => origin + path))) throw new Error("staged sitemap route mismatch");
   const routeSet = new Set(routes);
+  const assetPaths = new Set();
   for (const path of routes) {
     const { response, body } = await get(path);
     const canonical = `${origin}${path}`;
     const xRobots = response.headers.get("x-robots-tag") ?? "";
     const links = [...body.matchAll(/href="(\/tools\/[^"?#]+)[^"\s]*"/g)].map(match => `${match[1].replace(/\/$/, "")}/`);
     const errors = [];
-    if (!response.ok) errors.push(`HTTP ${response.status}`);
+    if (response.status !== 200 || response.redirected) errors.push(`HTTP ${response.status} or redirect`);
     if (!body.includes(`rel="canonical" href="${canonical}"`) && !body.includes(`href="${canonical}" rel="canonical"`)) errors.push("bad canonical");
     if (!/<meta\s+name="robots"\s+content="index,follow"\s*\/?\s*>/i.test(body) || /noindex/i.test(xRobots)) errors.push("not indexable");
     if (forbidden.test(body)) errors.push("historical data or advertising marker");
     for (const link of links) if (!routeSet.has(link)) errors.push(`unpublished tool link ${link}`);
+    for (const match of body.matchAll(/\/_next\/static\/[\w./-]+\.(?:js|css|woff2?|png|svg|webp|ico)/g)) assetPaths.add(match[0]);
     results.push({ path, status: response.status, canonical, internalToolLinks: [...new Set(links)], errors });
   }
   const failures = results.filter(result => result.errors.length);
   if (failures.length) throw new Error(`staged route failures: ${JSON.stringify(failures)}`);
+  for (const path of assetPaths) {
+    const response = await fetchImpl(origin + path, { redirect: "manual" });
+    if (response.status !== 200 || response.redirected || /text\/html/i.test(response.headers.get("content-type") ?? "")) {
+      throw new Error(`staged asset unavailable: ${path} HTTP ${response.status}`);
+    }
+  }
+  for (const path of ["/tools/__phase_n_unpublished_probe__/", "/tools/product-check/"]) {
+    const response = await fetchImpl(origin + path, { redirect: "manual" });
+    if (response.status !== 404) throw new Error(`unpublished route must be 404: ${path} HTTP ${response.status}`);
+  }
   return {
     auditedAt: new Date().toISOString(),
     candidateSha: evidence.candidate.sha,
     origin,
     routeCount: routes.length,
     sitemapRouteCount: sitemapUrls.length,
+    checkedStaticAssets: assetPaths.size,
+    checkedUnpublishedRoutes: 2,
     indexingSubmitted: false,
     indexingConfirmed: false,
     results,

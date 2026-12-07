@@ -22,6 +22,9 @@ export function createApprovalEvidence(manifest, liveXml, candidateSha, hostingB
       manifest.requiresOwnerApproval !== true || manifest.noHistoricalSeries !== true) {
     throw new Error("unexpected independent candidate manifest");
   }
+  if (!/^https:\/\/tsumitate-plan\.[a-z0-9-]+\.workers\.dev$/.test(manifest.origin)) {
+    throw new Error("candidate requires a dedicated workers.dev origin without DNS changes");
+  }
   const livePaths = sitemapPaths(liveXml);
   const candidatePaths = manifest.routes.map(route => route.endsWith("/") ? route : `${route}/`);
   if (new Set(candidatePaths).size !== candidatePaths.length) throw new Error("duplicate candidate path");
@@ -37,6 +40,10 @@ export function createApprovalEvidence(manifest, liveXml, candidateSha, hostingB
     }
     if (hostingBaseline.deploymentSource === "cli" && hostingBaseline.sourceSha !== null) {
       throw new Error("CLI deployment source SHA must not be inferred");
+    }
+    if (hostingBaseline.deploymentSource === "git" &&
+        (!/^[0-9a-f]{40}$/.test(hostingBaseline.sourceSha) || hostingBaseline.sourceShaStatus !== "VERIFIED_GIT_SOURCE")) {
+      throw new Error("Git deployment requires a verified full source SHA");
     }
   }
   return {
@@ -81,7 +88,7 @@ export function approvalMarkdown(evidence) {
   const c = evidence.candidate;
   return `# 積立タイムマシン 段階公開承認資料\n\n` +
     `- 承認状態: **${evidence.approvalState}**\n` +
-    `- 現行本番: ${p.origin} / ${p.urlCount} URL / deployment \`${p.deploymentId}\` / source ${p.deploymentSource} / source SHA ${p.sourceShaStatus}\n` +
+    `- 現行本番: ${p.origin} / ${p.urlCount} URL / deployment \`${p.deploymentId}\` / source ${p.deploymentSource} / source SHA ${p.sourceSha ?? p.sourceShaStatus}\n` +
     `- 段階公開候補: \`${c.sha}\` / ${c.routeCount}経路 / ${c.origin}\n` +
     `- 現行サイトマップに未掲載: ${c.newPaths.length}経路\n` +
     `- 第三者の過去実績系列: 候補へ同梱なし\n` +

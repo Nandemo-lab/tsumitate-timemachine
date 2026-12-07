@@ -7,7 +7,7 @@ const manifest = {
   purpose: "unpublished-independent-calculator-release-candidate",
   requiresOwnerApproval: true,
   noHistoricalSeries: true,
-  origin: "https://plan.tsumitate-timemachine.com",
+  origin: "https://tsumitate-plan.nandemomail24.workers.dev",
   routes: ["/tools/plan/", "/tools/withdrawal/"],
 };
 const baseline = {
@@ -46,6 +46,19 @@ test("does not allow a CLI deployment SHA to be inferred", () => {
   }), /must not be inferred/);
 });
 
+test("records the verified Git SHA in the owner review packet", () => {
+  const sha = "1".repeat(40);
+  const evidence = createApprovalEvidence(manifest, sitemap("/"), "a".repeat(40), {
+    ...baseline, deploymentSource: "git", sourceSha: sha, sourceShaStatus: "VERIFIED_GIT_SOURCE",
+  });
+  assert.equal(evidence.production.sourceSha, sha);
+  assert.match(approvalMarkdown(evidence), new RegExp(`source SHA ${sha}`));
+  assert.throws(() => createApprovalEvidence(manifest, sitemap("/"), "a".repeat(40), {
+    ...baseline, deploymentSource: "git", sourceSha: null,
+  }), /verified full source SHA/);
+});
+
 test("rejects candidates without the rights-safe approval contract", () => {
   assert.throws(() => createApprovalEvidence({ ...manifest, noHistoricalSeries: false }, sitemap("/"), "a".repeat(40)), /unexpected independent candidate manifest/);
+  assert.throws(() => createApprovalEvidence({ ...manifest, origin: "https://plan.tsumitate-timemachine.com" }, sitemap("/"), "a".repeat(40)), /without DNS changes/);
 });
