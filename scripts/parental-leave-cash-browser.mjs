@@ -22,7 +22,7 @@ try {
     await page.getByLabel("普段の毎月積立額（万円）").fill("0");
     assert.match(await page.locator("main").innerText(), /期間中に差し引く積立額：0円/);
     await page.getByLabel("収入減少の開始月").first().fill("13");
-    assert.match(await page.getByRole("alert").innerText(), /休業期間と一時項目/);
+    assert.match(await page.locator("main p[role=alert]").innerText(), /休業期間と一時項目/);
     assert.deepEqual(pageErrors, []);
     await page.screenshot({ path: `parental-leave-cash-evidence/${width}.png`, fullPage: true });
     await page.close();
