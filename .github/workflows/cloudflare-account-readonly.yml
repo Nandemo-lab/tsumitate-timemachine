@@ -32,8 +32,9 @@ jobs:
           const workflow = readFileSync('.github/workflows/cloudflare-account-readonly.yml', 'utf8')
           if ((script.match(/method:\s*'POST'/g) ?? []).length !== 1 || !script.includes("base + '/graphql'")) process.exit(1)
           if (!script.includes('const query = `query(') || /method:\s*'(?:PUT|PATCH|DELETE)'/.test(script)) process.exit(1)
-          if (!workflow.includes('TSUMITATE_CF_READ_TOKEN') || !workflow.includes('TSUMITATE_CF_ACCOUNT_ID')) process.exit(1)
-          if (workflow.includes('CARVISTA_CF_DEPLOY_TOKEN') || workflow.includes('carvista-production')) process.exit(1)
+          const inspect = workflow.slice(workflow.lastIndexOf('  inspect:'))
+          if (!inspect.includes('runs-on: ubuntu') || !inspect.includes('TSUMITATE_CF_READ_TOKEN') || !inspect.includes('TSUMITATE_CF_ACCOUNT_ID')) process.exit(1)
+          if (inspect.includes('CARVISTA_CF_DEPLOY_TOKEN') || inspect.includes('carvista-production')) process.exit(1)
           NODE
 
   inspect:
