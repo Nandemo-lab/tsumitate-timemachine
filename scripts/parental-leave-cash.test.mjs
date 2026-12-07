@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { calculateParentalLeaveCash } from "../lib/parental-leave-cash.ts";
+import { calculateConstantContributionCeiling, calculateParentalLeaveCash } from "../lib/parental-leave-cash.ts";
 
 const input = {
   months: 6, openingCashYen: 1_000_000, reserveFloorYen: 500_000,
@@ -41,4 +41,22 @@ test("rejects invalid, fractional or unbounded periods and amounts", () => {
   assert.throws(() => calculateParentalLeaveCash({ ...input, monthlyContributionYen: 0.5 }), RangeError);
   assert.throws(() => calculateParentalLeaveCash({ ...input, oneTimePayments: [{ month: 7, yen: 1 }] }), RangeError);
   assert.throws(() => calculateParentalLeaveCash({ ...input, months: 25 }), RangeError);
+});
+
+test("constant contribution ceiling is constrained by the earliest tight month, not final cash", () => {
+  const plan = { ...input, openingCashYen: 1_000_000, reserveFloorYen: 0, confirmedReceipts: [{ month: 6, yen: 1_000_000 }] };
+  const cap = calculateConstantContributionCeiling(plan);
+  assert.equal(cap.ceilingYen, 120_000);
+  assert.equal(cap.bindingMonth, 5);
+  const [atCap] = calculateParentalLeaveCash({ ...plan, monthlyContributionYen: cap.ceilingYen });
+  assert.equal(atCap.additionalOpeningCashYen, 0);
+  const [aboveCap] = calculateParentalLeaveCash({ ...plan, monthlyContributionYen: cap.ceilingYen + 1 });
+  assert.ok(aboveCap.additionalOpeningCashYen > 0);
+});
+
+test("zero contributions still leave a shortfall when the underlying household cash is insufficient", () => {
+  const cap = calculateConstantContributionCeiling({ ...input, openingCashYen: 0, reserveFloorYen: 500_000 });
+  assert.equal(cap.ceilingYen, null);
+  assert.equal(cap.zeroContributionOpeningGapYen, 1_000_000);
+  assert.equal(cap.bindingMonth, 4);
 });
