@@ -1,0 +1,42 @@
+name: Current rendered rights audit
+
+on:
+  pull_request:
+    branches: [main, 'codex/phase*-integrated-*']
+    paths:
+      - '.github/workflows/current-rendered-rights-audit.yml'
+      - 'scripts/compare-return-audit.mjs'
+      - 'app/fund/**'
+      - 'app/from/**'
+      - 'app/sitemap.ts'
+      - 'lib/fund-seo-pages.ts'
+      - 'lib/compare-pages.ts'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rendered-rights:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0 # The audit checks historical approved comparison snapshots.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '20'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Start local full candidate
+        run: |
+          ./node_modules/.bin/next start -p 4177 -H 127.0.0.1 > /tmp/current-rights-http.log 2>&1 &
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:4177/sitemap.xml >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/current-rights-http.log
+          exit 1
+      - name: Check all sitemap URLs and current rights-safe product decisions
+        run: node scripts/compare-return-audit.mjs --server http://127.0.0.1:4177
