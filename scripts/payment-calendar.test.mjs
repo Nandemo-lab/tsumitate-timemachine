@@ -9,12 +9,23 @@ test("two bills expose the peak cash gap even after a later confirmed receipt", 
   const baseline = calculatePaymentCalendar(inputs);
   assert.equal(baseline.firstGapMonth, 6);
   assert.equal(baseline.additionalOpeningCashYen, 160_000);
+  assert.equal(baseline.additionalMonthlyYen, 26_667);
   assert.equal(baseline.rows[5].balanceYen, -160_000);
   const laterReceipt = calculatePaymentCalendar({ ...inputs, months: 7, confirmedIncome: [{ month: 7, yen: 200_000 }] });
   assert.equal(laterReceipt.additionalOpeningCashYen, 160_000);
   assert.equal(laterReceipt.endingBalanceYen, 30_000);
   const timelyReceipt = calculatePaymentCalendar({ ...inputs, confirmedIncome: [{ month: 6, yen: 200_000 }] });
   assert.equal(timelyReceipt.firstGapMonth, null);
+  assert.equal(timelyReceipt.additionalMonthlyYen, 0);
+});
+
+test("early deadline sets the monthly addition even if a later receipt clears the ending balance", () => {
+  const result = calculatePaymentCalendar({ months: 12, openingCashYen: 0, monthlyIncomeYen: 0,
+    monthlyBillsYen: 0, payments: [{ month: 2, yen: 100_001 }], confirmedIncome: [{ month: 12, yen: 200_000 }] });
+  assert.equal(result.firstGapMonth, 2);
+  assert.equal(result.additionalOpeningCashYen, 100_001);
+  assert.equal(result.additionalMonthlyYen, 50_001);
+  assert.equal(result.endingBalanceYen, 99_999);
 });
 
 test("invalid month, fractional cash, and out-of-range amounts cannot silently enter the plan", () => {

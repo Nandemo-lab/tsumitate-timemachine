@@ -25,6 +25,7 @@ export function calculatePaymentCalendar(input: PaymentCalendarInputs) {
   }
   let cash = openingCashYen;
   let additionalOpeningCashYen = 0;
+  let additionalMonthlyYen = 0;
   let firstGapMonth: number | null = null;
   const rows: { month: number; incomeYen: number; billsYen: number; paymentYen: number;
     balanceYen: number; gapYen: number }[] = [];
@@ -35,9 +36,12 @@ export function calculatePaymentCalendar(input: PaymentCalendarInputs) {
     const gapYen = Math.max(0, -cash);
     if (gapYen && firstGapMonth === null) firstGapMonth = month;
     additionalOpeningCashYen = Math.max(additionalOpeningCashYen, gapYen);
+    // A constant extra amount available from month 1 must cover every
+    // deadline, not merely the final deficit divided by the full horizon.
+    additionalMonthlyYen = Math.max(additionalMonthlyYen, Math.ceil(gapYen / month));
     rows.push({ month, incomeYen, billsYen: monthlyBillsYen, paymentYen, balanceYen: cash, gapYen });
   }
   // Negative balances are a hypothetical running funding gap, not an overdraft
   // that the site assumes the household is entitled to use.
-  return { rows, firstGapMonth, additionalOpeningCashYen, endingBalanceYen: cash };
+  return { rows, firstGapMonth, additionalOpeningCashYen, additionalMonthlyYen, endingBalanceYen: cash };
 }
