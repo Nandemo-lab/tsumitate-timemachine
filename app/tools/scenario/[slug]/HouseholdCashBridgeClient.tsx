@@ -48,9 +48,9 @@ export default function HouseholdCashBridgeClient({ slug, months, labels, plans 
 
   return <section className="space-y-5 rounded-xl border border-slate-300 bg-white p-4 sm:p-6">
     <h2 className="text-lg font-semibold text-[#263A53]">自分の家計現金で、この二案を検算する</h2>
-    <p>{prompt.question}　上の投資評価額を現金として足さず、同じ開始現金を二案へ別々に置きます。以下は架空の初期値で、月と金額を手元の資料に合わせて変更してください。</p>
+    <p>{prompt.question}　上の投資評価額を現金として足さず、同じ開始現金を二案へ別々に置きます。以下は架空の初期値で、手取りと支出が指定期間中ずっと同額という仮定です。将来の収入保証ではないため、月と金額を手元の資料に合わせて変更してください。</p>
     <div className="grid gap-4 sm:grid-cols-2">
-      {commonField("開始時の使える現金", "cash")}{commonField("毎月の確定済み手取り", "income")}
+      {commonField("開始時の使える現金", "cash")}{commonField("毎月の手取り（仮定）", "income")}
       {commonField("毎月の生活費（住宅費・下の請求を除く）", "living")}
       {commonField("毎月の住宅費", "housing")}{commonField("守りたい月末の予備費", "reserve")}
     </div>
