@@ -6,6 +6,9 @@ on:
     paths:
       - '.github/workflows/current-rendered-rights-audit.yml'
       - 'scripts/compare-return-audit.mjs'
+      - 'scripts/ranking-held-rights-audit.mjs'
+      - 'app/ranking/**'
+      - 'lib/ranking-cash-decision.ts'
       - 'app/fund/**'
       - 'app/from/**'
       - 'app/sitemap.ts'
@@ -29,6 +32,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+      - name: Check two held rankings, personal arithmetic and bundled assets
+        run: node scripts/ranking-held-rights-audit.mjs
       - name: Start local full candidate
         run: |
           ./node_modules/.bin/next start -p 4177 -H 127.0.0.1 > /tmp/current-rights-http.log 2>&1 &
