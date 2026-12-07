@@ -26,7 +26,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: node --check ops/tsumitate-plan-stub.mjs && node --check ops/tsumitate-release-audit.mjs
-      - run: node --test ops/tsumitate-plan-stub.test.mjs
+      - run: node --test ops/tsumitate-plan-stub.test.mjs ops/tsumitate-free-attestation.test.mjs
 
   package:
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.confirm_origin == 'RELEASE_SEPARATE_WORKERS_DEV_ORIGIN'
@@ -91,10 +91,11 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Require current Workers Free proof and account usage
+      - name: Check current usage and paid subscription; Free proof follows in protected job
         env:
           CF_API_TOKEN: ${{ secrets.TSUMITATE_CF_READ_TOKEN }}
           CF_ACCOUNT_ID: ${{ vars.TSUMITATE_CF_ACCOUNT_ID }}
+          TSUMITATE_OWNER_FREE_ATTESTATION_PENDING: '1'
         run: node .github/scripts/cloudflare-account-readonly.mjs
 
   publish:
@@ -128,6 +129,11 @@ jobs:
           NODE
           node --check ops/tsumitate-plan-stub.mjs
           node --test ops/tsumitate-plan-stub.test.mjs
+      - name: Require short-lived OWNER evidence of Workers Free and zero price
+        env:
+          TSUMITATE_FREE_ATTESTATION_JSON: ${{ secrets.TSUMITATE_FREE_ATTESTATION_JSON }}
+          TSUMITATE_CF_ACCOUNT_ID: ${{ vars.TSUMITATE_CF_ACCOUNT_ID }}
+        run: node ops/tsumitate-free-attestation.mjs
       - name: Install pinned Wrangler without Cloudflare credentials
         run: npm install --prefix "$RUNNER_TEMP/tsumitate-wrangler" --no-save --package-lock=false wrangler@4.157.0
       - name: Verify pre-created isolated Worker and stopping response
