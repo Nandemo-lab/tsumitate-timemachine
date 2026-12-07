@@ -21,6 +21,7 @@ const pages = [
   '/orukan', '/sp500', '/nasdaq100', '/vti', '/fund/fangplus',
   '/tools/own-data',
   '/tools/goal-cost',
+  '/tools/goal-cash-allocation',
   '/tools/plan',
   '/tools/withdrawal',
 ]
@@ -63,6 +64,15 @@ try {
         await page.getByRole('button', { name: '端末内で計算' }).click()
       }
       if (path === '/tools/goal-cost') await page.getByRole('button', { name: '必要な月額を比較する' }).click()
+      if (path === '/tools/goal-cash-allocation') {
+        if (!await page.getByText('3か月目から発生').count() || !await page.getByText('初月に別途必要な現金 0万円').count()) {
+          throw new Error(`${path} at ${width}px: default allocation result missing`)
+        }
+        await page.getByLabel('教育用に毎月残す現金（万円）').fill('4')
+        if (!await page.getByText('6か月目から発生').count()) {
+          throw new Error(`${path} at ${width}px: edited allocation did not recalculate`)
+        }
+      }
       if (path === '/tools/withdrawal') {
         // Exercise the delayed fixed-income path added to the withdrawal planner,
         // rather than accepting a result produced only from the legacy defaults.

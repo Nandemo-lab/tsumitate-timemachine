@@ -58,6 +58,8 @@ jobs:
         run: node --test scripts/plan-handoff.test.mjs scripts/own-return-simulation.test.mjs scripts/own-portfolio-simulation.test.mjs
       - name: Verify two-deadline budget arithmetic
         run: node scripts/dual-goal-budget.test.mjs
+      - name: Verify earmarked education and housing cash deadlines
+        run: node --test scripts/goal-cash-allocation.test.mjs
       - name: Verify withdrawal sequence assumptions and funding bounds
         run: node scripts/withdrawal-simulation.test.mjs
       - name: Verify official product scope metadata without performance series

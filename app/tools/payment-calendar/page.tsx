@@ -15,6 +15,6 @@ export default function PaymentCalendarPage() {
     <Link href="/tools/plan" className="inline-flex min-h-11 items-center text-sm underline underline-offset-4">資産計画の入口へ</Link>
     <header><p className="text-sm text-slate-600">教育・住宅・老後の支払日を整理</p><h1 className="mt-2 text-2xl font-semibold leading-snug">請求が来る月に、現金は足りる？</h1><p className="mt-3 text-sm leading-7 text-slate-700">長期の積立計算で目標残高に届いても、先に届く請求を払えるかは別です。確定済みの入金だけで月ごとの現金を差し引き、未確定の給付は別案として確認します。</p></header>
     <PaymentCalendarClient />
-    <section className="space-y-2 border-t border-slate-300 pt-5 text-sm leading-7 text-slate-700"><h2 className="text-lg font-medium">長期の積立とつなぐ</h2><p><Link href="/tools/two-goals" className="underline underline-offset-4">二つ・三つの目標の計画</Link>で投資の元本と将来仮定を試し、こちらには確保済みの現金と実際の請求月を入れます。同じ資産を投資の開始残高とこの表の現金へ満額ずつ入力しないでください。<Link href="/tools/withdrawal" className="underline underline-offset-4">取り崩し計算</Link>も現金化日や月内の支払順序は再現しません。</p></section>
+    <section className="space-y-2 border-t border-slate-300 pt-5 text-sm leading-7 text-slate-700"><h2 className="text-lg font-medium">長期の積立とつなぐ</h2><p><Link href="/tools/two-goals" className="underline underline-offset-4">二つ・三つの目標の計画</Link>で投資の元本と将来仮定を試し、こちらには確保済みの現金と実際の請求月を入れます。同じ資産を投資の開始残高とこの表の現金へ満額ずつ入力しないでください。<Link href="/tools/withdrawal" className="underline underline-offset-4">取り崩し計算</Link>も現金化日や月内の支払順序は再現しません。</p><p><Link href="/tools/goal-cash-allocation" className="underline underline-offset-4">教育・住宅の目的別配分</Link>では、二つの取り置き額が各期限に足りるかと、家計全体の現金不足を分けて確認できます。</p></section>
   </article></main>;
 }
