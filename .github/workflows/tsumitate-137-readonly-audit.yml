@@ -4,6 +4,7 @@ on:
     paths:
       - 'docs/operations/tsumitate-137-migration-manifest.json'
       - 'scripts/tsumitate-137-readonly-audit.mjs'
+      - 'scripts/tsumitate-public-dns-snapshot.mjs'
       - '.github/workflows/tsumitate-137-readonly-audit.yml'
   workflow_dispatch:
 permissions:
@@ -19,3 +20,10 @@ jobs:
           node-version: '24'
       - name: Verify fixed 137 manifest and existing 98 live pages, canonical and assets
         run: node scripts/tsumitate-137-readonly-audit.mjs --live
+      - name: Record public DNS without changing records
+        run: node scripts/tsumitate-public-dns-snapshot.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tsumitate-public-dns-snapshot
+          path: tsumitate-public-dns-snapshot.json
+          retention-days: 7
