@@ -20,7 +20,7 @@ try {
     await page.getByLabel("予定入金月（開始から何か月目）").fill("6");
     assert.ok(await page.getByText("予備費を守るため初月に追加する現金：180,000円").count() >= 1);
     await page.getByLabel("予定入金月（開始から何か月目）").fill("9");
-    assert.match(await page.getByRole("alert").innerText(), /範囲内の整数/);
+    assert.match(await page.locator('main [role="alert"]').innerText(), /範囲内の整数/);
     assert.deepEqual(errors, []);
     await page.close();
   }
