@@ -20,16 +20,23 @@ try {
     assert.ok(await page.locator("a[href^='/tools/compare-plans']").count());
     assert.ok(await page.locator("a[href^='/tools/fee-impact']").count());
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth <= 1), `product check overflow ${width}px`);
-    for (const slug of ["orukan", "sp500", "nasdaq100", "fangplus", "vti", "schd"]) {
+    for (const slug of ["orukan", "sp500", "nasdaq100", "vym", "fangplus", "vti", "schd"]) {
       await page.goto(`${origin}/fund/${slug}/`, { waitUntil: "networkidle" });
-      await page.getByRole("heading", { name: "この商品の指数・通貨・費用を分けて読む" }).waitFor();
-      assert.ok(await page.getByRole("link", { name: "運用会社の商品資料" }).count());
-      assert.ok(await page.getByRole("link", { name: "実績を使わない3計画比較" }).count());
+      if (slug === "fangplus" || slug === "vym") {
+        await page.getByRole("heading", { name: slug === "fangplus" ? "FANG+の集中度と家計の支払期限を分ける" : "VYMの分配金を家計に組み込む前に確認すること" }).waitFor();
+        assert.ok(await page.getByRole("link", { name: /商品資料/ }).count());
+        assert.ok(await page.getByRole("link", { name: "目標額・期間・利回りを自分で入力して試算" }).count());
+        assert.match(await page.locator("main").innerText(), /従来の過去実績結果は利用できなくなります/);
+      } else {
+        await page.getByRole("heading", { name: "この商品の指数・通貨・費用を分けて読む" }).waitFor();
+        assert.ok(await page.getByRole("link", { name: "運用会社の商品資料" }).count());
+        assert.ok(await page.getByRole("link", { name: "実績を使わない3計画比較" }).count());
+      }
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth <= 1), `${slug} overflow ${width}px`);
       if (slug === "vti") assert.match(await page.locator("main, body").first().innerText(), /Morningstar US Total Market Index/);
       if (slug === "schd") assert.match(await page.locator("main, body").first().innerText(), /月次系列は原典未検証/);
     }
     await page.close();
   }
-  console.log("Product browser smoke passed: 8 categories and 6 fund pages at phone and desktop widths; no outbound requests");
+  console.log("Product browser smoke passed: 8 categories and 7 fund pages at phone and desktop widths; no outbound requests");
 } finally { await browser.close(); }
