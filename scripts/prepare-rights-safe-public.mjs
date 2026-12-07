@@ -8,10 +8,14 @@ const source = resolve("rights-safe-candidate");
 const output = resolve("rights-safe-public-candidate");
 const oldOrigin = "https://tsumitate-timemachine.com";
 const publicOrigin = process.env.RIGHTS_SAFE_PUBLIC_ORIGIN;
+const sourceSha = process.env.RIGHTS_SAFE_SOURCE_SHA;
 if (!publicOrigin || new URL(publicOrigin).origin !== publicOrigin || !publicOrigin.startsWith("https://")) {
   throw new Error("RIGHTS_SAFE_PUBLIC_ORIGIN must be a bare HTTPS origin");
 }
 if (publicOrigin === oldOrigin) throw new Error("The independent release must use a separate origin");
+if (!/^[0-9a-f]{40}$/.test(sourceSha || "")) {
+  throw new Error("RIGHTS_SAFE_SOURCE_SHA must be the full source commit SHA");
+}
 
 const manifest = JSON.parse(await readFile(join(source, "manifest.json"), "utf8"));
 if (manifest.purpose !== "unpublished-rights-safe-candidate" ||
@@ -46,6 +50,7 @@ await writeFile(join(output, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-
 await writeFile(join(output, "manifest.json"), JSON.stringify({
   purpose: "unpublished-independent-calculator-release-candidate",
   origin: publicOrigin,
+  sourceSha,
   routes: routes.map(route => `/tools/${route}/`),
   sourceManifest: manifest.purpose,
   noHistoricalSeries: true,

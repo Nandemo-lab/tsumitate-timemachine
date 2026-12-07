@@ -1,0 +1,54 @@
+import { createRequire } from "node:module";
+import { rightsSafeRoutes } from "./rights-safe-routes.mjs";
+
+const require = createRequire(import.meta.url);
+const { chromium } = require("playwright");
+const origin = process.argv[2] ?? "http://127.0.0.1:4178";
+const expectedOrigin = process.argv[3] ?? "https://plan.tsumitate-timemachine.com";
+const browser = await chromium.launch({ headless: true });
+const failures = [];
+let observed = 0;
+try {
+  const page = await browser.newPage();
+  let errors = [];
+  page.on("pageerror", error => errors.push(error.message));
+  for (const width of [375, 390, 430]) {
+    await page.setViewportSize({ width, height: 844 });
+    for (const route of rightsSafeRoutes) {
+      const path = `/tools/${route}/`;
+      errors = [];
+      try {
+        const response = await page.goto(origin + path, { waitUntil: "load", timeout: 20000 });
+        await page.waitForTimeout(80);
+        const state = await page.evaluate(() => ({
+          documentWidth: document.documentElement.scrollWidth,
+          viewport: window.innerWidth,
+          canonical: document.querySelector('link[rel="canonical"]')?.href,
+          brokenImages: [...document.images].filter(image => !image.complete || image.naturalWidth === 0).map(image => image.src),
+          robots: document.querySelector('meta[name="robots"]')?.content,
+        }));
+        if (response?.status() !== 200) failures.push(`${width} ${path}: HTTP ${response?.status()}`);
+        if (state.documentWidth > state.viewport + 1) failures.push(`${width} ${path}: horizontal overflow ${state.documentWidth}`);
+        if (state.canonical !== expectedOrigin + path) failures.push(`${width} ${path}: canonical ${state.canonical}`);
+        if (state.robots !== "index,follow") failures.push(`${width} ${path}: robots ${state.robots}`);
+        if (state.brokenImages.length) failures.push(`${width} ${path}: ${state.brokenImages.length} broken images`);
+        if (route === "goal-cost") {
+          await page.getByRole("button", { name: "必要な月額を比較する" }).click();
+          await page.getByRole("heading", { name: "同じ目標額まで積み立てる場合" }).waitFor();
+        }
+        if (route === "withdrawal") {
+          await page.getByRole("button", { name: "取り崩しを試算する" }).click();
+          await page.getByRole("heading", { name: "試算結果" }).waitFor();
+        }
+        if (route === "goal-cost" || route === "withdrawal") {
+          const resultWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+          if (resultWidth > width + 1) failures.push(`${width} ${path}: result overflow ${resultWidth}`);
+        }
+        for (const error of errors) failures.push(`${width} ${path}: ${error}`);
+        observed++;
+      } catch (error) { failures.push(`${width} ${path}: ${error.message}`); }
+    }
+  }
+} finally { await browser.close(); }
+console.log(JSON.stringify({ routes: rightsSafeRoutes.length, widths: [375, 390, 430], observed, failures: failures.slice(0, 20), failureCount: failures.length }));
+if (failures.length) process.exitCode = 1;

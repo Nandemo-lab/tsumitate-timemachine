@@ -67,6 +67,7 @@ jobs:
       - name: Prepare unpublished candidate
         env:
           RIGHTS_SAFE_PUBLIC_ORIGIN: https://plan.tsumitate-timemachine.com
+          RIGHTS_SAFE_SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: node scripts/prepare-rights-safe-public.mjs
       - name: Audit routes, assets and historical data markers
         run: node scripts/audit-rights-safe-public.mjs

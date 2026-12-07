@@ -48,3 +48,16 @@
 - 隔離全量buildは779/779 routes、770ページQA E0/W0・100/100、content-value未解決0、trust PASS。収益候補3カテゴリはOFF・URL 0・表示0のまま。AdSense判定は開発側完了だが、本番39経路のHTTP・独自例・公式出典・計算前提・過去実績/将来仮定分離・canonical/sitemap/robots・3幅mobile・運営者情報・無効広告非表示を確認するまで `OWNER_REVIEW_BLOCKED`。OWNER承認なしに再申請しない。
 - OWNER承認事項は、追加課金・DNS変更を伴わない正規配信方式、最終40桁SHAと39経路の公開範囲。本番hostingのSource SHAはCLI deploymentのため未確認で、推測しない。承認後に実HTTP/canonical/robots/sitemap/404を確認し、公開済みURLだけを正規手段で送信する。
 - 次の再開点はPR #168の最新headを取得し、この文書更新以外の差分がないこと、calculator・mobile・planning browserの3CI成功を確認する。本番公開、広告掲載、AdSense再申請、インデックス申請、DNS変更、課金は未実施。
+
+## フェーズN継続（39経路の最新head再固定）
+
+- PR #211 head `3822030241c633edb34db91ae7847a7315ac1225` を開発起点とした。新規4ガイドを含む774 QAページ・783静的ルートで、calculator/mobile/planning browserの3CIはすべて成功済み。
+- 旧39経路候補 `9e8a9cb226f414a68bfbfdb649e5fa2940cce563` は開発起点より古いため公開へ使用しない。39経路・第三者過去系列なし・広告なしの抽出境界を最新headへ移植した。
+- 候補manifestに完全なsource SHAを埋め込み、OWNER承認資料のhead SHAとの不一致を失敗させる。隔離workflowは39経路の権利監査、計算回帰、375/390/430pxの117画面、Wrangler dry-run、全ファイルSHA256と承認資料を同じartifactへ固定する。
+- 次の再開点は再固定ブランチのexact-head CIを確認し、成功した最終SHAだけを承認候補として記録すること。公開、広告、AdSense再申請、索引申請、DNS変更、課金は未実施。
+
+## 2026-12-07 計算透明性・39経路再固定
+
+- コード固定head `8c36f04c08dcc8bd21de2574a2f8eb5e9bfba4ef`。新規ページ0、既存5ガイドを改善し、期首資産・新規拠出・運用損益・支出、生活予備費、目標不足、取り崩し現金バッファ、基準価額と費用の境界を架空例と公式出典で検算可能にした。
+- 全量buildは783静的ルート、QA 774ページ E0/W0・100点、content trust PASS、content-value未解決0。第三者過去系列、広告、公開設定は変更していない。
+- 最新headから39経路・62ファイル・15アセットを再抽出し、manifestとOWNER資料の完全SHA一致を必須化。権利監査成功、第三者過去系列・広告なし。exact-headの117画面CI成功後だけ承認候補として固定する。
