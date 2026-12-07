@@ -46,7 +46,13 @@ for (const relative of ["ranking", "ranking/high-return"]) {
     throw new Error(`${relative} rendered rights boundary changed`);
   }
   for (const match of html.matchAll(/src="(\/_next\/static\/[^" ]+\.js)"/g)) {
-    const asset = fs.readFileSync(path.join(root, ".next", match[1].replace(/^\/_next\//, "")), "utf8");
+    // Next sometimes percent-encodes bracketed route names in script URLs,
+    // while the emitted file on disk retains literal brackets.
+    const relativeAsset = decodeURIComponent(match[1].replace(/^\/_next\//, ""));
+    if (!relativeAsset.startsWith("static/") || relativeAsset.split("/").includes("..")) {
+      throw new Error(`Unexpected script asset path ${match[1]}`);
+    }
+    const asset = fs.readFileSync(path.join(root, ".next", relativeAsset), "utf8");
     if (/monthlyReturn|observationCount|sourceSeriesDefinition|adsbygoogle/.test(asset)) {
       throw new Error(`${relative} references historical-series or ad script ${match[1]}`);
     }
