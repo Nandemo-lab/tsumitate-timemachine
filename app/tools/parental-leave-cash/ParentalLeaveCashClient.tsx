@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { calculateParentalLeaveCash, type IncomePeriod } from "@/lib/parental-leave-cash";
+import { calculateConstantContributionCeiling, calculateParentalLeaveCash, type IncomePeriod } from "@/lib/parental-leave-cash";
 
 const asMonth = (v: string) => /^\d+$/.test(v) ? Number(v) : NaN;
 const asYen = (v: string) => /^\d+(?:\.\d{1,2})?$/.test(v) ? Math.round(Number(v) * 10_000) : NaN;
@@ -27,14 +27,15 @@ export default function ParentalLeaveCashClient() {
   const [receiptYen, setReceiptYen] = useState("0");
   const result = useMemo(() => {
     try {
-      return { scenarios: calculateParentalLeaveCash({
+      const input = {
         months: asMonth(months), openingCashYen: asYen(opening), reserveFloorYen: asYen(reserve),
         adultA: period(adultA), adultB: period(adultB), monthlyLivingYen: asYen(living),
         monthlyHousingYen: asYen(housing), monthlyContributionYen: asYen(contribution),
         oneTimePayments: [{ month: asMonth(billMonth), yen: asYen(billYen) }],
         confirmedReceipts: [{ month: asMonth(receiptMonth), yen: asYen(receiptYen) }],
-      }), error: "" };
-    } catch (e) { return { scenarios: null, error: e instanceof Error ? e.message : "入力を確認してください" }; }
+      };
+      return { scenarios: calculateParentalLeaveCash(input), ceiling: calculateConstantContributionCeiling(input), error: "" };
+    } catch (e) { return { scenarios: null, ceiling: null, error: e instanceof Error ? e.message : "入力を確認してください" }; }
   }, [months, opening, reserve, adultA, adultB, living, housing, contribution, billMonth, billYen, receiptMonth, receiptYen]);
   const field = (label: string, value: string, setter: (v: string) => void, max: number, step = "1") =>
     <label className="text-sm font-medium">{label}<input className="mt-1 block min-h-11 w-full rounded border border-slate-300 bg-white px-3 text-base" inputMode="decimal" type="number" min="0" max={max} step={step} value={value} onChange={e => setter(e.target.value)} /></label>;
@@ -46,6 +47,7 @@ export default function ParentalLeaveCashClient() {
     <section className="rounded-xl border border-slate-200 bg-white p-4 sm:p-6"><h2 className="text-lg font-semibold text-[#263A53]">支出と積立</h2><p className="mb-4">住宅費は生活費に重ねず、積立額は現金から一度だけ差し引きます。投資残高の増減は表示しません。</p><div className="grid gap-4 sm:grid-cols-2">{field("毎月の生活費（住宅費を除く・万円）", living, setLiving, 10000, "0.01")}{field("毎月の住宅費（万円）", housing, setHousing, 10000, "0.01")}{field("普段の毎月積立額（万円）", contribution, setContribution, 10000, "0.01")}</div></section>
     <section className="rounded-xl border border-slate-200 bg-white p-4 sm:p-6"><h2 className="text-lg font-semibold text-[#263A53]">一時支出・確定済み入金</h2><p className="mb-4">例：出産前後の支払・住宅手付金。入金は時期と金額の両方が確定したものだけ。なければ金額0を入力します。</p><div className="grid gap-4 sm:grid-cols-2">{field("一時支出の月", billMonth, setBillMonth, 24)}{field("一時支出額（万円）", billYen, setBillYen, 10000, "0.01")}{field("確定済み入金の月", receiptMonth, setReceiptMonth, 24)}{field("確定済み入金額（万円）", receiptYen, setReceiptYen, 10000, "0.01")}</div></section>
     {result.error ? <p role="alert" className="rounded border border-rose-300 bg-rose-50 p-4 text-rose-800">{result.error}</p> : result.scenarios && <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-4 sm:p-6" aria-live="polite"><h2 className="text-lg font-semibold text-[#263A53]">積立を維持する案と休止する案</h2><div className="grid gap-3 sm:grid-cols-2">{result.scenarios.map(s => <div className="rounded-lg bg-slate-100 p-4" key={s.id}><h3 className="font-semibold">{s.id === "maintain" ? "毎月の積立を維持" : "どちらかの収入減少中は休止"}</h3><p>予備費を守るため開始時に追加する現金：<strong>{money(s.additionalOpeningCashYen)}</strong></p><p>予備費を下回る最初の月：{when(s.firstBelowReserveMonth)}</p><p>現金がマイナスになる最初の月：{when(s.firstNegativeMonth)}</p><p>期間中に差し引く積立額：{money(s.totalContributionsYen)}</p></div>)}</div><p className="rounded-lg border border-sky-200 bg-sky-50 p-3">積立休止案で開始時に必要な現金が<strong>{money(result.scenarios[0].additionalOpeningCashYen - result.scenarios[1].additionalOpeningCashYen)}</strong>減る計算です。休止した金額が現金に残るだけで、運用益・将来資産や制度上の利用枠は計算していません。</p>
+      {result.ceiling && <div className="rounded-lg border border-slate-200 p-4"><h3 className="font-semibold">全期間で同じ額を積み立てる場合</h3>{result.ceiling.ceilingYen === null ? <p>積立額を0円にしても、{when(result.ceiling.bindingMonth)}に予備費を下回ります。開始時に追加しておく現金の計算上の不足は{money(result.ceiling.zeroContributionOpeningGapYen)}です。</p> : <p>入力した予備費を各月末に残せる毎月同額の上限は<strong>{money(result.ceiling.ceilingYen)}</strong>（制約が最も厳しい月：{when(result.ceiling.bindingMonth)}）です。給付未確定や月内の請求順序は含まないため、積立額の推奨ではありません。</p>}</div>}
       <div className="space-y-2"><h3 className="font-semibold">月ごとの手取りと現金</h3>{result.scenarios[0].rows.map((row, index) => <details key={row.month} className="rounded-lg border border-slate-200 p-3"><summary className="cursor-pointer font-medium">{row.month}か月目：維持 {row.endingCashYen < 0 ? `${money(row.endingCashYen)}不足` : money(row.endingCashYen)} ／休止 {result.scenarios![1].rows[index].endingCashYen < 0 ? `${money(result.scenarios![1].rows[index].endingCashYen)}不足` : money(result.scenarios![1].rows[index].endingCashYen)}</summary><p>一人目手取り {money(row.adultAIncomeYen)}、二人目 {money(row.adultBIncomeYen)}、一時入金 {money(row.receiptYen)}。生活・住宅の毎月支出 {money(asYen(living) + asYen(housing))}、一時支出 {money(row.paymentYen)}。積立は維持 {money(row.contributionYen)}、休止案 {money(result.scenarios![1].rows[index].contributionYen)}。</p></details>)}</div><p className="text-xs">月初めにその月の収入が使える仮定です。マイナスの残高は借りられる金額ではなく、未手当ての不足額です。「開始時に追加」は全期間で予備費を下回らないための最大差額を表します。</p>
     </section>}
   </div>;
