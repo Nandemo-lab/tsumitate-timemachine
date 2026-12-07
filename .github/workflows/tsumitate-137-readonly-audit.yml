@@ -1,0 +1,33 @@
+name: Tsumitate 137 route migration baseline, read only
+on:
+  pull_request:
+    paths:
+      - 'docs/operations/tsumitate-137-migration-manifest.json'
+      - 'scripts/tsumitate-137-readonly-audit.mjs'
+      - 'scripts/tsumitate-public-dns-snapshot.mjs'
+      - 'lib/assumption-plan.ts'
+      - 'scripts/assumption-plan-audit.mjs'
+      - '.github/workflows/tsumitate-137-readonly-audit.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  baseline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Verify fixed 137 manifest and existing 98 live pages, canonical and assets
+        run: node scripts/tsumitate-137-readonly-audit.mjs --live
+      - name: Record public DNS without changing records
+        run: node scripts/tsumitate-public-dns-snapshot.mjs
+      - name: Verify isolated user-assumption calculation prototype
+        run: node scripts/assumption-plan-audit.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tsumitate-public-dns-snapshot
+          path: tsumitate-public-dns-snapshot.json
+          retention-days: 7
