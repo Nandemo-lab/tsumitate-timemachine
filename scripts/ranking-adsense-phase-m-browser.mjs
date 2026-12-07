@@ -2,9 +2,9 @@ import { chromium } from "playwright";
 
 const base = process.env.TEST_BASE_URL ?? "http://127.0.0.1:3000";
 const routes = [
-  ["/ranking", "順位を購入判断へ使う前の3段階"],
+  ["/ranking", "商品を比べる前の現金期限"],
   ["/ranking/nisa", "正式商品から順に確認する"],
-  ["/ranking/high-return", "期間末順位より先に確認する集中リスク"],
+  ["/ranking/high-return", "商品を比べる前の現金期限"],
   ["/ranking/high-dividend", "生活費に充てる前の三つの検算"],
   ["/ad-policy", "紹介リンクを有効にする条件"],
 ];
@@ -25,8 +25,16 @@ try {
         expectedVisible: document.body.innerText.includes(expectedText),
         overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
         sponsoredLinks: document.querySelectorAll('a[rel~="sponsored"]').length,
+        heldNoindex: document.querySelector('meta[name="robots"]')?.getAttribute("content") === "noindex, follow" &&
+          document.querySelector('link[rel="canonical"]') === null,
+        personalDecision: document.body.innerText.includes("予備費を守った支払準備不足") &&
+          document.body.innerText.includes("過去実績順位の公開を保留") &&
+          document.querySelectorAll('input[type="number"]').length === 5 &&
+          [...document.querySelectorAll("a[href]")].some(a => a.href.includes("fund.sc.mufg.jp")),
       }), expected);
-      if (response?.status() !== 200 || !result.expectedVisible || result.overflow || result.sponsoredLinks !== 0 || errors.length) {
+      const held = route === "/ranking" || route === "/ranking/high-return";
+      if (response?.status() !== 200 || !result.expectedVisible || result.overflow || result.sponsoredLinks !== 0 || errors.length ||
+          (held && (!result.heldNoindex || !result.personalDecision))) {
         failures.push({ route, width, status: response?.status(), errors, ...result });
       }
       await page.close();
