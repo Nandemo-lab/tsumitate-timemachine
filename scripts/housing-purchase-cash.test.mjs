@@ -61,3 +61,15 @@ test("rejects invalid values and does not silently borrow fees", () => {
   assert.throws(() => calculateHousingPurchaseCash({ ...input, annualRateBpsA: 1000.5 }), RangeError);
   assert.throws(() => calculateHousingPurchaseCash({ ...input, termYears: 0 }), RangeError);
 });
+
+test("the reserve can fail later than the first payment in a year of flat income", () => {
+  const result = calculateHousingPurchaseCash({ ...input, openingCashYen: 9_500_000,
+    monthlyIncomeYen: 300_000 });
+  const row = result.scenarios[0];
+  assert.equal(result.closingCashYen, 2_500_000);
+  assert.ok(row.firstBelowReserveMonth !== null && row.firstBelowReserveMonth > 1);
+  assert.equal(row.extraCashToKeepReserveTwelveMonthsYen, row.reserveGapAfterTwelveMonthsYen);
+  const surplus = calculateHousingPurchaseCash(input).scenarios[0];
+  assert.equal(surplus.firstBelowReserveMonth, null);
+  assert.equal(surplus.extraCashToKeepReserveTwelveMonthsYen, 0);
+});

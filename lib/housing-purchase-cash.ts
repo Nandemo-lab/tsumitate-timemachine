@@ -25,6 +25,10 @@ export type HousingCashScenario = {
   monthlyCashAfterBillsYen: number;
   cashAfterFirstMonthYen: number;
   firstMonthReserveGapYen: number;
+  firstBelowReserveMonth: number | null;
+  cashAfterTwelveMonthsYen: number;
+  reserveGapAfterTwelveMonthsYen: number;
+  extraCashToKeepReserveTwelveMonthsYen: number;
 };
 
 export function calculateHousingPurchaseCash(input: HousingCashInput) {
@@ -65,10 +69,18 @@ export function calculateHousingPurchaseCash(input: HousingCashInput) {
     const monthlyCashAfterBillsYen = input.monthlyIncomeYen - input.monthlyOtherBillsYen -
       monthlyHomeOutflowYen - input.monthlyContributionYen;
     const cashAfterFirstMonthYen = closingCashYen + monthlyCashAfterBillsYen;
+    const cashAfterTwelveMonthsYen = closingCashYen + monthlyCashAfterBillsYen * 12;
+    const firstBelowReserveMonth = closingCashYen < input.reserveFloorYen ? 0 :
+      monthlyCashAfterBillsYen < 0 && cashAfterTwelveMonthsYen < input.reserveFloorYen
+        ? Math.floor((closingCashYen - input.reserveFloorYen) / -monthlyCashAfterBillsYen) + 1 : null;
     return { annualRateBps, monthlyLoanPaymentYen, estimatedTotalLoanPaymentsYen,
       estimatedInterestYen: estimatedTotalLoanPaymentsYen - principalYen,
       monthlyHomeOutflowYen, monthlyCashAfterBillsYen, cashAfterFirstMonthYen,
-      firstMonthReserveGapYen: Math.max(0, input.reserveFloorYen - cashAfterFirstMonthYen) };
+      firstMonthReserveGapYen: Math.max(0, input.reserveFloorYen - cashAfterFirstMonthYen),
+      firstBelowReserveMonth, cashAfterTwelveMonthsYen,
+      reserveGapAfterTwelveMonthsYen: Math.max(0, input.reserveFloorYen - cashAfterTwelveMonthsYen),
+      extraCashToKeepReserveTwelveMonthsYen: Math.max(0, input.reserveFloorYen -
+        Math.min(closingCashYen, cashAfterTwelveMonthsYen)) };
   });
   return { principalYen, closingCashYen, closingReserveGapYen,
     scenarios, monthlyPaymentDifferenceYen: scenarios[1].monthlyLoanPaymentYen - scenarios[0].monthlyLoanPaymentYen };

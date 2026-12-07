@@ -67,3 +67,14 @@ test("multiple sales and deadlines reconcile without creating external income", 
   assert.equal(shock.rows[2].saleTransferredYen, 200_000);
   assert.equal(shock.rows[2].saleUnfilledYen, 250_000);
 });
+
+test("unsettled sale cannot pay the bill until its specified cash month", () => {
+  const [base, shock] = calculateWithdrawalCashBucket({ ...input, saleSettlementDelayMonths: 1 });
+  assert.equal(base.rows[2].saleRequestedThisMonthYen, 400_000);
+  assert.equal(base.rows[2].unsettledSalesYen, 400_000);
+  assert.equal(base.rows[2].saleTransferredYen, 0);
+  assert.equal(base.rows[2].cashAfterBillsYen, -500_000);
+  assert.equal(base.rows[3].saleTransferredYen, 400_000);
+  assert.equal(shock.rows[3].saleTransferredYen, 250_000);
+  assert.throws(() => calculateWithdrawalCashBucket({ ...input, saleSettlementDelayMonths: 3 }), RangeError);
+});
