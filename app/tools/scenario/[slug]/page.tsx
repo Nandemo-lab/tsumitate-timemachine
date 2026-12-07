@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import { SectionHeading, SpecCard } from "@/components/articles/ArticleBlocks";
 import { compareContributionPlans } from "@/lib/plan-comparison";
 import { planningScenarios, scenarioBySlug } from "@/lib/planning-scenarios";
+import { isHouseholdPromptSlug } from "@/lib/scenario-household-prompts";
+import HouseholdCashBridgeClient from "./HouseholdCashBridgeClient";
 
 export const dynamicParams = false;
 export function generateStaticParams() { return planningScenarios.map(({ slug }) => ({ slug })); }
@@ -48,6 +50,7 @@ export default async function ScenarioPage({ params }: { params: Promise<{ slug:
       <p>期間末の資産差は{yen(b.nominalYen - a.nominalYen)}。元本差は{yen(b.contributedYen - a.contributedYen)}です。差をすべて運用成果として扱わず、費用・時期・元本の条件を読み分けます。</p>
     </section>
     {guide.sections.map((section, i) => <section className="space-y-3" key={section.title}><SectionHeading index={i + 1} title={section.title} /><p>{section.body}</p></section>)}
+    {isHouseholdPromptSlug(slug) && <HouseholdCashBridgeClient slug={slug} months={guide.assumptions.years * 12} labels={[guide.labelA, guide.labelB]} plans={[guide.a, guide.b]} />}
     <section className="space-y-3"><h2 className="text-lg font-medium text-[#263A53]">自分の条件に置き換える前に</h2><ul className="list-disc space-y-2 pl-5">{guide.decision.map(point => <li key={point}>{point}</li>)}</ul><p>この二つの条件を<Link href={`/tools/compare-plans?${query.toString()}`} className="underline underline-offset-4">比較計算機で開き</Link>、月額・支出時期・年率を変えられます。<Link href={guide.next.href} className="underline underline-offset-4">{guide.next.label}</Link>も参照してください。</p></section>
     <section className="border-t border-slate-300 pt-5 text-xs leading-6"><h2 className="font-medium">資料と計算上の限界</h2><p>この表は実在商品の価格系列を使わず、入力した仮定を毎月一定で適用しています。元本割れ、税金、値動きの順序、生活費の変化は再現できません。<a href="https://www.fsa.go.jp/policy/nisa2/invest/" className="underline underline-offset-4">金融庁「資産形成の基本」</a>は投資に元本割れのおそれがあることを説明しています。</p></section>
   </article></main>;

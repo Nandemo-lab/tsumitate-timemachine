@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Breadcrumbs from "@/components/layout/Breadcrumbs";
 import SiteFooter from "@/components/layout/SiteFooter";
+import { FUNDS } from "@/lib/funds";
 
 const profiles = {
   vym: {
@@ -58,6 +59,30 @@ const profiles = {
     sourceLabel: "Schwab Asset ManagementのSCHD商品資料",
     scenario: "例：四半期ごとの分配を毎月の家賃へ充てる案は、入金のない月を生活防衛資金で埋める計画が先に必要です。",
     related: { href: "/compare/schd-vs-vym", label: "二つの米国配当ETFの指数と現金化を比べる" },
+  },
+  nasdaq100: {
+    name: "iFreeNEXT NASDAQ100インデックス",
+    heading: "NASDAQ100投信の集中度と支払期限を別々に確認",
+    scope: "Nasdaq上場の大型非金融企業を対象とする指数への連動を目指す国内投信です。企業数が多いことと、業種や上位企業へ偏らないことは同じではありません。",
+    distinct: "大学進学や住宅頭金に使う年が決まっていれば、過去の上昇率をその年まで一定と置かず、先に必要な円現金を分けます。積立額が増えても価格下落時に支払いを延期できるとは限りません。",
+    overlap: "S&P500やオルカンとの併用では同じ大型企業を複数の商品で持ち得ます。最新の組入上位企業を同じ基準日で照合し、投資額に占める合計を確認します。",
+    decision: ["指数の対象条件と上位企業の入替を公式資料で確認", "使う時期が近い円資金と積立可能額を分離", "S&P500など既存投信内の共通企業への配分を合算"],
+    source: "https://www.daiwa-am.co.jp/funds/detail/3373/detail_top.html",
+    sourceLabel: "大和アセットマネジメントのNASDAQ100商品資料",
+    scenario: "例：進学までの年数が短くなるほど、その費用の一部は仮定年率で埋める計算だけでなく、値下がり時にも使える円現金として扱います。",
+    related: { href: "/compare/sp500-vs-nasdaq100", label: "米国大型株との重複を比較する" },
+  },
+  vti: {
+    name: "Vanguard Morningstar Total Stock Market ETF（VTI）",
+    heading: "VTIの米国市場全体とETFの円支払条件を読む",
+    scope: `Vanguard VTIはMorningstar US Total Market Indexへの連動を目指し、米国の大型株から小型株まで${FUNDS.vti.shareCount}を対象とするETFです。世界各国へ分散する商品ではありません。`,
+    distinct: "毎月の円予算を米国上場ETFの購入へ充てるときは、口数単位の未投資現金、外貨の交換、取引費用を別に記録します。投信と同じ金額を毎月必ず全額投資したと仮定しません。",
+    overlap: "国内のS&P500連動投信を追加しても、VTIに含まれる米国大型企業への投資額が増える部分があります。小型株を含む範囲と、同じ企業への配分を分けて判断します。",
+    decision: ["Vanguardの指数名称・費用と分配条件の最新版を確認", "注文単位と円換金の受渡日を口座で確認", "比較先の国内投信との重複と売買費用を分けて記録"],
+    source: "https://advisors.vanguard.com/investments/products/vti/vanguard-total-stock-market-etf",
+    sourceLabel: "Vanguard AdvisorsのVTI商品資料",
+    scenario: "例：月額予算より一口価格が高い月は未投資の円または外貨を翌月へ繰り越し、下の一定年率計算とは購入経路が異なると明示します。",
+    related: { href: "/compare/vti-vs-sp500", label: "米国全体ETFと大型株投信の違いを見る" },
   },
 } as const;
 

@@ -21,6 +21,10 @@ const routes = [
   { path: 'fund/orukan', unique: '世界分散を家計の複数目標に当てはめる' },
   { path: 'fund/sp500', unique: '米国集中と円の出口を確認' },
   { path: 'fund/schd', unique: '分配を生活費に使う前に現金不足を検算' },
+  { path: 'fund/nasdaq100', unique: '集中度と支払期限を別々に確認' },
+  { path: 'fund/vti', unique: 'ETFの円支払条件を読む' },
+  { path: 'ranking/nisa', unique: '正式商品から順に確認する' },
+  { path: 'ranking/high-dividend', unique: '生活費に充てる前の三つの検算' },
 ];
 for (const route of routes) {
   for (const extension of ['html', 'rsc']) {
@@ -40,4 +44,4 @@ for (const route of routes) {
     throw new Error(`${route.path} lost its own-input comparison`);
   }
 }
-console.log('Twenty rewritten product/comparison routes render distinct decision content and no old result in HTML/RSC. Comparison pages include own assumptions; remaining routes are not cleared.');
+console.log('Twenty-four rewritten product/comparison/ranking routes render distinct decision content and no old result in HTML/RSC. Comparison pages include own assumptions; remaining routes are not cleared.');

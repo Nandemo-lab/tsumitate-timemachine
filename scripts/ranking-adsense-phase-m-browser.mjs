@@ -3,9 +3,9 @@ import { chromium } from "playwright";
 const base = process.env.TEST_BASE_URL ?? "http://127.0.0.1:3000";
 const routes = [
   ["/ranking", "順位を購入判断へ使う前の3段階"],
-  ["/ranking/nisa", "制度と商品を混ぜない確認順序"],
+  ["/ranking/nisa", "正式商品から順に確認する"],
   ["/ranking/high-return", "期間末順位より先に確認する集中リスク"],
-  ["/ranking/high-dividend", "分配額だけで決めない確認順序"],
+  ["/ranking/high-dividend", "生活費に充てる前の三つの検算"],
   ["/ad-policy", "紹介リンクを有効にする条件"],
 ];
 const widths = [375, 390, 430];
