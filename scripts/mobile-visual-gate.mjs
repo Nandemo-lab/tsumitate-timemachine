@@ -13,6 +13,9 @@ const pages = [
   '/share?f=orcan&fb=sp500&y=2024&m=1&ey=2026&em=9&a=50000',
   '/share?f=orcan&y=2024&m=1&ey=2026&em=9&a=0',
   '/guide/orukan-ippon-de-ii',
+  '/guide/education-two-children-payment-calendar',
+  '/guide/housing-savings-payroll-vs-down-payment-cash',
+  '/guide/pension-bimonthly-cashflow-vs-monthly-withdrawal',
   '/orukan', '/sp500', '/nasdaq100', '/vti', '/fund/fangplus',
   '/tools/own-data',
   '/tools/goal-cost',
@@ -87,6 +90,11 @@ try {
         ogDescription: document.querySelector('meta[property="og:description"]')?.content || '',
         bytes: performance.getEntriesByType('resource').reduce((n, r) => n + (r.transferSize || 0), 0),
       }))
+      if (path.includes('/guide/') && path !== '/guide/orukan-ippon-de-ii') {
+        if (!layout.text.includes('月別の現金計算') || await page.locator('a[href="/tools/payment-calendar"]').count() === 0) {
+          throw new Error(`${path} at ${width}px: guide cash calculation link missing`)
+        }
+      }
       const slug = path === '/' ? 'home' : path.replace(/\W+/g, '-').replace(/^-|-$/g, '')
       await page.screenshot({ path: `mobile-evidence/${slug}-${width}.png`, fullPage: true })
       const amountChecks = new Map([
