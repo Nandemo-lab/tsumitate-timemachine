@@ -169,6 +169,19 @@ try {
     assert.match(temporaryIncomeResult, /資金不足：3年目の1か月目/);
     assert.match(temporaryIncomeResult, /通常の月額は3年目1か月目、別の一時支出は設定なし/);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth <= 1), `withdrawal income overflow ${width}px`);
+    await page.getByLabel("開始時の資産").fill("3000");
+    await page.getByLabel("取り崩す期間").fill("2");
+    await page.getByLabel("定額収入の終了年（0なら期間末まで）").fill("0");
+    await page.getByLabel("開始後の月額収入（将来の名目額）").fill("20");
+    await page.getByLabel("別の一時支出の年（0ならなし）").fill("2");
+    await page.getByLabel("別の一時支出額").fill("200");
+    await page.getByLabel("毎月の支出を変える年（0なら変更なし）").fill("2");
+    await page.getByLabel("変更後の支出（月額・開始時の価値）").fill("50");
+    await page.getByRole("button", { name: "取り崩しを試算する" }).click();
+    const phaseComparison = page.getByRole("heading", { name: "毎月の支出を変える案を比較" }).locator("..");
+    assert.match(await phaseComparison.locator("tbody tr").nth(0).innerText(), /640円[\s\S]*2,360円/);
+    assert.match(await phaseComparison.locator("tbody tr").nth(1).innerText(), /1,240円[\s\S]*1,760円/);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth <= 1), `withdrawal spending phase overflow ${width}px`);
     await page.getByLabel("開始時の資産").fill("300");
     await page.getByLabel("最初の月の定期支出（収入を引く前）").fill("100");
     await page.getByLabel("取り崩す期間").fill("1");
@@ -179,6 +192,8 @@ try {
     await page.getByLabel("定額収入の開始年（0ならなし）").fill("0");
     await page.getByLabel("定額収入の終了年（0なら期間末まで）").fill("0");
     await page.getByLabel("開始後の月額収入（将来の名目額）").fill("0");
+    await page.getByLabel("毎月の支出を変える年（0なら変更なし）").fill("0");
+    await page.getByLabel("変更後の支出（月額・開始時の価値）").fill("0");
     await page.getByRole("button", { name: "取り崩しを試算する" }).click();
     assert.match(await page.locator("main").innerText(), /通常の月額は1年目2か月目、別の一時支出は1年目1か月目/);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth <= 1), `withdrawal sequence overflow ${width}px`);

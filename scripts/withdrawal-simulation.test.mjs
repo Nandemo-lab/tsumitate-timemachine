@@ -195,4 +195,35 @@ assert.deepEqual(compareWithdrawalShockTiming({ ...inflated, annualReturnPercent
 assert.throws(() => projectWithdrawal({ ...base, expenseYear: 2, expenseYen: 1 }), /一時支出/);
 assert.throws(() => projectWithdrawal({ ...base, expenseYear: 0, expenseYen: 1 }), /一時支出/);
 assert.throws(() => projectWithdrawal({ ...base, expenseYear: 1, expenseYen: 0 }), /一時支出/);
-console.log("withdrawal-simulation: one-off expense and prior cases pass");
+const phased = { ...base, initialYen: 3_000, monthlyYen: 100, years: 2,
+  spendingChangeYear: 2, monthlySpendingAfterYen: 50 };
+assert.deepEqual([projectWithdrawal(phased).totalWithdrawn, projectWithdrawal(phased).endingBalance], [1_800, 1_200],
+  'the second-year amount replaces rather than adds to first-year spending');
+assert.deepEqual(projectWithdrawal({ ...phased, spendingChangeYear: 0, monthlySpendingAfterYen: 0 }),
+  projectWithdrawal({ ...base, initialYen: 3_000, monthlyYen: 100, years: 2 }),
+  'disabled phase inputs preserve prior outputs');
+assert.deepEqual([projectWithdrawal({ ...phased, monthlySpendingAfterYen: 0 }).totalWithdrawn,
+  projectWithdrawal({ ...phased, monthlySpendingAfterYen: 0 }).endingBalance], [1_200, 1_800],
+  'zero spending after a valid boundary is distinct from disabled phase');
+assert.equal(requiredStartingAssets({ ...phased, initialYen: undefined }), 1_800,
+  'starting assets solver respects the later spending phase');
+const pensionAndExpense = projectWithdrawal({ ...phased, incomeStartYear: 2, monthlyIncomeYen: 20,
+  expenseYear: 2, expenseYen: 200 });
+assert.deepEqual([pensionAndExpense.incomeAppliedYen, pensionAndExpense.expensePaidYen,
+  pensionAndExpense.totalWithdrawn, pensionAndExpense.endingBalance], [240, 200, 1_760, 1_240],
+  'year-two pension offsets only gross monthly spending while the separate bill is paid once');
+const inflatedPhase = { ...phased, initialYen: 100_000, annualInflationPercent: 10 };
+const inflatedResultPhase = projectWithdrawal(inflatedPhase);
+const factor = Math.pow(1.1, 1 / 12);
+const expectedSecondYear = Array.from({ length: 12 }, (_, index) => 50 * Math.pow(factor, 12 + index))
+  .reduce((sum, amount) => sum + amount, 0);
+assert.ok(Math.abs((inflatedResultPhase.yearly[1].withdrawn - inflatedResultPhase.yearly[0].withdrawn) - expectedSecondYear) <= 1,
+  'the new amount uses the same month-one purchasing power and exactly one elapsed inflation factor');
+assert.deepEqual(compareWithdrawalShockTiming({ ...phased, annualReturnPercent: -20 }, -20).early,
+  projectWithdrawal({ ...phased, annualReturnPercent: -20 }),
+  'the phased amount also applies in the one-year shock ordering');
+assert.throws(() => projectWithdrawal({ ...phased, spendingChangeYear: 1 }), /支出変更年/);
+assert.throws(() => projectWithdrawal({ ...phased, spendingChangeYear: 3 }), /支出変更年/);
+assert.throws(() => projectWithdrawal({ ...phased, spendingChangeYear: 0, monthlySpendingAfterYen: 50 }), /支出変更年/);
+assert.throws(() => projectWithdrawal({ ...phased, monthlySpendingAfterYen: -1 }), /支出変更年/);
+console.log("withdrawal-simulation: phased gross spending, pension, expense and prior cases pass");
