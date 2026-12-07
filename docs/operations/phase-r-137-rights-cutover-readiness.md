@@ -7,10 +7,10 @@
 | 対象 | 記録済みの事実 | いま必要な再確認 |
 | --- | --- | --- |
 | PR #223の固定manifest | 98既存 + 39追加 = 137重複なし、`blocked: true`。候補SHA `7b8ff2f7dcd396604867fed44a540f309a7e6573`。 | この固定候補と現在の開発SHAを混同しない。公開する場合は新しい固定SHAと全経路の差分を再承認。 |
-| 既存Vercel | 2026-12-07時点のmanifestにSource SHA `aa4db6f038cfb1a1392cad326cbd7df5646fd2e1`。リポジトリ内の2026-12-04 baselineは `15953cf0238a0f4df7eef521d513d79df622eb7b` で古い。 | 移行直前に現行alias、READY deployment、Source SHA、切り戻しIDを読み取りで固定。古いIDを転用しない。 |
+| 既存Vercel | 2026-12-08 JSTの読み取り専用照合で、`tsumitate-timemachine.com` の本番aliasはREADY deployment `dpl_HphcVq2gQv7qTvoax9fuApxWbxW9`、Git source SHA `e3567040cb15c096d869f5c69c1fdfda5ef954b5`、apex/www alias、target `production`。PR #223のmanifestに記された旧Source SHA `aa4db6f038cfb1a1392cad326cbd7df5646fd2e1` と、リポジトリ内2026-12-04 baseline `15953cf0238a0f4df7eef521d513d79df622eb7b` は現行照合結果ではない。 | READY・alias・sourceの照合はDNS、権利、98 URL内容同等性や移行許可を証明しない。移行直前に同じ本番alias、READY deploymentとsource、切り戻しIDを再取得し、旧IDを無条件に転用しない。 |
 | 開発成果 | このブランチの起点 `9c928a971ddcfc15a42b7d3260fdc004841c464e` は、既存比較15、商品詳細7、ランキング2などの表示を仮定と公式商品構造へ改稿済み。 | 本番98の元の内容をそのまま保全する設計ではない。各URLの検索意図、canonical、実際の内容差分をOWNERが別途判断。 |
 
-`node scripts/tsum-137-readiness-audit.mjs <固定manifest> docs/production-baseline-2026-12-04.json` は経路とSHAを照合し、**公開可能とは出力しない**。固定manifestは現在の開発ブランチに混ぜず、PR #223の正確な版を指定する。出力にはDNSのTXT本文や認証情報を含めない。
+`node scripts/tsum-137-readiness-audit.mjs <固定manifest> docs/production-baseline-2026-12-04.json` は経路とSHAを照合し、**公開可能とは出力しない**。2026-12-08 JSTのVercel実測はこの古いJSONを上書きしておらず、固定manifestの旧Source SHAとも異なるため、再照合blockerは維持する。固定manifestは現在の開発ブランチに混ぜず、PR #223の正確な版を指定する。出力にはDNSのTXT本文や認証情報を含めない。
 
 Cloudflare公式の[FreeはFull DNSのみ](https://developers.cloudflare.com/dns/zone-setups/full-setup/setup/)・[Partial CNAMEはBusiness/Enterpriseのみ](https://developers.cloudflare.com/dns/zone-setups/partial-setup/)・[Workers Custom DomainはCloudflare zone内](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/)という条件から、現行のお名前.com権威NSを保持したままapexのAやwwwのCNAMEだけを差し替えてFreeのWorkerへ直結する計画は採用しない。
 
