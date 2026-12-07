@@ -23,10 +23,11 @@ const lines = {
 };
 const report = (v) => Object.entries(v).map(([key, value]) => `- ${key}: ${value}`).join('\n');
 test('unverified API Free requires all no-cost probes and a later OWNER attestation', () => {
-  assert.equal(verifySanitizedAccountReport(report(lines), 1), 'unverified');
+  assert.deepEqual(verifySanitizedAccountReport(report(lines), 1), {tier:'unverified',metered:'true'});
+  assert.deepEqual(verifySanitizedAccountReport(report({...lines,'Current-period Workers metered cost is zero':'unverified'}),1), {tier:'unverified',metered:'unverified'});
   for (const update of [
     { 'Paid Workers subscription detected': 'true' },
-    { 'Current-period Workers metered cost is zero': 'unverified' },
+    { 'Current-period Workers metered cost is zero': 'false' },
     { 'Target name unused or verified hold stub': 'false' },
     { 'Account Workers requests under Free daily limit': 'unverified' },
     { 'Subscription listing complete': 'false' },
