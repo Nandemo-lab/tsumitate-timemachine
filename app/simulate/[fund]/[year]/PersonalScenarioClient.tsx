@@ -53,7 +53,7 @@ export default function PersonalScenarioClient({ fundName, detailHref, startYear
           <label className="text-sm font-semibold">まだ確保していない生活防衛資金（円）<input className="mt-1 w-full rounded-lg border border-slate-400 p-3 text-base" inputMode="numeric" type="number" min="0" max="100000000" step="1" value={reserve} onChange={event => setReserve(event.target.value)} /></label>
           <label className="text-sm font-semibold">今後12か月の予定支出（円）<input className="mt-1 w-full rounded-lg border border-slate-400 p-3 text-base" inputMode="numeric" type="number" min="0" max="100000000" step="1" value={expense} onChange={event => setExpense(event.target.value)} /></label>
         </div>
-        {!result ? <p role="status" className="mt-5 rounded-lg bg-amber-50 p-4 text-sm">0以上の整数と入力上限を確認してください。結果を推測して表示しません。</p> :
+        {!today ? <p role="status" className="mt-5 rounded-lg bg-[#F4F7F8] p-4 text-sm">日付と入力条件を読み込んでいます。</p> : !result ? <p role="status" className="mt-5 rounded-lg bg-amber-50 p-4 text-sm">0以上の整数と入力上限を確認してください。結果を推測して表示しません。</p> :
           <div className="mt-6 space-y-3 rounded-xl bg-[#F4F7F8] p-5" aria-live="polite">
             <p>開始年1月から今月までの仮の入金回数：<strong>{result.elapsedMonths}回</strong></p>
             <p>毎月同額を入れた場合の入金元本：<strong>{yen(result.illustrationPrincipalYen)}</strong></p>
