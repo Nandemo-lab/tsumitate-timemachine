@@ -1,0 +1,42 @@
+name: Emitted bundle rights blocker audit
+on:
+  pull_request:
+    branches: ['codex/phase*-integrated-*']
+    paths:
+      - 'app/api/og/route.tsx'
+      - 'scripts/full-emitted-rights-audit.mjs'
+      - 'scripts/og-comparison-audit.mjs'
+      - 'scripts/content-trust-audit.mjs'
+      - '.github/workflows/full-emitted-rights-audit.yml'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run build:cloudflare
+      - name: Record every emitted static, server, public and OG blocker
+        run: node scripts/full-emitted-rights-audit.mjs --expect-blocked
+      - name: Prove release strict mode is still blocked
+        run: |
+          if node scripts/full-emitted-rights-audit.mjs --strict; then
+            echo 'The historical-rights release gate unexpectedly passed.' >&2
+            exit 1
+          fi
+      - run: node scripts/og-comparison-audit.mjs
+      - run: node scripts/content-trust-audit.mjs
+      - run: npm run qa
+      - name: Test neutral image for existing OG query URLs
+        run: |
+          npx next start -p 3100 > "$RUNNER_TEMP/og-preview.log" 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:3100/api/og?static=1 -o /dev/null && break; sleep 1; done
+          node scripts/og-comparison-audit.mjs --server http://127.0.0.1:3100
