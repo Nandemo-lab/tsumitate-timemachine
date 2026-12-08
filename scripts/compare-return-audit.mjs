@@ -333,7 +333,7 @@ if (process.argv.includes("--server")) {
   if (sitemapResponse.status !== 200) throw new Error("sitemap HTTP error");
   const sitemap = await sitemapResponse.text();
   const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
-  if (urls.length !== 591 || urls.some(url => /\/from\/\d{4}$|\/ranking(?:\/high-return)?$/.test(url))) throw new Error(`sitemap rights hold count ${urls.length}`);
+  if (urls.length !== 590 || urls.some(url => /\/from\/\d{4}$|\/ranking(?:\/high-return)?$|\/monthly\/\d+$/.test(url))) throw new Error(`sitemap rights hold count ${urls.length}`);
   const htmlByPath = new Map();
   for (let index = 0; index < urls.length; index += 8) {
     await Promise.all(urls.slice(index, index + 8).map(async (url) => {
@@ -410,7 +410,16 @@ if (process.argv.includes("--server")) {
       throw new Error(`${route} rights-safe hold missing`);
     }
   }
-  console.log("PASS: sitemap 591 indexable routes; six /from and two /ranking routes separately noindex; current fund comparisons 5/5, guide links 2/2, official sources 7/7; simulate noindex preserved");
+  for (const slug of ["orukan", "sp500", "nasdaq100"]) for (const amount of [10000, 30000, 50000, 100000]) {
+    const route = `/${slug}/monthly/${amount}`;
+    const response = await fetch(`${server}${route}`, { redirect: "manual" });
+    const html = await response.text();
+    if (response.status !== 200 || !/<meta name="robots" content="noindex, follow"/.test(html) ||
+        /rel="canonical"|api\/og\?fund=/.test(html) ||
+        !html.includes("この月額を家計から出せるか確認") ||
+        !html.includes("積立元本だけを期間別に比較")) throw new Error(`${route} rights-safe monthly hold missing`);
+  }
+  console.log("PASS: sitemap 590 indexable routes; six /from, two /ranking and twelve /monthly separately noindex; current fund comparisons 5/5, guide links 2/2, official sources 7/7; simulate noindex preserved");
 }
 
 
@@ -576,7 +585,7 @@ for (const stale of [
 ]) {
   if (monthlyText.includes(stale)) throw new Error(`unsupported monthly-page claim remains: ${stale}`);
 }
-for (const required of ["長期の仮定利回りによる将来予測ではありません", "回復時期や将来の利益は保証されません", "商品設定前を含む指数実績を商品の将来利回りとしては使用しません"]) {
+for (const required of ["本人が入力した家計の取り分け額と拠出元本のみ", "回復時期や将来の利益は保証されません", "商品設定前を含む指数実績を商品の将来利回りとしては使用しません"]) {
   if (!monthlyText.includes(required)) throw new Error(`monthly-page limitation missing: ${required}`);
 }
 console.log("PASS: monthly pages use neutral decision factors instead of a purchase sequence");

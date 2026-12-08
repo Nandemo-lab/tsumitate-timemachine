@@ -1,0 +1,37 @@
+name: Monthly held rights and cash decisions
+
+on:
+  pull_request:
+    branches: [main, 'codex/phase*-integrated-*']
+    paths:
+      - '.github/workflows/monthly-held-rights.yml'
+      - 'app/[slug]/monthly/**'
+      - 'lib/monthly-pages.ts'
+      - 'lib/index-policy.ts'
+      - 'app/sitemap.ts'
+      - 'scripts/monthly-held-rights-audit.mjs'
+      - 'scripts/compare-return-audit.mjs'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rights:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0 # compare-return-audit checks approved historical snapshots.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '20'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Check 12 held monthly routes and referenced JS
+        run: node scripts/monthly-held-rights-audit.mjs
+      - name: Check QA and content value boundaries
+        run: |
+          npm run qa
+          node scripts/compare-return-audit.mjs
