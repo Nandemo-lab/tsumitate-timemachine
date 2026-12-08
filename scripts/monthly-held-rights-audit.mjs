@@ -30,11 +30,18 @@ const indexPolicy = fs.readFileSync("lib/index-policy.ts", "utf8");
 if (!indexPolicy.includes("new Set<string>()")) throw new Error("A held monthly path remains indexable");
 const forbidden = /monthlyReturn|observationCount|sourceSeriesDefinition|api\/og\?fund=|期間末評価額(?:は|：|:)\s*[+−-]?\d|実績リターン(?:は|：|:)\s*[+−-]?\d|2020年1月から2026年9月まで積み立てた/;
 const official = { orukan: "fund.sc.mufg.jp", sp500: "fund.sc.mufg.jp", nasdaq100: "www.daiwa-am.co.jp" };
+const riskFocus = { orukan: "全世界株式の地域配分", sp500: "米国大型株への地域集中", nasdaq100: "米国大型非金融株の業種集中" };
+const seenDescriptions = new Set();
 const checkedAssets = new Set();
 for (const page of MONTHLY_PAGES) {
   const relative = `${page.fundSlug}/monthly/${page.amount}`;
   const html = fs.readFileSync(path.join(root, ".next/server/app", `${relative}.html`), "utf8");
   const rsc = fs.readFileSync(path.join(root, ".next/server/app", `${relative}.rsc`), "utf8");
+  const description = html.match(/<meta name="description" content="([^"]+)"/)?.[1];
+  if (!description || !description.includes(riskFocus[page.fundSlug]) || seenDescriptions.has(description)) {
+    throw new Error(`${relative} has missing or duplicated product-specific description`);
+  }
+  seenDescriptions.add(description);
   if (sitemap.includes(`/${relative}</loc>`) || !/<meta name="robots" content="noindex, follow"/.test(html) ||
       /rel="canonical"|og:image/.test(html) || forbidden.test(html + rsc) ||
       !html.includes("この月額を家計から出せるか確認") || !html.includes("毎月の積立余力") ||

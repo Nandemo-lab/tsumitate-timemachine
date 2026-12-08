@@ -137,6 +137,11 @@ const FUND_MONTHLY_CONFIG: Record<string, FundMonthlyConfig> = {
 const FUND_LABELS: Record<string, string> = {
   orukan: "オルカン", sp500: "S&P500", nasdaq100: "NASDAQ100",
 };
+const FUND_DECISION_FOCUS: Record<string, string> = {
+  orukan: "全世界株式の地域配分、為替変動、信託報酬を公式資料で確認。",
+  sp500: "米国大型株への地域集中、為替変動、信託報酬を公式資料で確認。",
+  nasdaq100: "米国大型非金融株の業種集中、為替変動、信託報酬を公式資料で確認。",
+};
 
 // 12ページを生成
 function buildMonthlyPages(): MonthlyPage[] {
@@ -148,7 +153,7 @@ function buildMonthlyPages(): MonthlyPage[] {
         fundId: cfg.fundId,
         amount,
         metaTitle: `${amountLabel(amount)}${FUND_LABELS[slug]}積立｜家計と予定支払から月額判断`,
-        metaDescription: `${amountLabel(amount)}を続ける前に、本人の生活予備費、予定支払、家計余剰を入力。毎月の積立余力と5・10・20年間の拠出元本を計算します。過去の運用結果ではありません。`,
+        metaDescription: `${FUND_LABELS[slug]}へ${amountLabel(amount)}を続ける前に、本人の生活予備費、予定支払、家計余剰を入力。毎月の積立余力と5・10・20年間の拠出元本を計算。${FUND_DECISION_FOCUS[slug]}過去の運用結果ではありません。`,
         faqs: cfg.amountFaqs[amount],
         relatedCompareSlugs: cfg.relatedCompareSlugs,
         otherAmounts: MONTHLY_AMOUNTS.filter((a) => a !== amount) as unknown as number[],
