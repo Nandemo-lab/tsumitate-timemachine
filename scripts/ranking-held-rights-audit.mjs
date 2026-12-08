@@ -36,6 +36,18 @@ const sitemap = fs.readFileSync("app/sitemap.ts", "utf8");
 if (!sitemap.includes('s !== "high-return"') || sitemap.includes('url: `${BASE_URL}/ranking`')) {
   throw new Error("Held ranking routes remain in the indexable sitemap");
 }
+const resolveNextAsset = (url) => {
+  const relativeAsset = decodeURIComponent(url.replace(/^\/_next\//, ""));
+  if (!relativeAsset.startsWith("static/") || relativeAsset.split("/").includes("..")) {
+    throw new Error(`Unexpected script asset path ${url}`);
+  }
+  return path.join(root, ".next", relativeAsset);
+};
+if (path.basename(resolveNextAsset("/_next/static/chunks/%5Bcategory%5D.js")) !== "[category].js") {
+  throw new Error("Encoded Next route chunk name was not decoded");
+}
+try { resolveNextAsset("/_next/static/../server/secret.js"); throw new Error("Script path traversal was accepted"); }
+catch (error) { if (!/Unexpected script asset path/.test(String(error))) throw error; }
 for (const relative of ["ranking", "ranking/high-return"]) {
   const html = fs.readFileSync(path.join(root, ".next/server/app", `${relative}.html`), "utf8");
   const rsc = fs.readFileSync(path.join(root, ".next/server/app", `${relative}.rsc`), "utf8");
@@ -46,7 +58,9 @@ for (const relative of ["ranking", "ranking/high-return"]) {
     throw new Error(`${relative} rendered rights boundary changed`);
   }
   for (const match of html.matchAll(/src="(\/_next\/static\/[^" ]+\.js)"/g)) {
-    const asset = fs.readFileSync(path.join(root, ".next", match[1].replace(/^\/_next\//, "")), "utf8");
+    // Next sometimes percent-encodes bracketed route names in script URLs,
+    // while the emitted file on disk retains literal brackets.
+    const asset = fs.readFileSync(resolveNextAsset(match[1]), "utf8");
     if (/monthlyReturn|observationCount|sourceSeriesDefinition|adsbygoogle/.test(asset)) {
       throw new Error(`${relative} references historical-series or ad script ${match[1]}`);
     }
