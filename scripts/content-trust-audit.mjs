@@ -164,7 +164,9 @@ assert(!fundSeoPages.includes("過去40年以上の年平均リターンは約10
 assert(!fundSeoPages.includes("10〜20年の長期保有を前提にすれば歴史的には回復"), "商品ページに根拠不明の回復主張が再混入");
 assert(simulation.includes("MAX_MONTHLY_AMOUNT = 1_000_000") && simulation.includes("Number.isSafeInteger"), "積立額の共通上限検証がない");
 assert(shareUrl.includes("parseStrictInteger") && simulatePage.includes("parseStrictInteger"), "共有・直接URLが部分一致の数値を受理する可能性がある");
-assert(ogRoute.includes("isValidMonthlyAmount(monthlyAmount)"), "OGP APIに積立額の共通境界が適用されていない");
+assert(ogRoute.includes("目標と家計の条件を整理") &&
+  !/simulate\(|@\/lib\/(?:simulation|return-series|funds)|\+110万円|formatCurrency/.test(ogRoute),
+  "OGP APIが本人の入力値または第三者の過去系列を画像へ載せる可能性がある");
 assert(!sitemap.includes("lastModified: new Date()"), "実更新日ではないデプロイ時刻がsitemap lastmodへ再混入");
 assert(!monthly.includes("5年間の評価額") && !monthly.includes("5年でいくら"), "80か月の月額ページが5年間と表示されている");
 for (const currentArticle of [article, returnArticle, schdVymArticle, schdSp500Article, read("content/articles/orukan-vs-nasdaq100.tsx"), read("content/articles/vti-vs-orukan.tsx")]) {
