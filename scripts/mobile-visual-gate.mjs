@@ -26,7 +26,7 @@ const pages = [
   '/tools/plan',
   '/tools/withdrawal',
 ]
-const widths = [375, 390, 430]
+const widths = [375, 390, 430, 1440]
 const results = []
 await mkdir('mobile-evidence', { recursive: true })
 const browser = await chromium.launch({
@@ -38,7 +38,9 @@ const browser = await chromium.launch({
 try {
   for (const width of widths) {
     const context = await browser.newContext({ viewport: { width, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true })
-    for (const path of pages) {
+    // Desktop screenshot focuses on the adopted home layout; the rest of the
+    // mobile suite remains at its original three viewports.
+    for (const path of width === 1440 ? ['/'] : pages) {
       const page = await context.newPage()
       // Keep the layout gate deterministic; third-party AdSense is not part of this visual test.
       await page.route('https://pagead2.googlesyndication.com/**', route => route.fulfill({ status: 200, contentType: 'application/javascript', body: '' }))
@@ -104,7 +106,7 @@ try {
         }
         await page.locator('.tm-guide-section').last().locator('summary').click()
       }
-      const layout = await page.evaluate(async () => ({
+      const layout = await page.evaluate(async currentPath => ({
         viewport: innerWidth,
         documentWidth: document.documentElement.scrollWidth,
         labVitals: window.__mobileVitals,
@@ -119,7 +121,20 @@ try {
         text: document.body.innerText,
         ogDescription: document.querySelector('meta[property="og:description"]')?.content || '',
         bytes: performance.getEntriesByType('resource').reduce((n, r) => n + (r.transferSize || 0), 0),
-      }))
+        homeStructure: currentPath === '/' ? {
+          hero: !!document.querySelector('.tm-home-hero'),
+          illustration: !!document.querySelector('.tm-editorial-illustration img'),
+          calculator: !!document.querySelector('.tm-simulator-panel'),
+          nav: !!document.querySelector('nav[aria-label="主要メニュー"]'),
+          navFixed: (() => { const nav = document.querySelector('nav[aria-label="主要メニュー"]'); return nav ? getComputedStyle(nav).position === 'fixed' && Math.abs(nav.getBoundingClientRect().bottom - innerHeight) <= 1 : false })(),
+        } : null,
+      }), path)
+      if (path === '/' && (
+        !layout.homeStructure.hero || !layout.homeStructure.illustration ||
+        !layout.homeStructure.calculator || (width < 768 && !layout.homeStructure.navFixed) ||
+        !layout.text.includes('以下は入金額だけの計算です') ||
+        layout.text.includes('もし2020年から積み立てていたら？')
+      )) throw new Error(`home at ${width}px: adopted structure or rights-safe copy missing`)
       if (path === '/compare/schd-vs-sp500' &&
           (!layout.text.includes('外部提供元の過去月次系列を転載・加工した積立評価額を表示しません') ||
            !layout.text.includes('従来の過去積立結果は利用できなくなります') ||
