@@ -37,6 +37,7 @@ jobs:
         run: |
           npm run qa
           node scripts/goal-fee-simulation.test.mjs
+          node scripts/guide-live-decisions.test.mjs
           node scripts/withdrawal-simulation.test.mjs
           node scripts/dual-goal-budget.test.mjs
           node scripts/funding-timing.test.mjs
