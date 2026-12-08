@@ -1,0 +1,28 @@
+// Footer-only article labels. Keep this small module free of article components and historical ledgers.
+// The audit checks that every published article slug remains linked.
+export const ARTICLE_FOOTER_LINKS = [
+  { href: "/articles/orukan-vs-sp500", label: "オルカンとS&P500どっち？違い・過去実績・判断材料を比較" },
+  { href: "/articles/orukan-vs-nasdaq100", label: "オルカンとNASDAQ100を併用する前に｜投資範囲と重複の読み方" },
+  { href: "/articles/sp500-vs-nasdaq100", label: "S&P500とNASDAQ100どっち？違い・過去実績・判断材料を比較" },
+  { href: "/articles/schd-vs-vym", label: "SCHDとVYMどっち？銘柄選定・分散範囲・商品設計を比較" },
+  { href: "/articles/schd-vs-sp500", label: "SCHDとS&P500の仕組み｜ETF・投信とデータ品質を分ける" },
+  { href: "/articles/vti-vs-orukan", label: "VTIとオルカンどっち？ETFと投資信託・米国集中と全世界分散を比較" },
+  { href: "/articles/vt-vs-orukan-distribution", label: "VTとオルカン、全世界株の分配金をどう扱う？ETFと投信の積立比較" },
+  { href: "/articles/vti-vs-sp500-small-cap", label: "VTIとS&P500の違いは小型株だけ？投資範囲と商品形態を分けて比較" },
+  { href: "/articles/nasdaq100-vs-fangplus-weighting", label: "NASDAQ100とFANG+を併用すると分散する？重み付けと重複を検証" },
+  { href: "/articles/fangplus-distribution-policy", label: "FANG+投信の通常型と毎月決算型は同じ？分配金と積立残高の読み方" },
+  { href: "/articles/india-vs-emerging-country-risk", label: "インド株ETFと新興国ETFを併用したら？国別配分と通貨リスクを確認" },
+  { href: "/articles/orukan-vs-vym-cashflow", label: "オルカンとVYM、分配金で生活費を作る前に比べる資産残高" },
+  { href: "/articles/vt-vs-sp500-us-weight", label: "VTにS&P500を足すと米国比率はどう変わる？世界株の重複を計算" },
+  { href: "/articles/vti-vs-nasdaq100-sector-overlap", label: "VTIにNASDAQ100を足すとテック株が増える？重複と比率の読み方" },
+  { href: "/articles/orukan-vs-schd-cash-reserve", label: "オルカンとSCHD、老後の現金準備に配当をどう使う？" },
+  { href: "/articles/orukan-vs-fangplus-budget-share", label: "オルカンにFANG+を足す前に、10社への家計配分を計算する" },
+  { href: "/articles/schd-split-price-chart", label: "SCHDの株式分割前後をどう比較する？価格と配当の二重計上を防ぐ" },
+  { href: "/articles/price-vs-total-return-comparison", label: "価格指数と配当込み指数、積立比較で同じものとして扱える？" },
+  { href: "/articles/topix-vs-nikkei225-fund-nav", label: "TOPIXと日経平均の投信、指数の上げ幅だけで選ばないための比較" },
+  { href: "/articles/gold-product-vs-benchmark", label: "金価格と金ETFの過去積立は同じ？円換算・費用・権利を分ける" },
+  { href: "/articles/vti-morningstar-name-change", label: "VTIがMorningstarに改称。CRSP時代の積立履歴は分断される？" },
+  { href: "/articles/eem-index-tax-difference", label: "EEMと新興国指数の騰落率が違う理由は費用だけ？税と価格の条件" },
+  { href: "/articles/voo-vs-domestic-sp500-fund", label: "VOOと国内S&P500投信、指数が同じでも積立残高が違う理由" },
+  { href: "/articles/qqq-vs-domestic-nasdaq100", label: "QQQと国内NASDAQ100投信、同じ指数でも積立条件は同じ？" },
+] as const;

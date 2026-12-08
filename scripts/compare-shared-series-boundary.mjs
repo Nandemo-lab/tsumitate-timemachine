@@ -10,6 +10,7 @@ if (slugs.length !== 15 || new Set(slugs).size !== slugs.length) throw new Error
 
 const root = resolve(process.argv.slice(2).find((arg) => !arg.startsWith("--")) ?? ".next");
 const strictAll = process.argv.includes("--strict-all");
+const requireHomeSafe = process.argv.includes("--require-home-safe");
 const staticPrefix = "/_next/static/";
 const rawMarkers = ["observationCount", "monthlyReturn"];
 const assetPattern = /\/_next\/static\/[^"'<>\s\\?]+\.js/g;
@@ -79,9 +80,15 @@ const report = { comparisonPages: slugs.length, comparisonScriptReferences: scri
   comparisonLeakedReferences: failures.length, homeLeakedReferences: home.leaks.length,
   scannedStaticRoutes: allRoutes.length, leakedStaticRouteCount: leakedRoutes.length,
   leakedAssetCount: leakedAssets.size, leakedRouteSamples: leakedRoutes.slice(0, 20),
-  homeRemediationPending: home.leaks.length > 0 };
+  homeRemediationPending: home.leaks.length > 0,
+  // This source import still emits the raw series on other routes. Keep it
+  // visible in the release report until the remaining pages are rewritten.
+  fundMetadataHistoricalDependency: /from ["']@\/lib\/verified-return-series["']/.test(
+    readFileSync(new URL("../lib/funds.ts", import.meta.url), "utf8")),
+};
 console.log(JSON.stringify(report));
-if (failures.length || (strictAll && leakedRoutes.length)) {
+if (failures.length || (requireHomeSafe && home.leaks.length) ||
+    (strictAll && (leakedRoutes.length || report.fundMetadataHistoricalDependency))) {
   // Only route and asset identifiers are printed, never copied return values.
   console.error(JSON.stringify({ failures: failures.slice(0, 20), leakedRoutes: strictAll ? leakedRoutes.slice(0, 20) : undefined }));
   process.exitCode = 1;

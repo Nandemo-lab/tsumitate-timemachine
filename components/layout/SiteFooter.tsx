@@ -1,18 +1,8 @@
 import Link from "next/link";
-import { ARTICLE_PAGES } from "@/lib/article-pages";
-import { FUNDS } from "@/lib/funds";
-import type { FundId } from "@/types";
+import { ARTICLE_FOOTER_LINKS } from "@/lib/article-footer-links";
 
-// コラム記事一覧は ARTICLE_PAGES（content/articles/index.ts の ARTICLE_REGISTRY）から
-// 自動生成する。新しい記事を追加してもフッターの更新漏れが起きない。
-const articleLinks = ARTICLE_PAGES.map((a) => {
-  const [fundAId, fundBId] = (a.relatedFunds ?? []) as FundId[];
-  const label =
-    fundAId && fundBId && FUNDS[fundAId] && FUNDS[fundBId]
-      ? `${FUNDS[fundAId].shortName} vs ${FUNDS[fundBId].shortName} どっち？`
-      : a.h1;
-  return { href: `/articles/${a.slug}`, label };
-});
+// A metadata-only list keeps the footer out of the article component tree.
+const articleLinks = ARTICLE_FOOTER_LINKS;
 
 const SECTIONS = [
   {
@@ -114,7 +104,7 @@ export default function SiteFooter() {
         <div className="border-t border-[#E1E8EC] pt-6 text-center space-y-1">
           <p className="text-xs font-bold text-slate-500">積立タイムマシン</p>
           <p className="text-xs text-slate-500 leading-relaxed">
-            ※シミュレーションは検証済み月次実績を使用し、参考系列は品質を明示しています。<Link href="/about/data-sources" className="ml-1 underline underline-offset-2 hover:text-slate-500">データについて</Link>
+            数値を読む前に、各ページの入力条件と出典を確認してください。<Link href="/about/data-sources" className="ml-1 underline underline-offset-2 hover:text-slate-500">データについて</Link>
           </p>
           <p className="text-xs text-slate-400">© {new Date().getFullYear()} 積立タイムマシン</p>
         </div>
