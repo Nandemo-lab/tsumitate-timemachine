@@ -11,8 +11,10 @@ try {
     await page.getByLabel('生活防衛資金の下限').fill('0');
     assert.ok(await page.getByText('予備資金が下限未満：期間内なし').count(), 'input must recalculate reserve result');
     await page.getByLabel('教育費へ').fill('80000');
+    await page.getByRole('alert').waitFor({ state: 'visible' });
     assert.ok(await page.getByRole('alert').count(), 'overallocated monthly cash must be rejected');
     await page.getByLabel('教育費へ').fill('40000');
+    await page.getByRole('alert').waitFor({ state: 'hidden' });
     assert.equal(await page.getByRole('alert').count(), 0);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
     assert.equal(overflow, false, `${width}px horizontal overflow`);
