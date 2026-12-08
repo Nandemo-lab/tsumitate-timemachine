@@ -32,6 +32,14 @@ function names(records) {
   return records.map(({ value }) => value.replace(/\.$/, '').toLowerCase()).sort();
 }
 
+// Compare DNS answers without ever putting ownership TXT values in assertion output.
+export function assertSameAnswers(actual, baseline, type, label) {
+  const normalize = (records) => records.map(({ value }) =>
+    type === 'NS' || type === 'CNAME' ? value.replace(/\.$/, '').toLowerCase() : value).sort();
+  assert.equal(JSON.stringify(normalize(actual)) === JSON.stringify(normalize(baseline)), true,
+    `${label} ${type} differs from the first authoritative nameserver`);
+}
+
 export function summarized(records) {
   const apex = records.apex;
   const www = records.www;
@@ -72,8 +80,8 @@ function checkScreenshot(snapshot) {
 }
 
 function live() {
-  // Query the current Onamae authoritative nameserver, then compare two recursors.
-  const authoritative = '01.dnsv.jp';
+  // A single working nameserver does not prove that a delegated zone is consistent.
+  const authoritative = expectedNs[0];
   const records = {
     apex: Object.fromEntries(queryTypes.filter((t) => t !== 'CNAME')
       .map((t) => [t, ask(authoritative, domain, t)])),
@@ -81,17 +89,23 @@ function live() {
     parent: { DS: ask('1.1.1.1', domain, 'DS') },
   };
   const snapshot = summarized(records);
+  for (const server of expectedNs.slice(1)) {
+    for (const type of queryTypes.filter((t) => t !== 'CNAME')) {
+      assertSameAnswers(ask(server, domain, type), records.apex[type], type, server);
+    }
+    assertSameAnswers(ask(server, `www.${domain}`, 'CNAME'), records.www.CNAME, 'CNAME', server);
+  }
   for (const server of ['1.1.1.1', '8.8.8.8']) {
-    assert.deepEqual(names(ask(server, domain, 'NS')), snapshot.authoritativeNs,
-      `Public resolver ${server} NS differs from Onamae`);
-    assert.deepEqual(ask(server, domain, 'A').map(({ value }) => value).sort(), snapshot.apexA,
-      `Public resolver ${server} apex A differs from Onamae`);
-    assert.deepEqual(names(ask(server, `www.${domain}`, 'CNAME')), snapshot.wwwCname,
-      `Public resolver ${server} www CNAME differs from Onamae`);
+    for (const type of ['NS', 'A', 'AAAA', 'MX', 'TXT', 'CAA']) {
+      assertSameAnswers(ask(server, domain, type), records.apex[type], type, server);
+    }
+    assertSameAnswers(ask(server, `www.${domain}`, 'CNAME'), records.www.CNAME, 'CNAME', server);
+    assertSameAnswers(ask(server, domain, 'DS'), records.parent.DS, 'DS', server);
   }
   checkScreenshot(snapshot);
-  console.log(JSON.stringify({ checkedAt: new Date().toISOString(), ...snapshot }, null, 2));
-  console.log('PASS: current public DNS agrees with the OWNER screenshot; no DNS changes were made.');
+  console.log(JSON.stringify({ checkedAt: new Date().toISOString(), ...snapshot,
+    authoritativeServersChecked: expectedNs.length, recursiveResolversChecked: 2 }, null, 2));
+  console.log('PASS: four authoritative servers and two public resolvers agree with the OWNER screenshot; no DNS changes were made.');
 }
 
 function selftest() {
@@ -110,6 +124,9 @@ function selftest() {
   const summary = summarized(fake);
   checkScreenshot(summary);
   assert.equal(JSON.stringify(summary).includes('DO_NOT_PRINT'), false);
+  assertSameAnswers(txt, [...txt], 'TXT', 'selftest');
+  assert.throws(() => assertSameAnswers(txt, [{ value: 'different private value' }], 'TXT', 'selftest'),
+    (error) => !error.message.includes('DO_NOT_PRINT') && !error.message.includes('different private value'));
   console.log('PASS: DNS answer parsing, screenshot assertions and TXT redaction.');
 }
 
