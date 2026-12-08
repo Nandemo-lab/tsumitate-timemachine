@@ -2,6 +2,8 @@
 
 この文書は移行前の読み取り専用資料である。DNS、Cloudflare zone、Worker route、Vercel alias、Google Search Consoleの設定は変更していない。新しいDNS検査 `node scripts/tsum-domain-dns-readonly.mjs --live` は[PR #239のGitHub Actions実行](https://github.com/Nandemo-lab/tsumitate-timemachine/actions/runs/47943624961)で**2026-12-08 08:22 JST成功**した。お名前.com権威サーバーと公開再帰DNS（1.1.1.1、8.8.8.8）のNS/A/www CNAMEが一致した。apexにSOAあり、A `216.198.79.1`、www `cname.vercel-dns.com`、NS4件、A/CNAME/TXTの権威TTL3600、apex TXT1（Google所有確認1）、apex MX/AAAA/CAA各0、親DS0を実測した。TXT本文、Cloudflare token、account IDは出力していない。ローカル実行環境のDNS問い合わせは`ECONNREFUSED`だが、GitHub runnerの実測に切り替えて確認した。監査結果は移行時点の再検査が必要であり、未見の別ホストや事業者のメール転送設定を証明しない。
 
+次回の検査では四つの権威サーバーそれぞれのapex NS/SOA/A/AAAA/MX/TXT/CAAとwww CNAMEを比較し、公開再帰DNS二か所でもNS/A/AAAA/MX/TXT/CAA、www CNAME、親DSを照合する。TXTは内部で値を比較するが、値や不一致の差分はログに出さない。これによりGSC所有確認TXTの権威サーバー間の不一致を検出できる。**これも全サブドメインや登録事業者のメール転送設定を列挙する検査ではない**。Cloudflare zone作成後は別途完全なゾーン原本を照合し、割当NSへの事前問い合わせと旧Vercel98件のHTTP/SSL/GSC確認を行う。
+
 ## 移行前の固定値と未確定事項
 
 | 項目 | OWNER画像と既存正規連携で確認した値 | 残るゲート |
