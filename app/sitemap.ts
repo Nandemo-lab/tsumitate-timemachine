@@ -45,7 +45,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   // /from/{year} は本人記録の noindex 保留経路。索引対象のサイトマップへ含めない。
 
-  // 月額別シミュレーションページ（/[slug]/monthly/[amount]）
+  // 月額12経路は本人入力型へ切り替え、権利確認と独自性再監査まで noindex 保留。
   const monthlyAmountPages: MetadataRoute.Sitemap = MONTHLY_PAGES
     .filter((p) => isProgrammaticIndexException(`/${p.fundSlug}/monthly/${p.amount}`))
     .map((p) => ({

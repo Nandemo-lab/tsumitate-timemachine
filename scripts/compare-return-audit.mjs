@@ -576,7 +576,7 @@ for (const stale of [
 ]) {
   if (monthlyText.includes(stale)) throw new Error(`unsupported monthly-page claim remains: ${stale}`);
 }
-for (const required of ["長期の仮定利回りによる将来予測ではありません", "回復時期や将来の利益は保証されません", "商品設定前を含む指数実績を商品の将来利回りとしては使用しません"]) {
+for (const required of ["本人が入力した家計の取り分け額と拠出元本のみ", "回復時期や将来の利益は保証されません", "商品設定前を含む指数実績を商品の将来利回りとしては使用しません"]) {
   if (!monthlyText.includes(required)) throw new Error(`monthly-page limitation missing: ${required}`);
 }
 console.log("PASS: monthly pages use neutral decision factors instead of a purchase sequence");
