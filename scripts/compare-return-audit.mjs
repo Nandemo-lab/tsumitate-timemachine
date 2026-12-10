@@ -177,16 +177,15 @@ const { getGuidePage } = require(path.join(root, "lib/guide-pages.ts"));
 const guide = getGuidePage("tsumitate-nansnen-keizoku");
 const guideText = JSON.stringify(guide);
 if (/約2倍|20代スタートで40年|長い期間ほど複利効果が大きい/.test(guideText)) throw new Error("unsupported age-based projection remains");
-if (/最低10年|5年・10年・20年・30年の積立シミュレーション/.test(guide.metaDescription) || !guide.metaDescription.includes("商品設定後の公式実績例")) throw new Error("guide metadata/content mismatch");
-if (/10年・20年・30年|5年・10年・20年/.test(`${guide.metaTitle} ${guide.h1}`) || !guide.metaTitle.includes("元本割れリスク") || !guide.h1.includes("公式実績")) throw new Error("guide title/H1 mismatch");
+if (/最低10年|5年・10年・20年・30年の積立シミュレーション/.test(guide.metaDescription) || !guide.metaDescription.includes("拠出元本")) throw new Error("guide metadata/content mismatch");
+if (/10年・20年・30年|5年・10年・20年/.test(`${guide.metaTitle} ${guide.h1}`) || !guide.metaTitle.includes("元本割れリスク") || !guide.h1.includes("入金額")) throw new Error("guide title/H1 mismatch");
 const ageFaq = guide.faqs.find((faq) => faq.q === "何歳から始めると何年間積み立てられますか？");
 if (!ageFaq.a.includes("20歳開始なら40年") || !ageFaq.a.includes("拠出元本") || !ageFaq.a.includes("必ず利益が増えるわけではありません")) throw new Error("age and contribution explanation mismatch");
 if (/2015|オルカン.*10〜15年以上の積立期間があれば損失/.test(guideText)) throw new Error("pre-inception guide claims remain");
 const independentPoints = points("orcan").filter((point) => point.month >= "2020-01" && point.month <= "2026-09");
-const independentValue = independentPoints
-  .reduce((value, point) => (value + 30000) * (1 + point.monthlyReturn), 0);
+const independentPrincipal = independentPoints.length * 30000;
 const example = guide.sections.flatMap((section) => section.subsections ?? []).find((section) => section.h3.includes("2020年1月"));
-if (!example.body.includes(`${Math.round(independentValue).toLocaleString()}円`) || !example.body.includes(`${(independentPoints.length * 30000).toLocaleString()}円`) || !example.body.includes(`${independentPoints.length}か月`)) throw new Error("guide simulation example mismatch");
+if (!example.body.includes(`${independentPrincipal.toLocaleString()}円`) || !example.body.includes(`${independentPoints.length}回`) || /評価額は|利益は/.test(example.body)) throw new Error("guide principal example mismatch");
 for (const [fundId, year] of [["vt", 2022], ["sp500", 2022], ["orcan", 2022], ["fangplus", 2022], ["fangplus", 2023]]) {
   const yearly = points(fundId).filter((point) => point.month.startsWith(`${year}-`));
   const annual = Math.expm1(yearly.reduce((sum, point) => sum + Math.log1p(point.monthlyReturn), 0));
@@ -215,7 +214,7 @@ const articleSource = read("content/articles/sp500-vs-nasdaq100.tsx");
 if (!articleSource.includes('formatAnnualReturn("sp500", 2022)') || !articleSource.includes('formatAnnualReturn("nasdaq100", 2022)')) throw new Error("article annual return SSOT reference missing");
 if (/最大下落幅（2022年）|約-18%|約-33%|\+53\.8%/.test(articleSource)) throw new Error("article hard-coded annual return or drawdown label remains");
 const beginnerGuide = getGuidePage("nisa-beginner");
-if (!beginnerGuide.sections?.some((section) => section.body.includes(formatAnnualReturn("nasdaq100", 2022)) && section.body.includes("最大下落率ではありません"))) throw new Error("beginner guide annual return explanation mismatch");
+if (!beginnerGuide.sections?.some((section) => section.body.includes("入金元本は共通") && section.body.includes("過去の利益額や順位をこのページでは表示しません"))) throw new Error("beginner guide principal-only comparison missing");
 const schdPage = COMPARE_PAGES.find((page) => page.slug === "schd-vs-sp500");
 const schdDrawdownFaq = schdPage.faqs.find((faq) => faq.q === "暴落時に強いのはSCHDとS&P500どちらですか？");
 if (!schdDrawdownFaq.a.includes(formatAnnualReturn("sp500", 2022)) || !schdDrawdownFaq.a.includes("G品質") || /約−18%|約-18%/.test(schdDrawdownFaq.a)) throw new Error("SCHD/S&P500 quality-aware return explanation mismatch");
@@ -321,11 +320,11 @@ for (const obsolete of ["S&P500が年間+31%", "S&P500約−18%", "NASDAQ100約�
 
 const orcanGuide = getGuidePage("orukan-yameta-houga-ii");
 const orcanGuideText = JSON.stringify(orcanGuide);
-if (!orcanGuideText.includes(formatAnnualReturn("orcan", 2022)) || !orcanGuideText.includes("公式な円建て・分配金再投資基準価額")) {
-  throw new Error("orcan guide verified JPY data explanation missing");
+if (!orcanGuideText.includes("拠出元本") || !orcanGuideText.includes("利益・損失・評価額は計算しません") || orcanGuideText.includes(formatAnnualReturn("orcan", 2022))) {
+  throw new Error("orcan guide must show principal without historical series outputs");
 }
 if (orcanGuideText.includes("本サイトの過去比較値はドルベースの参考系列")) throw new Error("obsolete orcan data explanation remains");
-console.log(`PASS: fact corrections and return-type labels; independent guide value = ${Math.round(independentValue).toLocaleString()}円; annual figures match monthly ledgers`);
+console.log(`PASS: fact corrections and return-type labels; independent guide principal = ${independentPrincipal.toLocaleString()}円; annual figures match monthly ledgers`);
 
 if (process.argv.includes("--server")) {
   const server = process.argv[process.argv.indexOf("--server") + 1];
@@ -400,7 +399,7 @@ if (process.argv.includes("--server")) {
         !html.includes("実際の拠出元本")) throw new Error(`/from/${year} rights-safe hold missing`);
   }
   const orcanGuideHtml = htmlByPath.get("/guide/orukan-yameta-houga-ii");
-  if (!orcanGuideHtml?.includes(formatAnnualReturn("orcan", 2022)) || !orcanGuideHtml.includes("公式な円建て・分配金再投資基準価額")) throw new Error("orcan guide rendered data explanation mismatch");
+  if (!orcanGuideHtml?.includes("利益・損失・評価額は計算しません") || !orcanGuideHtml.includes("毎月の入金額と拠出元本を比較")) throw new Error("orcan guide rendered principal explanation mismatch");
   for (const route of ["/ranking", "/ranking/high-return"]) {
     const response = await fetch(`${server}${route}`, { redirect: "manual" });
     const html = await response.text();

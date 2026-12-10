@@ -62,7 +62,7 @@ for (const snippet of [
 }
 
 assert(!guides.includes("評価額は約162万円"), "再現不能なNISA評価額が再混入");
-assert(guides.includes("nisaMonthly10kExample.finalValue"), "NISA実績例がsimulate結果を参照していない");
+assert(guides.includes("guideMonths(2020, 1) * 10000") && !guides.includes("nisaMonthly10kExample.finalValue"), "NISA月額例が拠出元本だけを示していない");
 assert(!years.includes("年間リターンは約−18%"), "S&P500の旧固定リターンが再混入");
 assert(!years.includes("2023年に約+26%の反発"), "S&P500の旧固定リターンが再混入");
 assert(years.includes("本人の入金記録と評価額を照合") && !/formatAnnualReturn|simulate\(|getReturnSeriesDefinition/.test(years), "年次ページが本人記録を使わず第三者過去系列を表示している");
@@ -178,16 +178,10 @@ for (const currentArticle of [article, returnArticle, schdVymArticle, schdSp500A
 
 if (fs.existsSync(path.join(root, ".next/server/app/guide/nisa-tsumitate-ikura.html"))) {
   const built = read(".next/server/app/guide/nisa-tsumitate-ikura.html");
-  const ledger = JSON.parse(read("data/verified/orcan-monthly.json"));
-  const returns = new Map(ledger.observations.map(({ month, monthlyReturn }) => [month, monthlyReturn]));
-  let expectedValue = 0;
-  for (const [month, monthlyReturn] of returns) {
-    if (month < "2020-01") continue;
-    expectedValue = (expectedValue + 10_000) * (1 + monthlyReturn);
-  }
-  const expectedDisplay = `${Math.round(expectedValue).toLocaleString("ja-JP")}円`;
+  const expectedPrincipal = `${((2026 - 2020) * 12 + 9) * 10_000}`;
+  const expectedDisplay = `${Number(expectedPrincipal).toLocaleString("ja-JP")}円`;
   assert(!built.includes("約162万円"), "生成HTMLに旧評価額が残存");
-  assert(built.includes(expectedDisplay), `生成HTMLにSSOT評価額（${expectedDisplay}）が見つからない`);
+  assert(built.includes(expectedDisplay) && built.includes("値動きや将来の評価額は示しません"), `生成HTMLに拠出元本（${expectedDisplay}）と権利境界が見つからない`);
 }
 
 if (fs.existsSync(path.join(root, ".next/server/app/about/data-sources.html"))) {

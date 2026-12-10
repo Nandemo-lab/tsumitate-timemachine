@@ -98,16 +98,18 @@ import { PHASE6_PLANNING_GUIDES } from "./planning-guides-phase6";
 import { PHASE5_PLANNING_GUIDES } from "./planning-guides-phase5";
 import { PHASE4_PLANNING_GUIDES } from "./planning-guides-phase4";
 import { KODOMO_NISA_LIMITS, NISA_LIMITS, formatManEn, NISA_SYSTEM_DISCLAIMER, TAX_RATES, formatTaxRate } from "@/lib/nisa";
-import { FUNDS, formatAnnualReturn, formatExpenseRatio } from "@/lib/funds";
-import { simulate, formatCurrencyFull, CURRENT_YEAR, CURRENT_MONTH } from "@/lib/simulation";
-import { getAvailableStartMonth } from "@/lib/return-series";
+import { FUNDS, formatExpenseRatio } from "@/lib/funds";
 
-const continuationOrcanExample = simulate({ fundId: "orcan", startYear: 2020, startMonth: 1, monthlyAmount: 30000 });
+// ガイドの参考期間は入金元本の算術だけに使用。第三者系列のリターンは読み込まない。
+export const GUIDE_REFERENCE_YEAR = 2026;
+export const GUIDE_REFERENCE_MONTH = 9;
+const CURRENT_YEAR = GUIDE_REFERENCE_YEAR;
+const CURRENT_MONTH = GUIDE_REFERENCE_MONTH;
 const continuationOrcanPeriod = `2020年1月〜${CURRENT_YEAR}年${CURRENT_MONTH}月`;
-const continuationOrcanStart = getAvailableStartMonth("orcan");
-const continuationOrcanStartLabel = `${continuationOrcanStart.slice(0, 4)}年${Number(continuationOrcanStart.slice(5))}月`;
-const nisaMonthly10kExample = simulate({ fundId: "orcan", startYear: 2020, startMonth: 1, monthlyAmount: 10000 });
-const nisaMonthly10kPeriod = `2020年1月〜${CURRENT_YEAR}年${CURRENT_MONTH}月`;
+const nisaMonthly10kPeriod = continuationOrcanPeriod;
+const guideMonths = (year: number, month: number) =>
+  Math.max(0, (CURRENT_YEAR - year) * 12 + CURRENT_MONTH - month + 1);
+const formatCurrencyFull = (yen: number) => `${yen.toLocaleString("ja-JP")}円`;
 const KODOMO_MONTHLY_EXAMPLE = 10_000;
 
 function kodomoMonthsUntilAdult(startAge: number): number {
@@ -354,8 +356,8 @@ export const GUIDE_PAGES: GuidePage[] = [
         ],
       },
       {
-        h2: `オルカン・S&P500・NASDAQ100の実績比較（2020年〜${CURRENT_YEAR}年${CURRENT_MONTH}月）`,
-        body: `積立タイムマシンのシミュレーションで2020年1月から月3万円を積み立てた場合の利益額を比較すると、NASDAQ100 > S&P500 > オルカンの順です。一方、2022年の円ベース・分配金再投資込みの暦年リターンはNASDAQ100が${formatAnnualReturn("nasdaq100", 2022)}でした。これは年中の最大下落率ではありません。値動きの大きさも確認した上で商品を比較する必要があります。[3銘柄の直接比較はこちら](/compare/orukan-vs-sp500)。`,
+        h2: "オルカン・S&P500・NASDAQ100の投資先と家計負担を比較",
+        body: `同じ月3万円の積立でも、投資先の地域と集中度は異なります。オルカンは全世界株式、S&P500は米国大型株、NASDAQ100は米国の非金融大手企業を中心とする指数です。入金元本は共通なので、費用・為替・値下がり時の家計への影響を別々に確認します。過去の利益額や順位をこのページでは表示しません。[投資先の違いを比較](/compare/orukan-vs-sp500)。`,
         simCallout: 0,
       },
       {
@@ -739,7 +741,7 @@ export const GUIDE_PAGES: GuidePage[] = [
       "年金見込額と生活費から自分の不足額を整理したい方",
       "積立額・期間・元本の関係を確認したい方",
       "iDeCoと新NISAの制度上の違いを確認したい方",
-      "一定利回りの将来予測ではなく、検証済み過去実績で条件を試したい方",
+      "一定利回りの将来予測より、使う時期と拠出元本を先に確認したい方",
       "資金の使用時期と価格変動を分けて検討したい方",
     ],
     commonMistakes: [
@@ -757,12 +759,12 @@ export const GUIDE_PAGES: GuidePage[] = [
   // ─── オルカンはやめたほうがいい？ ────────────────────────────────────────
   {
     slug: "orukan-yameta-houga-ii",
-    metaTitle: "オルカンはやめたほうがいい？6つの懸念点と積立5年の実績",
+    metaTitle: "オルカンはやめたほうがいい？6つの懸念と購入前の確認点",
     metaDescription:
-      "「オルカンはやめたほうがいい」と言われる6つの理由を実績データで検証。米国偏重・暴落リスク・為替など懸念点の実態と、2020年から月3万円積立のリターンをデータで解説します。",
-    h1: "オルカンはやめたほうがいい？6つの懸念点を実績データで検証",
+      "「オルカンはやめたほうがいい」と言われる6つの理由を、投資地域・費用・為替・使う時期に分けて整理。月額の拠出元本から家計負担も確認します。",
+    h1: "オルカンはやめたほうがいい？6つの懸念点を確認",
     intro:
-      "「米国偏重で大丈夫？」「暴落したら？」「為替リスクは？」と不安になった方へ。オルカンを一律に続ける・やめると決めず、否定論として挙げられる6つの懸念を実績データと商品設計に分けて検証します。",
+      "「米国偏重で大丈夫？」「暴落したら？」「為替リスクは？」と不安になった方へ。オルカンを一律に続ける・やめると決めず、6つの懸念を商品設計・費用・家計の使用時期に分けて検討します。",
     conclusion: [
       "オルカンを一律に続ける・やめると決めるのではなく、投資対象とリスクを確認します。",
       "全世界株式でも米国比率、株価下落、為替変動の影響を受け、元本保証はありません。",
@@ -776,7 +778,7 @@ export const GUIDE_PAGES: GuidePage[] = [
       },
       {
         title: "2022年はドル建て全世界株式が下落。円建て投信とは分けて確認",
-        body: `ドル建て指数と円建て投資信託では、為替と費用の影響により騰落率が異なります。当サイトのオルカン系列は、商品設定後の公式な円建て・分配金再投資基準価額から作成した検証済み月次データを使用しています。2022年の円ベース・分配金再投資込みの暦年リターンは${formatAnnualReturn("orcan", 2022)}でした。表示値が円建てでも、投資対象に外国株式を含むため為替変動の影響を受けます。`,
+        body: `ドル建て指数と円建て投資信託では、為替と費用の影響により騰落率が異なります。オルカンの投資対象には外国株式が含まれるため、円建て基準価額も為替変動の影響を受けます。購入を検討する際は運用会社の最新の月次レポートで基準価額と投資地域を確認し、ドル建て指数の下落率をそのまま円建て商品の損失として扱わないでください。`,
       },
       {
         title: "信託報酬とその他費用は最新資料で確認する",
@@ -814,8 +816,8 @@ export const GUIDE_PAGES: GuidePage[] = [
         ],
       },
       {
-        h2: `2020年〜${CURRENT_YEAR}年${CURRENT_MONTH}月のオルカン積立実績`,
-        body: "積立タイムマシンでは、2020年1月から月3万円を積み立てた参考シミュレーションを確認できます。計算には、eMAXIS Slim 全世界株式（オール・カントリー）の公式な分配金再投資基準価額から検証した月次実績を使用しています。[S&P500との差はこちらで比較](/compare/orukan-vs-sp500)。",
+        h2: `2020年〜${CURRENT_YEAR}年${CURRENT_MONTH}月に月3万円を拠出する元本`,
+        body: "月3万円を入金した回数と拠出元本を表示します。利益・損失・評価額は計算しません。家計で必要な生活費と、損失に耐えられる金額を先に分け、[投資先の違い](/compare/orukan-vs-sp500)を確認してください。",
         simCallout: 0,
       },
       {
@@ -1007,7 +1009,7 @@ export const GUIDE_PAGES: GuidePage[] = [
       },
       {
         label: "過去のリターンだけ見て「NASDAQ100一本にする」",
-        body: `NASDAQ100がオルカンを上回った期間はありますが、2022年の暦年リターンはNASDAQ100${formatAnnualReturn("nasdaq100", 2022)}、オルカン${formatAnnualReturn("orcan", 2022)}でした。過去のリターンと下落幅を同時に確認する必要があります。`,
+        body: `NASDAQ100は米国の非金融大手企業に集中し、オルカンは世界の株式を対象にしています。過去の一時期のリターンだけで選ばず、保有中の別商品と同じ米国株式を重複購入する割合、家計が許容できる損失額、資金を使う時期を確認してください。`,
       },
     ],
   },
@@ -1017,22 +1019,22 @@ export const GUIDE_PAGES: GuidePage[] = [
     slug: "nisa-tsumitate-ikura",
     metaTitle: "新NISAは月いくら？家計から積立額を決める確認手順",
     metaDescription:
-      `新NISAの積立額を、家計・資金を使う時期・年間投資枠から確認する手順と、${nisaMonthly10kPeriod}の検証済み月次実績を使った条件別シミュレーションで整理します。`,
-    h1: "新NISAは月いくら？家計と実績シミュレーションで確認",
+      `新NISAの積立額を、家計・資金を使う時期・年間投資枠から確認する手順と、${nisaMonthly10kPeriod}に月額を拠出した場合の元本で整理します。`,
+    h1: "新NISAは月いくら？家計と拠出元本から確認",
     intro:
-      `積立額に一律の正解はありません。生活費・緊急予備資金・資金を使う時期を先に確認したうえで、${nisaMonthly10kPeriod}の同一商品・同一期間の過去実績を月額別に比べます。これは将来予測ではなく、検証済み月次データによる過去の条件比較です。${NISA_SYSTEM_DISCLAIMER}`,
+      `積立額に一律の正解はありません。生活費・緊急予備資金・資金を使う時期を先に確認したうえで、${nisaMonthly10kPeriod}に毎月入金した場合の元本を月額別に比べます。値動きや将来の評価額は示しません。${NISA_SYSTEM_DISCLAIMER}`,
     lastUpdated: "2026年10月",
     systemCheck: [{ topic: "NISA年間投資枠・非課税保有限度額", lastConfirmed: "2026-10-28", source: "国税庁 No.1535・金融庁 NISA資料", sourceUrl: "https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1535.htm" }],
-    tldr: { readTime: "約7分", forWho: "新NISAの月額を、制度上限ではなく家計から決めたい方", bullets: ["生活費と近い支出を先に分ける", "月額別結果は同一期間の過去実績で比較", "年間枠は目標額ではなく上限"] },
-    conclusion: ["家計から継続できる月額を決める", "元本・積立回数・期間末評価額を分けて見る", "金融機関の最低額やポイント条件は公式情報で確認する"],
+    tldr: { readTime: "約7分", forWho: "新NISAの月額を、制度上限ではなく家計から決めたい方", bullets: ["生活費と近い支出を先に分ける", "月額別に入金回数と元本を比較", "年間枠は目標額ではなく上限"] },
+    conclusion: ["家計から継続できる月額を決める", "元本・積立回数と運用後の評価額を区別する", "金融機関の最低額やポイント条件は公式情報で確認する"],
     points: [
       {
         title: "月額は、将来の評価額ではなく家計から先に決める",
-        body: "積立可能額は収入だけでなく、生活費、緊急予備資金、近い将来の支出によって変わります。このページの数値は将来の想定利回りを置いた予測ではなく、同じ過去期間で月額だけを変えた比較です。",
+        body: "積立可能額は収入だけでなく、生活費、緊急予備資金、近い将来の支出によって変わります。このページの数値は、同じ入金期間で月額だけを変えた元本の比較です。運用結果でも将来予測でもありません。",
       },
       {
-        title: `月1万円の過去実績を、元本と評価額に分けて確認`,
-        body: `${nisaMonthly10kPeriod}にオルカンへ月1万円を積み立てた条件では、${nisaMonthly10kExample.monthsElapsed}回の元本${formatCurrencyFull(nisaMonthly10kExample.totalPrincipal)}に対し、期間末評価額は${formatCurrencyFull(nisaMonthly10kExample.finalValue)}です。開始時期が異なる条件の優劣や、将来の評価額を示す数値ではありません。`,
+        title: `月1万円を拠出した場合の元本を確認`,
+        body: `${nisaMonthly10kPeriod}に月1万円を毎月入金する条件なら、入金回数は${guideMonths(2020, 1)}回で、拠出元本は${formatCurrencyFull(guideMonths(2020, 1) * 10000)}です。この金額には手数料・価格変動・利益や損失を含めません。まず家計から無理なく出せる月額を決め、将来の評価額とは区別してください。`,
       },
       {
         title: "積立額を見直すときの確認項目",
@@ -1183,21 +1185,21 @@ export const GUIDE_PAGES: GuidePage[] = [
     slug: "tsumitate-nansnen-keizoku",
     metaTitle: "積立投資は何年続ければいい？期間と元本割れリスクを確認",
     metaDescription:
-      "積立投資は何年続ければ十分かを、元本割れリスク、商品設定後の公式実績例、資金を使う時期から解説。一定年数で元本割れがなくなるわけではない点も整理します。",
-    h1: "積立投資は何年続ければいい？期間・元本割れリスク・公式実績を確認",
+      "積立投資は何年続ければ十分かを、元本割れリスク、入金期間と拠出元本、資金を使う時期から解説。一定年数で元本割れがなくなるわけではありません。",
+    h1: "積立投資は何年続ければいい？期間・元本割れリスク・入金額を確認",
     intro:
       "「積立投資は何年続ければ十分なのか」という疑問は、多くの投資家が持ちます。長期・積立・分散は資産形成の基本的な考え方ですが、一定年数で元本割れがなくなるわけではありません。資金を使う時期と、商品設定後に確認できる実績を分けて考えます。",
     lastUpdated: "2026年10月",
     tldr: { readTime: "約7分", forWho: "積立年数を、使う時期と商品実績の範囲から決めたい方", bullets: ["元本割れをなくす固定年数はない", "商品設定前を実績として扱わない", "積立停止・保有継続・売却を分けて考える"] },
-    conclusion: ["必要時期から逆算して運用可能期間を確認", `オルカンの検証可能期間は${continuationOrcanStartLabel}以降`, "近く使う金額と長く運用できる金額を分ける"],
+    conclusion: ["必要時期から逆算して運用可能期間を確認", "商品設定前の指数を商品の実績として扱わない", "近く使う金額と長く運用できる金額を分ける"],
     points: [
       {
         title: "5年では暴落タイミングによって損失リスクがある——短期の資金には不向き",
-        body: `資金を使う直前に株価が下落すると、積立を続けていても元本割れになる可能性があります。オルカンの当サイトの公式月次実績は${continuationOrcanStartLabel}からで、2018年1月開始の計算はできません。短期で使う資金は、価格変動と換金までの期間を確認する必要があります。`,
+        body: `資金を使う直前に株価が下落すると、積立を続けていても元本割れになる可能性があります。商品設定前の投信の評価額は計算できません。短期で使う資金は、価格変動と換金までの期間を確認する必要があります。`,
       },
       {
         title: "長期の指数データと商品設定後の実績は分けて確認",
-        body: `オルカン（eMAXIS Slim 全世界株式）の公式月次実績は${continuationOrcanStartLabel}からです。設定前の指数や別商品のデータをつないで、オルカンの10年実績とは表示しません。本ページでは、${continuationOrcanPeriod}の月3万円積立を、公式実績が存在する期間内の例として確認できます。`,
+        body: `オルカン（eMAXIS Slim 全世界株式）の設定前の指数や別商品のデータをつないで、オルカンの10年実績とは表示しません。本ページでは、${continuationOrcanPeriod}に月3万円を拠出した場合の入金元本を算術で確認できます。`,
       },
       {
         title: "30年の一定利回り試算は、商品実績とは別のもの",
@@ -1213,7 +1215,7 @@ export const GUIDE_PAGES: GuidePage[] = [
       { label: "2020年から月3万円 S&P500（5年積立）",  fundSlug: "sp500",  year: 2020, month: 1, amount: 30000 },
     ],
     faqs: [
-      { q: "積立投資で元本割れしないためには何年必要ですか？", a: `元本割れを防げる固定の年数はありません。オルカンの当サイトの公式月次実績は${continuationOrcanStartLabel}からで、この商品について10〜15年以上の積立結果は検証できません。過去の指数データと商品実績は区別し、資金を使う時期と価格変動リスクを確認します。` },
+      { q: "積立投資で元本割れしないためには何年必要ですか？", a: `元本割れを防げる固定の年数はありません。商品の設定前の指数データと商品実績は区別し、資金を使う時期と価格変動リスクを確認します。このページの元本計算には値動きが含まれません。` },
       { q: "積立投資を途中でやめるとどうなりますか？", a: "積立を停止しても保有ファンドは売却されず、値動きや運用は続きます。追加の元本投入は止まりますが、保有資産の収益を再投資する複利効果そのものが止まるわけではありません。積立の停止と、保有資産の売却は別の判断です。" },
       { q: "何歳から始めると何年間積み立てられますか？", a: "60歳まで積み立てる場合、20歳開始なら40年、30歳開始なら30年、40歳開始なら20年です。同じ月額を継続して拠出する条件では、積立期間が長いほど拠出元本は多くなります。ただし、最終的な評価額は運用期間中の値動きや費用等にも左右され、早く始めれば必ず利益が増えるわけではありません。これは年齢と積立期間の説明であり、特定商品の実績や一定利回りを仮定した資産額の試算ではありません。" },
       { q: "60代になっても積立を続けるべきですか？", a: "年齢だけでは決まりません。生活費に使う時期、預貯金で確保済みの金額、価格下落時に売却を待てるかを確認します。積立停止、保有継続、部分売却はそれぞれ別の操作です。" },
@@ -1229,8 +1231,8 @@ export const GUIDE_PAGES: GuidePage[] = [
         ],
         subsections: [
           {
-            h3: "2020年1月からオルカンを積み立てた場合の公式実績例",
-            body: `${continuationOrcanPeriod}、月3万円を月初に積み立てた例では、${continuationOrcanExample.monthsElapsed}か月の元本は${formatCurrencyFull(continuationOrcanExample.totalPrincipal)}、評価額は${formatCurrencyFull(continuationOrcanExample.finalValue)}、利益は${formatCurrencyFull(continuationOrcanExample.profit)}です。下のシミュレーション表と同じ条件で、公式の円建て分配金再投資基準価額から検証した月次実績を使用しています。売買費用・税金は含まず、この期間の結果が将来も続くことを保証しません。`,
+            h3: "2020年1月から月3万円を入金した場合の元本例",
+            body: `${continuationOrcanPeriod}に月3万円を毎月入金する条件なら、${guideMonths(2020, 1)}回の拠出元本は${formatCurrencyFull(guideMonths(2020, 1) * 30000)}です。これは入金回数と金額だけを掛けた計算で、利益・損失・評価額を示しません。資金を使う時期が近い場合は、値下がりしても売却を待てる金額と預貯金で確保する金額を分けてください。`,
           },
         ],
       },
@@ -3173,22 +3175,22 @@ export const GUIDE_PAGES: GuidePage[] = [
   {
     slug: "kodomo-nisa-orukan-vs-sp500",
     metaTitle: "こどもNISAはオルカンとS&P500どっち？長期積立で比較",
-    metaDescription: "こどもNISAでオルカンとS&P500のどちらを積み立てるか、分散範囲、米国集中度、コスト、過去実績、値動きの違いを事実ベースで比較します。",
+    metaDescription: "こどもNISAでオルカンとS&P500のどちらを積み立てるか、分散範囲、米国集中度、コスト、教育費を使う時期を比較します。",
     h1: "こどもNISAはオルカンとS&P500どっち？長期積立で比較",
     intro: `結論は一つではありません。世界の株式へ広く分散する範囲を重視するならオルカン、米国大型株への集中を受け入れるならS&P500という違いがあります。どちらも株式型の投資信託で元本割れがあり、子どもの口座だから値動きが小さくなるわけではありません。`,
     lastUpdated: "2026年10月",
-    tldr: { readTime: "要点は約3分・詳しい説明まで約7分", forWho: "こどもNISAの積立先として2商品を比較したい家庭", bullets: ["オルカンは全世界株式へ分散", "S&P500は米国大型株へ集中", "費用と過去実績はサイト共通の検証済みデータで比較"] },
+    tldr: { readTime: "要点は約3分・詳しい説明まで約7分", forWho: "こどもNISAの積立先として2商品を比較したい家庭", bullets: ["オルカンは全世界株式へ分散", "S&P500は米国大型株へ集中", "費用と教育費を使う時期を分けて確認"] },
     conclusion: ["オルカン：米国を含む世界の株式へ広く分散", "S&P500：米国大型株へ集中", "どちらを選んでも元本割れがあり、教育費を使う時期は別に確認"],
     systemCheck: [{ topic: "未成年者向けNISAの対象商品・制度開始時期", lastConfirmed: "2026-10-30", source: "金融庁 NISA特設ウェブサイト", sourceUrl: "https://www.fsa.go.jp/policy/nisa2/know/index.html" }],
     points: [
       { title: "分散範囲", body: `オルカンは先進国・新興国を含む全世界の${FUNDS.orcan.shareCount}、S&P500は米国の${FUNDS.sp500.shareCount}が対象です。` },
       { title: "信託報酬", body: `オルカンは${formatExpenseRatio("orcan")}、S&P500は${formatExpenseRatio("sp500")}です。いずれも保有中に継続して差し引かれます。` },
-      { title: "過去実績", body: `2022年の暦年リターンはオルカン${formatAnnualReturn("orcan", 2022)}、S&P500${formatAnnualReturn("sp500", 2022)}でした。過去実績は将来の成果を示すものではありません。` },
+      { title: "値動きの確認方法", body: "オルカンとS&P500では投資地域と米国株式への集中度が異なります。比較する場合は両運用会社が公表する同じ評価期間の円建て基準価額と費用を確認し、入金元本と運用後の評価額を混同しないでください。" },
     ],
     sections: [
       { h2: "長期積立との相性をどう見るか", body: "18年程度の期間があっても、開始直後や取り崩し直前に株価が下落する可能性はあります。商品選択と同時に、使う時期が近づいた資金を現金へ移すか、積立額を調整するかを別の判断として考えます。" },
       { h2: "NISA制度上の扱い", body: `両商品が金融庁のつみたて投資枠対象商品として利用金融機関で取り扱われる場合、未成年者向け枠の候補になります。実際の取扱商品は金融機関の正式発表を確認してください。${NISA_SYSTEM_DISCLAIMER}`, sourceLinks: [{ label: "金融庁 つみたて投資枠対象商品", href: "https://www.fsa.go.jp/policy/nisa2/products/index.html" }, { label: "金融庁 令和8年度税制改正の主要項目", href: "https://www.fsa.go.jp/news/r7/sonota/20251226-2/01.pdf" }] },
-      { h2: "既存の積立シミュレーションで差を確認", body: "このサイトのシミュレーションは過去の実データを使います。開始年月と毎月額をそろえて比較すると、同じ期間でも値動きと評価額が異なることを確認できます。" },
+      { h2: "同じ月額でも投資先と値動きを分けて確認", body: "2商品へ月1万円ずつ入金しても、入金元本は同じです。世界株式と米国大型株の違い、費用、資金を使う時期の違いが家計の判断点です。運用後の評価額はこのページでは計算しません。" },
     ],
     fundCards: [{ fundSlug: "orukan", monthlyAmount: 30000, compareSlug: "orukan-vs-sp500" }, { fundSlug: "sp500", monthlyAmount: 30000, compareSlug: "orukan-vs-sp500" }],
     simRows: [{ label: "オルカン：2020年から月3万円", fundSlug: "orukan", year: 2020, month: 1, amount: 30000 }, { label: "S&P500：2020年から月3万円", fundSlug: "sp500", year: 2020, month: 1, amount: 30000 }],
