@@ -69,7 +69,10 @@ assert(years.includes("本人の入金記録と評価額を照合") && !/formatA
 assert(!years.includes("yearFaqs"), "未使用の旧年次FAQ定義が残っている");
 assert(shareCard.includes("buildShareUrl") && !shareCard.includes('const url = "https://tsumitate-timemachine.com"'), "ShareCardが条件付きURLを保持していない");
 assert(shareUrl.includes("fundB?: FundId") && shareUrl.includes("endYear: number") && shareUrl.includes("endMonth: number"), "共有URLが比較商品または終了年月を保持していない");
-assert(sharePage.includes("同じ条件で結果を再現") && sharePage.includes("G品質の参考系列を含むため、商品の優劣は表示しません"), "共有先の条件再現またはG品質境界が不足");
+assert(sharePage.includes("同じ条件の元本を確認") && sharePage.includes("shared.months * shared.amount") &&
+  sharePage.includes("第三者過去月次系列による評価額・損益・途中経過は表示しません") &&
+  !/import .*@\/lib\/(?:simulation|return-series)|parseShareParams\(/.test(sharePage),
+  "共有先が本人の入金額と過去系列の結果を分離していない");
 assert(shareUrl.includes('RETURN_SERIES_REGISTRY[fund].quality !== "A"'), "G品質系列が共有URLで拒否されていない");
 assert(shareCard.includes("G品質の参考系列を含む結果は、共有用の評価額・損益として公開しません"), "ShareCardがG品質の数値共有を停止していない");
 assert(!shareCard.includes("#新NISA"), "共有文が口座条件を確認せず#新NISAを付与している");
