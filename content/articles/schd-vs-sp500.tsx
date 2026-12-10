@@ -6,12 +6,13 @@ import {
   Flag,
   ArrowRight,
 } from "lucide-react";
-import { FUNDS, formatAnnualReturn, formatExpenseRatio } from "@/lib/funds";
+import { FUNDS, formatExpenseRatio } from "@/lib/funds";
 import { NISA_SYSTEM_DISCLAIMER } from "@/lib/nisa";
 import GuideEeat from "@/components/guide/GuideEeat";
 import DisclaimerBar from "@/components/common/DisclaimerBar";
 import { SectionHeading, SpecCard } from "@/components/articles/ArticleBlocks";
 import ArticleToc from "@/components/articles/ArticleToc";
+import PrincipalDecision from "@/components/articles/PrincipalDecision";
 import type { ArticleMeta } from "@/lib/article-pages";
 
 // ─── メタデータ ────────────────────────────────────────────────────────────
@@ -150,6 +151,11 @@ export default function ArticleContent({ meta }: { meta: ArticleMeta }) {
           eMAXIS Slim 米国株式（S&amp;P500）は商品設定後の公式月次実績を検証できます。一方、SCHDの手元の過去系列は原典と商用利用条件を確認できておらず、同じ期間・通貨・分配再投資条件で両商品の評価額を比べる根拠には使いません。
         </p>
         <p className="text-sm text-slate-700 leading-relaxed">比較ページの<Link href="/compare/schd-vs-sp500" className="underline">現金受取月の検算</Link>は、読者が入力する仮定の入金額と生活費だけを計算します。SCHDの実績値でも、S&amp;P500投信の売却手取でもありません。商品の月次優劣が必要なら、SCHD側の一次データと権利確認が終わるまで判定を保留します。</p>
+        <PrincipalDecision
+          products={["SCHD", "S&P500投信"]}
+          periods={[{ year: 2020, month: 1, monthlyYen: 30000 }, { year: 2022, month: 1, monthlyYen: 30000 }]}
+          decisions={["SCHDの分配予定日と家計の支払日を別に記録し、入金までの現金を確保する", "米ドル建てETFの為替交換・分配課税と、円建て投信の信託報酬を同じ費用範囲にそろえる", "未検証のSCHD系列から商品間の過去利益や優劣を算出しない"]}
+        />
         <Link href="/about/data-sources" className="text-sm text-[#236B8E] underline underline-offset-2">検証済み系列と参考系列の区分を見る</Link>
       </section>
 
@@ -157,13 +163,13 @@ export default function ArticleContent({ meta }: { meta: ArticleMeta }) {
       <section id="section-5" className="space-y-4">
         <SectionHeading index={5} title="下落局面の数値を読む際の注意" />
         <p className="text-sm text-slate-700 leading-relaxed">
-          S&amp;P500の円ベース暦年リターンは確認できますが、SCHDはG品質の参考系列です。月次値から日中の最大下落率や正確な回復期間を算出せず、下落耐性の優劣は判定しません。
+          SCHDの手元系列は原典と権利を確認できていません。S&amp;P500の過去値だけを片側に提示して優劣を判定せず、日中の最大下落率や正確な回復期間もこのページでは算出しません。
         </p>
         <div className="space-y-3">
           {[
             {
               event: "インフレ・利上げショック（2022年）",
-              body: `eMAXIS Slim 米国株式（S&P500）の2022年の円ベース・分配金再投資込みの暦年リターンは${formatAnnualReturn("sp500", 2022)}でした。一方、当サイトのSCHD系列はG品質（参考データ・原典未検証）のため、同じ条件・確度の数値として直接比較できません。暦年リターンは年中の最大下落率でもありません。`,
+              body: "SCHDはG品質（参考データ・原典未検証）で、S&P500投信とは同じ条件・確度の過去評価額を比較できません。値下がり時に使う資金は、ETFの分配予定と円での受取日を別に確認します。",
               diff: "SCHDは検証済み数値との直接比較対象外",
               diffColor: "text-emerald-700",
             },

@@ -211,7 +211,7 @@ for (const [slug, fundA, fundB] of [
 }
 if (/label:\s*"最大下落[^\n]*formatAnnualReturn/.test(read("lib/compare-pages.ts"))) throw new Error("calendar return mislabeled as max drawdown");
 const articleSource = read("content/articles/sp500-vs-nasdaq100.tsx");
-if (!articleSource.includes('formatAnnualReturn("sp500", 2022)') || !articleSource.includes('formatAnnualReturn("nasdaq100", 2022)')) throw new Error("article annual return SSOT reference missing");
+if (!articleSource.includes("<PrincipalDecision") || !articleSource.includes('href="/compare/sp500-vs-nasdaq100"') || /simulate\(|formatAnnualReturn\(/.test(articleSource)) throw new Error("article principal and product decision boundary missing");
 if (/最大下落幅（2022年）|約-18%|約-33%|\+53\.8%/.test(articleSource)) throw new Error("article hard-coded annual return or drawdown label remains");
 const beginnerGuide = getGuidePage("nisa-beginner");
 if (!beginnerGuide.sections?.some((section) => section.body.includes("入金元本は共通") && section.body.includes("過去の利益額や順位をこのページでは表示しません"))) throw new Error("beginner guide principal-only comparison missing");
@@ -233,20 +233,20 @@ for (const reference of [
 if (/\+48\.8%|\+53\.8%|-33\.0%|2022年-33%|-18〜20%/.test(orcanNasdaqArticle)) throw new Error("orukan/NASDAQ100 article hard-coded return remains");
 if (!orcanNasdaqArticle.includes("最大下落率や回復期間を判断できない") || !orcanNasdaqArticle.includes("将来の値動きや優劣の予測として扱いません")) throw new Error("orukan/NASDAQ100 return-type distinction missing");
 const schdSpArticle = read("content/articles/schd-vs-sp500.tsx");
-for (const reference of ['formatAnnualReturn("sp500", 2022)', 'formatExpenseRatio("schd")', 'formatExpenseRatio("sp500")', "FUNDS.schd.shareCount", "FUNDS.sp500.shareCount"]) {
+for (const reference of ['formatExpenseRatio("schd")', 'formatExpenseRatio("sp500")', "FUNDS.schd.shareCount", "FUNDS.sp500.shareCount"]) {
   if (!schdSpArticle.includes(reference)) throw new Error(`SCHD/S&P500 article SSOT reference missing: ${reference}`);
 }
 if (/約−3\.4%|約−18\.4%|S&P500の回復が速い/.test(schdSpArticle)) throw new Error("SCHD/S&P500 unverified direct comparison remains");
 if (!schdSpArticle.includes("G品質（参考データ・原典未検証）") || !schdSpArticle.includes("回復速度の優劣を実績として断定しません")) throw new Error("SCHD/S&P500 quality distinction missing");
 
 const orcanSpArticle = read("content/articles/orukan-vs-sp500.tsx");
-for (const reference of ['formatAnnualReturn("orcan", 2022)', 'formatAnnualReturn("sp500", 2022)']) {
-  if (!orcanSpArticle.includes(reference)) throw new Error(`orcan/S&P500 annual return SSOT reference missing: ${reference}`);
+for (const reference of ['formatExpenseRatio("orcan")', 'formatExpenseRatio("sp500")', '<PrincipalDecision', 'href="/compare/orukan-vs-sp500"']) {
+  if (!orcanSpArticle.includes(reference)) throw new Error(`orcan/S&P500 product and household decision missing: ${reference}`);
 }
 if (/約-30%|回復速度も同水準|S&P500は約-19%|-18〜20%|下落幅はほぼ同水準/.test(orcanSpArticle)) {
   throw new Error("orcan/S&P500 unverified drawdown or recovery claim remains");
 }
-if (!orcanSpArticle.includes("最大下落率や回復期間ではありません") || !orcanSpArticle.includes("最大下落率・回復期間は未算出")) {
+if (!orcanSpArticle.includes("拠出元本だけでは最大下落率や回復速度を比較できず") || !orcanSpArticle.includes("最大下落率・回復期間は未算出")) {
   throw new Error("orcan/S&P500 metric distinction missing");
 }
 
