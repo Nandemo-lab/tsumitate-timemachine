@@ -421,7 +421,7 @@ export default async function GuidePage({ params }: Props) {
                   const { row, months, principal, fund } = simEntry;
                   return (
                     <Link
-                      href="/tools/monthly-budget-options"
+                      href="/tools/goal-cost"
                       className="block rounded-xl border border-[#D9E3E8] overflow-hidden hover:bg-[#F7FAFB] transition-colors"
                       style={{ background: `${fund.color}08` }}
                     >
@@ -452,7 +452,7 @@ export default async function GuidePage({ params }: Props) {
                       </div>
                       <div className="px-4 py-2 border-t border-[#E1E8EC] flex items-center justify-end">
                         <span className="text-[10px] font-bold text-[#236B8E] flex items-center gap-1">
-                          月額を家計から検討 <ArrowRight className="h-2.5 w-2.5" />
+                          目標額から月額を試算 <ArrowRight className="h-2.5 w-2.5" />
                         </span>
                       </div>
                     </Link>
@@ -510,7 +510,7 @@ export default async function GuidePage({ params }: Props) {
               {simResults.map(({ row, months, principal, fund }) => (
                   <Link
                     key={`${row.fundSlug}-${row.year}-${row.amount}`}
-                    href="/tools/monthly-budget-options"
+                    href="/tools/goal-cost"
                     className="block rounded-xl border border-[#D9E3E8] overflow-hidden hover:bg-[#F7FAFB] transition-colors"
                     style={{ background: `${fund.color}08` }}
                   >
@@ -542,7 +542,7 @@ export default async function GuidePage({ params }: Props) {
                     <div className="px-4 py-2 border-t border-[#E1E8EC] flex items-center justify-between">
                       <span className="text-[10px] text-slate-500">値動き・手数料は含まない元本</span>
                       <span className="text-[10px] font-bold text-[#236B8E] flex items-center gap-1">
-                        家計の月額を比較 <ArrowRight className="h-2.5 w-2.5" />
+                        目標額から月額を試算 <ArrowRight className="h-2.5 w-2.5" />
                       </span>
                     </div>
                   </Link>
@@ -599,10 +599,10 @@ export default async function GuidePage({ params }: Props) {
                         <ChevronRight className="h-3 w-3" />
                       </Link>
                       <Link
-                        href="/tools/monthly-budget-options"
+                        href="/tools/goal-cost"
                         className="px-4 py-2.5 flex items-center justify-center gap-1 text-xs font-bold text-[#236B8E] hover:bg-[#EFF5F7] transition-colors"
                       >
-                        月額の負担を比較
+                        目標額から月額を試算
                         <ArrowRight className="h-3 w-3" />
                       </Link>
                     </div>

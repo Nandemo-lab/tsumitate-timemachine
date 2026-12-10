@@ -14,6 +14,8 @@ test("published guide template does not calculate third-party historical returns
   assert.match(template, /months \* row\.amount/);
   assert.match(template, /card\.monthlyAmount \* 12/);
   assert.match(template, /評価額、利益、過去の商品の運用結果は含みません/);
+  assert.equal((template.match(/href="\/tools\/goal-cost"/g) ?? []).length, 3, "all three guide CTA positions should link to the fixed candidate tool");
+  assert.doesNotMatch(template, /href="\/tools\/monthly-budget-options"/);
   assert.doesNotMatch(template, /\bsimulate\(|\bresult\.(profit|finalValue|returnRate)|\br\.profit\b/);
   assert.doesNotMatch(content, /\bsimulate\(|formatAnnualReturn\(|nisaMonthly10kExample|continuationOrcanExample/);
   assert.match(content, /guideMonths\(2020, 1\) \* 10000/);
