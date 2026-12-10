@@ -1,7 +1,7 @@
 name: Mobile visual gate
 on:
   pull_request:
-    branches: [main, 'codex/phase*-continuation-*', 'codex/phase*-integrated-*']
+    branches: [main, 'codex/phase*-continuation-*', 'codex/phase*-integrated-*', 'codex/newchat-tsumitate-integrated-wave58-20261203']
 permissions:
   contents: read
 jobs:
@@ -16,6 +16,7 @@ jobs:
       - run: npm ci
       - run: npm install --no-save --package-lock=false playwright@1.64.1
       - run: npx playwright install --with-deps chromium
+      - run: node --test scripts/receipt-delay-stress.test.mjs
       - run: npm run build
       - name: Keep AdSense resubmission behind production evidence and OWNER review
         run: |
@@ -26,10 +27,14 @@ jobs:
           npx next start -p 3000 > /tmp/finance-preview.log 2>&1 &
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:3000/ >/dev/null && break; sleep 1; done
       - run: node scripts/mobile-visual-gate.mjs
+      - run: node scripts/receipt-delay-stress-browser.mjs
+      - run: node scripts/parental-leave-cash-browser.mjs
       - run: npm run browser:ranking-adsense-phase-m
       - uses: actions/upload-artifact@v5
         if: always()
         with:
           name: mobile-evidence
-          path: mobile-evidence/
+          path: |
+            mobile-evidence/
+            parental-leave-cash-evidence/
           retention-days: 7

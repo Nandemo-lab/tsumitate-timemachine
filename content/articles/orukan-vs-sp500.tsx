@@ -2,28 +2,27 @@ import Link from "next/link";
 import {
   CheckCircle2,
   AlertTriangle,
-  TrendingUp,
   Globe,
   Flag,
   ArrowRight,
 } from "lucide-react";
-import { simulate, formatCurrency, CURRENT_YEAR, CURRENT_MONTH } from "@/lib/simulation";
-import { FUNDS, formatAnnualReturn, formatExpenseRatio } from "@/lib/funds";
+import { FUNDS, formatExpenseRatio } from "@/lib/funds";
 import { NISA_LIMITS, formatManEn, NISA_SYSTEM_DISCLAIMER } from "@/lib/nisa";
 import GuideEeat from "@/components/guide/GuideEeat";
 import DisclaimerBar from "@/components/common/DisclaimerBar";
-import { SectionHeading, SpecCard, SimCard } from "@/components/articles/ArticleBlocks";
+import { SectionHeading, SpecCard } from "@/components/articles/ArticleBlocks";
 import ArticleToc from "@/components/articles/ArticleToc";
+import PrincipalDecision from "@/components/articles/PrincipalDecision";
 import type { ArticleMeta } from "@/lib/article-pages";
 
 // ─── メタデータ（フロントマター相当） ────────────────────────────────────────
 
 export const meta: ArticleMeta = {
   slug: "orukan-vs-sp500",
-  h1: "オルカンとS&P500どっち？違い・過去実績・判断材料を比較",
-  metaTitle: "オルカンとS&P500どっち？違い・過去実績・判断材料を比較",
+  h1: "オルカンとS&P500どっち？地域・費用・家計の期限を比較",
+  metaTitle: "オルカンとS&P500どっち？地域・費用・判断材料を比較",
   metaDescription:
-    "オルカン（全世界株）とS&P500の商品構造・費用・同条件の積立実績を比較し、数値の読み方と確認事項を整理します。",
+    "オルカン（全世界株）とS&P500の投資地域・費用・重複を比較し、同じ月額の拠出元本と使う時期を確認します。",
   lastUpdated: "2026年12月",
   publishedAt: "2025-06-01",
   category: "比較コラム",
@@ -45,10 +44,6 @@ export const meta: ArticleMeta = {
 
 // ─── シミュレーションデータ（ビルド時に計算・SSGで静的化） ────────────────────
 
-const simOrcan      = simulate({ fundId: "orcan",  startYear: 2020, startMonth: 1, monthlyAmount: 30000 });
-const simSp500      = simulate({ fundId: "sp500",  startYear: 2020, startMonth: 1, monthlyAmount: 30000 });
-const simOrcanLong  = simulate({ fundId: "orcan",  startYear: 2018, startMonth: 11, monthlyAmount: 30000 });
-const simSp500Long  = simulate({ fundId: "sp500",  startYear: 2018, startMonth: 11, monthlyAmount: 30000 });
 
 // ─── 目次 ────────────────────────────────────────────────────────────────────
 
@@ -57,12 +52,12 @@ const TOC = [
   "オルカンとは？特徴と仕組み",
   "S&P500とは？特徴と仕組み",
   "オルカンとS&P500の違いを比較",
-  "過去の積立シミュレーションで比較",
+  "拠出元本と商品選択の判断条件",
   "暴落時の動き方の違い",
   "新NISAで確認する条件",
   "購入前に2商品を並べて確認",
   "S&P500側の条件",
-  "積立タイムマシンで実際に確かめよう",
+  "商品と家計の条件を自分で確認",
 ];
 
 // ─── 記事コンテンツコンポーネント ────────────────────────────────────────────
@@ -85,7 +80,7 @@ export default function ArticleContent({ meta }: { meta: ArticleMeta }) {
             {[
               "投資地域：オルカンは全世界、S&P500は米国大型株に集中",
               "重複：オルカンにも米国株が含まれるため、2本保有時は米国比率が上がる",
-              "実績：同じ開始月・月額・終了月にそろえた結果は比較ページで再計算する",
+              "家計：使う時期から逆算し、値下がりしても待てる額を決める",
             ].map((t, i) => (
               <li key={i} className="flex items-start gap-2 text-sm text-slate-700">
                 <CheckCircle2 className="h-4 w-4 text-[#236B8E] flex-shrink-0 mt-0.5" />
@@ -94,7 +89,7 @@ export default function ArticleContent({ meta }: { meta: ArticleMeta }) {
             ))}
           </ul>
           <p className="text-xs text-slate-500 leading-relaxed pt-1">
-            ※ 過去の積立結果は開始月と期間で変わります。この記事は商品構造と結果の読み方を整理し、購入を推奨するものではありません。
+            ※ 元本の例は毎月の入金額を足したものです。運用後の評価額や成果を示さず、購入を推奨するものでもありません。
           </p>
         </div>
       </section>
@@ -131,7 +126,7 @@ export default function ArticleContent({ meta }: { meta: ArticleMeta }) {
           ["新NISA対応", "つみたて投資枠・成長投資枠ともに対象"],
         ]} />
         <p className="text-sm text-slate-600 leading-relaxed">
-          この記事の数値比較は、eMAXIS Slim 米国株式（S&amp;P500）とオルカンの公式月次データがそろう共通期間に限定しています。S&amp;P500は米国大型株へ投資するため、オルカンより投資地域が集中しています。
+          S&amp;P500は米国大型株へ投資するため、オルカンより投資地域が集中しています。記事内の拠出元本には運用結果を含めません。
           <a href="https://www.spglobal.com/spdji/en/indices/equity/sp-500/" className="ml-1 underline">S&amp;P Dow Jones Indicesの対象範囲</a>と<a href="https://www.am.mufg.jp/pdf/seimokuromi/253266/253266_20250725.pdf" className="ml-1 underline">運用会社の投信目論見書</a>を別々に確認できます。
         </p>
       </section>
@@ -157,7 +152,7 @@ export default function ArticleContent({ meta }: { meta: ArticleMeta }) {
                 ["対象国",     "先進国・新興国",     "米国のみ"],
                 ["銘柄数",     FUNDS.orcan.shareCount,  FUNDS.sp500.shareCount],
                 ["分散範囲",   "米国を含む複数国・業種", "米国の複数業種"],
-                ["実績の確認", "共通条件で再計算",        "共通条件で再計算"],
+                ["家計の確認", "使う期限と元本を確認", "使う期限と元本を確認"],
                 ["信託報酬",   formatExpenseRatio("orcan"), formatExpenseRatio("sp500")],
                 ["地域集中",   "米国以外も含む",          "米国大型株に集中"],
                 ["対象外",     "MSCI ACWIの対象外の小型株など", "米国小型株・米国外の株式"],
@@ -176,54 +171,15 @@ export default function ArticleContent({ meta }: { meta: ArticleMeta }) {
         </p>
       </section>
 
-      {/* 4. 過去シミュレーション */}
+      {/* 4. 入金元本と判断条件（第三者の過去系列を使用しない） */}
       <section id="section-4" className="space-y-4">
-        <SectionHeading index={4} title="過去の積立シミュレーションで比較" />
-        <p className="text-sm text-slate-700 leading-relaxed">
-          両商品の公式な分配金再投資基準価額から検証した、商品設定後の月次実績を使った計算結果です。
-        </p>
-        <div className="space-y-2">
-          <p className="text-xs font-bold text-slate-600">
-            【2020年1月〜{CURRENT_YEAR}年{CURRENT_MONTH}月】毎月{formatCurrency(30000)}積立
-          </p>
-          <div className="grid grid-cols-2 gap-3">
-            <SimCard name="オルカン" color="#6366f1" sim={simOrcan} />
-            <SimCard name="S&P500"   color="#f59e0b" sim={simSp500} />
-          </div>
-        </div>
-        <div className="space-y-2">
-          <p className="text-xs font-bold text-slate-600">
-              【2018年11月〜{CURRENT_YEAR}年{CURRENT_MONTH}月】毎月{formatCurrency(30000)}積立（両商品の検証済み実績が揃う期間）
-          </p>
-          <div className="grid grid-cols-2 gap-3">
-            <SimCard name="オルカン" color="#6366f1" sim={simOrcanLong} />
-            <SimCard name="S&P500"   color="#f59e0b" sim={simSp500Long} />
-          </div>
-        </div>
-        <div className="rounded-xl bg-white border border-[#E1E8EC] p-4 space-y-1.5">
-          <p className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-            <TrendingUp className="h-3.5 w-3.5 text-emerald-700" />
-            読み取れること
-          </p>
-          <ul className="space-y-1.5 pl-5">
-            {[
-              "過去の成績ではS&P500がオルカンをやや上回っている",
-              "この検証期間では、両者とも期間末評価額が元本を上回った",
-              "開始年・期間によって差は変動する（特定の期間が未来を保証しない）",
-            ].map((t, i) => (
-              <li key={i} className="text-xs text-slate-600 list-disc">{t}</li>
-            ))}
-          </ul>
-        </div>
-        <p className="text-xs text-slate-500 leading-relaxed">
-          ※両系列とも「A：公式月次データ」です。商品設定後の実績を使用しており、将来の成果を示すものではありません。
-        </p>
+        <SectionHeading index={4} title="拠出元本と商品選択の判断条件" />
+        <PrincipalDecision
+          products={["オルカン", "S&P500"]}
+          periods={[{ year: 2020, month: 1, monthlyYen: 30000 }, { year: 2018, month: 11, monthlyYen: 30000 }]}
+          decisions={["オルカンにも米国株が含まれるため、二本保有時は同じ企業への投資を合算する", "米国以外の株式も必要か、米国大型株への集中を選ぶかを決める", "使う時期が近い資金は、値下がり時の売却を待てるか確認する"]}
+        />
       </section>
-
-      <p className="text-sm text-slate-700 leading-relaxed">
-        二商品を併用するなら、同じ企業をどちらにも持つことがあります。たとえば各商品を50万円ずつ保有し、同一企業の比率をそれぞれ仮に4％・6％とすると、その企業への投資は2万円＋3万円＝5万円です。比率は説明用の仮定であり、実際の組入ではありません。
-        <Link href="/guide/three-stock-indexes-company-overlap-ledger" className="underline">三商品まで広げた企業別持分の数え方</Link>では、資料の基準日と家計の支払月も一緒に確認できます。
-      </p>
 
       {/* 5. 暴落時 */}
       <section id="section-5" className="space-y-4">
@@ -241,13 +197,13 @@ export default function ArticleContent({ meta }: { meta: ArticleMeta }) {
             },
             {
               event: "インフレ・利上げショック（2022年）",
-              body: `2022年の円ベース・分配金再投資込みの暦年リターンは、オルカンが${formatAnnualReturn("orcan", 2022)}、S&P500が${formatAnnualReturn("sp500", 2022)}でした。これは各年の年初から年末までの変化であり、年中の最大下落率や回復期間ではありません。`,
-              diff: "暦年リターンを同じ条件で比較",
+              body: "金利や為替の変化は、全世界株式と米国大型株の円建て投信の値動きにそれぞれ影響します。保有額と使う予定日を先に確認し、値下がり時に売却せずに待てる金額を分けてください。",
+              diff: "価格変動と家計の使用時期を分ける",
               diffColor: "text-slate-600",
             },
             {
               event: "数値を読む際の注意",
-              body: "単年の暦年リターンが近くても、年中の値動き、最大下落率、回復までの期間が同じとは限りません。地域分散の有無だけから将来の下落耐性を断定することもできません。",
+              body: "地域分散の有無だけから将来の下落耐性を断定できません。商品ごとの公式資料で対象地域、費用、組入を同じ基準日で確認し、家計の予備資金を別に確保します。",
               diff: "指標ごとに分けて確認",
               diffColor: "text-orange-600",
             },
@@ -262,7 +218,7 @@ export default function ArticleContent({ meta }: { meta: ArticleMeta }) {
         <div className="rounded-xl bg-amber-500/8 border border-amber-500/20 p-4 flex items-start gap-3">
           <AlertTriangle className="h-4 w-4 text-orange-600 flex-shrink-0 mt-0.5" />
           <p className="text-xs text-slate-700 leading-relaxed">
-            オルカンとS&amp;P500はいずれも株式商品で、価格が大きく下がる可能性があります。上記の暦年リターンだけでは最大下落率や回復速度を比較できず、将来のリスクが同等であることも示しません。
+            オルカンとS&amp;P500はいずれも株式商品で、価格が大きく下がる可能性があります。拠出元本だけでは最大下落率や回復速度を比較できず、将来のリスクが同等であることも示しません。
           </p>
         </div>
       </section>
@@ -354,10 +310,9 @@ export default function ArticleContent({ meta }: { meta: ArticleMeta }) {
 
       {/* 9. CTA */}
       <section id="section-9" className="space-y-4">
-        <SectionHeading index={9} title="積立タイムマシンで実際に確かめよう" />
+        <SectionHeading index={9} title="商品と家計の条件を自分で確認" />
         <p className="text-sm text-slate-700 leading-relaxed">
-          「もし○○年から積み立てていたら？」を、オルカン・S&P500それぞれで実際に確かめてみましょう。
-          あなた自身の開始年・毎月の積立額で、同じ条件の期末評価額と元本を再計算できます。<Link href="/tools/product-check" className="ml-1 underline">指数と投信の対象範囲</Link>を確認し、<Link href="/tools/fee-impact" className="underline">信託報酬差は仮定を明示して計算</Link>できます。
+          <Link href="/tools/product-check" className="underline">指数と投信の対象範囲</Link>を公式資料と照合し、<Link href="/tools/fee-impact" className="underline">費用差を本人の仮定で試算</Link>できます。入金元本と使う時期を先に決め、過去評価額を将来の収益見込みに転用しません。
         </p>
         <Link
           href="/compare/orukan-vs-sp500"
@@ -368,9 +323,9 @@ export default function ArticleContent({ meta }: { meta: ArticleMeta }) {
           <p className="text-lg font-black text-[#263A53] leading-tight">
             オルカンとS&P500を<br />実際に比較してみませんか？
           </p>
-          <p className="text-xs text-[#263A53]/70">開始年・積立額を自分で設定 ・ 差額をリアルタイム計算</p>
+          <p className="text-xs text-[#263A53]/70">投資地域・組入の重複・費用・家計の使用期限を比較</p>
           <div className="flex items-center gap-1.5 mt-3">
-            <span className="text-sm font-black text-white">比較シミュレーションを開く</span>
+            <span className="text-sm font-black text-white">商品と家計の条件を確認</span>
             <ArrowRight className="h-4 w-4 text-[#263A53]" />
           </div>
         </Link>

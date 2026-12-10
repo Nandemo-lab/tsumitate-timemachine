@@ -42,7 +42,7 @@ export function planCashflowReturnHref(planConditions: string | null, monthlyAmo
       change.monthlyAfterYen < 0 || change.monthlyAfterYen > 1_000_000 ||
       change.pauseMonths < 0 || change.pauseStartMonth < 0 ||
       (change.pauseStartMonth === 0) !== (change.pauseMonths === 0) ||
-      (change.pauseMonths > 0 && ((change.pauseStartMonth - 1) % 12 !== 0 ||
+      (change.pauseMonths > 0 && (change.pauseStartMonth < 1 || (change.pauseStartMonth - 1) % 12 !== 0 ||
         change.pauseStartMonth + change.pauseMonths - 1 > months)) ||
       change.spendingMonth < 0 || change.spendingMonth > months ||
       change.spendingYen < 0 || change.spendingYen > 10_000_000 ||
@@ -244,7 +244,7 @@ export function goalBudgetCashflowHref(goalBudgetConditions: string | null, mont
     !Number.isSafeInteger(change.monthlyAfterYen) || change.monthlyAfterYen < 0 || change.monthlyAfterYen > 1_000_000 ||
     !Number.isSafeInteger(change.pauseStartMonth) || !Number.isSafeInteger(change.pauseMonths) || change.pauseMonths < 0 ||
     (change.pauseMonths === 0) !== (change.pauseStartMonth === 0) ||
-    (change.pauseMonths > 0 && ((change.pauseStartMonth - 1) % 12 !== 0 || change.pauseStartMonth + change.pauseMonths - 1 > laterYears * 12))) return null;
+    (change.pauseMonths > 0 && (change.pauseStartMonth < 1 || (change.pauseStartMonth - 1) % 12 !== 0 || change.pauseStartMonth + change.pauseMonths - 1 > laterYears * 12))) return null;
 
   params.set("monthlyBudgetYen", String(monthlyBudget));
   params.set("scenario", "1");

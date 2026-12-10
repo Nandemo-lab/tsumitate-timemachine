@@ -2,7 +2,7 @@ name: Independent calculators candidate
 
 on:
   pull_request:
-    branches: [main, codex/seo-cloudflare-20261127, codex/education-candidate-20261130, codex/large-batch-20261130, codex/planning-phase2-20261130, codex/finance-phase3-20261130, codex/finance-phase4-20261130, codex/finance-phase5-20261130, codex/finance-phase6-operations-20261130, codex/finance-phase6-own-data-20261130, codex/finance-phase7-20261130, codex/finance-phase8-20261130, codex/finance-phase8-equal-principal-20261130, codex/finance-phase8-ex-japan-20261130, codex/finance-phase9-historical-risk-20261201, 'codex/phase*-integrated-*', 'codex/phase*-continuation-*']
+    branches: [main, codex/seo-cloudflare-20261127, codex/education-candidate-20261130, codex/large-batch-20261130, codex/planning-phase2-20261130, codex/finance-phase3-20261130, codex/finance-phase4-20261130, codex/finance-phase5-20261130, codex/finance-phase6-operations-20261130, codex/finance-phase6-own-data-20261130, codex/finance-phase7-20261130, codex/finance-phase8-20261130, codex/finance-phase8-equal-principal-20261130, codex/finance-phase8-ex-japan-20261130, codex/finance-phase9-historical-risk-20261201, 'codex/phase*-integrated-*', 'codex/phase*-continuation-*', 'codex/newchat-tsumitate-integrated-wave58-20261203']
     paths:
       - '.github/workflows/rights-safe-candidate.yml'
       - 'app/tools/**'
@@ -58,6 +58,8 @@ jobs:
         run: node --test scripts/plan-handoff.test.mjs scripts/own-return-simulation.test.mjs scripts/own-portfolio-simulation.test.mjs
       - name: Verify two-deadline budget arithmetic
         run: node scripts/dual-goal-budget.test.mjs
+      - name: Verify earmarked education and housing cash deadlines
+        run: node --test scripts/goal-cash-allocation.test.mjs
       - name: Verify withdrawal sequence assumptions and funding bounds
         run: node scripts/withdrawal-simulation.test.mjs
       - name: Verify official product scope metadata without performance series
@@ -67,6 +69,7 @@ jobs:
       - name: Prepare unpublished candidate
         env:
           RIGHTS_SAFE_PUBLIC_ORIGIN: https://plan.tsumitate-timemachine.com
+          RIGHTS_SAFE_SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: node scripts/prepare-rights-safe-public.mjs
       - name: Audit routes, assets and historical data markers
         run: node scripts/audit-rights-safe-public.mjs

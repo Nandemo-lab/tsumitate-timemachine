@@ -137,11 +137,9 @@ export const FUNDS: Record<FundId, Fund> = {
     color: "#059669", riskLevel: null,
     description: "米国の配当株を対象とするETF",
     shareCount: "約100銘柄",
-    annualReturns: {
-      2015: -0.012, 2016: 0.173, 2017: 0.185, 2018: -0.074,
-      2019: 0.278, 2020: 0.068, 2021: 0.299, 2022: -0.034,
-      2023: 0.068, 2024: 0.141, 2025: 0.065,
-    },
+    // 原典・通貨・分配・費用・為替処理を値ごとに確認できない旧年次系列は配信しない。
+    // 商品属性は残すが、検証済み系列が整うまでは利回りを空欄にする。
+    annualReturns: {},
     encyclopedia: {
       nickname: "SCHD",
       formalName: "Schwab U.S. Dividend Equity ETF（SCHD）",

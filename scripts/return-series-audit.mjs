@@ -18,6 +18,8 @@ for (const fundId of allFunds) {
 }
 ok((registrySource.match(/definitionFromLedger\("/g) ?? []).length === 9, "A series count = 9");
 ok(/schd:[\s\S]*?quality: "G"/.test(registrySource), "SCHD remains G");
+const schdFundBlock = fundsSource.split(/^  schd: \{/m)[1]?.split(/^  \},/m)[0] ?? "";
+ok(/annualReturns:\s*\{\s*\}/.test(schdFundBlock), "SCHD G-quality annual returns are not published");
 ok(!/annualReturns\[year\]\s*\?\?/.test(simulationSource), "no annual fallback chain");
 ok(!/CURRENT_YEAR\]\s*\?\?\s*0\.10/.test(simulationSource), "no CURRENT_YEAR/10% fallback");
 ok(/filter\(\(fund\) => VERIFIED_FUND_IDS\.includes/.test(simulationSource), "performance ranking is A-only");

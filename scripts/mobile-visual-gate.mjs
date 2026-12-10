@@ -4,6 +4,7 @@ import { mkdir, writeFile } from 'node:fs/promises'
 const base = 'http://127.0.0.1:3000'
 const pages = [
   '/', '/compare/orukan-vs-sp500', '/compare/orukan-vs-nasdaq100',
+  '/compare/schd-vs-sp500',
   '/compare/vti-vs-sp500', '/simulate/orcan/2024',
   '/simulate/orcan/2024?amount=50000',
   '/share?f=orcan&y=2024&m=1&ey=2026&em=9&a=50000',
@@ -13,13 +14,19 @@ const pages = [
   '/share?f=orcan&fb=sp500&y=2024&m=1&ey=2026&em=9&a=50000',
   '/share?f=orcan&y=2024&m=1&ey=2026&em=9&a=0',
   '/guide/orukan-ippon-de-ii',
+  '/guide/dollar-cost-averaging',
+  '/guide/education-two-children-payment-calendar',
+  '/guide/housing-savings-payroll-vs-down-payment-cash',
+  '/guide/pension-bimonthly-cashflow-vs-monthly-withdrawal',
   '/orukan', '/sp500', '/nasdaq100', '/vti', '/fund/fangplus',
   '/tools/own-data',
   '/tools/goal-cost',
+  '/tools/goal-cash-allocation',
+  '/tools/receipt-delay-stress',
   '/tools/plan',
   '/tools/withdrawal',
 ]
-const widths = [375, 390, 430]
+const widths = [375, 390, 430, 1440]
 const results = []
 await mkdir('mobile-evidence', { recursive: true })
 const browser = await chromium.launch({
@@ -31,7 +38,9 @@ const browser = await chromium.launch({
 try {
   for (const width of widths) {
     const context = await browser.newContext({ viewport: { width, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true })
-    for (const path of pages) {
+    // Desktop screenshot focuses on the adopted home layout; the rest of the
+    // mobile suite remains at its original three viewports.
+    for (const path of width === 1440 ? ['/'] : pages) {
       const page = await context.newPage()
       // Keep the layout gate deterministic; third-party AdSense is not part of this visual test.
       await page.route('https://pagead2.googlesyndication.com/**', route => route.fulfill({ status: 200, contentType: 'application/javascript', body: '' }))
@@ -58,11 +67,29 @@ try {
         await page.getByRole('button', { name: '端末内で計算' }).click()
       }
       if (path === '/tools/goal-cost') await page.getByRole('button', { name: '必要な月額を比較する' }).click()
+      if (path === '/tools/goal-cash-allocation') {
+        if (!await page.getByText('3か月目から発生').count() || !await page.getByText('初月に別途必要な現金 0万円').count()) {
+          throw new Error(`${path} at ${width}px: default allocation result missing`)
+        }
+        await page.getByLabel('教育用に毎月残す現金（万円）').fill('4')
+        if (!await page.getByText('6か月目から発生').count()) {
+          throw new Error(`${path} at ${width}px: edited allocation did not recalculate`)
+        }
+      }
+      if (path === '/tools/receipt-delay-stress') {
+        if (!await page.getByText('予備費を守るため初月に追加する現金：170,000円').count()) {
+          throw new Error(`${path} at ${width}px: delayed receipt result missing`)
+        }
+        await page.getByLabel('予定入金月（開始から何か月目）').fill('6')
+        if (!await page.getByText('予備費を守るため初月に追加する現金：180,000円').count()) {
+          throw new Error(`${path} at ${width}px: delay recalculation missing`)
+        }
+      }
       if (path === '/tools/withdrawal') {
         // Exercise the delayed fixed-income path added to the withdrawal planner,
         // rather than accepting a result produced only from the legacy defaults.
         await page.getByLabel('開始時の資産').fill('1200')
-        await page.getByLabel('最初の月の取崩額（収入で補う前）').fill('100')
+        await page.getByLabel('最初の月の定期支出（収入を引く前）').fill('100')
         await page.getByLabel('取り崩す期間').fill('3')
         await page.getByLabel('費用控除後の想定年率').fill('0')
         await page.getByLabel('取崩額に反映する物価上昇率').fill('0')
@@ -71,7 +98,15 @@ try {
         await page.getByLabel('開始後の月額収入（将来の名目額）').fill('100')
         await page.getByRole('button', { name: '取り崩しを試算する' }).click()
       }
-      const layout = await page.evaluate(async () => ({
+      if (path.includes('/guide/') && path !== '/guide/orukan-ippon-de-ii') {
+        // The article template keeps later sections inside collapsed details.
+        // Keep one immediate entry visible, then open the detailed example.
+        if (await page.getByRole('link', { name: '月別の現金計算' }).count() !== 1) {
+          throw new Error(`${path} at ${width}px: first-section cash calculation entry missing`)
+        }
+        await page.locator('.tm-guide-section').last().locator('summary').click()
+      }
+      const layout = await page.evaluate(async currentPath => ({
         viewport: innerWidth,
         documentWidth: document.documentElement.scrollWidth,
         labVitals: window.__mobileVitals,
@@ -85,15 +120,46 @@ try {
         buttons: [...document.querySelectorAll('a, button')].filter(element => element.getBoundingClientRect().width > 0).length,
         text: document.body.innerText,
         ogDescription: document.querySelector('meta[property="og:description"]')?.content || '',
+        inputValues: [...document.querySelectorAll('input')].map(input => input.value),
+        robots: document.querySelector('meta[name="robots"]')?.content || '',
         bytes: performance.getEntriesByType('resource').reduce((n, r) => n + (r.transferSize || 0), 0),
-      }))
+        homeStructure: currentPath === '/' ? {
+          hero: !!document.querySelector('.tm-home-hero'),
+          illustration: !!document.querySelector('.tm-editorial-illustration img'),
+          calculator: !!document.querySelector('.tm-simulator-panel'),
+          nav: !!document.querySelector('nav[aria-label="主要メニュー"]'),
+          navFixed: (() => { const nav = document.querySelector('nav[aria-label="主要メニュー"]'); return nav ? getComputedStyle(nav).position === 'fixed' && Math.abs(nav.getBoundingClientRect().bottom - innerHeight) <= 1 : false })(),
+        } : null,
+      }), path)
+      if (path === '/' && (
+        !layout.homeStructure.hero || !layout.homeStructure.illustration ||
+        !layout.homeStructure.calculator || (width < 768 && !layout.homeStructure.navFixed) ||
+        !layout.text.includes('以下は入金額だけの計算です') ||
+        layout.text.includes('もし2020年から積み立てていたら？')
+      )) throw new Error(`home at ${width}px: adopted structure or rights-safe copy missing`)
+      if (path === '/compare/schd-vs-sp500' &&
+          (!layout.text.includes('外部提供元の過去月次系列を転載・加工した積立評価額を表示しません') ||
+           !layout.text.includes('従来の過去積立結果は利用できなくなります') ||
+           await page.getByRole('heading', { name: '過去実績と仮定の区別' }).count() !== 1 ||
+           // The visible unit (%) is inside each label's accessible name.
+           await page.getByRole('spinbutton', { name: /^SCHDに仮定する年率\s*%$/ }).count() !== 1 ||
+           await page.getByRole('spinbutton', { name: /^S&P500に仮定する年率\s*%$/ }).count() !== 1 ||
+           await page.getByRole('button', { name: '入力条件で比較する' }).count() !== 1)) {
+        throw new Error(`${path} at ${width}px: rights boundary or independent assumption inputs missing`)
+      }
+      if (path.includes('/guide/') && path !== '/guide/orukan-ippon-de-ii') {
+        const cashLinks = await page.getByRole('link', { name: '月別の現金計算' }).count()
+        if (!layout.text.includes('月別の現金計算') || cashLinks === 0) {
+          throw new Error(`${path} at ${width}px: expanded guide cash calculation link missing`)
+        }
+      }
       const slug = path === '/' ? 'home' : path.replace(/\W+/g, '-').replace(/^-|-$/g, '')
       await page.screenshot({ path: `mobile-evidence/${slug}-${width}.png`, fullPage: true })
       const amountChecks = new Map([
-        ['10000', ['毎月1万円', '33万円']],
-        ['30000', ['毎月3万円', '99万円']],
-        ['50000', ['毎月5万円', '165万円']],
-        ['100000', ['毎月10万円', '330万円']],
+        ['10000', ['毎月10,000円', '330,000円']],
+        ['30000', ['毎月30,000円', '990,000円']],
+        ['50000', ['毎月50,000円', '1,650,000円']],
+        ['100000', ['毎月100,000円', '3,300,000円']],
       ])
       const shareAmount = path.startsWith('/share') && amountChecks.get(new URLSearchParams(path.split('?')[1]).get('a'))
       // The result table gained separate unpaid-regular and one-off columns.
@@ -118,9 +184,13 @@ try {
           layout.text.includes('通常の月額は3年目1か月目、別の一時支出は設定なし') &&
           layout.text.includes('年末残高の推移') && withdrawalColumnsVisible
         : path.includes('amount=50000')
-        ? layout.text.includes('毎月5万円') && layout.text.includes('165万円') && layout.text.includes('221万円')
+        ? layout.inputValues.includes('50000') &&
+          layout.text.includes('毎月同額を入れた場合の入金元本') &&
+          layout.text.includes('防衛資金と予定支出を12分割して残る月額') &&
+          !layout.text.includes('165万円') && !layout.text.includes('221万円') &&
+          layout.robots.includes('noindex')
         : path.includes('a=0') ? layout.text.includes('共有条件を確認できません')
-          : shareAmount ? layout.text.includes(shareAmount[0]) && layout.text.includes(shareAmount[1]) && layout.text.includes('期間末評価額') && (!path.includes('fb=sp500') || layout.text.includes('S&P500'))
+          : shareAmount ? layout.text.includes(shareAmount[0]) && layout.text.includes(shareAmount[1]) && layout.text.includes('積立元本') && layout.text.includes('過去月次系列による評価額・損益・途中経過は表示しません') && (!path.includes('fb=sp500') || layout.text.includes('S&P500'))
             : true
       const ogAccurate = !path.startsWith('/share') || (!layout.ogDescription.includes('3万円') && !layout.ogDescription.includes('30000'))
       const { text, ...metrics } = layout

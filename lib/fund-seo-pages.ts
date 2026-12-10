@@ -28,7 +28,7 @@ export const FUND_PAGES: FundPage[] = [
   // ── オルカン ─────────────────────────────────────────────────────────
   {
     slug: "orukan",
-    contextualComparison: "世界分散型と米国高配当型の違いは、[オルカンと米国ETF SCHDの比較](/compare/orukan-vs-schd)で確認できます。SCHDの数値は原典未検証の参考データです。",
+    contextualComparison: "世界分散型と米国高配当型の違いは、[オルカンと米国ETF SCHDの比較](/compare/orukan-vs-schd)で確認できます。SCHDの過去月次系列は原典未検証のため、同ページは過去収益の勝敗を示しません。",
     fundId: "orcan",
     metaTitle: "オルカン（全世界株式）とは？投資対象・費用・積立実績",
     metaDescription:
@@ -278,7 +278,7 @@ export const FUND_PAGES: FundPage[] = [
   // ── FANG+ ─────────────────────────────────────────────────────────────
   {
     slug: "fangplus",
-    contextualComparison: `ICEの[NYSE FANG+指数方法書](https://www.ice.com/publicdocs/data/NYSE_FANGplus_Index_Methodology.pdf)では10銘柄の等ウェイトと定期的な構成見直しを定めています。これをNASDAQ100商品へ追加する場合、同じ企業を二商品で何円ずつ保有するか、同日付の組入表で重複を確認します。指数の10%という初期ウェイトを、実際の保有商品の現在比率として固定しません。国内投信iFreeNEXT FANG+インデックスの費用は${formatExpenseRatio("fangplus")}で、指数自体の値動きとは別です。[大和アセットマネジメントの商品資料](https://www.daiwa-am.co.jp/funds/detail/3346/detail_top.html)で基準日、費用、分配を確認し、[NASDAQ100との比較](/compare/nasdaq100-vs-fangplus)では同じ暦月・円建て・入金額の条件を揃えます。過去の順位は将来の優位を示しません。`,
+    contextualComparison: `ICEの[NYSE FANG+指数方法書](https://www.ice.com/publicdocs/data/NYSE_FANGplus_Index_Methodology.pdf)では10銘柄の等ウェイトと定期的な構成見直しを定めています。これをNASDAQ100商品へ追加する場合、同じ企業を二商品で何円ずつ保有するか、同日付の組入表で重複を確認します。指数の10%という初期ウェイトを、実際の保有商品の現在比率として固定しません。国内投信iFreeNEXT FANG+インデックスの費用は${formatExpenseRatio("fangplus")}で、指数自体の値動きとは別です。[大和アセットマネジメントの商品資料](https://www.daiwa-am.co.jp/funds/detail/3346/detail_top.html)で基準日、費用、分配を確認し、[NASDAQ100との比較](/compare/nasdaq100-vs-fangplus)では指数の対象・企業重複・費用と家計期限を確認できます。過去実績の優劣は示しません。`,
     fundId: "fangplus",
     metaTitle: "FANG+とは？NASDAQ100との違い・リスク・積立実績を解説",
     metaDescription:

@@ -13,10 +13,9 @@ import {
   ShieldCheck,
   ListOrdered,
 } from "lucide-react";
-import { getGuidePage, GUIDE_PAGES, getGuideSeriesForSlug } from "@/lib/guide-pages";
+import { getGuidePage, GUIDE_PAGES, getGuideSeriesForSlug, GUIDE_REFERENCE_YEAR, GUIDE_REFERENCE_MONTH } from "@/lib/guide-pages";
 import { COMPARE_PAGES } from "@/lib/compare-pages";
 import { FUNDS } from "@/lib/funds";
-import { simulate, formatCurrency, formatYearMonth, CURRENT_YEAR, CURRENT_MONTH } from "@/lib/simulation";
 import { FundId } from "@/types";
 import SiteFooter from "@/components/layout/SiteFooter";
 import GuideEeat from "@/components/guide/GuideEeat";
@@ -137,23 +136,24 @@ export default async function GuidePage({ params }: Props) {
   if (!page) notFound();
   const isBeginnerGuide = slug.startsWith("kodomo-nisa") || BEGINNER_LEAD_SLUGS.has(slug);
 
-  // シミュレーション行の計算
+  // 公開ガイドは第三者の過去系列を再計算しない。ここでは拠出元本だけを算術で示す。
   const simResults = page.simRows.map((row) => {
     const fundId = SLUG_TO_FUND_ID[row.fundSlug];
-    const result = simulate({
-      fundId,
-      startYear: row.year,
-      startMonth: row.month,
-      monthlyAmount: row.amount,
-    });
-    return { row, result, fund: FUNDS[fundId] };
+    const months = Math.max(0, (GUIDE_REFERENCE_YEAR - row.year) * 12 + GUIDE_REFERENCE_MONTH - row.month + 1);
+    const principal = months * row.amount;
+    return { row, months, principal, fund: FUNDS[fundId] };
   });
 
   // 関連ガイドのラベル取得
-  const relatedGuideItems = page.relatedGuides.map((s) => ({
-    slug: s,
-    label: GUIDE_LABELS[s] ?? s,
-  }));
+  const relatedGuideItems = page.relatedGuides.map((s) => {
+    const relatedPage = getGuidePage(s);
+    return {
+      slug: s,
+      // New planning guides are added more frequently than this short editorial
+      // label map. Never expose an internal slug as the visible link question.
+      label: GUIDE_LABELS[s] ?? relatedPage?.h1 ?? s,
+    };
+  });
   const readingJourney: ReadingJourneyItem[] = KODOMO_READING_JOURNEYS[slug] ?? relatedGuideItems.slice(0, 3).map(({ slug: relatedSlug, label }) => {
     const relatedPage = getGuidePage(relatedSlug);
     return {
@@ -400,7 +400,7 @@ export default async function GuidePage({ params }: Props) {
                   <div className="tm-guide-section__body">
                 {isBeginnerGuide && simEntry && (
                   <p className="rounded-lg bg-[#FFF7F1] px-3 py-2 text-sm leading-6 text-[#6B4A36]">
-                    ここに示す金額は2020年以降の過去実績です。2027年以降の成果を予測するものではありません。
+                    下の金額は毎月の入金額を足した元本です。利益や将来の評価額は含みません。
                   </p>
                 )}
                 <GuideBodyText
@@ -416,13 +416,12 @@ export default async function GuidePage({ params }: Props) {
                     />
                   </div>
                 ))}
-                {/* シミュレーション実績カード */}
+                {/* 入金元本だけの参考カード */}
                 {simEntry && (() => {
-                  const { row, result, fund } = simEntry;
-                  const isProfit = result.profit >= 0;
+                  const { row, months, principal, fund } = simEntry;
                   return (
                     <Link
-                      href={`/${row.fundSlug}/${row.year}`}
+                      href="/tools/goal-cost"
                       className="block rounded-xl border border-[#D9E3E8] overflow-hidden hover:bg-[#F7FAFB] transition-colors"
                       style={{ background: `${fund.color}08` }}
                     >
@@ -435,37 +434,25 @@ export default async function GuidePage({ params }: Props) {
                             {fund.shortName}
                           </span>
                           <span className="text-[10px] text-slate-500">
-                            {formatYearMonth(row.year, row.month)}〜{CURRENT_YEAR}年{CURRENT_MONTH}月
+                            {row.year}年{row.month}月〜{GUIDE_REFERENCE_YEAR}年{GUIDE_REFERENCE_MONTH}月
                           </span>
                         </div>
                         <p className="text-[10px] text-slate-500">
-                          月{row.amount >= 10000 ? `${row.amount / 10000}万円` : `${row.amount}円`}積立・積立タイムマシン実績データ
+                          月{row.amount.toLocaleString("ja-JP")}円を{months}回入金した場合（値動きは含まない）
                         </p>
                         <div className="flex items-baseline gap-3">
                           <div>
-                            <span className="text-[10px] text-slate-500">利益</span>
-                            <span
-                              className="ml-1 text-lg font-black font-number"
-                              style={{ color: isProfit ? "#10b981" : "#ef4444" }}
-                            >
-                              {isProfit ? "+" : ""}{formatCurrency(result.profit)}
-                            </span>
-                            <span
-                              className="ml-1 text-xs font-bold font-number"
-                              style={{ color: isProfit ? "#10b981" : "#ef4444" }}
-                            >
-                              （{isProfit ? "+" : ""}{result.returnRate.toFixed(1)}%）
+                            <span className="text-[10px] text-slate-500">拠出元本</span>
+                            <span className="ml-1 text-lg font-black font-number text-slate-700">
+                              {principal.toLocaleString("ja-JP")}円
                             </span>
                           </div>
                         </div>
-                        <div className="flex items-center gap-4 text-[10px] text-slate-500">
-                          <span>元本 <span className="font-bold text-slate-700">{formatCurrency(result.totalPrincipal)}</span></span>
-                          <span>評価額 <span className="font-bold text-slate-700">{formatCurrency(result.finalValue)}</span></span>
-                        </div>
+                        <p className="text-[10px] text-slate-500">運用による利益・損失は含まれません。家計から無理なく拠出できる月額を確認してください。</p>
                       </div>
                       <div className="px-4 py-2 border-t border-[#E1E8EC] flex items-center justify-end">
                         <span className="text-[10px] font-bold text-[#236B8E] flex items-center gap-1">
-                          詳細を見る <ArrowRight className="h-2.5 w-2.5" />
+                          目標額から月額を試算 <ArrowRight className="h-2.5 w-2.5" />
                         </span>
                       </div>
                     </Link>
@@ -510,21 +497,20 @@ export default async function GuidePage({ params }: Props) {
             );
           })}
 
-          {/* ── シミュレーション結果 ─────────────────────────── */}
+          {/* ── 拠出元本の比較 ─────────────────────────────── */}
           {simResults.length > 0 && (
           <section>
             <h2
               className="text-base font-bold text-[#263A53] mb-4"
             >
-              実際の積立シミュレーション
+              毎月の入金額と拠出元本を比較
             </h2>
+            <p className="mb-4 text-xs leading-6 text-slate-600">月額×入金回数だけを計算しています。評価額、利益、過去の商品の運用結果は含みません。月額の負担を家計から決めるための比較です。</p>
             <div className="space-y-3">
-              {simResults.map(({ row, result, fund }) => {
-                const isProfit = result.profit >= 0;
-                return (
+              {simResults.map(({ row, months, principal, fund }) => (
                   <Link
                     key={`${row.fundSlug}-${row.year}-${row.amount}`}
-                    href={`/${row.fundSlug}/${row.year}`}
+                    href="/tools/goal-cost"
                     className="block rounded-xl border border-[#D9E3E8] overflow-hidden hover:bg-[#F7FAFB] transition-colors"
                     style={{ background: `${fund.color}08` }}
                   >
@@ -542,33 +528,25 @@ export default async function GuidePage({ params }: Props) {
                       <div className="flex items-baseline justify-between">
                         <div>
                           <span
-                            className="text-2xl font-black font-number"
-                            style={{ color: isProfit ? "#10b981" : "#ef4444" }}
+                            className="text-2xl font-black font-number text-slate-700"
                           >
-                            {isProfit ? "+" : ""}{formatCurrency(result.profit)}
-                          </span>
-                          <span
-                            className="text-sm font-bold font-number ml-2"
-                            style={{ color: isProfit ? "#10b981" : "#ef4444" }}
-                          >
-                            {isProfit ? "+" : ""}{result.returnRate.toFixed(1)}%
+                            {principal.toLocaleString("ja-JP")}円
                           </span>
                         </div>
                         <div className="text-right">
-                          <p className="text-[10px] text-slate-500">元本</p>
-                          <p className="text-xs font-bold text-slate-700">{formatCurrency(result.totalPrincipal)}</p>
+                          <p className="text-[10px] text-slate-500">入金回数</p>
+                          <p className="text-xs font-bold text-slate-700">{months}回</p>
                         </div>
                       </div>
                     </div>
                     <div className="px-4 py-2 border-t border-[#E1E8EC] flex items-center justify-between">
-                      <span className="text-[10px] text-slate-500">評価額 {formatCurrency(result.finalValue)}</span>
+                      <span className="text-[10px] text-slate-500">値動き・手数料は含まない元本</span>
                       <span className="text-[10px] font-bold text-[#236B8E] flex items-center gap-1">
-                        詳細を見る <ArrowRight className="h-2.5 w-2.5" />
+                        目標額から月額を試算 <ArrowRight className="h-2.5 w-2.5" />
                       </span>
                     </div>
                   </Link>
-                );
-              })}
+                ))}
             </div>
           </section>
           )}
@@ -586,12 +564,6 @@ export default async function GuidePage({ params }: Props) {
                 const fundId = SLUG_TO_FUND_ID[card.fundSlug];
                 const fund = FUNDS[fundId];
                 const enc = fund.encyclopedia;
-                const r = simulate({
-                  fundId,
-                  startYear: 2020,
-                  startMonth: 1,
-                  monthlyAmount: card.monthlyAmount,
-                });
                 const compareInfo = card.compareSlug
                   ? COMPARE_PAGES.find((p) => p.slug === card.compareSlug)
                   : undefined;
@@ -616,21 +588,7 @@ export default async function GuidePage({ params }: Props) {
                         <span className="text-[10px] text-slate-500">{enc.managementFee}</span>
                       </div>
                       <p className="text-sm font-bold text-[#263A53]">{enc.catchCopy}</p>
-                      <p className="text-[10px] text-slate-500">2020年から{amtLabel}積立の場合</p>
-                      <div className="flex items-baseline gap-2">
-                        <span
-                          className="text-xl font-black font-number"
-                          style={{ color: r.profit >= 0 ? "#10b981" : "#ef4444" }}
-                        >
-                          {r.profit >= 0 ? "+" : ""}{formatCurrency(r.profit)}
-                        </span>
-                        <span
-                          className="text-sm font-bold font-number"
-                          style={{ color: r.profit >= 0 ? "#10b981" : "#ef4444" }}
-                        >
-                          {r.profit >= 0 ? "+" : ""}{r.returnRate.toFixed(1)}%
-                        </span>
-                      </div>
+                      <p className="text-[10px] leading-5 text-slate-600">{amtLabel}なら12回の拠出元本は{(card.monthlyAmount * 12).toLocaleString("ja-JP")}円。商品ごとの費用・対象地域・値下がりリスクを確認し、家計に合う金額を選びます。運用後の評価額ではありません。</p>
                     </div>
                     <div className="border-t border-[#E1E8EC] grid grid-cols-2 divide-x divide-white/[0.06]">
                       <Link
@@ -641,10 +599,10 @@ export default async function GuidePage({ params }: Props) {
                         <ChevronRight className="h-3 w-3" />
                       </Link>
                       <Link
-                        href={`/${card.fundSlug}/monthly/${card.monthlyAmount}`}
+                        href="/tools/goal-cost"
                         className="px-4 py-2.5 flex items-center justify-center gap-1 text-xs font-bold text-[#236B8E] hover:bg-[#EFF5F7] transition-colors"
                       >
-                        {amtLabel}積立を見る
+                        目標額から月額を試算
                         <ArrowRight className="h-3 w-3" />
                       </Link>
                     </div>

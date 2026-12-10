@@ -41,8 +41,17 @@ const rootLayout = read("app/layout.tsx");
 const recentConditions = read("components/simulation/RecentConditions.tsx");
 const fromPage = read("app/from/[year]/page.tsx");
 const comparePage = read("app/compare/[slug]/page.tsx");
+const rightsSafePair = read("app/compare/[slug]/RightsSafePairClient.tsx");
+const rightsSafeComparison = read("app/compare/[slug]/RightsSafeComparison.tsx");
 const fundDetailPage = read("app/fund/[slug]/page.tsx");
 const funds = read("lib/funds.ts");
+const footerLinks = read("lib/article-footer-links.ts");
+const articleRegistry = read("content/articles/index.ts");
+
+const articleSlugs = [...articleRegistry.matchAll(/^  "([a-z0-9-]+)": \{\n    meta:/gm)].map(match => match[1]);
+const footerSlugs = [...footerLinks.matchAll(/href: "\/articles\/([a-z0-9-]+)"/g)].map(match => match[1]);
+assert(articleSlugs.length > 0 && articleSlugs.length === footerSlugs.length &&
+  articleSlugs.every((slug, index) => slug === footerSlugs[index]), "フッターの静的記事リンクが公開記事一覧からずれている");
 
 for (const snippet of [
   "同じ開始月・終了月・月額で期間末評価額だけでなく、月末時点の元本割れ月数と最大評価損も比較できます",
@@ -53,14 +62,17 @@ for (const snippet of [
 }
 
 assert(!guides.includes("評価額は約162万円"), "再現不能なNISA評価額が再混入");
-assert(guides.includes("nisaMonthly10kExample.finalValue"), "NISA実績例がsimulate結果を参照していない");
+assert(guides.includes("guideMonths(2020, 1) * 10000") && !guides.includes("nisaMonthly10kExample.finalValue"), "NISA月額例が拠出元本だけを示していない");
 assert(!years.includes("年間リターンは約−18%"), "S&P500の旧固定リターンが再混入");
 assert(!years.includes("2023年に約+26%の反発"), "S&P500の旧固定リターンが再混入");
-assert(years.includes("formatAnnualReturn(config.fundId, year)"), "年次リターンが動的SSOT参照ではない");
+assert(years.includes("本人の入金記録と評価額を照合") && !/formatAnnualReturn|simulate\(|getReturnSeriesDefinition/.test(years), "年次ページが本人記録を使わず第三者過去系列を表示している");
 assert(!years.includes("yearFaqs"), "未使用の旧年次FAQ定義が残っている");
 assert(shareCard.includes("buildShareUrl") && !shareCard.includes('const url = "https://tsumitate-timemachine.com"'), "ShareCardが条件付きURLを保持していない");
 assert(shareUrl.includes("fundB?: FundId") && shareUrl.includes("endYear: number") && shareUrl.includes("endMonth: number"), "共有URLが比較商品または終了年月を保持していない");
-assert(sharePage.includes("同じ条件で結果を再現") && sharePage.includes("G品質の参考系列を含むため、商品の優劣は表示しません"), "共有先の条件再現またはG品質境界が不足");
+assert(sharePage.includes("同じ条件の元本を確認") && sharePage.includes("shared.months * shared.amount") &&
+  sharePage.includes("第三者過去月次系列による評価額・損益・途中経過は表示しません") &&
+  !/import .*@\/lib\/(?:simulation|return-series)|parseShareParams\(/.test(sharePage),
+  "共有先が本人の入金額と過去系列の結果を分離していない");
 assert(shareUrl.includes('RETURN_SERIES_REGISTRY[fund].quality !== "A"'), "G品質系列が共有URLで拒否されていない");
 assert(shareCard.includes("G品質の参考系列を含む結果は、共有用の評価額・損益として公開しません"), "ShareCardがG品質の数値共有を停止していない");
 assert(!shareCard.includes("#新NISA"), "共有文が口座条件を確認せず#新NISAを付与している");
@@ -82,16 +94,15 @@ assert(!funds.includes("投資初心者・長期積立を始めたい人") && !f
 assert(!funds.includes("長期実績が豊富") && !funds.includes("成長株より値上がり益は小さい"), "銘柄詳細に検証条件のない比較表現が残っている");
 assert(!read("content/articles/vti-vs-orukan.tsx").includes("業界最低水準") && !read("content/articles/vti-vs-orukan.tsx").includes("使いやすい商品"), "比較記事に根拠のない費用評価・適性表現が残っている");
 assert(!article.includes("米国経済の動向をほぼそのまま反映"), "S&P500を米国経済全体と同一視する表現が残っている");
-assert(home.includes("商品設定前の期間や欠損値は別系列で補いません"), "トップで独自の検証方針を説明していない");
-assert(home.includes("実績期間：2026年9月まで"), "トップでデータ終端を開示していない");
-assert(home.includes("条件を選んで積立実績を調べる"), "トップでシミュレーションを主行動として示していない");
-assert(home.indexOf("条件を選んで積立実績を調べる") < home.indexOf("条件別の検証例"), "トップで検証例が主行動より先に表示される");
-assert(home.includes("getAvailableStartMonth") && home.includes("effectiveStartMonth"), "トップが商品設定月より前の開始月を計算する可能性がある");
+assert(home.includes("本人が選んだ目標額・期間・積立額だけ") && !/simulate\(|return-series|verified-return-series|@\/lib\/funds/.test(home), "トップの本人条件計算が第三者過去系列から分離されていない");
+assert(home.includes("const principal = amount * 12 * years") && home.includes("Math.ceil(target / (12 * years))"), "トップの元本と必要月額の計算境界が欠落");
+assert(home.includes("必要額を詳しく検討する") && home.indexOf("必要額を詳しく検討する") < home.indexOf("条件別の検証例"), "トップの主行動が計算結果より後ろにある");
 assert(timeMachine.includes("resultSection?.focus({ preventScroll: true })") && timeMachine.includes("tabIndex={-1}"), "試算後に結果へフォーカスが移らない");
-assert(fromPage.includes("積立損益率＝（期間末評価額−累計元本）÷累計元本") && !fromPage.includes("確認された期間</th>"), "Fromが積立損益率または非連続の元本割れ月を誤解させる");
-assert(fromPage.includes("元本割れ率が最大だった月（差額）") && !fromPage.includes('"最大元本割れ額"'), "Fromが最大元本割れ率の月を最大円損失と誤表示している");
-assert(comparePage.includes('hasReferenceSeries ? "商品構造とデータ品質を確認する"'), "G品質Compareの役割説明が数値比較を案内している");
-assert(compareClient.includes("tab=compare&fund=") && homePage.includes("parseComparePreset"), "静的Compareから同じ2商品の比較フォームへ条件を引き継いでいない");
+assert(fromPage.includes("本人の記録から計算") && fromPage.includes("robots: { index: false, follow: true }") &&
+  !/formatAnnualReturn|simulate\(|getReturnSeriesDefinition/.test(fromPage), "Fromが過去系列表示を維持している");
+assert(comparePage.includes("<RightsSafeComparison") && !/simulate\(|ComparePageClient|return-series/.test(comparePage), "静的Compareに過去系列の旧描画分岐が残っている");
+assert(rightsSafeComparison.includes("外部提供元の過去月次系列を転載・加工した積立評価額を表示しません") &&
+  rightsSafePair.includes("evaluateMonthlyBudget"), "静的Compareが権利境界と本人入力型の比較を保持していない");
 assert(analytics.includes("trackShareSuccess") && !analytics.includes('track("compare_click", params);\n  track("compare_start", params);'), "共有成功または比較開始の計測定義がクリックと混在している");
 assert(analytics.includes('mode === "compare" ? "compare_start" : "simulation_start"'), "比較開始と単一シミュレーション開始のイベントが分離されていない");
 assert(validateCalculateEvents(analytics), "計算完了イベントの分離・入力値除去・固定mode制限を満たしていない");
@@ -103,22 +114,23 @@ assert(!timeMachine.includes('text-xl font-black text-white">{formatCurrency(mon
 assert(!analytics.includes("final_value") && !analytics.includes("profit") && !analytics.includes("return_rate"), "GA4へ評価額・損益・利益率を送信する可能性がある");
 assert(timeMachine.indexOf("markSimulationStart();") < timeMachine.indexOf("trackCalculate({ mode: subMode"), "単一シミュレーションでstartより先にcompleteを送信する可能性がある");
 assert(compareView.indexOf("markSimulationStart();") < compareView.indexOf('trackCalculate({ mode: "compare"'), "比較でstartより先にcompleteを送信する可能性がある");
-assert(compareClient.includes("repeat(2,minmax(0,1fr))") && compareClient.includes("min-w-0 space-y-3"), "Compare結果カードがモバイル幅を押し広げる可能性がある");
-assert(homePage.includes("parseComparePreset"), "比較条件のURL復元が欠落している");
+assert(rightsSafePair.includes("min-h-11 min-w-0 w-full") && rightsSafePair.includes("sm:grid-cols-2"), "本人入力型Compareがモバイル幅で入力しづらい");
+assert(!/TimeMachineView|CompareView|EncyclopediaView|verified-return-series|@\/lib\/funds/.test(homePage) && homePage.includes('href: "/compare/orukan-vs-sp500"'), "トップのタブに過去系列クライアントが再混入");
 assert(!timeMachine.includes("2025 + 5 / 12") && timeMachine.includes("getAvailableEndMonth"), "期間表示が旧終端2025年6月へ固定されている");
-assert(timeMachine.includes("year: startYear, month: startMonth, amount: monthlyAmount") && homePage.includes("initialAmount={displayedComparePreset.amount}"), "単一結果から比較へ開始年月・月額を引き継いでいない");
+assert(timeMachine.includes("year: startYear, month: startMonth, amount: monthlyAmount") && homePage.includes('href: "/tools/goal-cost"'), "既存計算の条件保存またはトップの本人入力計算への導線が欠落");
 assert(timeMachine.includes("setStartMonth(year === effectiveStartYear ? effectiveStartMonth : 1)"), "単一試算の最初の年が公式データ開始月へ補正されない");
 assert(timeMachine.includes("の公式実績が始まる") && timeMachine.includes("月から計算します"), "単一試算の開始月補正理由が利用者へ表示されない");
 assert(compareView.includes("setStartMonth(year === commonStartYear ? commonStartMonth : 1)"), "比較の最初の年が共通開始月へ補正されない");
 assert(compareView.includes("両商品の公式データがそろう") && compareView.includes("月から比較できます"), "比較の開始月補正理由が利用者へ表示されない");
 assert(compareView.includes('id="compare-result"') && compareView.includes("tabIndex={-1}") && compareView.includes("resultSection?.focus({ preventScroll: true })"), "比較結果へフォーカスが移動しない");
-assert(homePage.includes("useLayoutEffect") && homePage.includes("}, [displayedTab])") && !homePage.includes('behavior: "smooth"'), "SPA画面切替のスクロールが遷移後も中間位置へ残る可能性がある");
+assert(homePage.includes("useLayoutEffect") && homePage.includes("}, [activeTab])") && !homePage.includes('behavior: "smooth"'), "SPA画面切替のスクロールが遷移後も中間位置へ残る可能性がある");
 assert(emotional.includes("Math.trunc(profit / 10_000)"), "結果カードと説明文で損益の万円丸めが一致しない");
 assert(animatedNumber.includes("useState(value)") && animatedNumber.includes("useRef(value)"), "画面外の結果カードが実値ではなく0円を初期表示する可能性がある");
 assert(!compareView.includes("が勝った理由") && compareView.includes("比較する商品の確認事項"), "比較結果から未検証の勝因を断定している");
 assert(compareView.includes("resultA.finalValue === resultB.finalValue") && compareView.includes("この条件では期間末評価額が同額です"), "比較UIが同額時に片側だけを優位表示する可能性がある");
 assert(compareView.includes("Math.abs(resultA.finalValue - resultB.finalValue)"), "比較フォームの差額が円単位の期間末評価額から算出されていない");
-assert(compareClient.includes("Math.abs(resultA.finalValue - resultB.finalValue)"), "静的Compareの差額が円単位の期間末評価額から算出されていない");
+assert(rightsSafePair.includes("evaluateMonthlyBudget(base") && rightsSafePair.includes("evaluateMonthlyBudget({ ...base") &&
+  rightsSafePair.includes("data.shortfallA"), "静的Compareが各仮定の目標不足を区別していない");
 assert(shareCard.includes("Math.abs(winner.finalValue - loser.finalValue)"), "ShareCardの差額が円単位の期間末評価額から算出されていない");
 assert(emotional.includes("Math.trunc(difference / 10_000)"), "比較差額のカード表示と説明文で万円丸め規則が一致していない");
 assert(winnerBanner.includes("この条件で評価額が高い") && resultCard.includes("この条件で評価額が高い"), "比較UIの優位ラベルが条件限定であることを示していない");
@@ -127,7 +139,8 @@ assert(winnerBanner.includes('n >= 0 ? "+" : ""') && winnerBanner.includes('winn
 assert(winnerBanner.includes('winner.profit >= 0 ? "#10b981" : "#ef4444"'), "比較UIが負の損益を利益色で表示する可能性がある");
 assert(dataSourcesPage.includes("現在の収録最終月は2026年9月です"), "Data SourcesがA品質系列の最新終端2026年9月を明示していない");
 assert(dataSourcesPage.includes("9つのA系列"), "Data Sourcesが最新終端の対象をA品質9系列に限定していない");
-assert(dataSourcesPage.includes("SP500_EXAMPLE_MONTH") && dataSourcesPage.includes("sp500Example.monthlyReturn"), "Data Sourcesの1か月計算例が検証台帳を参照していない");
+assert(dataSourcesPage.includes("ASSUMPTION_EXAMPLE_ANNUAL_RATE") && dataSourcesPage.includes("assumptionExampleMonthlyRate") && !dataSourcesPage.includes('data/verified/sp500-monthly.json'), "Data Sourcesの1か月仮定例が第三者過去系列から分離されていない");
+assert(dataSourcesPage.includes("数値の照合済みという表示は") && dataSourcesPage.includes("商用再利用できる許諾を意味しません"), "Data Sourcesが照合と再利用許諾を区別していない");
 assert(returnDataSources.includes('dataThrough: verified ? definition.endMonth : "原典検証待ち（公開計算の対象外）"'), "Data SourcesがG品質系列を検証済み終端として表示する可能性がある");
 assert(returnDataSources.includes('granularity: verified ? `${definition.startMonth}〜${definition.endMonth}の月次データ` : "検証済み月次系列なし"'), "Data SourcesがG品質系列を検証済み月次系列として表示する可能性がある");
 for (const phrase of ["配当・分配金を含む総合リターン", "ファンド内部の運用費用控除後", "欠損値を補間せず、別系列でも補わない"]) {
@@ -154,7 +167,9 @@ assert(!fundSeoPages.includes("過去40年以上の年平均リターンは約10
 assert(!fundSeoPages.includes("10〜20年の長期保有を前提にすれば歴史的には回復"), "商品ページに根拠不明の回復主張が再混入");
 assert(simulation.includes("MAX_MONTHLY_AMOUNT = 1_000_000") && simulation.includes("Number.isSafeInteger"), "積立額の共通上限検証がない");
 assert(shareUrl.includes("parseStrictInteger") && simulatePage.includes("parseStrictInteger"), "共有・直接URLが部分一致の数値を受理する可能性がある");
-assert(ogRoute.includes("isValidMonthlyAmount(monthlyAmount)"), "OGP APIに積立額の共通境界が適用されていない");
+assert(ogRoute.includes("目標と家計の条件を整理") &&
+  !/simulate\(|@\/lib\/(?:simulation|return-series|funds)|\+110万円|formatCurrency/.test(ogRoute),
+  "OGP APIが本人の入力値または第三者の過去系列を画像へ載せる可能性がある");
 assert(!sitemap.includes("lastModified: new Date()"), "実更新日ではないデプロイ時刻がsitemap lastmodへ再混入");
 assert(!monthly.includes("5年間の評価額") && !monthly.includes("5年でいくら"), "80か月の月額ページが5年間と表示されている");
 for (const currentArticle of [article, returnArticle, schdVymArticle, schdSp500Article, read("content/articles/orukan-vs-nasdaq100.tsx"), read("content/articles/vti-vs-orukan.tsx")]) {
@@ -163,16 +178,10 @@ for (const currentArticle of [article, returnArticle, schdVymArticle, schdSp500A
 
 if (fs.existsSync(path.join(root, ".next/server/app/guide/nisa-tsumitate-ikura.html"))) {
   const built = read(".next/server/app/guide/nisa-tsumitate-ikura.html");
-  const ledger = JSON.parse(read("data/verified/orcan-monthly.json"));
-  const returns = new Map(ledger.observations.map(({ month, monthlyReturn }) => [month, monthlyReturn]));
-  let expectedValue = 0;
-  for (const [month, monthlyReturn] of returns) {
-    if (month < "2020-01") continue;
-    expectedValue = (expectedValue + 10_000) * (1 + monthlyReturn);
-  }
-  const expectedDisplay = `${Math.round(expectedValue).toLocaleString("ja-JP")}円`;
+  const expectedPrincipal = `${((2026 - 2020) * 12 + 9) * 10_000}`;
+  const expectedDisplay = `${Number(expectedPrincipal).toLocaleString("ja-JP")}円`;
   assert(!built.includes("約162万円"), "生成HTMLに旧評価額が残存");
-  assert(built.includes(expectedDisplay), `生成HTMLにSSOT評価額（${expectedDisplay}）が見つからない`);
+  assert(built.includes(expectedDisplay) && built.includes("値動きや将来の評価額は示しません"), `生成HTMLに拠出元本（${expectedDisplay}）と権利境界が見つからない`);
 }
 
 if (fs.existsSync(path.join(root, ".next/server/app/about/data-sources.html"))) {

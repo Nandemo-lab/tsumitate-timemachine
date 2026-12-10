@@ -24,8 +24,10 @@ import PageRoleGuide from "@/components/common/PageRoleGuide";
 import { getReturnSeriesDefinition } from "@/lib/return-series";
 import { productChoiceForFund } from "@/lib/product-selection";
 import Breadcrumbs from "@/components/layout/Breadcrumbs";
+import RightsSafeProductProfile, { rightsSafeProductInfo, type RightsSafeProductSlug } from "./RightsSafeProductProfile";
 
 const BASE_URL = "https://tsumitate-timemachine.com";
+const rightsSafeProducts = new Set<string>(Object.keys(rightsSafeProductInfo));
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -40,6 +42,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const page = getFundPage(slug);
   if (!page) return {};
   const fund = FUNDS[page.fundId];
+  if (rightsSafeProducts.has(slug)) {
+    const profile = rightsSafeProductInfo[slug as RightsSafeProductSlug];
+    const title = profile.heading;
+    const description = `${profile.scope} ${profile.distinct}`;
+    const url = `${BASE_URL}/fund/${slug}`;
+    const image = `${BASE_URL}/api/og?static=1`;
+    return { title, description, alternates: { canonical: url }, openGraph: { title, description, url, type: "article", siteName: "積立タイムマシン", locale: "ja_JP", images: [image] }, twitter: { card: "summary_large_image", title, description, images: [image] } };
+  }
   const ogUrl = getReturnSeriesDefinition(page.fundId).quality === "A"
     ? `${BASE_URL}/api/og?fund=${page.fundId}&year=${page.simYear}&amount=${page.simAmount}`
     : `${BASE_URL}/api/og?static=1`;
@@ -97,6 +107,7 @@ export default async function FundPage({ params }: Props) {
   const { slug } = await params;
   const page = getFundPage(slug);
   if (!page) notFound();
+  if (rightsSafeProducts.has(slug)) return <RightsSafeProductProfile slug={slug as RightsSafeProductSlug} />;
 
   const fund = FUNDS[page.fundId];
   const enc = fund.encyclopedia;

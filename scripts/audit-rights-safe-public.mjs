@@ -9,6 +9,7 @@ const manifest = JSON.parse(await readFile(join(root, "manifest.json"), "utf8"))
 const expectedRoutes = routes.map(route => `/tools/${route}/`);
 if (manifest.purpose !== "unpublished-independent-calculator-release-candidate" ||
     manifest.requiresOwnerApproval !== true || manifest.noHistoricalSeries !== true ||
+    !/^[0-9a-f]{40}$/.test(manifest.sourceSha || "") ||
     JSON.stringify(manifest.routes) !== JSON.stringify(expectedRoutes)) {
   throw new Error("Unexpected public candidate manifest");
 }

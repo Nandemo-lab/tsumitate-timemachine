@@ -27,7 +27,9 @@ const { MONTHLY_PAGES } = require(path.join(root, "lib/monthly-pages.ts"));
 const baselineModule = new Module(path.join(root, "lib/compare-pages-baseline.ts"));
 baselineModule.filename = path.join(root, "lib/compare-pages-baseline.ts");
 baselineModule.paths = Module._nodeModulePaths(path.join(root, "lib"));
-baselineModule._compile(ts.transpileModule(execFileSync("git", ["show", "afc2f0fbbf816a0ef823b1816b9b849c20015ec2:lib/compare-pages.ts"], { encoding: "utf8" }), {
+// Compare this phase with the last fully integrated development snapshot.
+// The older afc2 baseline predates approved FAQ corrections and rejects them.
+baselineModule._compile(ts.transpileModule(execFileSync("git", ["show", "7d758b34293de7a0064d4b3152104844eeb1016b:lib/compare-pages.ts"], { encoding: "utf8" }), {
   compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
 }).outputText, baselineModule.filename);
 for (const previous of baselineModule.exports.COMPARE_PAGES) {
@@ -175,16 +177,15 @@ const { getGuidePage } = require(path.join(root, "lib/guide-pages.ts"));
 const guide = getGuidePage("tsumitate-nansnen-keizoku");
 const guideText = JSON.stringify(guide);
 if (/約2倍|20代スタートで40年|長い期間ほど複利効果が大きい/.test(guideText)) throw new Error("unsupported age-based projection remains");
-if (/最低10年|5年・10年・20年・30年の積立シミュレーション/.test(guide.metaDescription) || !guide.metaDescription.includes("商品設定後の公式実績例")) throw new Error("guide metadata/content mismatch");
-if (/10年・20年・30年|5年・10年・20年/.test(`${guide.metaTitle} ${guide.h1}`) || !guide.metaTitle.includes("元本割れリスク") || !guide.h1.includes("公式実績")) throw new Error("guide title/H1 mismatch");
+if (/最低10年|5年・10年・20年・30年の積立シミュレーション/.test(guide.metaDescription) || !guide.metaDescription.includes("拠出元本")) throw new Error("guide metadata/content mismatch");
+if (/10年・20年・30年|5年・10年・20年/.test(`${guide.metaTitle} ${guide.h1}`) || !guide.metaTitle.includes("元本割れリスク") || !guide.h1.includes("入金額")) throw new Error("guide title/H1 mismatch");
 const ageFaq = guide.faqs.find((faq) => faq.q === "何歳から始めると何年間積み立てられますか？");
 if (!ageFaq.a.includes("20歳開始なら40年") || !ageFaq.a.includes("拠出元本") || !ageFaq.a.includes("必ず利益が増えるわけではありません")) throw new Error("age and contribution explanation mismatch");
 if (/2015|オルカン.*10〜15年以上の積立期間があれば損失/.test(guideText)) throw new Error("pre-inception guide claims remain");
 const independentPoints = points("orcan").filter((point) => point.month >= "2020-01" && point.month <= "2026-09");
-const independentValue = independentPoints
-  .reduce((value, point) => (value + 30000) * (1 + point.monthlyReturn), 0);
+const independentPrincipal = independentPoints.length * 30000;
 const example = guide.sections.flatMap((section) => section.subsections ?? []).find((section) => section.h3.includes("2020年1月"));
-if (!example.body.includes(`${Math.round(independentValue).toLocaleString()}円`) || !example.body.includes(`${(independentPoints.length * 30000).toLocaleString()}円`) || !example.body.includes(`${independentPoints.length}か月`)) throw new Error("guide simulation example mismatch");
+if (!example.body.includes(`${independentPrincipal.toLocaleString()}円`) || !example.body.includes(`${independentPoints.length}回`) || /評価額は|利益は/.test(example.body)) throw new Error("guide principal example mismatch");
 for (const [fundId, year] of [["vt", 2022], ["sp500", 2022], ["orcan", 2022], ["fangplus", 2022], ["fangplus", 2023]]) {
   const yearly = points(fundId).filter((point) => point.month.startsWith(`${year}-`));
   const annual = Math.expm1(yearly.reduce((sum, point) => sum + Math.log1p(point.monthlyReturn), 0));
@@ -210,45 +211,42 @@ for (const [slug, fundA, fundB] of [
 }
 if (/label:\s*"最大下落[^\n]*formatAnnualReturn/.test(read("lib/compare-pages.ts"))) throw new Error("calendar return mislabeled as max drawdown");
 const articleSource = read("content/articles/sp500-vs-nasdaq100.tsx");
-if (!articleSource.includes('formatAnnualReturn("sp500", 2022)') || !articleSource.includes('formatAnnualReturn("nasdaq100", 2022)')) throw new Error("article annual return SSOT reference missing");
+if (!articleSource.includes("<PrincipalDecision") || !articleSource.includes('href="/compare/sp500-vs-nasdaq100"') || /simulate\(|formatAnnualReturn\(/.test(articleSource)) throw new Error("article principal and product decision boundary missing");
 if (/最大下落幅（2022年）|約-18%|約-33%|\+53\.8%/.test(articleSource)) throw new Error("article hard-coded annual return or drawdown label remains");
 const beginnerGuide = getGuidePage("nisa-beginner");
-if (!beginnerGuide.sections?.some((section) => section.body.includes(formatAnnualReturn("nasdaq100", 2022)) && section.body.includes("最大下落率ではありません"))) throw new Error("beginner guide annual return explanation mismatch");
+if (!beginnerGuide.sections?.some((section) => section.body.includes("入金元本は共通") && section.body.includes("過去の利益額や順位をこのページでは表示しません"))) throw new Error("beginner guide principal-only comparison missing");
 const schdPage = COMPARE_PAGES.find((page) => page.slug === "schd-vs-sp500");
 const schdDrawdownFaq = schdPage.faqs.find((faq) => faq.q === "暴落時に強いのはSCHDとS&P500どちらですか？");
 if (!schdDrawdownFaq.a.includes(formatAnnualReturn("sp500", 2022)) || !schdDrawdownFaq.a.includes("G品質") || /約−18%|約-18%/.test(schdDrawdownFaq.a)) throw new Error("SCHD/S&P500 quality-aware return explanation mismatch");
 const orcanNasdaqArticle = read("content/articles/orukan-vs-nasdaq100.tsx");
 for (const reference of [
-  'formatAnnualReturn("orcan", 2020)',
-  'formatAnnualReturn("orcan", 2022)',
-  'formatAnnualReturn("orcan", 2023)',
-  'formatAnnualReturn("nasdaq100", 2020)',
-  'formatAnnualReturn("nasdaq100", 2022)',
-  'formatAnnualReturn("nasdaq100", 2023)',
   'formatExpenseRatio("orcan")',
   'formatExpenseRatio("nasdaq100")',
   "FUNDS.orcan.shareCount",
   "FUNDS.nasdaq100.shareCount",
+  'https://www.msci.com/indexes/index/892400/msci-acwi-index',
+  'https://indexes.nasdaq.com/Index/Overview/NDX',
+  'href="/compare/orukan-vs-nasdaq100"',
 ]) {
-  if (!orcanNasdaqArticle.includes(reference)) throw new Error(`orukan/NASDAQ100 article SSOT reference missing: ${reference}`);
+  if (!orcanNasdaqArticle.includes(reference)) throw new Error(`orukan/NASDAQ100 decision source or comparison missing: ${reference}`);
 }
 if (/\+48\.8%|\+53\.8%|-33\.0%|2022年-33%|-18〜20%/.test(orcanNasdaqArticle)) throw new Error("orukan/NASDAQ100 article hard-coded return remains");
-if (!orcanNasdaqArticle.includes("最大下落率ではありません") || !orcanNasdaqArticle.includes("回復期間を示すものではありません")) throw new Error("orukan/NASDAQ100 return-type distinction missing");
+if (!orcanNasdaqArticle.includes("最大下落率や回復期間を判断できない") || !orcanNasdaqArticle.includes("将来の値動きや優劣の予測として扱いません")) throw new Error("orukan/NASDAQ100 return-type distinction missing");
 const schdSpArticle = read("content/articles/schd-vs-sp500.tsx");
-for (const reference of ['formatAnnualReturn("sp500", 2022)', 'formatExpenseRatio("schd")', 'formatExpenseRatio("sp500")', "FUNDS.schd.shareCount", "FUNDS.sp500.shareCount"]) {
+for (const reference of ['formatExpenseRatio("schd")', 'formatExpenseRatio("sp500")', "FUNDS.schd.shareCount", "FUNDS.sp500.shareCount"]) {
   if (!schdSpArticle.includes(reference)) throw new Error(`SCHD/S&P500 article SSOT reference missing: ${reference}`);
 }
 if (/約−3\.4%|約−18\.4%|S&P500の回復が速い/.test(schdSpArticle)) throw new Error("SCHD/S&P500 unverified direct comparison remains");
 if (!schdSpArticle.includes("G品質（参考データ・原典未検証）") || !schdSpArticle.includes("回復速度の優劣を実績として断定しません")) throw new Error("SCHD/S&P500 quality distinction missing");
 
 const orcanSpArticle = read("content/articles/orukan-vs-sp500.tsx");
-for (const reference of ['formatAnnualReturn("orcan", 2022)', 'formatAnnualReturn("sp500", 2022)']) {
-  if (!orcanSpArticle.includes(reference)) throw new Error(`orcan/S&P500 annual return SSOT reference missing: ${reference}`);
+for (const reference of ['formatExpenseRatio("orcan")', 'formatExpenseRatio("sp500")', '<PrincipalDecision', 'href="/compare/orukan-vs-sp500"']) {
+  if (!orcanSpArticle.includes(reference)) throw new Error(`orcan/S&P500 product and household decision missing: ${reference}`);
 }
 if (/約-30%|回復速度も同水準|S&P500は約-19%|-18〜20%|下落幅はほぼ同水準/.test(orcanSpArticle)) {
   throw new Error("orcan/S&P500 unverified drawdown or recovery claim remains");
 }
-if (!orcanSpArticle.includes("最大下落率や回復期間ではありません") || !orcanSpArticle.includes("最大下落率・回復期間は未算出")) {
+if (!orcanSpArticle.includes("拠出元本だけでは最大下落率や回復速度を比較できず") || !orcanSpArticle.includes("最大下落率・回復期間は未算出")) {
   throw new Error("orcan/S&P500 metric distinction missing");
 }
 
@@ -311,16 +309,10 @@ for (const [fundId, question, years] of [
 }
 
 const fromSource = read("app/from/[year]/page.tsx");
-for (const reference of [
-  'formatAnnualReturn("sp500", 2019)',
-  'formatAnnualReturn("sp500", 2022)',
-  'formatAnnualReturn("nasdaq100", 2022)',
-  'formatAnnualReturn("fangplus", 2022)',
-  'formatAnnualReturn("nasdaq100", 2023)',
-  'formatAnnualReturn("fangplus", 2023)',
-  'formatAnnualReturn("orcan", 2024)',
-]) {
-  if (!fromSource.includes(reference)) throw new Error(`from page SSOT reference missing: ${reference}`);
+if (!fromSource.includes('robots: { index: false, follow: true }') ||
+    !fromSource.includes('<FromYearDecision startYear={startYear} />') ||
+    /formatAnnualReturn|simulate\(|getReturnSeriesDefinition/.test(fromSource)) {
+  throw new Error("/from year pages must use only visitor records and remain noindex");
 }
 for (const obsolete of ["S&P500が年間+31%", "S&P500約−18%", "NASDAQ100約−37%", "FANG+約−44%", "NASDAQ100が年間+53%", "年間50〜70%", "最高の買い場", "最大の勝ち組", "最善策", "安定して高いリターン", "複利効果が重要", "その恩恵を受けています", "長期では高いリターンを記録する傾向"]) {
   if (fromSource.includes(obsolete)) throw new Error(`obsolete from page claim remains: ${obsolete}`);
@@ -328,11 +320,11 @@ for (const obsolete of ["S&P500が年間+31%", "S&P500約−18%", "NASDAQ100約�
 
 const orcanGuide = getGuidePage("orukan-yameta-houga-ii");
 const orcanGuideText = JSON.stringify(orcanGuide);
-if (!orcanGuideText.includes(formatAnnualReturn("orcan", 2022)) || !orcanGuideText.includes("公式な円建て・分配金再投資基準価額")) {
-  throw new Error("orcan guide verified JPY data explanation missing");
+if (!orcanGuideText.includes("拠出元本") || !orcanGuideText.includes("利益・損失・評価額は計算しません") || orcanGuideText.includes(formatAnnualReturn("orcan", 2022))) {
+  throw new Error("orcan guide must show principal without historical series outputs");
 }
 if (orcanGuideText.includes("本サイトの過去比較値はドルベースの参考系列")) throw new Error("obsolete orcan data explanation remains");
-console.log(`PASS: fact corrections and return-type labels; independent guide value = ${Math.round(independentValue).toLocaleString()}円; annual figures match monthly ledgers`);
+console.log(`PASS: fact corrections and return-type labels; independent guide principal = ${independentPrincipal.toLocaleString()}円; annual figures match monthly ledgers`);
 
 if (process.argv.includes("--server")) {
   const server = process.argv[process.argv.indexOf("--server") + 1];
@@ -340,7 +332,7 @@ if (process.argv.includes("--server")) {
   if (sitemapResponse.status !== 200) throw new Error("sitemap HTTP error");
   const sitemap = await sitemapResponse.text();
   const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
-  if (urls.length !== 99) throw new Error(`sitemap count ${urls.length}`);
+  if (urls.length !== 590 || urls.some(url => /\/from\/\d{4}$|\/ranking(?:\/high-return)?$|\/monthly\/\d+$/.test(url))) throw new Error(`sitemap rights hold count ${urls.length}`);
   const htmlByPath = new Map();
   for (let index = 0; index < urls.length; index += 8) {
     await Promise.all(urls.slice(index, index + 8).map(async (url) => {
@@ -355,10 +347,14 @@ if (process.argv.includes("--server")) {
       htmlByPath.set(pathname, html);
     }));
   }
+  // Fund routes now render RightsSafeProductProfile, not the old
+  // FUND_PAGES.contextualComparison text. Verify actual user-facing links.
   const links = [
-    ["/fund/orukan", "/compare/orukan-vs-schd", "オルカンと米国ETF SCHDの比較"],
-    ["/fund/vti", "/compare/vti-vs-nasdaq100", "VTIとNASDAQ100の比較"],
-    ["/fund/vym", "/compare/orukan-vs-vym", "VYMとオルカンの違い"],
+    ["/fund/orukan", "/compare/orukan-vs-sp500", "全世界と米国大型株の重複を比べる"],
+    ["/fund/sp500", "/compare/sp500-vs-nasdaq100", "米国大型株の重複と集中を比べる"],
+    ["/fund/vti", "/compare/vti-vs-sp500", "米国全体ETFと大型株投信の違いを見る"],
+    ["/fund/schd", "/compare/schd-vs-vym", "二つの米国配当ETFの指数と現金化を比べる"],
+    ["/fund/nasdaq100", "/compare/sp500-vs-nasdaq100", "米国大型株との重複を比較する"],
     ["/guide/shinnisa-schd-kaeru", "/compare/orukan-vs-schd", "オルカンと米国ETF SCHDの比較"],
     ["/guide/orukan-ippon-de-ii", "/compare/vt-vs-orukan", "VTとオルカンの違い"],
   ];
@@ -376,17 +372,53 @@ if (process.argv.includes("--server")) {
   }
   for (const [fundId, years] of [["sp500", [2022, 2023]], ["nasdaq100", [2022]], ["fangplus", [2022]]]) {
     const html = htmlByPath.get(`/fund/${fundId}`);
-    for (const year of years) {
-      if (!html?.includes(formatAnnualReturn(fundId, year))) throw new Error(`/fund/${fundId} rendered return mismatch ${year}`);
+    if (!html?.includes("商品情報と過去実績の境界") ||
+        !html.includes("従来の過去実績結果は利用できなくなります") ||
+        years.some(year => html.includes(formatAnnualReturn(fundId, year)))) {
+      throw new Error(`/fund/${fundId} rights-safe performance boundary missing`);
+    }
+  }
+  for (const [slug, officialHost] of [
+    ["orukan", "fund.sc.mufg.jp"], ["sp500", "fund.sc.mufg.jp"],
+    ["nasdaq100", "www.daiwa-am.co.jp"], ["fangplus", "www.daiwa-am.co.jp"],
+    ["vti", "advisors.vanguard.com"], ["vym", "advisors.vanguard.com"],
+    ["schd", "www.schwabassetmanagement.com"],
+  ]) {
+    const html = htmlByPath.get(`/fund/${slug}`);
+    if (!html?.includes(officialHost) || !html.includes('href="/tools/goal-cost"') ||
+        !html.includes("公式資料と比較を確認") || !html.includes("購入前に家計へ当てはめる") ||
+        /data-ranked-fund-id|data-winner-fund-id|api\/og\?fund=/.test(html)) {
+      throw new Error(`/fund/${slug} official source, user decision or rights boundary missing`);
     }
   }
   for (const year of [2019, 2020, 2021, 2022, 2023, 2024]) {
-    const html = htmlByPath.get(`/from/${year}`);
-    if (!html?.includes("円ベース・分配金再投資込みの暦年リターン")) throw new Error(`/from/${year} return definition missing`);
+    const response = await fetch(`${server}/from/${year}`, { redirect: "manual" });
+    const html = await response.text();
+    if (response.status !== 200 || !/<meta name="robots" content="noindex, follow"/.test(html) ||
+        /rel="canonical"|data-ranked-fund-id|api\/og\?fund=/.test(html) ||
+        !html.includes("実際の拠出元本")) throw new Error(`/from/${year} rights-safe hold missing`);
   }
   const orcanGuideHtml = htmlByPath.get("/guide/orukan-yameta-houga-ii");
-  if (!orcanGuideHtml?.includes(formatAnnualReturn("orcan", 2022)) || !orcanGuideHtml.includes("公式な円建て・分配金再投資基準価額")) throw new Error("orcan guide rendered data explanation mismatch");
-  console.log("PASS: sitemap 99/99 direct 200; redirect/404/5xx/noindex/canonical errors 0; JSON-LD parse PASS; contextual links 5/5 once each; simulate noindex preserved");
+  if (!orcanGuideHtml?.includes("利益・損失・評価額は計算しません") || !orcanGuideHtml.includes("毎月の入金額と拠出元本を比較")) throw new Error("orcan guide rendered principal explanation mismatch");
+  for (const route of ["/ranking", "/ranking/high-return"]) {
+    const response = await fetch(`${server}${route}`, { redirect: "manual" });
+    const html = await response.text();
+    if (response.status !== 200 || !/<meta name="robots" content="noindex, follow"/.test(html) ||
+        /rel="canonical"|data-ranked-fund-id|api\/og\?fund=/.test(html) ||
+        !html.includes("予備費を守った支払準備不足") || !html.includes("過去実績順位の公開を保留")) {
+      throw new Error(`${route} rights-safe hold missing`);
+    }
+  }
+  for (const slug of ["orukan", "sp500", "nasdaq100"]) for (const amount of [10000, 30000, 50000, 100000]) {
+    const route = `/${slug}/monthly/${amount}`;
+    const response = await fetch(`${server}${route}`, { redirect: "manual" });
+    const html = await response.text();
+    if (response.status !== 200 || !/<meta name="robots" content="noindex, follow"/.test(html) ||
+        /rel="canonical"|api\/og\?fund=/.test(html) ||
+        !html.includes("この月額を家計から出せるか確認") ||
+        !html.includes("積立元本だけを期間別に比較")) throw new Error(`${route} rights-safe monthly hold missing`);
+  }
+  console.log("PASS: sitemap 590 indexable routes; six /from, two /ranking and twelve /monthly separately noindex; current fund comparisons 5/5, guide links 2/2, official sources 7/7; simulate noindex preserved");
 }
 
 
@@ -405,20 +437,20 @@ const schdBody = schdHtml.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, "").repl
 for (const label of ["ボラティリティ", "リスクレベル", "推奨投資期間", "こんな人におすすめ", "VYMより質の高い", "高品質銘柄", "財務優良銘柄", "成長株より値上がり益が小さい"]) {
   if (schdBody.includes(label)) throw new Error(`SCHD rendered unsupported assessment: ${label}`);
 }
-for (const required of [FUNDS.schd.encyclopedia.catchCopy, "G品質", "原典未検証", "リスク等級や下落耐性は判定していない"]) {
+for (const required of ["原典未検証", "従来の過去実績結果は利用できなくなります", "分配ゼロの月", "Schwab Asset Management"]) {
   if (!schdBody.includes(required)) throw new Error(`SCHD rendered boundary missing: ${required}`);
 }
 for (const forbidden of ["もし2020年から積み立てていたら？", "現在資産", "積立推移チャート", "SCHDでシミュレーション開始"]) {
   if (schdBody.includes(forbidden)) throw new Error(`SCHD rendered unverified result: ${forbidden}`);
 }
-for (const required of ["参考系列のため積立評価額は掲載していません", "データ品質の基準を見る"]) {
+for (const required of ["目標額・期間・利回りを自分で入力して試算", "SCHD連動投信を別の商品として確認"]) {
   if (!schdBody.includes(required)) throw new Error(`SCHD G-quality explanation missing: ${required}`);
 }
 const otherFundHtml = read(".next/server/app/fund/sp500.html");
 for (const label of ["ボラティリティ", "リスクレベル", "推奨投資期間", "こんな人におすすめ"]) {
   if (otherFundHtml.includes(label)) throw new Error(`Subjective fund assessment restored: ${label}`);
 }
-for (const required of ["商品選択時の確認ポイント", "商品設計・確認できる特徴"]) {
+for (const required of ["商品情報と過去実績の境界", "購入前に家計へ当てはめる", "公式資料と比較を確認", "https://fund.sc.mufg.jp/mumss/"]) {
   if (!otherFundHtml.includes(required)) throw new Error(`Objective fund guidance missing: ${required}`);
 }
 console.log("PASS: rendered assessment boundaries and objective fund guidance");
@@ -450,7 +482,7 @@ for (const phrase of ["G品質（参考データ・原典未検証）", "値動�
 }
 const sitemapSource = read("app/sitemap.ts");
 const staticParamSource = read("app/[slug]/page.tsx");
-const proxySource = read("proxy.ts");
+const proxySource = read("middleware.ts");
 if (!sitemapSource.includes('p.slug !== "schd"') || !staticParamSource.includes('p.slug !== "schd"')) throw new Error("legacy /schd is still generated or included in sitemap");
 if (!proxySource.includes('"/schd": "/fund/schd"')) throw new Error("legacy /schd permanent redirect missing");
 console.log("PASS: /schd consolidation and dividend category evidence boundaries");
@@ -474,7 +506,12 @@ for (const file of [
   ".next/server/app/compare/vti-vs-sp500.html",
 ]) {
   const html = read(file);
-  if (!html.includes(vtiShareCount)) throw new Error(`VTI SSOT share count missing: ${file}`);
+  // Rights-safe product/comparison pages omit a time-sensitive count and link
+  // directly to Vanguard's current product disclosure instead.
+  const rightsSafePage = file !== ".next/server/app/fund/vti.html" &&
+    html.includes("advisors.vanguard.com/investments/products/vti/") &&
+    html.includes("目論見書");
+  if (!html.includes(vtiShareCount) && !rightsSafePage) throw new Error(`VTI SSOT count or official-source guidance missing: ${file}`);
   for (const stale of ["約3,700銘柄", "約3700銘柄", "約4,000社", "約4,000"]) {
     if (html.includes(stale)) throw new Error(`stale VTI share count rendered in ${file}: ${stale}`);
   }
@@ -547,7 +584,7 @@ for (const stale of [
 ]) {
   if (monthlyText.includes(stale)) throw new Error(`unsupported monthly-page claim remains: ${stale}`);
 }
-for (const required of ["長期の仮定利回りによる将来予測ではありません", "回復時期や将来の利益は保証されません", "商品設定前を含む指数実績を商品の将来利回りとしては使用しません"]) {
+for (const required of ["本人が入力した家計の取り分け額と拠出元本のみ", "回復時期や将来の利益は保証されません", "商品設定前を含む指数実績を商品の将来利回りとしては使用しません"]) {
   if (!monthlyText.includes(required)) throw new Error(`monthly-page limitation missing: ${required}`);
 }
 console.log("PASS: monthly pages use neutral decision factors instead of a purchase sequence");
