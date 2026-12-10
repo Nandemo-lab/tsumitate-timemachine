@@ -35,3 +35,25 @@ DNSSECが有効で親ゾーンにDSがある場合、旧DSと新Cloudflareの鍵
 現時点でOWNERが**DNS値を変更する操作は不要**。次の開発・CI・権利監査と公開DNS検査を終えるまでは、割当Cloudflare NS2件がないため、確定した切替値を提示できない。準備が合格したら、OWNERは[Cloudflare Dashboard](https://dash.cloudflare.com/)で対象ドメインを同一アカウントのFree Full zoneとして登録し、全レコードと課金条件を確認して割当NS2件を記録する。続いて[お名前.com Navi](https://navi.onamae.com/)で対象ドメインのDNSSEC/DSと全ゾーン原本を照合し、旧Vercel宛をCloudflare側で再確認する。委任の切替は公開ゲートとOWNER判断が揃った時にのみ実行する。スクリーンショットにある「レコード情報の登録とあわせてネームサーバーを変更する」の既定チェックを、そのまま送信しない。
 
 読み取り専用GitHub workflowは権限なし・課金なし・秘密値非出力で動作し、保護環境を迂回しない。DNS検査の成功は、権利処理、137候補の品質、本番公開許可を意味しない。
+
+## 2026-12-11 JST 追補：本番配信と無料枠の再照合
+
+この追補は12月8日のDNS実測を上書きしない。現行の本番配信先はVercelの読み取り専用連携で確認した。Cloudflareの照合は既存の専用読み取りトークンを使用した[日次Actionの直近実行](https://github.com/Nandemo-lab/tsumitate-timemachine/actions/runs/48579899823)を確認した。トークン、アカウントID、Google確認TXT本文は記録しない。
+
+| 項目 | 12月11日確認できた事実 | 公開判断で残ること |
+| --- | --- | --- |
+| 旧98 URLの配信先 | Vercel production最新READYは`dpl_HphcVq2gQv7qTvoax9fuApxWbxW9`、Git SHA `e3567040cb15c096d869f5c69c1fdfda5ef954b5`。より新しいproduction配信は連携上なし。apex/wwwは同一projectでverified、wwwはapexへ308設定。 | これは配信記録とドメイン設定の確認であり、移行直前の全98経路・計算・canonical・TLS実測を省略できない。 |
+| 現行DNS | Vercel domain-configは外部NS `01.dnsv.jp`～`04.dnsv.jp`、apex A `216.198.79.1`、`misconfigured: false`を返した。`ipStatus: required-change`はVercel側の推奨IPとの相違を示すが、現在のverified/READYを取り消す結果ではない。[12月11日 08:06 JSTの読み取り専用DNS Action](https://github.com/Nandemo-lab/tsumitate-timemachine/actions/runs/48669121952)は権威NS4件と公開リゾルバ2か所の一致、A・www CNAME・Google確認TXT1件、A/CNAME/TXTのTTL3600、apex MX/AAAA/CAA0、親DS0を再確認した。 | この通知だけを根拠にAを変更しない。実測は列挙したDNS名に限定され、全サブドメイン・メール転送・登録事業者のDNSSEC設定を証明しない。 |
+| Cloudflare認証・配信候補 | 読み取りトークンはactive。Workers subdomain、既存隔離preview、script一覧、account settings、請求APIのHTTP200を確認。Workerはアカウント内5件、候補script名は未使用。 | 本番custom domainとFull zoneは未設定。新しいWorkerへの旧98経路の移行品質は未検証。 |
+| 無料枠・請求 | 直近Actionで同一アカウントの当日Workers要求372件（Free上限100,000件/UTC日より少ない）、有料Workers subscription検出なし。OWNER画面はWorkers Free Active、支払方法未登録、請求書なしを表示していた。 | API監査で**Free契約の陽性確認と当期Workers従量料金0の陽性確認は未取得**。日次Action 3件連続失敗はこのfail-closed条件によるもので認証失敗ではない。請求書なし・当日低使用量は将来無課金の保証ではない。 |
+| 137候補 | [PR #223](https://github.com/Nandemo-lab/tsumitate-timemachine/pull/223)はドラフトで開いたまま。manifestは既存98+追加39・重複0、`blocked: true`、隔離候補SHA `7b8ff2f7dcd396604867fed44a540f309a7e6573`。 | 旧98の第三者過去系列の権利処理、新しい開発成果との整合、137件全量の品質検査、新しい固定SHAが未完了。PRをそのまま公開に使わない。 |
+
+公式のWorkers account-settings読み取りAPIは`default_usage_model`と`green_compute`を返すが、Free/Paid契約名を返さない。subscription一覧で有料契約を検出しないことだけをFreeの陽性確認へ読み替えない。専用トークンにはZone Read/Writeを追加せず、DNSやzoneは現在変更しない。既存日次Actionの失敗を緑へ変更して公開ゲートを緩めない。
+
+### OWNER操作を集約する順序
+
+**現在はOWNERによるDNS入力・NS変更は不要。** 先に開発側で旧98の権利問題を解消し、最新内容で98+39の固定manifestを作り直し、Cloudflare上の同等ビルド、全137の隔離品質検査、無料枠・当期料金の確認方法を確定する。これらが揃ってから同じ[Cloudflare Dashboard](https://dash.cloudflare.com/)の同一アカウントで、対象をFree Full zoneとして作成する一度の設定作業を依頼する。既存の読み取り専用トークンだけでzoneの作成・全レコード複製はできない。
+
+その設定作業では[お名前.com Navi](https://navi.onamae.com/)の対象ドメインから**全レコード、全サブドメイン、メール転送、DNSSEC/DS**の原本を先に保存し、Cloudflare zoneに同値のレコードを用意する。確認済みの最低限はapex A `216.198.79.1`、www CNAME `cname.vercel-dns.com`、Google所有確認TXT（値はOWNER画面で同値を転記）であり、A/CNAMEはCloudflare側でDNS-onlyとする。MX一覧が空であることだけでメール用途がないとは判断しない。Cloudflareが**そのzoneに実際に割り当てたNS 2件**を取得するまで、お名前.comへ入力すべき具体的NS値は確定しない。DNS設定画面の「登録と同時にネームサーバー変更」の既定チェックを付けたまま送信しない。
+
+zoneを作った直後は、お名前.com側の旧NS4件を維持したままCloudflare割当NSへ直接問い合わせ、A/CNAME/TXT・その他全レコードの完全一致、旧98のVercel配信、SSL/308、GSC所有権、メール設定を突合する。この**事前検査が合格してから**別の明示的なOWNERの委任判断としてNS4件を割当NS2件へ変更し、旧98をVercelへ向けたまま権威・再帰DNSとHTTPを検査する。権利と137隔離品質の承認後に初めてWorker本番経路へ切り替える。NS委任と137配信を一つの操作に混ぜない。各段階の切り戻しは上表の旧NS4件、元のDS状態、Cloudflare上の旧Vercel宛A/CNAME、現行Vercel deploymentを使う。
