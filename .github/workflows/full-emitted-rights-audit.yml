@@ -5,6 +5,8 @@ on:
     paths:
       - 'app/api/og/route.tsx'
       - 'scripts/full-emitted-rights-audit.mjs'
+      - 'scripts/static-137-release-audit.mjs'
+      - 'scripts/static-137-release-audit.test.mjs'
       - 'scripts/og-comparison-audit.mjs'
       - 'scripts/content-trust-audit.mjs'
       - '.github/workflows/full-emitted-rights-audit.yml'
@@ -23,6 +25,8 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
+      - name: Test exact 137 static release allowlist
+        run: node --test scripts/static-137-release-audit.test.mjs
       - run: npm run build:cloudflare
       - name: Record every emitted static, server, public and OG blocker
         run: node scripts/full-emitted-rights-audit.mjs --expect-blocked

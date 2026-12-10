@@ -2,6 +2,7 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
+import { auditStatic137Release } from "./static-137-release-audit.mjs";
 
 // Examine *emitted* files, including server chunks and assets that no static
 // page references. Raw source ledgers in data/verified are not themselves a
@@ -73,6 +74,16 @@ const report = {
   // inside pixels still needs the separate OG image test/manual review.
   binaryPixelClaimsRequireVisualReview: opaqueAssets > 0,
 };
+if (args.includes("--strict-release")) {
+  for (const flag of ["--release-assets", "--release-manifest", "--release-route-map", "--release-wrangler"]) {
+    if (!args.includes(flag) || !option(flag)) throw new Error(`Missing ${flag} for strict release audit`);
+  }
+  report.static137Release = auditStatic137Release({
+    assets: option("--release-assets"), manifest: option("--release-manifest"),
+    routeMap: option("--release-route-map"), wrangler: option("--release-wrangler"),
+  });
+  if (!report.static137Release.valid) process.exitCode = 1;
+}
 console.log(JSON.stringify(report));
 const blocked = rawBundleFiles.length > 0 || routeReport.leakedStaticRouteCount > 0 ||
   routeReport.fundMetadataHistoricalDependency || dynamicOgHistoricalDependency || fixedOgPastGain;
