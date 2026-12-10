@@ -23,6 +23,7 @@ const pages = [
   '/tools/goal-cost',
   '/tools/goal-cash-allocation',
   '/tools/receipt-delay-stress',
+  '/tools/mortgage-reset-buffer',
   '/tools/plan',
   '/tools/withdrawal',
 ]
@@ -171,6 +172,11 @@ try {
         await withdrawalTable.getByRole('columnheader', { name: '別の一時支出の不足' }).count() === 1
       const resultVisible = path === '/tools/own-data'
         ? layout.text.includes('60,000円') && layout.text.includes('56,700円') && layout.text.includes('元本割れ月数')
+        : path === '/tools/mortgage-reset-buffer'
+        ? layout.text.includes('金利が変わらない案と変わる案') &&
+          layout.text.includes('期間中に最も少ない現金') &&
+          layout.text.includes('比較期間の月別現金と借入残高を確認') &&
+          layout.inputValues.includes('200') && layout.inputValues.includes('80')
         : path === '/tools/plan'
         ? layout.text.includes('目標額から積立額を逆算') && layout.text.includes('取り崩しと資金不足の時期を確認')
         : path === '/tools/goal-cost'
