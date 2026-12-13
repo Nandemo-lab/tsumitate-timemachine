@@ -103,6 +103,17 @@ try {
         if (!await page.getByText('1,800,000円').count()) {
           throw new Error(`${path} at ${width}px: current-year sale incorrectly restored room`)
         }
+        const purchasedGrowth = page.getByRole('spinbutton', { name: '今年すでに買った額：成長投資枠（円）' })
+        await purchasedGrowth.fill('2400000')
+        await page.getByRole('alert').waitFor({ state: 'visible' })
+        if (await page.getByText(/この入力条件では枠に入らない予定額/).count()) {
+          throw new Error(`${path} at ${width}px: inconsistent acquisition values still displayed as available NISA room`)
+        }
+        await purchasedGrowth.fill('0')
+        await page.getByRole('alert').waitFor({ state: 'hidden' })
+        if (!await page.getByText('1,800,000円').count()) {
+          throw new Error(`${path} at ${width}px: valid input did not restore the NISA result`)
+        }
       }
       if (path === '/tools/goal-cash-allocation') {
         if (!await page.getByText('3か月目から発生').count() || !await page.getByText('初月に別途必要な現金 0万円').count()) {
