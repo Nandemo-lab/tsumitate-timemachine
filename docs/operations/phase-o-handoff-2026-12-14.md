@@ -140,3 +140,9 @@
 - 月額1万円の年3/5/7％表示は **285/345/421万円**（元本216万円）、月額3万円は **854/1,036/1,263万円**（元本648万円）、月額5万円は **1,424/1,726/2,105万円**（元本1,080万円）。18年の月額3万・5万円は未成年者向け生涯枠を超える比較例で、枠超過後の買付けを同枠内として扱わない説明を維持。該当記事の制度限度額は `KODOMO_NISA_LIMITS`/`formatManEn` へ統一。数値テストは独立閉形式との9/9照合、0％元本、初月の月末拠出、安全整数の範囲外拒否を実施。
 - 最終headの4CI success：Independent `49146452368`、Phase N rights-safe `49146452465`（固定39経路抽出とnoindex監査）、Planning browser `49146452375`、Mobile visual `49146452410`。Mobileではbuild・数値単体テストとPlaywrightによる実ビルドHTMLの9値/3元本、自己canonical、仮定・枠超過注意を確認してsuccess。統合直前のdevは起点 `f37028902f9b6750cc966abc659139d157ba03db` から差分0、GitHub mergeable=true。executor offlineのためlocal merge-treeは実行していない。
 - 現行本番は98 URLのまま、同一ドメイン98→137は既存98の再ビルドHTML/RSC/資産/SEOの同等切り戻し、権利・出典、全137実HTTP、OWNER承認が未達のため公開保留。独立39のnoindex解除、DNS/広告/AdSense再申請、Vercel本番配信は未実施。旧Vercel deployment URLのみを切り戻し条件にしない。
+
+## フェーズW：追加のページ別GSC実測なし、非重複ページ改修を見送り
+
+- 2026-11-14〜12-11の28日ページ別実測として確認済みなのは比較 `/compare/sp500-vs-nasdaq100`（4クリック/521表示）、`/compare/vti-vs-sp500`（18/801）、`/compare/orukan-vs-nasdaq100`（23/973）、および `/guide/nisa-tsumitate-vs-seicho`（0/384）。いずれも今夜の既存PRで改修済みのURLであり、追加の未改修URLのページ別クリック・表示回数は取得できていない。
+- GSC未取得をゼロと見なさず、非重複の公開98 URLについて検索需要や誤表示を推測して本文を変更しなかった。今回の追記はdocsのみで、新規ページ0・既存ページ変更0・公式仕様追加0。本番98 URL、固定39候補、137同一ドメインの権利停止・noindex境界は変更しない。
+- 本番98件の直近保存済みread-only HTTP棚卸しは `docs/operations/phase-r-live-98-readonly-2026-12-08.json`（検査日時2026-12-07T22:40:56.282Z、98/98 status 200、固定98との欠落差分なし）。この追記では本番HTTPの再実測を実施していない。
