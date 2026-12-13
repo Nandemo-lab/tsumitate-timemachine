@@ -37,3 +37,18 @@ test("zero fees break even on first lower payment; invalid timing and amounts ar
   assert.throws(() => calculateMortgageRefinanceCash({ ...input, switchMonth: 37 }), RangeError);
   assert.throws(() => calculateMortgageRefinanceCash({ ...input, newMonthlyPaymentYen: 0.5 }), RangeError);
 });
+
+test("fee due now reduces cash before month-one income and is never charged again", () => {
+  const result = calculateMortgageRefinanceCash({ ...input, upfrontFeesMonth: 0 });
+  assert.equal(result.refinance.initialFeesYen, 300_000);
+  assert.equal(result.refinance.firstBelowReserveMonth, 0);
+  assert.equal(result.refinance.additionalOpeningCashForReserveYen, 100_000);
+  assert.equal(result.refinance.rows[0].endingCashYen, 930_000);
+  assert.ok(result.refinance.rows.every(row => row.upfrontFeesYen === 0));
+  assert.equal(result.refinance.totalLoanCashOutYen - result.keep.totalLoanCashOutYen, -720_000);
+  const shortage = calculateMortgageRefinanceCash({ ...input, openingCashYen: 100_000,
+    reserveFloorYen: 0, upfrontFeesMonth: 0 });
+  assert.equal(shortage.refinance.firstNegativeMonth, 0);
+  assert.equal(shortage.refinance.additionalOpeningCashForReserveYen, 200_000);
+  assert.throws(() => calculateMortgageRefinanceCash({ ...input, upfrontFeesMonth: -1 }), RangeError);
+});

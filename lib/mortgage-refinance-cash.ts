@@ -22,16 +22,18 @@ export function calculateMortgageRefinanceCash(input: MortgageRefinanceCashInput
       input.monthlyLivingExHousingYen, input.monthlyContributionYen,
       input.currentMonthlyPaymentYen, input.newMonthlyPaymentYen, input.upfrontFeesYen].every(yen) ||
     !Number.isSafeInteger(input.switchMonth) || input.switchMonth < 1 || input.switchMonth > input.months ||
-    !Number.isSafeInteger(input.upfrontFeesMonth) || input.upfrontFeesMonth < 1 ||
+    !Number.isSafeInteger(input.upfrontFeesMonth) || input.upfrontFeesMonth < 0 ||
     input.upfrontFeesMonth > input.switchMonth) {
-    throw new RangeError("期間は1〜120か月、金額は0〜1億円、切替月は期間内、諸費用の支払月は切替月以前に入力してください");
+    throw new RangeError("期間は1〜120か月、金額は0〜1億円、切替月は期間内、諸費用の支払月は開始時点の0か月目から切替月までに入力してください");
   }
   const project = (refinance: boolean) => {
-    let cash = input.openingCashYen;
+    const initialFeesYen = refinance && input.upfrontFeesMonth === 0 ? input.upfrontFeesYen : 0;
+    // An immediately payable fee must be tested before the first month's income.
+    let cash = input.openingCashYen - initialFeesYen;
     let minimumCashYen = cash;
     let firstBelowReserveMonth: number | null = cash < input.reserveFloorYen ? 0 : null;
     let firstNegativeMonth: number | null = cash < 0 ? 0 : null;
-    let totalLoanCashOutYen = 0;
+    let totalLoanCashOutYen = initialFeesYen;
     const rows = [];
     for (let month = 1; month <= input.months; month++) {
       const monthlyPaymentYen = refinance && month >= input.switchMonth ?
@@ -45,7 +47,7 @@ export function calculateMortgageRefinanceCash(input: MortgageRefinanceCashInput
       if (firstNegativeMonth === null && cash < 0) firstNegativeMonth = month;
       rows.push({ month, monthlyPaymentYen, upfrontFeesYen, endingCashYen: cash });
     }
-    return { rows, minimumCashYen, endingCashYen: cash, totalLoanCashOutYen,
+    return { rows, initialFeesYen, minimumCashYen, endingCashYen: cash, totalLoanCashOutYen,
       firstBelowReserveMonth, firstNegativeMonth,
       additionalOpeningCashForReserveYen: Math.max(0, input.reserveFloorYen - minimumCashYen) };
   };
