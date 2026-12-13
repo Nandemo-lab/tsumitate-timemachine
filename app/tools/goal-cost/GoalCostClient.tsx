@@ -5,7 +5,7 @@ import Link from "next/link";
 import PlannerSteps from "../PlannerSteps";
 import { compareFeeHorizons, compareReturnScenarios, compareStartDelay, evaluateMonthlyBudget, projectAnnualBonus, projectContributionSchedule, projectGoal, type ContributionSchedule, type GoalInputs } from "@/lib/goal-fee-simulation";
 import { withdrawalHandoff } from "@/lib/withdrawal-handoff";
-import { NISA_LIMITS, NISA_SYSTEM_DISCLAIMER, formatManEn } from "@/lib/nisa";
+import { KODOMO_NISA_LIMITS, NISA_LIMITS, NISA_SYSTEM_DISCLAIMER, formatManEn } from "@/lib/nisa";
 
 const defaults: GoalInputs = {
   targetToday: 30_000_000, years: 20, grossAnnualPercent: 4,
@@ -219,10 +219,10 @@ export default function GoalCostClient() {
         {planHandoff && <div className="space-y-2 border-l-2 border-[#526D82] bg-white p-4 text-sm leading-7"><h3 className="font-bold">同じ条件で3計画を比較</h3><p>この画面の月予算と年率費用Aを共通に、Aは定額継続、Bは途中変更・休止、Cは途中変更・休止に年一回の追加投資を重ねます。変更時期、休止期間、追加月も渡します。費用Bは別条件のため引き継がず、移動先で共通費用を変更できます。</p><Link href={planHandoff} className="inline-flex min-h-11 items-center underline underline-offset-4">入力条件を3計画比較へ渡す →</Link></div>}
         <aside className="border-t border-slate-200 pt-4 text-sm leading-7" aria-label="NISA枠との照合">
           <h3 className="font-medium">NISA枠と積立元本を照合</h3>
-          <p>資産額の試算は年齢を入力せず、指定した条件だけで計算します。以下のNISA枠との照合は、利用する年の1月1日時点で18歳以上の成人向けです。年齢や口座開設資格を判定する機能ではありません。</p>
+          <p>資産額の試算は年齢を入力せず、指定した条件だけで計算します。以下のNISA枠との照合は、利用する年の1月1日時点で{KODOMO_NISA_LIMITS.adultTransitionAge}歳以上の成人向けです。年齢や口座開設資格を判定する機能ではありません。</p>
           <p>費用Aの積立元本は年間約{yen(result.monthlyA * 12)}、期間合計{yen(result.contributionA)}です。成人のつみたて投資枠は年間{formatManEn(NISA_LIMITS.tsumitateAnnual)}、両枠合計の非課税保有限度額は{formatManEn(NISA_LIMITS.lifetimeTotal)}です。</p>
           <p>{result.monthlyA * 12 > NISA_LIMITS.tsumitateAnnual || result.contributionA > NISA_LIMITS.lifetimeTotal ? "入力条件のままでは、つみたて投資枠だけに全額を入れる前提は成り立ちません。課税口座等との配分を別途検討してください。" : "元本額だけなら両上限以内です。既に使っている枠、対象商品、枠の再利用は含めていません。"}</p>
-          <p>金融庁の案内では、2027年1月から0〜17歳のつみたて投資枠は年60万円、非課税保有限度額は600万円で、成長投資枠はありません。未成年の資金計画には上の成人枠との判定を使わず、公式案内を確認してください。</p>
+          <p>金融庁の案内では、{KODOMO_NISA_LIMITS.startYear}年1月から{KODOMO_NISA_LIMITS.minAge}〜{KODOMO_NISA_LIMITS.maxAge}歳のつみたて投資枠は年{formatManEn(KODOMO_NISA_LIMITS.annual)}、非課税保有限度額は{formatManEn(KODOMO_NISA_LIMITS.lifetimeTotal)}で、成長投資枠はありません。未成年の資金計画には上の成人枠との判定を使わず、公式案内を確認してください。</p>
           <p>{NISA_SYSTEM_DISCLAIMER} <a className="underline" href="https://www.fsa.go.jp/policy/nisa2/know/index.html">金融庁の制度案内</a></p>
         </aside>
         {targetWithdrawal ? <><Link href={targetWithdrawal.href} className="inline-flex min-h-11 items-center rounded-md bg-[#263A53] px-4 py-2 text-sm font-semibold text-white">この目標額で取り崩しを試す →</Link>{targetWithdrawal.rateNeedsInput && <p className="text-xs text-red-800">費用控除後年率が取り崩し計算機の入力範囲外です。移動先で年率を設定してください。</p>}</> : <p className="text-xs text-slate-600">物価を反映した名目目標額が取り崩し計算機の入力上限（10億円）を超えるため、自動転記できません。</p>}
