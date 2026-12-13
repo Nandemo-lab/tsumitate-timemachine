@@ -308,10 +308,16 @@ export const GUIDE_PAGES: GuidePage[] = [
     lastUpdated: "2026年12月",
     systemCheck: [
       {
-        topic: "成人・2027年未成年者向け枠とつみたて投資枠対象商品",
+        topic: "成人・2027年未成年者向け枠",
         lastConfirmed: "2026-12-14",
-        source: "金融庁 NISAを知る・対象商品届出一覧",
+        source: "金融庁 NISAを知る",
         sourceUrl: "https://www.fsa.go.jp/policy/nisa2/know/index.html",
+      },
+      {
+        topic: "つみたて投資枠対象商品届出一覧のオルカン・S&P500・iFreeNEXT NASDAQ100",
+        lastConfirmed: "2026-12-14",
+        source: "金融庁 つみたて投資枠対象商品届出一覧（2026-11-30版）",
+        sourceUrl: "https://www.fsa.go.jp/policy/nisa2/products/",
       },
     ],
     points: [
