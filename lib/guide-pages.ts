@@ -1517,23 +1517,23 @@ export const GUIDE_PAGES: GuidePage[] = [
     slug: "nisa-tsumitate-vs-seicho",
     metaTitle: "新NISAのつみたて投資枠と成長投資枠の違いとは？使い分け方を整理",
     metaDescription:
-      "新NISAの「つみたて投資枠」と「成長投資枠」の違いを、対象商品・非課税枠・使い方の観点で整理。2つの枠をどう組み合わせるかの考え方も解説します。",
+      `成人向け新NISAの「つみたて投資枠」と「成長投資枠」を、対象商品・非課税枠・使い方で比較。${KODOMO_NISA_LIMITS.startYear}年開始の未成年者向け枠との違いも整理します。`,
     h1: "新NISAのつみたて投資枠と成長投資枠の違いとは？",
     intro:
-      "新NISA（2024年〜）には「つみたて投資枠」と「成長投資枠」という2種類の非課税投資枠があります。名前が似ているため混同されやすいですが、対象商品や枠の大きさに違いがあります。この記事では2つの枠の違いと、組み合わせ方の考え方を整理します。",
+      `この記事の年間${formatManEn(NISA_LIMITS.tsumitateAnnual)}・${formatManEn(NISA_LIMITS.growthAnnual)}の比較は、利用する年の1月1日時点で${KODOMO_NISA_LIMITS.adultTransitionAge}歳以上の成人向け新NISAが対象です。つみたて投資枠と成長投資枠は対象商品と枠の大きさが異なります。${KODOMO_NISA_LIMITS.startYear}年から利用できる${KODOMO_NISA_LIMITS.minAge}〜${KODOMO_NISA_LIMITS.maxAge}歳向けの枠は、つみたて投資枠のみで年${formatManEn(KODOMO_NISA_LIMITS.annual)}・非課税保有限度額${formatManEn(KODOMO_NISA_LIMITS.lifetimeTotal)}です。${NISA_SYSTEM_DISCLAIMER}`,
     lastUpdated: "2026年12月",
     systemCheck: [
       {
-        topic: "つみたて投資枠・成長投資枠の年間投資枠と生涯非課税保有限度額",
-        lastConfirmed: "2026-07-06",
-        source: "金融庁 NISA特設ウェブサイト",
-        sourceUrl: "https://www.fsa.go.jp/policy/nisa2/index.html",
+        topic: "成人向けつみたて・成長投資枠と2027年からの未成年者向け枠",
+        lastConfirmed: "2026-12-14",
+        source: "金融庁 NISAを知る",
+        sourceUrl: "https://www.fsa.go.jp/policy/nisa2/know/index.html",
       },
     ],
     points: [
       {
-        title: `つみたて投資枠は年${formatManEn(NISA_LIMITS.tsumitateAnnual)}、成長投資枠は年${formatManEn(NISA_LIMITS.growthAnnual)}`,
-        body: `つみたて投資枠は年間${formatManEn(NISA_LIMITS.tsumitateAnnual)}、成長投資枠は年間${formatManEn(NISA_LIMITS.growthAnnual)}まで非課税で投資できます。両方を使うと年間${formatManEn(NISA_LIMITS.tsumitateAnnual + NISA_LIMITS.growthAnnual)}、生涯の非課税保有限度額は合計${formatManEn(NISA_LIMITS.lifetimeTotal)}（うち成長投資枠は${formatManEn(NISA_LIMITS.lifetimeGrowthOnly)}まで）です。${NISA_SYSTEM_DISCLAIMER}`,
+        title: `成人向け：つみたて投資枠は年${formatManEn(NISA_LIMITS.tsumitateAnnual)}、成長投資枠は年${formatManEn(NISA_LIMITS.growthAnnual)}`,
+        body: `利用する年の1月1日時点で${KODOMO_NISA_LIMITS.adultTransitionAge}歳以上の成人向け枠では、つみたて投資枠は年間${formatManEn(NISA_LIMITS.tsumitateAnnual)}、成長投資枠は年間${formatManEn(NISA_LIMITS.growthAnnual)}です。両方で年間${formatManEn(NISA_LIMITS.tsumitateAnnual + NISA_LIMITS.growthAnnual)}、生涯の非課税保有限度額は合計${formatManEn(NISA_LIMITS.lifetimeTotal)}（うち成長投資枠は${formatManEn(NISA_LIMITS.lifetimeGrowthOnly)}まで）。${KODOMO_NISA_LIMITS.startYear}年開始の未成年者向け枠は年${formatManEn(KODOMO_NISA_LIMITS.annual)}・総額${formatManEn(KODOMO_NISA_LIMITS.lifetimeTotal)}で、成長投資枠は使えません。${NISA_SYSTEM_DISCLAIMER}`,
       },
       {
         title: "つみたて投資枠は基準を満たす投資信託・ETFが対象",
@@ -1553,9 +1553,9 @@ export const GUIDE_PAGES: GuidePage[] = [
       { label: "2020年から月3万円 S&P500（つみたて投資枠の代表例）", fundSlug: "sp500", year: 2020, month: 1, amount: 30000 },
     ],
     faqs: [
-      { q: "つみたて投資枠と成長投資枠の違いは何ですか？", a: `つみたて投資枠（年${formatManEn(NISA_LIMITS.tsumitateAnnual)}）は金融庁の基準を満たした投資信託・ETFに限定されます。成長投資枠（年${formatManEn(NISA_LIMITS.growthAnnual)}）は個別株やより幅広いETF・投資信託も対象になります。対象商品の広さと非課税枠の大きさが主な違いです。${NISA_SYSTEM_DISCLAIMER}` },
-      { q: `つみたて投資枠だけで${formatManEn(NISA_LIMITS.lifetimeTotal)}の非課税枠を使い切れますか？`, a: `使い切ることは可能です。つみたて投資枠のみの利用の場合、年${formatManEn(NISA_LIMITS.tsumitateAnnual)}ずつ積み立てると${Math.round(NISA_LIMITS.lifetimeTotal / NISA_LIMITS.tsumitateAnnual)}年で${formatManEn(NISA_LIMITS.lifetimeTotal)}に到達します。成長投資枠の非課税保有限度額は${formatManEn(NISA_LIMITS.lifetimeGrowthOnly)}までのため、つみたて投資枠だけで生涯上限（${formatManEn(NISA_LIMITS.lifetimeTotal)}）を使い切ることもできます。` },
-      { q: "オルカンやS&P500はどちらの枠で買えますか？", a: "オルカン（eMAXIS Slim全世界株式）・S&P500（eMAXIS Slim米国株式）は金融庁の基準を満たしているため、つみたて投資枠・成長投資枠のどちらでも購入できます。" },
+      { q: "つみたて投資枠と成長投資枠の違いは何ですか？", a: `成人向けのつみたて投資枠（年${formatManEn(NISA_LIMITS.tsumitateAnnual)}）は金融庁の基準を満たした投資信託・ETFに限定され、成長投資枠（年${formatManEn(NISA_LIMITS.growthAnnual)}）は個別株やより幅広いETF・投資信託も対象です。${KODOMO_NISA_LIMITS.startYear}年からの未成年者向け枠はつみたて投資枠だけで、成長投資枠はありません。${NISA_SYSTEM_DISCLAIMER}` },
+      { q: `つみたて投資枠だけで${formatManEn(NISA_LIMITS.lifetimeTotal)}の非課税枠を使い切れますか？`, a: `成人向け枠では可能です。つみたて投資枠のみ年${formatManEn(NISA_LIMITS.tsumitateAnnual)}ずつ投資した場合、買付額ベースで${NISA_LIMITS.lifetimeTotal / NISA_LIMITS.tsumitateAnnual}年で${formatManEn(NISA_LIMITS.lifetimeTotal)}に到達します。成長投資枠で使えるのは総枠のうち${formatManEn(NISA_LIMITS.lifetimeGrowthOnly)}までです。未成年者向け枠の上限は別に${formatManEn(KODOMO_NISA_LIMITS.lifetimeTotal)}です。` },
+      { q: "オルカンやS&P500はどちらの枠で買えますか？", a: `挙げたeMAXIS Slimの2商品については成人向けのつみたて投資枠・成長投資枠で購入できます。${KODOMO_NISA_LIMITS.startYear}年からの未成年者は成長投資枠を使えません。金融庁の対象商品一覧と証券会社の取扱いを購入前に確認してください。` },
       { q: "SCHDやVYMなど高配当ETFはどちらの枠で買えますか？", a: "米国ETF SCHD・VYMと、それらを投資対象とする国内投信は別商品です。NISA区分や取扱いは商品ごとに異なるため、証券会社の商品ページで確認してください。" },
       { q: "2つの枠はどちらから使うのが一般的ですか？", a: "「まずつみたて投資枠で長期積立の土台を作り、余裕資金ができたら成長投資枠を追加する」という順序が紹介されることが多いです。ただしこれは一つの考え方であり、資産状況や投資目的によって異なります。" },
       { q: "成長投資枠だけで積立設定はできますか？", a: "証券会社によっては成長投資枠でも毎月の積立設定に対応しています。つみたて投資枠と異なり対象商品が広いため、高配当ETFなどをつみたて感覚で定期購入したい場合に成長投資枠の積立設定が使われることがあります。" },
@@ -1564,19 +1564,20 @@ export const GUIDE_PAGES: GuidePage[] = [
     sections: [
       {
         h2: "つみたて投資枠の対象商品の基準",
-        body: `つみたて投資枠の対象商品は、金融庁が定めた基準（販売手数料無料・信託報酬の上限設定・頻繁な分配金の禁止・信託契約期間が無期限または20年以上等）を満たす投資信託・ETFに限定されています。対象商品の届出一覧は金融庁が更新しているため、購入前に最新の一覧と金融機関の取扱いを確認してください。オルカン・S&P500など主要なインデックスファンドの多くはこの基準を満たしています。${NISA_SYSTEM_DISCLAIMER}`,
+        body: `つみたて投資枠の対象商品は、金融庁が定めた基準（販売手数料無料・信託報酬の上限設定・頻繁な分配金の禁止・信託契約期間が無期限または20年以上等）を満たす投資信託・ETFに限定されています。対象商品の届出一覧は金融庁が更新しているため、購入前に最新の一覧と金融機関の取扱いを確認してください。ここに記した成人の年間枠と、${KODOMO_NISA_LIMITS.startYear}年からの未成年者向け枠は金額・対象年齢が異なります。${NISA_SYSTEM_DISCLAIMER}`,
         sourceLinks: [
           { label: "金融庁 つみたて投資枠対象商品届出一覧", href: "https://www.fsa.go.jp/policy/nisa2/products/" },
+          { label: "金融庁 NISA制度と未成年者向け枠", href: "https://www.fsa.go.jp/policy/nisa2/know/index.html" },
         ],
       },
       {
         h2: "成長投資枠で購入できる商品の範囲",
-        body: "成長投資枠では、つみたて投資枠の対象商品に加えて、上場株式（個別株）・ETF・REIT・高配当ファンドなど、より幅広い商品が購入対象になります。ただし整理・監理銘柄に指定されている株式や、信託期間20年未満・毎月分配型・デリバティブ取引を用いた一定の投資信託などは対象から除外されています。",
+        body: `成人向けの成長投資枠では、つみたて投資枠の対象商品に加えて、上場株式（個別株）・ETF・REIT・高配当ファンドなど、より幅広い商品が購入対象になります。ただし整理・監理銘柄に指定されている株式や、信託期間20年未満・毎月分配型・デリバティブ取引を用いた一定の投資信託などは対象から除外されています。${KODOMO_NISA_LIMITS.startYear}年からの未成年者は成長投資枠を使えません。`,
         simCallout: 0,
       },
       {
         h2: "2つの枠を組み合わせる考え方",
-        body: "新NISAでは、つみたて投資枠と成長投資枠を同時に併用できます。「つみたて投資枠でオルカン・S&P500などのインデックスファンドを積み立て、成長投資枠で高配当ETFや個別株を追加する」という組み合わせが一つの例として紹介されています。どちらの枠をどの程度使うかは、非課税枠の使い方・投資目的・リスク許容度によって個人差があります。新NISA制度に関する他のテーマは[制度ガイド一覧](/guide/system)でまとめて確認できます。",
+        body: "成人向け新NISAでは、つみたて投資枠と成長投資枠を同時に併用できます。「つみたて投資枠でオルカン・S&P500などのインデックスファンドを積み立て、成長投資枠で高配当ETFや個別株を追加する」という組み合わせが一つの例として紹介されています。どちらの枠をどの程度使うかは、非課税枠の使い方・投資目的・リスク許容度によって個人差があります。新NISA制度に関する他のテーマは[制度ガイド一覧](/guide/system)でまとめて確認できます。",
       },
     ],
     recommendFor: [
@@ -1587,7 +1588,7 @@ export const GUIDE_PAGES: GuidePage[] = [
     commonMistakes: [
       {
         label: "つみたて投資枠と成長投資枠を別々の制度だと誤解する",
-        body: "つみたて投資枠と成長投資枠は、どちらも同じ新NISA制度内の非課税枠です。別々の口座や制度ではなく、1つのNISA口座の中に2種類の投資枠がある、という理解が正確です。",
+        body: "成人向けのつみたて投資枠と成長投資枠は、同じNISA口座の2種類の非課税枠です。未成年者向けの口座では成長投資枠は利用できません。",
       },
       {
         label: "欲しい商品がどちらの枠の対象か確認せずに注文する",
