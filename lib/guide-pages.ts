@@ -1690,17 +1690,23 @@ export const GUIDE_PAGES: GuidePage[] = [
     slug: "nisa-waku-tsukaikitta-ato",
     metaTitle: "新NISAの非課税枠を使い切ったらどうなる？課税口座との使い分け",
     metaDescription:
-      "新NISAの生涯非課税保有限度額に達した後、追加の投資はどうなるのか。課税口座への切り替えの考え方と、非課税枠が復活するケースを整理します。",
+      "成人向けNISAの総枠に達した後、追加投資と売却時の翌年以降の再利用を解説。総枠・成長投資枠の内数・年間枠を分けて整理します。",
     h1: "新NISAの非課税枠を使い切ったらどうなる？",
     intro:
-      "新NISAには生涯非課税保有限度額が設定されており、上限まで投資すると新たな非課税投資はできなくなります。この記事では、非課税枠を使い切った後の投資の考え方と、枠が復活する仕組みを整理します。",
-    lastUpdated: "2026年7月",
+      `この記事の${formatManEn(NISA_LIMITS.lifetimeTotal)}の総枠と成長投資枠の${formatManEn(NISA_LIMITS.lifetimeGrowthOnly)}の内数は、利用年の1月1日時点で${KODOMO_NISA_LIMITS.adultTransitionAge}歳以上の成人向け制度です。${KODOMO_NISA_LIMITS.startYear}年開始の未成年者向け枠は総額${formatManEn(KODOMO_NISA_LIMITS.lifetimeTotal)}、成長投資枠なしです。成人向け総枠を使い切った後の投資と、売却した場合の再利用条件を整理します。`,
+    lastUpdated: "2026年12月",
     systemCheck: [
       {
-        topic: "生涯非課税保有限度額と非課税枠の復活ルール",
-        lastConfirmed: "2026-07-12",
-        source: "金融庁 NISA特設ウェブサイト",
-        sourceUrl: "https://www.fsa.go.jp/policy/nisa2/index.html",
+        topic: "成人向け生涯非課税保有限度額・2027年未成年者向け上限・翌年以降の再利用",
+        lastConfirmed: "2026-12-14",
+        source: "金融庁 NISAを知る",
+        sourceUrl: "https://www.fsa.go.jp/policy/nisa2/know/index.html",
+      },
+      {
+        topic: "売却後の総枠と成長投資枠の内数、年間枠の関係",
+        lastConfirmed: "2026-12-14",
+        source: "日本証券業協会 NISAのよくある質問 Q8",
+        sourceUrl: "https://www.jsda.or.jp/nisa/faq/",
       },
       {
         topic: "課税口座（特定口座）にかかる税率の内訳",
@@ -1711,8 +1717,8 @@ export const GUIDE_PAGES: GuidePage[] = [
     ],
     points: [
       {
-        title: `生涯非課税保有限度額は${formatManEn(NISA_LIMITS.lifetimeTotal)}`,
-        body: `新NISAの生涯非課税保有限度額は${formatManEn(NISA_LIMITS.lifetimeTotal)}（うち成長投資枠は${formatManEn(NISA_LIMITS.lifetimeGrowthOnly)}まで）です。この金額に達すると、新たな非課税枠での買付はできなくなります。${NISA_SYSTEM_DISCLAIMER}`,
+        title: `成人向けの生涯非課税保有限度額は${formatManEn(NISA_LIMITS.lifetimeTotal)}`,
+        body: `成人向けの新NISAでは、生涯非課税保有限度額は${formatManEn(NISA_LIMITS.lifetimeTotal)}、うち成長投資枠は${formatManEn(NISA_LIMITS.lifetimeGrowthOnly)}までです。売却による簿価残高の減少は翌年以降の総枠再利用につながりますが、当年の年間枠を増やしません。${NISA_SYSTEM_DISCLAIMER}`,
       },
       {
         title: "枠を使い切った後の追加投資は課税口座になる",
@@ -1734,7 +1740,7 @@ export const GUIDE_PAGES: GuidePage[] = [
     faqs: [
       { q: `非課税保有限度額の${formatManEn(NISA_LIMITS.lifetimeTotal)}に達したら、それ以上NISA口座で投資できませんか？`, a: `${formatManEn(NISA_LIMITS.lifetimeTotal)}に達した時点で、新たな非課税枠での買付はできなくなります。追加の投資は課税口座（特定口座・一般口座）で行うことになります。${NISA_SYSTEM_DISCLAIMER}` },
       { q: "非課税枠を使い切った後、保有商品を売却すると枠は戻りますか？", a: "売却した商品の簿価分の非課税枠は、翌年以降に復活し再利用できます。ただし売却した年の当年中に、その分の枠を使って再度買い付けることはできません。" },
-      { q: "枠が復活した分は、つみたて投資枠・成長投資枠のどちらに戻りますか？", a: "売却した商品を購入した際に使った枠の区分（つみたて投資枠・成長投資枠）に応じて、それぞれの枠が復活します。売却前の保有区分がそのまま復活先になるという理解が基本です。" },
+      { q: "枠が復活した分は、つみたて投資枠・成長投資枠のどちらに戻りますか？", a: `成人向けNISAでは、売却商品の簿価分は翌年以降の総枠${formatManEn(NISA_LIMITS.lifetimeTotal)}に空きができます。成長投資枠で買った商品の売却なら、その内数上限${formatManEn(NISA_LIMITS.lifetimeGrowthOnly)}にも空きができ、つみたて投資枠での買付けにも総枠の空きを使えます。たとえば総枠のうち成長投資枠で${formatManEn(NISA_LIMITS.lifetimeGrowthOnly)}だけ保有し全て売却した場合、翌年は総枠${formatManEn(NISA_LIMITS.lifetimeTotal)}と成長投資枠の内数${formatManEn(NISA_LIMITS.lifetimeGrowthOnly)}に空きが生じます。売却年に利用済みの年間投資枠は当年中に戻らず、翌年以降も年${formatManEn(NISA_LIMITS.tsumitateAnnual)}・年${formatManEn(NISA_LIMITS.growthAnnual)}の各年間投資枠を超えて買付けることはできません。` },
       { q: "課税口座に切り替わった後の運用は非課税口座と何が違いますか？", a: "商品の運用方法自体は変わりませんが、課税口座では譲渡益・配当に合計20.315%の税金がかかる点が異なります。特定口座（源泉徴収あり）を選んでいれば、税金の計算・納付は証券会社が代行します。" },
       { q: "非課税枠を使い切る前に、何を優先して投資すればよいですか？", a: "非課税枠の使い切り方に決まった正解はありませんが、非課税枠を優先的に埋め、枠を使い切った後の投資を課税口座で行う、という順序が一つの考え方として紹介されています。" },
     ],
@@ -1757,7 +1763,8 @@ export const GUIDE_PAGES: GuidePage[] = [
       },
       {
         h2: "売却すると非課税枠が復活する仕組み",
-        body: "新NISAは、保有商品を売却すると、その売却した分の簿価（購入時の金額）に相当する非課税枠が翌年以降に復活する仕組みです。当年中の再利用はできず、復活のタイミングは翌年以降になる点に注意が必要です。税金に関する他のテーマは[税金ガイド一覧](/guide/tax)でまとめて確認できます。",
+        body: `売却した商品の簿価分だけ、翌年以降の非課税保有限度額（総枠）に空きが生じます。成長投資枠で買った商品の売却は成長投資枠の内数上限にも空きを生みますが、再投資先が売却前と同じ区分に固定されるわけではありません。使える額は総枠・成長投資枠の内数上限・その年の年間投資枠を同時に確認します。売却した年の年間投資枠は復活せず、翌年の年間枠にも上乗せされません。税金に関する他のテーマは[税金ガイド一覧](/guide/tax)で確認できます。${NISA_SYSTEM_DISCLAIMER}`,
+        sourceLinks: [{ label: "日本証券業協会 NISAのよくある質問 Q8", href: "https://www.jsda.or.jp/nisa/faq/" }],
       },
     ],
     recommendFor: [
