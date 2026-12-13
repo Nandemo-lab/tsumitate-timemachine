@@ -74,3 +74,9 @@
 
 - PR #281を `71ea2f018a2f0008f769bd2d90c594d278bc6a15` に開発本線のみ統合。現行本番サイトマップ98経路を全GETし、98/98 HTTP 200、以前の固定98集合と一致。実HTMLを保存せず、経路別の本文SHA-256・ETagとタグ数を記録。98 HTML合計11,732,388 bytes、98/98にNext RSC初期payload、22種類のNext static参照。代表 `/from/2019` のRSC要求は別の200 `text/x-component`、`/api/og?static=1` は200 PNG。HTMLだけの複製で既存機能を保全したとは判定できない。
 - 固定Vercel deployment hostnameは認証 `/login`、別aliasは本ドメインへ301またはSSO302。非再帰・公開可能な既存98の転送originは未確認。9既存SEO/権利差、39経路の個別権利審査、同一origin用exact route mapと配信物も未解決。固定137隔離実HTTPは未実施で `releaseAllowed:false` を維持。DNS・本番・広告・AdSenseは変更していない。
+
+## フェーズT：本番98 SEO再確認と監視のdefault反映境界
+
+- 2026-12-14 JSTに本番サイトマップ98経路を再取得し、各HTMLとレスポンスヘッダーを読み取りで全件確認。98/98 HTTP 200、98/98自己canonical、robots metaにnoindex 0、X-Robots-Tag付き0、URLリダイレクト0。これは本番の現状確認であり、新137候補のHTTP合格ではない。以前の12/08監査も98/98自己canonical・noindex0で一致。
+- 開発本線の毎日軽量＋週次全サイトマップ監視はdefault `main` では未稼働。監視コードのみをmainへ移植しても、Vercel Git連携のmain pushが新しい本番ビルド・alias更新を起こし得る。現行aliasの固定配信は `dpl_HphcVq2gQv7qTvoax9fuApxWbxW9`、source `e3567040cb15c096d869f5c69c1fdfda5ef954b5`。mainへの無断push・本番自動配信は行わない。
+- default反映は、監視3ファイルだけの差分と同一アプリ出力の証拠、固定SHAのCI・隔離HTTP、Vercel自動配信/保護環境の影響、切り戻しIDをレビューし、OWNERの本番判断を経て実施する。反映後は全98のHTTP200・自己canonical・noindex0と未知経路404、監視workflow実際のscheduled runを確認。現時点ではGitHub scheduled monitorが稼働中とは報告しない。移植を保留しても開発本線の監視scriptは手動読み取り検査に利用可能。
