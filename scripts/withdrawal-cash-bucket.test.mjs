@@ -38,6 +38,32 @@ test("one-time receipt and payment are external cash flows only once", () => {
   assert.equal(base.endingInvestedYen, 500_000);
 });
 
+test("same-month confirmed receipt cannot finance a payment due earlier", () => {
+  const [base] = calculateWithdrawalCashBucket({ ...input, months: 1,
+    openingCashYen: 50_000, monthlyBillsYen: 0, plannedSales: [], shockMonth: 1,
+    oneTimePayments: [{ month: 1, yen: 100_000 }],
+    confirmedReceipts: [{ month: 1, yen: 100_000 }] });
+  assert.equal(base.rows[0].cashBeforeReceiptYen, -50_000);
+  assert.equal(base.rows[0].cashAfterBillsYen, 50_000);
+  assert.equal(base.firstCashShortageMonth, 1);
+  assert.equal(base.firstBelowReserveMonth, 1);
+  assert.equal(base.additionalOpeningCashYen, 50_000);
+  assert.equal(base.endingCashYen, 50_000);
+});
+
+test("reserve gap survives a same-month receipt even when cash never goes negative", () => {
+  const [base] = calculateWithdrawalCashBucket({ ...input, months: 1,
+    openingCashYen: 100_000, reserveFloorYen: 50_000,
+    monthlyBillsYen: 0, plannedSales: [], shockMonth: 1,
+    oneTimePayments: [{ month: 1, yen: 100_000 }],
+    confirmedReceipts: [{ month: 1, yen: 100_000 }] });
+  assert.equal(base.rows[0].cashBeforeReceiptYen, 0);
+  assert.equal(base.rows[0].cashAfterBillsYen, 100_000);
+  assert.equal(base.firstCashShortageMonth, null);
+  assert.equal(base.firstBelowReserveMonth, 1);
+  assert.equal(base.additionalOpeningCashYen, 50_000);
+});
+
 test("investment shock after sale affects only remaining investment", () => {
   const [, shocked] = calculateWithdrawalCashBucket({ ...input, shockMonth: 4 });
   assert.equal(shocked.rows[3].appliedShockYen, 50_000);
