@@ -99,6 +99,11 @@ import { PHASE5_PLANNING_GUIDES } from "./planning-guides-phase5";
 import { PHASE4_PLANNING_GUIDES } from "./planning-guides-phase4";
 import { KODOMO_NISA_LIMITS, NISA_LIMITS, formatManEn, NISA_SYSTEM_DISCLAIMER, TAX_RATES, formatTaxRate } from "@/lib/nisa";
 import { FUNDS, formatExpenseRatio } from "@/lib/funds";
+import { projectMonthlyEndSavings } from "@/lib/month-end-savings";
+
+const KODOMO_NISA_EXAMPLE_MONTHS = 18 * 12;
+const kodomoNisaPrincipal = (monthlyYen: number) => formatManEn(projectMonthlyEndSavings(monthlyYen, KODOMO_NISA_EXAMPLE_MONTHS, 0).principalYen);
+const kodomoNisaHypothesis = (monthlyYen: number, annualRatePercent: number) => formatManEn(projectMonthlyEndSavings(monthlyYen, KODOMO_NISA_EXAMPLE_MONTHS, annualRatePercent).projectedYen);
 
 // ガイドの参考期間は入金元本の算術だけに使用。第三者系列のリターンは読み込まない。
 export const GUIDE_REFERENCE_YEAR = 2026;
@@ -3144,21 +3149,21 @@ export const GUIDE_PAGES: GuidePage[] = [
     metaDescription: "こどもNISAで月1万円・3万円・5万円を18年間積み立てるといくらになるか、元本と年3%・5%・7%の仮定を分けて試算。制度上限と元本割れリスクも解説します。",
     h1: "こどもNISAは月いくら？月1万・3万・5万円を18年間積み立てた試算",
     intro: `こどもNISAは、子ども名義で一定の投資信託を非課税で積み立てる制度です。毎月の積立額は制度上限よりも家計から継続できる金額を先に考え、月1万円からでも元本（自分で積み立てた合計額）を確認できます。以下の金額は将来予測ではなく、一定の利回りを仮定した計算例です。`,
-    lastUpdated: "2026年10月",
+    lastUpdated: "2026年12月",
     tldr: {
       readTime: "要点は約3分・詳しい説明まで約6分",
       forWho: "月々の積立額ごとに元本と仮定上の結果を比べたい家庭",
-      bullets: ["元本（自分で積み立てた合計額）は月1万円なら18年で216万円", "月3万円なら元本648万円で、未成年者枠の上限600万円を超える", "月5万円なら10年で非課税保有限度額600万円に達する"],
+      bullets: [`元本（自分で積み立てた合計額）は月1万円なら18年で${kodomoNisaPrincipal(10_000)}`, `月3万円なら元本${kodomoNisaPrincipal(30_000)}で、未成年者枠の上限${formatManEn(KODOMO_NISA_LIMITS.lifetimeTotal)}を超える`, `月5万円なら${KODOMO_NISA_LIMITS.lifetimeTotal / (50_000 * 12)}年で非課税保有限度額${formatManEn(KODOMO_NISA_LIMITS.lifetimeTotal)}に達する`],
     },
-    conclusion: ["家計から無理なく継続できる金額を先に決める", "試算結果は想定利回りで大きく変わる", "非課税保有限度額600万円を超える買付けは未成年者向け枠ではできない"],
+    conclusion: ["家計から無理なく継続できる金額を先に決める", "試算結果は想定利回りで大きく変わる", `非課税保有限度額${formatManEn(KODOMO_NISA_LIMITS.lifetimeTotal)}を超える買付けは未成年者向け枠ではできない`],
     systemCheck: [{ topic: "未成年者向けNISAの開始時期・年間投資枠・非課税保有限度額", lastConfirmed: "2026-10-30", source: "金融庁 NISA特設ウェブサイト", sourceUrl: "https://www.fsa.go.jp/policy/nisa2/know/index.html" }],
     points: [
-      { title: "月1万円", body: "0歳から18年間続ける例では元本216万円です。年3%なら約286万円、年5%なら約349万円、年7%なら約431万円という仮定上の結果ですが、途中で元本を下回る可能性があり、同じ利回りで増え続ける前提ではありません。" },
-      { title: "月3万円", body: "元本648万円。年3%なら約858万円、年5%なら約1,048万円、年7%なら約1,292万円という仮定上の結果です。未成年者向け枠だけでは元本600万円に達した時点で新規買付けが止まります。" },
-      { title: "月5万円", body: "元本1,080万円。年3%なら約1,430万円、年5%なら約1,746万円、年7%なら約2,154万円という数学上の比較です。月5万円なら10年で非課税保有限度額600万円に達します。" },
+      { title: "月1万円", body: `0歳から18年間続ける例では元本${kodomoNisaPrincipal(10_000)}です。年3%なら約${kodomoNisaHypothesis(10_000, 3)}、年5%なら約${kodomoNisaHypothesis(10_000, 5)}、年7%なら約${kodomoNisaHypothesis(10_000, 7)}という仮定上の結果ですが、途中で元本を下回る可能性があり、同じ利回りで増え続ける前提ではありません。` },
+      { title: "月3万円", body: `元本${kodomoNisaPrincipal(30_000)}。年3%なら約${kodomoNisaHypothesis(30_000, 3)}、年5%なら約${kodomoNisaHypothesis(30_000, 5)}、年7%なら約${kodomoNisaHypothesis(30_000, 7)}という仮定上の結果です。未成年者向け枠だけでは元本${formatManEn(KODOMO_NISA_LIMITS.lifetimeTotal)}に達した時点で新規買付けが止まります。` },
+      { title: "月5万円", body: `元本${kodomoNisaPrincipal(50_000)}。年3%なら約${kodomoNisaHypothesis(50_000, 3)}、年5%なら約${kodomoNisaHypothesis(50_000, 5)}、年7%なら約${kodomoNisaHypothesis(50_000, 7)}という数学上の比較です。月5万円なら${KODOMO_NISA_LIMITS.lifetimeTotal / (50_000 * 12)}年で非課税保有限度額${formatManEn(KODOMO_NISA_LIMITS.lifetimeTotal)}に達します。` },
     ],
     sections: [
-      { h2: "試算条件", body: "積立期間18年、毎月末積立、年率3%・5%・7%を月次複利として計算し、手数料・税金・物価変動は考慮していません。実際の投資信託は毎月一定の利回りでは動かず、途中で元本を下回ることがあります。" },
+      { h2: "試算条件", body: "18年間・216回の毎月末積立です。年率3%・5%・7%を実効年率とし、月率は (1+年率/100) の12乗根−1で換算します。月ごとの残高は端数を保ち、最終額を円単位で四捨五入した後、表示額を万円単位で四捨五入します。元本は月額×216回です。手数料・税金・物価変動は考慮しません。一定利回りは仮定であり、将来予測ではありません。実際には元本割れもあります。" },
       { h2: "制度上限と試算を混同しない", body: `月3万円を18年、または月5万円を18年続ける元本は、未成年者向け枠の非課税保有限度額${formatManEn(KODOMO_NISA_LIMITS.lifetimeTotal)}を超えます。上限到達後も同額を投資する試算は、課税口座や18歳以降の成人向けNISAを含む純粋な長期比較です。${NISA_SYSTEM_DISCLAIMER}`, sourceLinks: [{ label: "財務省 令和8年度税制改正の大綱", href: "https://www.mof.go.jp/tax_policy/tax_reform/outline/fy2026/08taikou_01.htm" }] },
       { h2: "積立額を決める順番", body: "生活費や緊急資金、使う時期が決まった教育費を先に分け、残った長期資金の範囲で月額を検討します。金額を増やすほど将来の評価額だけでなく、下落時の含み損も大きくなります。" },
     ],
@@ -3167,11 +3172,11 @@ export const GUIDE_PAGES: GuidePage[] = [
     faqs: [
       { q: "月5万円なら18年間ずっとこどもNISAで積み立てられますか？", a: `いいえ。月5万円は年間枠${formatManEn(KODOMO_NISA_LIMITS.annual)}に相当し、10年で非課税保有限度額${formatManEn(KODOMO_NISA_LIMITS.lifetimeTotal)}に達します。` },
       { q: "年5%で必ず増えますか？", a: "いいえ。年5%は比較用の仮定で、実際のリターンは年ごとに変動し、元本割れもあります。" },
-      { q: "月1万円では少なすぎますか？", a: "金額の適否は家計と目的で異なります。18年の元本は216万円で、継続可能性と使用時期を併せて考えます。" },
+      { q: "月1万円では少なすぎますか？", a: `金額の適否は家計と目的で異なります。18年の元本は${kodomoNisaPrincipal(10_000)}で、継続可能性と使用時期を併せて考えます。` },
     ],
     relatedGuides: ["kodomo-nisa", "kodomo-nisa-daigaku-shikin-deguchi", "kodomo-nisa-orukan-vs-sp500", "kodomo-nisa-vs-gakushi-hoken"],
     recommendFor: ["積立額別の差を数字で確認したい家庭", "制度上限と家計の積立可能額を分けて考えたい家庭"],
-    commonMistakes: [{ label: "想定利回りを確定リターンとして扱う", body: "試算は一定利回りを仮定した数学上の比較であり、実際の市場価格は上下します。" }, { label: "600万円を運用後の評価額上限と考える", body: "非課税保有限度額は買付額ベースです。運用で評価額が600万円を超えること自体は上限超過ではありません。" }],
+    commonMistakes: [{ label: "想定利回りを確定リターンとして扱う", body: "試算は一定利回りを仮定した数学上の比較であり、実際の市場価格は上下します。" }, { label: `${formatManEn(KODOMO_NISA_LIMITS.lifetimeTotal)}を運用後の評価額上限と考える`, body: `非課税保有限度額は買付額ベースです。運用で評価額が${formatManEn(KODOMO_NISA_LIMITS.lifetimeTotal)}を超えること自体は上限超過ではありません。` }],
   },
   {
     slug: "kodomo-nisa-orukan-vs-sp500",
