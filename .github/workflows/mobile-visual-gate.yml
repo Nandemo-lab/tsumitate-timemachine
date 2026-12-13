@@ -34,6 +34,7 @@ jobs:
       - run: node scripts/guide-nisa-reuse-browser.mjs
       - run: node scripts/guide-old-nisa-source-browser.mjs
       - run: node scripts/guide-nisa-household-browser.mjs
+      - run: node scripts/guide-nisa-beginner-browser.mjs
       - run: node scripts/mobile-visual-gate.mjs
       - run: node scripts/receipt-delay-stress-browser.mjs
       - run: node scripts/parental-leave-cash-browser.mjs
