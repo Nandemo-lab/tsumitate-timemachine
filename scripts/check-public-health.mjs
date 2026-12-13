@@ -38,7 +38,7 @@ export function sitemapPaths(xml, origin = ORIGIN) {
   return paths;
 }
 
-export async function checkPublicHealth(fetcher = fetch, origin = ORIGIN, date = new Date(), previous = []) {
+export async function checkPublicHealth(fetcher = fetch, origin = ORIGIN, date = new Date(), previous = [], { all = false } = {}) {
   const errors = [];
   const checked = new Set();
   async function read(path, sitemap = false) {
@@ -66,8 +66,11 @@ export async function checkPublicHealth(fetcher = fetch, origin = ORIGIN, date =
   if (paths) {
     const variable = paths.filter(path => !fixedPaths.includes(path));
     const sampled = variable.length ? variable[Math.floor(date.getTime() / 86400000) % variable.length] : null;
-    for (const path of [...new Set([...fixedPaths, sampled, ...previous])]) {
-      if (path && path !== '/sitemap.xml') await read(path);
+    const targets = [...new Set(all ? [...paths, ...previous] : [...fixedPaths, sampled, ...previous])]
+      .filter(path => path && path !== '/sitemap.xml');
+    // Full weekly audits check every sitemap URL with bounded request pressure.
+    for (let i = 0; i < targets.length; i += all ? 8 : 1) {
+      await Promise.all(targets.slice(i, i + (all ? 8 : 1)).map(path => read(path)));
     }
   } else {
     for (const path of [...fixedPaths, ...previous]) if (path !== '/sitemap.xml') await read(path);
@@ -76,7 +79,7 @@ export async function checkPublicHealth(fetcher = fetch, origin = ORIGIN, date =
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-  const result = await checkPublicHealth();
+  const result = await checkPublicHealth(fetch, ORIGIN, new Date(), [], { all: process.env.HEALTH_FULL_AUDIT === 'true' });
   if (process.env.HEALTH_REPORT_PATH) await writeFile(process.env.HEALTH_REPORT_PATH, JSON.stringify(result));
   console.log(JSON.stringify(result));
   if (result.errors.length) process.exitCode = 1;
