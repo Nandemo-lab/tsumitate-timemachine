@@ -1,0 +1,59 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+import { calculatePrepaymentMethods } from "../lib/mortgage-prepay-methods.ts";
+import { rightsSafeRoutes } from "../scripts/rights-safe-routes.mjs";
+
+const base = {
+  balanceYen: 1_000, remainingMonths: 10, annualRateBps: 0,
+  prepaymentYen: 200, prepaymentFeeYen: 0, openingCashYen: 1_000,
+  reserveFloorYen: 450, monthlyIncomeYen: 0, monthlyOtherBillsYen: 0,
+  monthlyContributionYen: 0, horizonMonths: 4,
+};
+
+test("zero-rate schedule independently distinguishes unchanged payments and shorter payoff", () => {
+  const result = calculatePrepaymentMethods(base);
+  assert.equal(result.keepCash.paymentYen, 100);
+  assert.equal(result.paymentReduction.paymentYen, 80);
+  assert.equal(result.termShortening.originalPaymentYen, 100);
+  assert.equal(result.termShortening.payoffMonth, 8);
+  assert.equal(result.keepCash.endingCashYen, 600);
+  assert.equal(result.paymentReduction.endingCashYen, 480);
+  assert.equal(result.termShortening.endingCashYen, 400);
+  assert.equal(result.paymentReduction.firstBelowFloorMonth, null);
+  assert.equal(result.termShortening.firstBelowFloorMonth, 4);
+  assert.deepEqual(result.interestSavedDuringHorizonYen, { paymentReduction: 0, termShortening: 0 });
+});
+
+test("after shortening payoff, payments stop; only the original prepayment reduces cash at month zero", () => {
+  const result = calculatePrepaymentMethods({ ...base, horizonMonths: 10, prepaymentFeeYen: 10, reserveFloorYen: 900 });
+  assert.equal(result.termShortening.payoffMonth, 8);
+  assert.equal(result.termShortening.rows[7].paidYen, 100);
+  assert.equal(result.termShortening.rows[8].paidYen, 0);
+  assert.equal(result.termShortening.endingCashYen, -10);
+  assert.equal(result.termShortening.firstBelowFloorMonth, 0);
+  assert.equal(result.paymentReduction.endingCashYen, -10);
+  assert.equal(result.keepCash.endingCashYen, 0);
+});
+
+test("nominal 12% one-month interest and rounded annuity payments", () => {
+  const result = calculatePrepaymentMethods({ ...base, balanceYen: 1_200, remainingMonths: 12,
+    annualRateBps: 1200, prepaymentYen: 600, horizonMonths: 1, reserveFloorYen: 0 });
+  // 1% monthly interest: 1200×1%=12, 600×1%=6. Annuities round up to 107/54 yen.
+  assert.equal(result.keepCash.paymentYen, 107);
+  assert.equal(result.paymentReduction.paymentYen, 54);
+  assert.equal(result.termShortening.rows[0].balanceYen, 499);
+  assert.equal(result.paymentReduction.rows[0].balanceYen, 552);
+  assert.deepEqual(result.interestSavedDuringHorizonYen, { paymentReduction: 6, termShortening: 6 });
+});
+
+test("rejects unsupported input and keeps new route outside blocked fixed 39/137 manifest", () => {
+  assert.throws(() => calculatePrepaymentMethods({ ...base, prepaymentYen: 1_001 }), RangeError);
+  const release = JSON.parse(readFileSync("docs/operations/tsumitate-137-migration-manifest.json", "utf8"));
+  assert.equal(release.blocked, true);
+  assert.equal(release.releaseAllowed, false);
+  assert.equal(release.existingPaths.length, 98);
+  assert.equal(release.newPaths.length, 39);
+  assert.ok(![...release.existingPaths, ...release.newPaths].some(path => path.includes("mortgage-prepay-methods")));
+  assert.ok(!rightsSafeRoutes.includes("mortgage-prepay-methods"));
+});
