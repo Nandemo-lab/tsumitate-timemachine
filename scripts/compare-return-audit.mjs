@@ -151,7 +151,11 @@ for (const previous of baselineModule.exports.COMPARE_PAGES) {
     const approvedVtiNisaClarification = previous.slug === "vti-vs-sp500" &&
       oldFaq.q === "新NISAでVTIとS&P500はどちらが使いやすいですか？" &&
       newFaq.a === "この比較のVTIは米国上場ETF、S&P500連動商品は国内投信です。買付可能なNISA枠、注文単位、積立設定、通貨と分配金の扱いを利用する金融機関で確認してください。VTI連動の国内投信はVTI ETFそのものとは別の商品です。";
-    if (!(authorizedFaqs[previous.slug] ?? []).includes(oldFaq.q) && !approvedVtiNisaClarification && newFaq.a !== oldFaq.a) throw new Error(`unexpected FAQ regression ${previous.slug}`);
+    const approvedNasdaqGeographyFaq = previous.slug === "orukan-vs-nasdaq100" &&
+      oldFaq.q === "オルカンとNASDAQ100はどう選び分けますか？" &&
+      oldFaq.a.includes("米国の非金融大型株への集中を許容する場合") &&
+      newFaq.a === oldFaq.a.replace("米国の非金融大型株への集中を許容する場合", "Nasdaq上場の国内外の大型非金融企業への集中を許容する場合");
+    if (!(authorizedFaqs[previous.slug] ?? []).includes(oldFaq.q) && !approvedVtiNisaClarification && !approvedNasdaqGeographyFaq && newFaq.a !== oldFaq.a) throw new Error(`unexpected FAQ regression ${previous.slug}`);
   }
   const authorizedMetadata = new Set(["orukan-vs-sp500", "vt-vs-sp500", "schd-vs-vym", "schd-vs-sp500", "orukan-vs-schd", "nasdaq100-vs-fangplus", "orukan-vs-fangplus"]);
   const approvedSpNasdaqTitle = previous.slug === "sp500-vs-nasdaq100" &&
