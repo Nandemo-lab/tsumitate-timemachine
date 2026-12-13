@@ -1,7 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "tsumitate-independent39-rsc-local-audit",
-  "compatibility_date": "2026-12-14",
+  "compatibility_date": "2026-11-05",
   "workers_dev": false,
   "preview_urls": false,
   "main": "worker.independent39-rsc-preview.mjs",

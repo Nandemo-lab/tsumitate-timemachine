@@ -11,7 +11,10 @@ on:
       - 'scripts/audit-independent39-rsc.mjs'
       - 'scripts/rights-safe-routes.mjs'
       - 'scripts/package-rights-safe-candidate.mjs'
-  workflow_dispatch:
+  push:
+    # Create this audit-only branch from an exact reviewed source SHA to recheck later
+    # source changes; workflow_dispatch cannot run until the file exists on main.
+    branches: ['codex/held39-rsc-audit-*']
 permissions:
   contents: read
 jobs:

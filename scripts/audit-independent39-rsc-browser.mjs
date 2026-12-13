@@ -19,8 +19,13 @@ try {
     const path = "/tools/" + route + "/";
     const htmlResponse = await context.request.get(origin + path);
     const body = await htmlResponse.text();
-    if (htmlResponse.status() !== 200 || !body.includes("noindex")) failures.push(path + " HTML status/robots");
-    else html++;
+    const robotsTag = [...body.matchAll(/<meta\b[^>]*>/gi)].map(match => match[0]).find(tag => /\bname=["']robots["']/i.test(tag));
+    const robotsContent = robotsTag?.match(/\bcontent=["']([^"']*)/i)?.[1] ?? "";
+    const canonicalTag = [...body.matchAll(/<link\b[^>]*>/gi)].map(match => match[0]).find(tag => /\brel=["']canonical["']/i.test(tag));
+    const canonical = canonicalTag?.match(/\bhref=["']([^"']*)/i)?.[1] ?? "";
+    if (htmlResponse.status() !== 200 || !robotsContent.includes("noindex") || canonical !== "https://tsumitate-timemachine.com/tools/" + route) {
+      failures.push(path + " HTML status/robots/held canonical");
+    } else html++;
     const payload = await context.request.get(origin + path + "?_rsc=isolated-audit", { headers: { RSC: "1" } });
     const contentType = payload.headers()["content-type"] || "";
     const robots = payload.headers()["x-robots-tag"] || "";
@@ -45,13 +50,16 @@ try {
   page.on("pageerror", error => runtimeFailures.push("pageerror " + error.message));
   const initial = await page.goto(origin + "/tools/plan/", { waitUntil: "networkidle", timeout: 30000 });
   if (initial?.status() !== 200) failures.push("plan browser initial HTTP status");
+  await page.evaluate(() => { window.__heldRscNavigationToken = "persist-across-next-link"; });
   await page.getByRole("link", { name: "積立額を計算する →" }).click();
   await page.waitForURL(/\/tools\/goal-cost\/?$/, { timeout: 20000 });
   await page.getByRole("button", { name: "必要な月額を比較する" }).waitFor();
   const state = await page.evaluate(() => ({
+    retainedClientState: window.__heldRscNavigationToken === "persist-across-next-link",
     canonical: document.querySelector('link[rel="canonical"]')?.href,
     robots: document.querySelector('meta[name="robots"]')?.content,
   }));
+  if (!state.retainedClientState) failures.push("Next Link fell back to full document reload");
   if (!state.canonical?.startsWith("https://tsumitate-timemachine.com/tools/goal-cost")) failures.push("unmodified held canonical not observed after Link");
   if (!state.robots?.includes("noindex")) failures.push("held noindex missing after Link");
   if (!observedRsc.some(row => row.path.startsWith("/tools/goal-cost") && row.status === 200 && row.mime.startsWith("text/x-component"))) {
