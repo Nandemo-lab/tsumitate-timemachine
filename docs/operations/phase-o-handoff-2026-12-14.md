@@ -121,3 +121,8 @@
 - PR #288（最終head `f6015ff3a63c2f0baf582c406c2fad833091e39d`）を開発本線 `7226dae5dad15a02c9b5f7ef8973f5d00d77d07d` に統合。`/tools/goal-cost/` は計算後の結果だけで成人NISA枠を年齢無限定に見せていた。成人対象・年齢未判定の境界と2027年からの未成年別枠を結果内に明示。`/tools/plan/`・`/tools/nisa-budget/` を含む3経路の未成年制度数値を `KODOMO_NISA_LIMITS` と `formatManEn` に統一し、直接記載を解消。金融庁公式と独立レビュー照合済み。
 - 最終head 4CI success：Independent `49143081198`、Phase N mobile `49143081290`（独立39×3幅・goal-cost計算後の制度境界を実操作）、Mobile visual `49143081225`、Planning browser `49143081242`。最新統合前dev `23c3bc0bacbef59d1c7fd46a8cc2d43c29bbb4e2` とのmerge-tree競合なし。実本番未配信、開発ソースのnoindex、固定39/137公開停止条件、98本番URLは不変。
 - P1残り4経路の実HTMLと金融庁一次案内、計算を監査。`fee-impact` は20年の実HTML/関数/閉形式を突合、`withdrawal` は12か月の単純収支、`own-data` は架空2か月の算術と同梱/送信境界を確認。この範囲で追加の確定欠陥なし。`own-data` の利用者持込系列は個別の権利未審査。全39経路の公開保留を維持し、同一ドメイン137の権利/SEO/HTTPゲートを省略しない。詳細は `docs/operations/phase-u-independent39-rights-ledger-2026-12-14.md`。
+
+## フェーズV：旧Vercel実行物の保存期限と切り戻し停止条件
+
+- OWNER共有の2026-12-11付Vercel公式通知はFree teamのDeployment Storage 10GB満杯、古いdeployment自動削除を示す。正規連携で現在のalias付き `dpl_HphcVq2gQv7qTvoax9fuApxWbxW9` はREADY、source `e3567040cb15c096d869f5c69c1fdfda5ef954b5` と再確認したが、旧ID/URLの永続性はない。現行固定hostnameは認証壁のため直接の98公開originとも扱えない。
+- Gitのe356固定commit、package-lock、追跡public素材は存在する一方、再ビルド版が現行98のHTML/RSC/22種静的資産/OG/画像/広告・計測/SEOと同等であることは**未検証**。大規模ローカル再ビルドは共有disk不足により行っていない。旧deployment IDだけを切り戻し案と認めず、隔離で固定SHAの98/98実HTTP・実資産同等性、DNS戻し先、137/137実HTTPを揃えるまで98→137公開保留。詳細は `docs/operations/phase-p-release-inventory-2026-12-14.md`。本番・課金・プラン・DNS変更なし。
