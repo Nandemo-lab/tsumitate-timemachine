@@ -14,7 +14,7 @@ try {
   const description = await page.locator('meta[name="description"]').getAttribute("content");
   assert.ok(description?.includes("成人向け新NISA"));
   assert.ok(description?.includes("未成年者向け枠"));
-  const intro = (await page.locator("main").textContent()) || "";
+  const intro = (await page.locator(".tm-editorial-page").textContent()) || "";
   for (const text of [
     "利用する年の1月1日時点で18歳以上",
     "年間120万円・240万円",
