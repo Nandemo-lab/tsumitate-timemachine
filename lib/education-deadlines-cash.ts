@@ -9,9 +9,9 @@ export type EducationDeadlineInput = {
 
 /** Convert a two-decimal annual inflation assumption into exact future whole yen. */
 function futureCashTargetYen(todayYen: number, years: number, annualBasisPoints: number): number {
-  const denominator = 10_000n ** BigInt(years);
+  const denominator = BigInt(10_000) ** BigInt(years);
   const numerator = BigInt(todayYen) * BigInt(10_000 + annualBasisPoints) ** BigInt(years);
-  return Number((numerator + denominator - 1n) / denominator);
+  return Number((numerator + denominator - BigInt(1)) / denominator);
 }
 
 export function calculateEducationDeadlines(input: EducationDeadlineInput) {
