@@ -46,12 +46,15 @@ export function calculateTuitionPaymentChoice(input: TuitionPaymentChoiceInput) 
       const depositYen = current === input.depositMonth ? input.depositYen : 0;
       const refundYen = current === input.refundMonth ? input.confirmedRefundYen : 0;
       paidYen += tuitionYen + depositYen;
-      cash += input.monthlyConfirmedIncomeYen + refundYen - input.monthlyLivingExTuitionYen -
-        input.monthlyContributionYen - depositYen - tuitionYen;
-      minimumCashYen = Math.min(minimumCashYen, cash);
-      if (firstBelowReserveMonth === null && cash < input.reserveFloorYen) firstBelowReserveMonth = current;
-      if (firstNegativeMonth === null && cash < 0) firstNegativeMonth = current;
-      rows.push({ month: current, tuitionYen, depositYen, refundYen, endingCashYen: cash });
+      // Month-only input cannot prove a refund arrived before a school bill.
+      // Test the bill after confirmed monthly income but before the refund.
+      const cashBeforeRefundYen = cash + input.monthlyConfirmedIncomeYen -
+        input.monthlyLivingExTuitionYen - input.monthlyContributionYen - depositYen - tuitionYen;
+      minimumCashYen = Math.min(minimumCashYen, cashBeforeRefundYen);
+      if (firstBelowReserveMonth === null && cashBeforeRefundYen < input.reserveFloorYen) firstBelowReserveMonth = current;
+      if (firstNegativeMonth === null && cashBeforeRefundYen < 0) firstNegativeMonth = current;
+      cash = cashBeforeRefundYen + refundYen;
+      rows.push({ month: current, tuitionYen, depositYen, refundYen, cashBeforeRefundYen, endingCashYen: cash });
     }
     return { rows, paidYen, endingCashYen: cash, minimumCashYen, firstBelowReserveMonth,
       firstNegativeMonth, additionalOpeningCashForReserveYen: Math.max(0, input.reserveFloorYen - minimumCashYen) };
