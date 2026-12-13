@@ -1516,7 +1516,7 @@ export const GUIDE_PAGES: GuidePage[] = [
     h1: "新NISAのつみたて投資枠と成長投資枠の違いとは？",
     intro:
       "新NISA（2024年〜）には「つみたて投資枠」と「成長投資枠」という2種類の非課税投資枠があります。名前が似ているため混同されやすいですが、対象商品や枠の大きさに違いがあります。この記事では2つの枠の違いと、組み合わせ方の考え方を整理します。",
-    lastUpdated: "2026年7月",
+    lastUpdated: "2026年12月",
     systemCheck: [
       {
         topic: "つみたて投資枠・成長投資枠の年間投資枠と生涯非課税保有限度額",
@@ -1531,7 +1531,7 @@ export const GUIDE_PAGES: GuidePage[] = [
         body: `つみたて投資枠は年間${formatManEn(NISA_LIMITS.tsumitateAnnual)}、成長投資枠は年間${formatManEn(NISA_LIMITS.growthAnnual)}まで非課税で投資できます。両方を使うと年間${formatManEn(NISA_LIMITS.tsumitateAnnual + NISA_LIMITS.growthAnnual)}、生涯の非課税保有限度額は合計${formatManEn(NISA_LIMITS.lifetimeTotal)}（うち成長投資枠は${formatManEn(NISA_LIMITS.lifetimeGrowthOnly)}まで）です。${NISA_SYSTEM_DISCLAIMER}`,
       },
       {
-        title: "つみたて投資枠は金融庁が定めた基準を満たす投資信託のみ",
+        title: "つみたて投資枠は基準を満たす投資信託・ETFが対象",
         body: "つみたて投資枠で購入できるのは、金融庁が定めた「長期・積立・分散投資に適した」基準（信託報酬の上限・頻繁な分配金の禁止等）を満たす投資信託・ETFに限られます。オルカン・S&P500などのインデックスファンドの多くはこの基準を満たしています。",
       },
       {
@@ -1559,9 +1559,9 @@ export const GUIDE_PAGES: GuidePage[] = [
     sections: [
       {
         h2: "つみたて投資枠の対象商品の基準",
-        body: `つみたて投資枠の対象商品は、金融庁が定めた基準（販売手数料無料・信託報酬の上限設定・頻繁な分配金の禁止・信託契約期間が無期限または20年以上等）を満たす投資信託・ETFに限定されています（出典：金融庁「つみたて投資枠対象商品」）。2024年時点で対象となっている商品は金融庁のウェブサイトで一覧公開されています。オルカン・S&P500など主要なインデックスファンドの多くはこの基準を満たしています。${NISA_SYSTEM_DISCLAIMER}`,
+        body: `つみたて投資枠の対象商品は、金融庁が定めた基準（販売手数料無料・信託報酬の上限設定・頻繁な分配金の禁止・信託契約期間が無期限または20年以上等）を満たす投資信託・ETFに限定されています。対象商品の届出一覧は金融庁が更新しているため、購入前に最新の一覧と金融機関の取扱いを確認してください。オルカン・S&P500など主要なインデックスファンドの多くはこの基準を満たしています。${NISA_SYSTEM_DISCLAIMER}`,
         sourceLinks: [
-          { label: "金融庁 NISA特設ウェブサイト（つみたて投資枠対象商品）", href: "https://www.fsa.go.jp/policy/nisa2/index.html" },
+          { label: "金融庁 つみたて投資枠対象商品届出一覧", href: "https://www.fsa.go.jp/policy/nisa2/products/" },
         ],
       },
       {
