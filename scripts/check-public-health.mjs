@@ -1,8 +1,14 @@
 import { writeFile } from 'node:fs/promises';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const ORIGIN = 'https://tsumitate-timemachine.com';
 const fixedPaths = ['/', '/orukan'];
+// The protected published set is a lower bound: later reviewed releases may
+// add URLs, but must not silently remove one of the original 98.
+export const protectedPublishedPaths = JSON.parse(readFileSync(
+  new URL('../docs/operations/tsumitate-137-migration-manifest.json', import.meta.url), 'utf8'
+)).existingPaths;
 const marker = /<!-- tsumitate-health-paths:(\[[^\n]*\]) -->/;
 
 export function incidentPaths(body = '') {
@@ -38,7 +44,8 @@ export function sitemapPaths(xml, origin = ORIGIN) {
   return paths;
 }
 
-export async function checkPublicHealth(fetcher = fetch, origin = ORIGIN, date = new Date(), previous = [], { all = false } = {}) {
+export async function checkPublicHealth(fetcher = fetch, origin = ORIGIN, date = new Date(), previous = [],
+  { all = false, requiredPaths = protectedPublishedPaths } = {}) {
   const errors = [];
   const checked = new Set();
   async function read(path, sitemap = false) {
@@ -64,6 +71,12 @@ export async function checkPublicHealth(fetcher = fetch, origin = ORIGIN, date =
   }
   const paths = await read('/sitemap.xml', true);
   if (paths) {
+    const published = new Set(paths.map(path => path === '/' ? '/' : path.replace(/\/+$/, '')));
+    for (const required of requiredPaths) {
+      if (!published.has(required === '/' ? '/' : required.replace(/\/+$/, ''))) {
+        errors.push({ path: required, reason: 'protected published URL absent from sitemap' });
+      }
+    }
     const variable = paths.filter(path => !fixedPaths.includes(path));
     const sampled = variable.length ? variable[Math.floor(date.getTime() / 86400000) % variable.length] : null;
     const targets = [...new Set(all ? [...paths, ...previous] : [...fixedPaths, sampled, ...previous])]

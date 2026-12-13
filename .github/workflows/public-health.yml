@@ -1,7 +1,7 @@
 name: Tsumitate public health
 on:
   schedule:
-    - cron: '37 0 * * *'
+    - cron: '37 0 * * 0,2-6'
     - cron: '17 0 * * 1'
   workflow_dispatch:
   pull_request:
