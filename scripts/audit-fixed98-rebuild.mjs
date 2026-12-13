@@ -72,6 +72,51 @@ const probe = async (path, headers = {}) => {
 };
 const rsc = await probe("/from/2019", { RSC: "1" });
 const og = await probe("/api/og?static=1");
+const fingerprint = html => {
+  const text = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "")
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, "")
+    .replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+  const title = html.match(/<title>([\s\S]*?)<\/title>/i)?.[1] || "";
+  const tags = [...html.matchAll(/<meta\b[^>]*>/gi)].map(match => match[0]);
+  const meta = name => tags.find(tag => new RegExp("\\bname=[\"']" + name + "[\"']", "i").test(tag)) || "";
+  return {
+    visibleTextSha256: sha256(Buffer.from(text)),
+    visibleTextCharacters: text.length,
+    titleSha256: sha256(Buffer.from(title)),
+    descriptionTagSha256: sha256(Buffer.from(meta("description"))),
+    robotsTagSha256: sha256(Buffer.from(meta("robots"))),
+    scriptTags: (html.match(/<script\b/gi) || []).length,
+  };
+};
+let representative = { path: "/", status: "not-observed" };
+try {
+  const local = await get("/");
+  const liveResponse = await fetch("https://tsumitate-timemachine.com/", {
+    redirect: "manual", signal: AbortSignal.timeout(20000),
+  });
+  const liveBytes = Buffer.from(await liveResponse.arrayBuffer());
+  const localText = local.bytes.toString("utf8");
+  const liveText = liveBytes.toString("utf8");
+  let firstDifference = 0;
+  while (firstDifference < Math.min(localText.length, liveText.length)
+    && localText[firstDifference] === liveText[firstDifference]) firstDifference++;
+  const localFingerprint = fingerprint(localText);
+  const liveFingerprint = fingerprint(liveText);
+  representative = {
+    path: "/", status: liveResponse.status, liveBytes: liveBytes.length,
+    liveSha256: sha256(liveBytes),
+    savedLiveSha256: baseline.routes.find(route => route.path === "/")?.sha256,
+    freshLiveMatchesSaved: sha256(liveBytes) === baseline.routes.find(route => route.path === "/")?.sha256,
+    localBytes: local.bytes.length, localSha256: sha256(local.bytes),
+    firstDifferenceCharacter: firstDifference,
+    fingerprints: { live: liveFingerprint, rebuild: localFingerprint },
+    visibleTextMatches: localFingerprint.visibleTextSha256 === liveFingerprint.visibleTextSha256,
+    titleMatches: localFingerprint.titleSha256 === liveFingerprint.titleSha256,
+    descriptionTagMatches: localFingerprint.descriptionTagSha256 === liveFingerprint.descriptionTagSha256,
+    robotsTagMatches: localFingerprint.robotsTagSha256 === liveFingerprint.robotsTagSha256,
+    conclusion: "Diagnostic fingerprints only; no functional or asset-byte equivalence claim.",
+  };
+} catch (error) { representative = { path: "/", error: String(error) }; }
 const summary = {
   routeCount: routes.length,
   html200: routes.filter(route => route.status === 200).length,
@@ -95,11 +140,11 @@ const report = {
     "A local Next server is not a production-equivalent routing, CDN, or DNS test.",
     "A successful structural check does not authorize publishing or prove a full rollback.",
   ],
-  summary, routes, assets, rsc, og,
+  summary, representative, routes, assets, rsc, og,
 };
 await mkdir("rollback-evidence", { recursive: true });
 await writeFile("rollback-evidence/fixed98-rebuild-comparison.json", JSON.stringify(report, null, 2) + "\n");
-console.log(JSON.stringify(summary, null, 2));
+console.log(JSON.stringify({ summary, rsc, og, representative }, null, 2));
 assert.equal(summary.html200, 98, "some pinned-source routes are missing");
 assert.equal(summary.structuralMatches, 98, "pinned-source HTML structure differs from live snapshot");
 assert.equal(summary.assetHttp200, summary.referencedStaticAssets, "referenced static asset unavailable");
