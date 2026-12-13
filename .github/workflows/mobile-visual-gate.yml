@@ -19,6 +19,7 @@ jobs:
       - run: node --test scripts/receipt-delay-stress.test.mjs scripts/mortgage-timed-cash.test.mjs scripts/phase-r-cash-bridge.test.mjs scripts/move-overlap-cash.test.mjs scripts/tuition-payment-choice.test.mjs scripts/mortgage-refinance-cash.test.mjs scripts/rent-buy-education-cash.test.mjs
       - run: node --experimental-strip-types --test tests/education-cashflow.test.mjs
       - run: node --experimental-strip-types --test tests/nisa-year-room.test.mjs
+      - run: node --experimental-strip-types --test tests/month-end-savings.test.mjs
       - run: npm run build
       - name: Keep AdSense resubmission behind production evidence and OWNER review
         run: |
@@ -28,6 +29,7 @@ jobs:
         run: |
           npx next start -p 3000 > /tmp/finance-preview.log 2>&1 &
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:3000/ >/dev/null && break; sleep 1; done
+      - run: node scripts/guide-month-end-browser.mjs
       - run: node scripts/mobile-visual-gate.mjs
       - run: node scripts/receipt-delay-stress-browser.mjs
       - run: node scripts/parental-leave-cash-browser.mjs
