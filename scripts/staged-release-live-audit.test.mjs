@@ -40,3 +40,25 @@ test("rejects noindex and links to unpublished tools", async () => {
   };
   await assert.rejects(() => auditStagedRelease(evidence, fetchImpl), /staged route failures/);
 });
+
+test("rejects a release route redirected to a valid page", async () => {
+  const fetchImpl = async (url, options) => {
+    assert.equal(options.redirect, "manual");
+    const path = new URL(url).pathname;
+    if (path === "/robots.txt") return response("User-agent: *\nAllow: /\n");
+    if (path === "/sitemap.xml") return response(`<urlset>${evidence.candidate.routes.map(route => `<url><loc>${origin}${route}</loc></url>`).join("")}</urlset>`);
+    if (path === "/tools/withdrawal/") return new Response(null, { status: 308, headers: { Location: "/tools/plan/" } });
+    return response(html(path));
+  };
+  await assert.rejects(() => auditStagedRelease(evidence, fetchImpl), /HTTP 308/);
+});
+
+test("rejects duplicate and malformed routes before requesting the site", async () => {
+  const fetchImpl = () => { throw new Error("unexpected request"); };
+  await assert.rejects(() => auditStagedRelease({
+    ...evidence, candidate: { ...evidence.candidate, routes: ["/tools/plan/", "/tools/plan/"] },
+  }, fetchImpl), /invalid or duplicate staged routes/);
+  await assert.rejects(() => auditStagedRelease({
+    ...evidence, candidate: { ...evidence.candidate, routes: ["/tools/../admin/"] },
+  }, fetchImpl), /invalid or duplicate staged routes/);
+});
