@@ -70,7 +70,19 @@ try {
       }
       if (path === '/tools/goal-cost') await page.getByRole('button', { name: '必要な月額を比較する' }).click()
       if (path === '/plan/education-cashflow') {
-        await page.getByRole('spinbutton', { name: '毎月の現金積立額（円）' }).fill('10000')
+        const monthlyInput = page.getByRole('spinbutton', { name: '毎月の現金積立額（円）' })
+        await monthlyInput.fill('')
+        await page.getByRole('alert').waitFor({ state: 'visible' })
+        if (await page.getByText('すべての支払い時点で残高を0円以上にする現金積立額：').count()) {
+          throw new Error(`${path} at ${width}px: empty monthly input was treated as zero`)
+        }
+        await monthlyInput.fill('10000')
+        await page.getByRole('alert').waitFor({ state: 'hidden' })
+        const firstPayment = page.getByRole('spinbutton', { name: '支払額（万円）' }).first()
+        await firstPayment.fill('')
+        await page.getByRole('alert').waitFor({ state: 'visible' })
+        await firstPayment.fill('30')
+        await page.getByRole('alert').waitFor({ state: 'hidden' })
         if (!await page.getByText('180,000円 不足').count()) {
           throw new Error(`${path} at ${width}px: intermediate shortfall was not calculated`)
         }
