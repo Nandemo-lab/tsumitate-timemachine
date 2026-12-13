@@ -131,5 +131,12 @@
 
 - PR #289（最終head `86f6f315f9d56b33f33bf4717805ceada7097da1`）をdev `ee5788f47d4ca249b3375fb0effb4bd179a600b9` に統合。`/guide/tsumitate-torikuzushi`、`/guide/kodomo-nisa-tsumitate-ikura`、`/guide/kodomo-nisa-vs-gakushi-hoken`、`/guide/kodomo-nisa-daigaku-shikin-deguchi` の4ページ/6カードラベルが「過去実績」「価格変動を確認」と約束する一方、現行描画は月額×入金回数の拠出元本だけだった。実表示に合う元本例へ限定修正。全ガイドの元本カードに実績・価格変動の誤約束が戻るのを拒否するテストを独立候補CIへ追加。試算値、制度、robots、固定39境界は変更していない。
 - 最終headの4CI success：Independent `49144534876`、Phase N mobile `49144534940`、Planning browser `49144534826`、Mobile visual `49144534817`。開発本線の増分2docsファイルとPR差分3ファイルの非重複をGitHub compare APIで確認して統合。executor offlineのためlocal merge-treeは最終時点で実行不可だった。
-- `/guide/kodomo-nisa-tsumitate-ikura` の年3/5/7％・月末積立18年の9将来値は、記事の年率÷12換算と共通計算器の `(1+年率)^(1/12)` の定義が一致しないことを**調査で確認しただけ**。修正コード/PR/CIは未実施。別PRで共通実効年率と月末積立、元本/丸めを数値検証し、仮定表示を保って本文と計算を合わせる。未実装を改善済みとして数えない。
+- `/guide/kodomo-nisa-tsumitate-ikura` の年3/5/7％・月末積立18年の9将来値について、#289時点では年率÷12換算による不一致を調査しただけだった。後続の独立PR #290で修正・CI・統合した結果を次節に記録する。
 - 本番98 URL、DNS、広告、AdSenseは変更していない。137同一ドメイン公開は権利/SEO/同等切り戻し/全HTTP/OWNER承認が未達で停止。旧Vercel IDのみを切り戻し保証としない。
+
+## フェーズV：年率換算と月末積立の9値を実HTMLまで是正
+
+- PR #290（最終head `d51b8e4695861d15b9376925f2f2099c4d5c7923`）を開発本線 `fa099f23906179d2f29f27fad42d8ce9050f3a97` へ統合。対象は既存ガイド `/guide/kodomo-nisa-tsumitate-ikura` 1ページ。旧記事9値は年率÷12の名目月率、本文は単に「月次複利」と説明。実効年率を月率 `(1 + 年率/100)^(1/12) - 1` へ換算し、216か月・毎月末拠出の専用純関数から9値と元本3値を生成。共通の主要計算器は月初拠出なので直接流用していない。残高端数を月ごとに保持、最終額を円四捨五入し、表示時に万円四捨五入する条件を明記。利回りは仮定で将来予測ではない。
+- 月額1万円の年3/5/7％表示は **285/345/421万円**（元本216万円）、月額3万円は **854/1,036/1,263万円**（元本648万円）、月額5万円は **1,424/1,726/2,105万円**（元本1,080万円）。18年の月額3万・5万円は未成年者向け生涯枠を超える比較例で、枠超過後の買付けを同枠内として扱わない説明を維持。該当記事の制度限度額は `KODOMO_NISA_LIMITS`/`formatManEn` へ統一。数値テストは独立閉形式との9/9照合、0％元本、初月の月末拠出、安全整数の範囲外拒否を実施。
+- 最終headの4CI success：Independent `49146452368`、Phase N rights-safe `49146452465`（固定39経路抽出とnoindex監査）、Planning browser `49146452375`、Mobile visual `49146452410`。Mobileではbuild・数値単体テストとPlaywrightによる実ビルドHTMLの9値/3元本、自己canonical、仮定・枠超過注意を確認してsuccess。統合直前のdevは起点 `f37028902f9b6750cc966abc659139d157ba03db` から差分0、GitHub mergeable=true。executor offlineのためlocal merge-treeは実行していない。
+- 現行本番は98 URLのまま、同一ドメイン98→137は既存98の再ビルドHTML/RSC/資産/SEOの同等切り戻し、権利・出典、全137実HTTP、OWNER承認が未達のため公開保留。独立39のnoindex解除、DNS/広告/AdSense再申請、Vercel本番配信は未実施。旧Vercel deployment URLのみを切り戻し条件にしない。
