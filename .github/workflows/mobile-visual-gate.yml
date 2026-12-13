@@ -20,6 +20,7 @@ jobs:
       - run: node --experimental-strip-types --test tests/education-cashflow.test.mjs
       - run: node --experimental-strip-types --test tests/nisa-year-room.test.mjs
       - run: node --experimental-strip-types --test tests/month-end-savings.test.mjs
+      - run: node --experimental-strip-types --test tests/mortgage-prepay-methods.test.mjs
       - run: npm run build
       - name: Keep AdSense resubmission behind production evidence and OWNER review
         run: |
@@ -35,6 +36,7 @@ jobs:
       - run: node scripts/guide-old-nisa-source-browser.mjs
       - run: node scripts/guide-nisa-household-browser.mjs
       - run: node scripts/guide-nisa-beginner-browser.mjs
+      - run: node scripts/mortgage-prepay-methods-browser.mjs
       - run: node scripts/guide-nisa-two-frames-browser.mjs
       - run: node scripts/mobile-visual-gate.mjs
       - run: node scripts/receipt-delay-stress-browser.mjs
