@@ -17,6 +17,10 @@ const empty: Fields = {
   targetToday: "", monthlyBudget: "", years: "", grossAnnualPercent: "",
   inflationAnnualPercent: "", annualFeePercent: "",
 };
+const arithmeticExample: Fields = {
+  targetToday: "10000000", monthlyBudget: "50000", years: "20",
+  grossAnnualPercent: "0", inflationAnnualPercent: "0", annualFeePercent: "0",
+};
 
 export default function RightsSafeAssumptionClient() {
   const [fields, setFields] = useState<Fields>(empty);
@@ -70,7 +74,12 @@ export default function RightsSafeAssumptionClient() {
           </span>
         </label>)}
       </div>
-      <button type="submit" className="min-h-11 rounded-md bg-[#236B8E] px-5 py-2 text-sm font-bold text-white">入力条件で計算する</button>
+      <div className="flex flex-wrap gap-3">
+        <button type="button" onClick={() => { setFields({ ...arithmeticExample }); setResult(null); setError(""); }}
+          className="min-h-11 rounded-md border border-[#236B8E] px-4 py-2 text-sm font-bold text-[#236B8E]">0%の入力例を入れる</button>
+        <button type="submit" className="min-h-11 rounded-md bg-[#236B8E] px-5 py-2 text-sm font-bold text-white">入力条件で計算する</button>
+      </div>
+      <p className="text-xs leading-6 text-slate-600">入力例は目標1,000万円・毎月5万円・20年間で、運用年率、物価上昇率、費用率をすべて0%とした単純な入金額の例です。商品実績や将来の運用結果ではありません。用途に合わせて数字を変更してください。</p>
       {error && <p role="alert" className="text-sm text-rose-700">{error}</p>}
     </form>
     {result && <div aria-live="polite" className="mt-6 border-t border-slate-300 pt-5">
