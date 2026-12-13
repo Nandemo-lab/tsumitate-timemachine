@@ -1,6 +1,21 @@
 import { existsSync, readFileSync, readdirSync, lstatSync } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
 
+// Raw monthly ledgers can be omitted while their derived comparison figures
+// remain in prerendered HTML. These are narrow stop signals, not a license or
+// an exhaustive content-rights decision for every one of the 98 old routes.
+export function historicalDerivedClaim(html) {
+  const text = html.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ");
+  if (/共通期間の年率リターン（CAGR）.{0,180}[+−-]?\d+(?:\.\d+)?%/.test(text)) return "computed historical CAGR";
+  if (/積立シミュレーション比較.{0,1500}評価額.{0,150}\d[\d,]*万円.{0,800}利益.{0,150}[+−-]?\d/.test(text)) return "historical comparison value and gain";
+  if (/元本割れ月数.{0,150}\d+か月/.test(text)) return "historical underwater-month count";
+  if (/過去の積立シミュレーションで比較.{0,700}元本\s*[\d,]+万円.{0,100}評価額\s*[\d,]+万円/.test(text)) return "historical article balance";
+  if (/もし20\d{2}年から積み立てていたら.{0,400}利益\s*[+−-]?[\d,]+万円.{0,250}期間末評価額\s*[\d,]+万円/.test(text)) return "historical product balance";
+  if (/積立タイムマシン実績データ.{0,120}利益\s*[+−-]?[\d,]+万円.{0,150}評価額\s*[\d,]+万円/.test(text)) return "historical guide balance";
+  if (/分配金再投資基準価額が\s*[\d,]+\s*から\s*[\d,]+/.test(text)) return "copied source NAV observation";
+  return null;
+}
+
 // Audit the bytes that the static Worker would serve, separately from the
 // complete .next build. This cannot clear the old 98 pages' content rights.
 export function auditStatic137Release({ assets, manifest, routeMap, wrangler }) {
@@ -61,6 +76,10 @@ export function auditStatic137Release({ assets, manifest, routeMap, wrangler }) 
     const bytes = readFileSync(join(assetRoot, file));
     if (bytes.includes(Buffer.from("observationCount")) && bytes.includes(Buffer.from("monthlyReturn"))) {
       failures.push(`Historical series marker in release: ${file}`);
+    }
+    if (/\.html$/.test(file)) {
+      const claim = historicalDerivedClaim(bytes.toString("utf8"));
+      if (claim) failures.push(`Uncleared historical derivative in release: ${file} (${claim})`);
     }
   }
   const sitemap = readFileSync(join(assetRoot, "sitemap.xml"), "utf8");
