@@ -11,8 +11,21 @@ test("emergency expense is charged once; paused principal stays in cash, never c
   assert.equal(r.afterShockCashYen, 200_000);
   assert.equal(r.continuePlan.recoveredMonth, null);
   assert.equal(r.reducePlan.recoveredMonth, 4);
+  assert.deepEqual(r.resumePlan.rows.map(row => row.contributionYen), [0, 0, 0, 0, 50_000, 50_000]);
+  assert.equal(r.resumePlan.endingCashYen, 400_000);
+  assert.equal(r.resumePlan.contributedPrincipalYen, 100_000);
+  assert.equal(r.resumePlan.reducedMonths, 4);
   assert.equal(r.cashPreservedYen, 300_000);
   assert.equal(r.contributedPrincipalDifferenceYen, 300_000);
+});
+test("adaptive plan reduces again if regular contributions lower cash below reserve", () => {
+  const r = calculateEmergencyFundRebuild({ openingCashYen: 300_000, shockYen: 100_000,
+    reserveTargetYen: 200_000, monthlyIncomeYen: 130_000, monthlyBillsYen: 100_000,
+    plannedContributionYen: 50_000, reducedContributionYen: 0, months: 4 });
+  assert.deepEqual(r.resumePlan.rows.map(row => row.contributionYen), [50_000, 0, 50_000, 0]);
+  assert.deepEqual(r.resumePlan.rows.map(row => row.cashYen), [180_000, 210_000, 190_000, 220_000]);
+  assert.equal(r.resumePlan.recoveredMonth, 0);
+  assert.equal(r.resumePlan.minimumCashYen, 180_000);
 });
 test("emergency gap is visible immediately even if later monthly cash improves", () => {
   const r = calculateEmergencyFundRebuild({ openingCashYen: 100_000, shockYen: 200_000,
