@@ -1025,12 +1025,12 @@ export const GUIDE_PAGES: GuidePage[] = [
     slug: "nisa-tsumitate-ikura",
     metaTitle: "新NISAは月いくら？家計から積立額を決める確認手順",
     metaDescription:
-      `新NISAの積立額を、家計・資金を使う時期・年間投資枠から確認する手順と、${nisaMonthly10kPeriod}に月額を拠出した場合の元本で整理します。`,
+      `家計から決めるNISA積立額と${nisaMonthly10kPeriod}の拠出元本を整理。成人向け年間投資枠と${KODOMO_NISA_LIMITS.startYear}年開始の未成年者向け枠を区別します。`,
     h1: "新NISAは月いくら？家計と拠出元本から確認",
     intro:
-      `積立額に一律の正解はありません。生活費・緊急予備資金・資金を使う時期を先に確認したうえで、${nisaMonthly10kPeriod}に毎月入金した場合の元本を月額別に比べます。値動きや将来の評価額は示しません。${NISA_SYSTEM_DISCLAIMER}`,
-    lastUpdated: "2026年10月",
-    systemCheck: [{ topic: "NISA年間投資枠・非課税保有限度額", lastConfirmed: "2026-10-28", source: "国税庁 No.1535・金融庁 NISA資料", sourceUrl: "https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1535.htm" }],
+      `積立額に一律の正解はありません。生活費・緊急予備資金・資金を使う時期を先に確認したうえで、${nisaMonthly10kPeriod}に毎月入金した場合の元本を月額別に比べます。値動きや将来の評価額は示しません。本文の年${formatManEn(NISA_LIMITS.tsumitateAnnual)}・総額${formatManEn(NISA_LIMITS.lifetimeTotal)}は、利用年1月1日時点で${KODOMO_NISA_LIMITS.adultTransitionAge}歳以上の成人向け枠です。${KODOMO_NISA_LIMITS.startYear}年開始の未成年者向け枠は年${formatManEn(KODOMO_NISA_LIMITS.annual)}・総額${formatManEn(KODOMO_NISA_LIMITS.lifetimeTotal)}です。${NISA_SYSTEM_DISCLAIMER}`,
+    lastUpdated: "2026年12月",
+    systemCheck: [{ topic: "成人NISAの年間投資枠と2027年からの未成年者向け枠", lastConfirmed: "2026-12-14", source: "金融庁 NISAを知る", sourceUrl: "https://www.fsa.go.jp/policy/nisa2/know/index.html" }],
     tldr: { readTime: "約7分", forWho: "新NISAの月額を、制度上限ではなく家計から決めたい方", bullets: ["生活費と近い支出を先に分ける", "月額別に入金回数と元本を比較", "年間枠は目標額ではなく上限"] },
     conclusion: ["家計から継続できる月額を決める", "元本・積立回数と運用後の評価額を区別する", "金融機関の最低額やポイント条件は公式情報で確認する"],
     points: [
@@ -1058,21 +1058,21 @@ export const GUIDE_PAGES: GuidePage[] = [
     ],
     faqs: [
       { q: "月いくらから新NISAで積み立てられますか？", a: "制度は最低積立額を一律に定めていません。最低買付額、積立頻度、決済方法は金融機関・商品で異なるため、利用先の最新の取引条件を確認してください。" },
-      { q: "毎月均等に積み立てる場合、つみたて投資枠の上限はいくらですか？", a: `つみたて投資枠の年間上限は${formatManEn(NISA_LIMITS.tsumitateAnnual)}です。12か月で均等なら月10万円に相当しますが、制度上限まで使う必要はありません。生涯の非課税保有限度額や売却後の再利用も含め、金融庁の最新案内を確認してください。` },
+      { q: "毎月均等に積み立てる場合、つみたて投資枠の上限はいくらですか？", a: `利用年1月1日時点で${KODOMO_NISA_LIMITS.adultTransitionAge}歳以上の成人向け枠では、年${formatManEn(NISA_LIMITS.tsumitateAnnual)}で月均等なら${formatManEn(NISA_LIMITS.tsumitateAnnual / 12)}に相当します。${KODOMO_NISA_LIMITS.startYear}年からの${KODOMO_NISA_LIMITS.minAge}〜${KODOMO_NISA_LIMITS.maxAge}歳向け枠は年${formatManEn(KODOMO_NISA_LIMITS.annual)}で、月均等なら${formatManEn(KODOMO_NISA_LIMITS.annual / 12)}です。いずれも上限まで使う必要はありません。` },
       { q: "クレジットカード積立のポイントも月額に含めて考えますか？", a: "ポイント付与率や対象カード、年間利用額の条件は変更されるため、本ページの積立実績には含めていません。投資額は家計から拠出できる金額で決め、ポイントは利用する金融機関・カード会社の最新条件を別に確認します。" },
       { q: "年収が上がったら積立額も増やすべきですか？", a: "増やせる余裕が出たタイミングで増額する人が多いです。新NISAは積立金額をいつでも変更・停止できます。昇給したタイミングで差額分を積立に回す「昇給分先取り貯蓄」は資産形成の定番手法として知られています。" },
       { q: "積立金額は途中で変更できますか？", a: "できます。SBI証券・楽天証券ともに積立金額の変更・停止はいつでも無料でできます。翌月分から反映されるのが一般的です。増額・減額・一時停止を柔軟に利用している投資家も多いです。" },
     ],
     relatedGuides: ["nisa-beginner", "retirement-investing", "how-to-start", "orukan-ippon-de-ii"],
     sections: [
-      { h2: "制度の確認元", body: NISA_SYSTEM_DISCLAIMER, sourceLinks: [{ label: "国税庁 NISA制度（2026年10月28日確認）", href: "https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1535.htm" }, { label: "金融庁 NISAを利用する皆さまへ（2026年10月28日確認）", href: "https://www.fsa.go.jp/policy/nisa2/about/nisa2024/slide_202406.pdf" }] },
+      { h2: "制度の確認元", body: NISA_SYSTEM_DISCLAIMER, sourceLinks: [{ label: "金融庁 NISAを知る（成人・未成年の制度区分）", href: "https://www.fsa.go.jp/policy/nisa2/know/index.html" }] },
       {
         h2: "月1万・3万・5万・10万円の積立シミュレーション比較",
-        body: `積立タイムマシンでは、${nisaMonthly10kPeriod}の検証済み月次実績を使い、月1万円・3万円・5万円の条件を比較します。積立タイミング、費用、分配金、端数処理は計算方法ページで確認できます。月額が異なるため元本も異なり、評価額の差だけで商品や月額の優劣は判断できません。`,
+        body: `${nisaMonthly10kPeriod}から月1万円・3万円・5万円を毎月拠出した場合の元本を、入金月数×月額で比較します。このガイドの表示は拠出元本だけで、過去の価格変動、運用後の評価額、将来のリターンは計算しません。月額の適否は家計と使う時期から別に判断します。`,
         subsections: [
           {
-            h3: "新NISAの月10万円（年120万円）積立は年間最大ペース",
-            body: `つみたて投資枠の年間上限は${formatManEn(NISA_LIMITS.tsumitateAnnual)}で、毎月均等なら月10万円に相当します。生涯の非課税保有限度額は${formatManEn(NISA_LIMITS.lifetimeTotal)}ですが、上限まで使うことを推奨するものではありません。家計と資金を使う時期を確認して金額を決めます。`,
+            h3: `成人向けNISAの月${formatManEn(NISA_LIMITS.tsumitateAnnual / 12)}（年${formatManEn(NISA_LIMITS.tsumitateAnnual)}）は年間上限ペース`,
+            body: `成人向けのつみたて投資枠は年${formatManEn(NISA_LIMITS.tsumitateAnnual)}、月均等なら${formatManEn(NISA_LIMITS.tsumitateAnnual / 12)}に相当します。成人の生涯非課税保有限度額は${formatManEn(NISA_LIMITS.lifetimeTotal)}です。${KODOMO_NISA_LIMITS.startYear}年からの未成年者は年${formatManEn(KODOMO_NISA_LIMITS.annual)}・総額${formatManEn(KODOMO_NISA_LIMITS.lifetimeTotal)}の別枠です。制度の上限まで積み立てることを推奨するものではありません。家計と使用時期を確認します。`,
           },
         ],
       },
@@ -1105,17 +1105,17 @@ export const GUIDE_PAGES: GuidePage[] = [
     slug: "nisa-wariate-osusume",
     metaTitle: "新NISAのポートフォリオ割合・配分例｜組み方を解説",
     metaDescription:
-      "新NISAのポートフォリオはどう組む？オルカン100%、値動きを抑える配分、NASDAQ100を加える成長重視型など、割合の違いと判断基準を整理します。",
+      `成人向けNISAの配分例として全世界株式・債券・NASDAQ100の違いを整理。${KODOMO_NISA_LIMITS.startYear}年からの未成年者向け枠は成長投資枠を利用できない点も確認します。`,
     h1: "新NISAのポートフォリオ割合・配分例｜どう組むかを整理",
     intro:
-      `新NISAのポートフォリオに唯一の正解はありません。管理を簡単にするなら全世界株式1本、値動きを抑えたいなら株式以外の資産を組み合わせる方法があります。\n\n米国大型グロース株の比率を上げる例では、NASDAQ100などを一部加えます。割合は投資期間・目的・リスク許容度から決めます。\n\n「積立NISA ポートフォリオ」と検索している方も、2024年に始まった現行NISAの制度を基準に確認してください。${NISA_SYSTEM_DISCLAIMER}`,
-    lastUpdated: "2026年8月",
+      `新NISAのポートフォリオに唯一の正解はありません。管理を簡単にするなら全世界株式1本、値動きを抑えたいなら株式以外の資産を組み合わせる方法があります。\n\n米国大型グロース株の比率を上げる例では、NASDAQ100などを一部加えます。割合は投資期間・目的・リスク許容度から決めます。\n\n「積立NISA ポートフォリオ」と検索している方も、2024年に始まった現行NISAの制度を基準に確認してください。本文のつみたて年${formatManEn(NISA_LIMITS.tsumitateAnnual)}・成長年${formatManEn(NISA_LIMITS.growthAnnual)}は利用年1月1日時点で${KODOMO_NISA_LIMITS.adultTransitionAge}歳以上の成人向けです。${KODOMO_NISA_LIMITS.startYear}年からの未成年者向け枠はつみたて年${formatManEn(KODOMO_NISA_LIMITS.annual)}・総額${formatManEn(KODOMO_NISA_LIMITS.lifetimeTotal)}で、成長投資枠はありません。${NISA_SYSTEM_DISCLAIMER}`,
+    lastUpdated: "2026年12月",
     systemCheck: [
       {
-        topic: "つみたて投資枠・成長投資枠の対象商品と年間投資枠",
-        lastConfirmed: "2026-08-14",
-        source: "金融庁 NISA特設ウェブサイト",
-        sourceUrl: "https://www.fsa.go.jp/policy/nisa2/index.html",
+        topic: "成人向け枠・2027年未成年者向け枠と対象商品",
+        lastConfirmed: "2026-12-14",
+        source: "金融庁 NISAを知る",
+        sourceUrl: "https://www.fsa.go.jp/policy/nisa2/know/index.html",
       },
     ],
     points: [
@@ -1144,21 +1144,21 @@ export const GUIDE_PAGES: GuidePage[] = [
     ],
     faqs: [
       { q: "オルカンとS&P500を両方買うのはありですか？", a: "両方を保有すると、オルカンに含まれる米国株へS&P500を上乗せするため、オルカン単独より米国比率が高まります。重複自体が誤りではありませんが、世界分散を広げる組み合わせではないため、意図した地域配分かを確認する必要があります。" },
-      { q: "NISAのつみたて投資枠と成長投資枠はどう違いますか？", a: `つみたて投資枠（年${formatManEn(NISA_LIMITS.tsumitateAnnual)}）は長期・積立・分散投資に適した一定の投資信託、成長投資枠（年${formatManEn(NISA_LIMITS.growthAnnual)}）は一定の除外要件を除く上場株式・投資信託等が対象です。どちらを使うかは購入商品と投資目的によって異なります。` },
+      { q: "NISAのつみたて投資枠と成長投資枠はどう違いますか？", a: `成人向けNISAでは、つみたて投資枠（年${formatManEn(NISA_LIMITS.tsumitateAnnual)}）は基準を満たす投資信託・ETF、成長投資枠（年${formatManEn(NISA_LIMITS.growthAnnual)}）は一定の除外要件を除く上場株式・投資信託等が対象です。${KODOMO_NISA_LIMITS.startYear}年からの未成年者はつみたて投資枠（年${formatManEn(KODOMO_NISA_LIMITS.annual)}）のみで、成長投資枠はありません。商品と利用する金融機関の最新の対象一覧を確認してください。` },
       { q: "年齢によってポートフォリオの割合は変えるべきですか？", a: "「若いうちは株式100%でリスクを取り、引退が近づくにつれ債券比率を上げる」という考え方（グライドパス）が一般的です。ただし現代の日本では平均寿命が延び老後が長いため、60代以降も一定の株式比率を維持する運用が増えています。" },
       { q: "国内株式（日経平均）の比率は入れるべきですか？", a: "オルカンには日本株も含まれています。国内株式を追加すると日本の構成比率が上がるため、運用会社の最新月次レポートで現在の国別比率を確認し、意図した配分かどうかを判断する必要があります。" },
       { q: "ポートフォリオはどのくらいの頻度で見直すべきですか？", a: "年1〜2回、または大きな相場変動があった後に確認するのが一般的です。自動積立の場合は日常的な操作は不要で、年末に「配分が当初の意図から大きくズレていないか」確認する程度で十分です。" },
     ],
     relatedGuides: ["nisa-beginner", "orukan-ippon-de-ii", "nisa-tsumitate-ikura", "index-investing"],
     sections: [
-      { h2: "既存の確認元", body: "条件は変更される場合があります。適用時は以下の公式案内を確認してください。", sourceLinks: [{"label":"金融庁 NISA特設ウェブサイト（既存確認日 2026-08-14）","href":"https://www.fsa.go.jp/policy/nisa2/index.html"}] },
+      { h2: "制度と商品の確認元", body: "成人・未成年の枠を区別し、対象商品の届出一覧と金融機関の正式な取扱いを購入前に確認してください。", sourceLinks: [{ label: "金融庁 NISAを知る", href: "https://www.fsa.go.jp/policy/nisa2/know/index.html" }, { label: "金融庁 つみたて投資枠対象商品", href: "https://www.fsa.go.jp/policy/nisa2/products/" }] },
       {
         h2: "新NISAのポートフォリオ3例｜シンプル・分散・成長重視",
         body: "【シンプル型】オルカン100%：世界株式へ1本で分散し、配分管理を減らす例です。【値動きを抑える型】株式70%＋債券・現金30%：家計全体で株式以外を持ち、価格変動を抑える例です。【成長重視型】オルカン70%＋NASDAQ100 30%：世界株式を中心に、米国大型グロース株の比率を上げる例です。どの割合も唯一の正解ではなく、使う時期、損失を許容できる範囲、管理の手間で選択が変わります。",
         subsections: [
           {
-            h3: "新NISAのつみたて枠と成長枠の使い分け",
-            body: `つみたて投資枠（年${formatManEn(NISA_LIMITS.tsumitateAnnual)}）は長期・積立・分散投資に適した一定の投資信託、成長投資枠（年${formatManEn(NISA_LIMITS.growthAnnual)}）は一定の除外要件を除く上場株式・投資信託等が対象です。購入したい商品がどの枠の対象か、金融機関の商品画面で確認する必要があります。`,
+            h3: "成人向けNISAのつみたて枠と成長枠の使い分け",
+            body: `成人向けのつみたて投資枠（年${formatManEn(NISA_LIMITS.tsumitateAnnual)}）は金融庁の基準を満たす投資信託・ETF、成長投資枠（年${formatManEn(NISA_LIMITS.growthAnnual)}）は一定の除外要件を除く上場株式・投資信託等が対象です。${KODOMO_NISA_LIMITS.startYear}年からの未成年者は成長投資枠を利用できず、つみたて投資枠も年${formatManEn(KODOMO_NISA_LIMITS.annual)}の別枠です。個別商品がその枠に対応するかは金融庁の最新の対象商品一覧と金融機関の正式な取扱いを確認してください。`,
           },
         ],
       },
