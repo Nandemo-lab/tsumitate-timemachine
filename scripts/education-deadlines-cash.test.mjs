@@ -24,3 +24,29 @@ test("invalid dates, money, and inflation are rejected", () => {
   assert.throws(() => calculateEducationDeadlines({ ...input, firstSavedYen: 1.5 }), RangeError);
   assert.throws(() => calculateEducationDeadlines({ ...input, inflationPercent: 10 }), RangeError);
 });
+
+test("exact future cash goals do not add one yen of floating-point noise", () => {
+  const result = calculateEducationDeadlines({ ...input,
+    firstYears: 3, secondYears: 4, firstTodayYen: 1_000_000,
+    secondTodayYen: 1_000_000, firstSavedYen: 1_030_301,
+    monthlyBudgetYen: 0, inflationPercent: 1 });
+  assert.equal(result.inflation.firstTargetYen, 1_030_301); // 1,000,000 × 1.01³ exactly.
+  assert.equal(result.inflation.firstRequiredMonthlyYen, 0);
+  assert.equal(result.inflation.firstShortfallYen, 0);
+  assert.equal(result.inflation.secondTargetYen, 1_040_605);
+  assert.equal(result.currentPrice.firstTargetYen, 1_000_000);
+
+  const ninePercent = calculateEducationDeadlines({ ...input,
+    firstTodayYen: 1_000_000, secondTodayYen: 1_000_000,
+    inflationPercent: 9 });
+  assert.equal(ninePercent.inflation.secondTargetYen, 1_188_100);
+  assert.equal(calculateEducationDeadlines({ ...input, firstYears: 39,
+    secondYears: 40, firstTodayYen: 100_000_000, secondTodayYen: 100_000_000,
+    inflationPercent: 9 }).inflation.secondTargetYen, 3_140_942_006);
+});
+
+test("two-decimal inflation inputs remain accepted without admitting a third decimal", () => {
+  assert.equal(calculateEducationDeadlines({ ...input, inflationPercent: 0.29 }).inflation.inflationPercent, 0.29);
+  assert.equal(calculateEducationDeadlines({ ...input, inflationPercent: 0.57 }).inflation.inflationPercent, 0.57);
+  assert.throws(() => calculateEducationDeadlines({ ...input, inflationPercent: 0.291 }), RangeError);
+});
