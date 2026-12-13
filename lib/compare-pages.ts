@@ -456,14 +456,14 @@ export const COMPARE_PAGES: ComparePage[] = [
     metaTitle: "VTIとS&P500の違い｜米国全体と大型株・積立実績を比較",
     metaDescription:
       "VTIと国内S&P500投信は何が違う？中小型株を含む範囲、ETFと投信の買い方、NISA枠、公式月次データの共通期間で月3万円の過去実績を比較します。",
-    relatedDescription: "米国全体 vs 大型株500社",
+    relatedDescription: "米国市場全体 vs 米国大型株",
     h1: "VTIとS&P500、どっちを選ぶ？実質的な違いとは",
     intro:
-      `VTIは米国株${FUNDS.vti.shareCount}を対象とするETF、S&P500は米国大型株500社を対象とする投資信託です。「中小型株を含むか」と「ETFか投信か」が主な違いです。`,
+      `VTIは米国株${FUNDS.vti.shareCount}を対象とするETF、比較対象は米国大型株${FUNDS.sp500.shareCount}を対象とする国内投資信託です。「中小型株を含むか」と「ETFか投信か」が主な違いです。`,
     searchIntentAnswer:
       "VTIは中小型株も含む米国市場全体のETF、比較対象のS&P500は米国大型株を対象とする国内投信です。投資範囲に加え、口数・円での積立設定、分配金、利用できるNISA枠が異なります。過去の積立差は同じ開始月・月額・共通終端で確認でき、購入時の税務・為替手数料を完全に再現した結果ではありません。",
     conclusionA: "中小型株込み・ETF保有 → VTI",
-    conclusionB: "大型株500社・投信積立 → S&P500",
+    conclusionB: "米国大型株・投信積立 → S&P500連動の国内投信",
     simYear: 2020,
     simMonth: 1,
     simAmount: 30000,
@@ -471,7 +471,7 @@ export const COMPARE_PAGES: ComparePage[] = [
       { label: "投資対象",      a: `米国株式全体（${FUNDS.vti.shareCount}）`,      b: `米国大型株（${FUNDS.sp500.shareCount}）` },
       { label: "形式",          a: "ETF（株式市場でリアルタイム売買）", b: "投資信託（毎日基準価格）" },
       { label: "中小型株",      a: "○ 含む",                           b: "× 大型株のみ" },
-      { label: "経費率",        a: `${formatExpenseRatio("vti")}（世界最低水準）`,           b: formatExpenseRatio("sp500") },
+      { label: "経費率・信託報酬", a: formatExpenseRatio("vti"), b: formatExpenseRatio("sp500"), note: "ETF経費率と国内投信の信託報酬です。売買手数料、為替交換、分配への課税などは含みません。" },
       { label: "値動きの比較", a: "大型株の影響を受けるが中小型株も含む", b: "米国大型株が対象。期間により実績差が変わる" },
       { label: "NISA対応",      a: "○ 成長投資枠（ETF）",              b: "○ つみたて・成長両対応" },
       { label: "最低購入額",    a: "数万円〜（口数単位）",              b: "100円〜（積立設定可）" },
@@ -488,7 +488,7 @@ export const COMPARE_PAGES: ComparePage[] = [
       },
       {
         q: "新NISAでVTIとS&P500はどちらが使いやすいですか？",
-        a: "新NISAのつみたて投資枠で月々コツコツ積み立てるならS&P500が使いやすいです。VTI ETFは成長投資枠での購入になります。楽天・全米株式インデックス・ファンド（楽天VTI）のような連動投資信託なら、つみたて投資枠でVTI連動の積立も可能です。",
+        a: "この比較のVTIは米国上場ETF、S&P500連動商品は国内投信です。買付可能なNISA枠、注文単位、積立設定、通貨と分配金の扱いを利用する金融機関で確認してください。VTI連動の国内投信はVTI ETFそのものとは別の商品です。",
       },
       {
         q: "VTIとS&P500、長期ではどちらが有利ですか？",
