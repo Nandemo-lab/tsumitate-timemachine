@@ -27,6 +27,9 @@ try {
         assert.ok(answer.includes(value), `${route}: ${value}`);
       }
       assert.ok(text.includes("このガイドの表示は拠出元本だけ"), route);
+      assert.ok(text.includes("月1万・3万・5万円の拠出元本比較"), route);
+      assert.ok(text.includes("2020年開始の入金期間は2024年からのNISA制度での運用実績を意味せず"), route);
+      assert.ok(!text.includes("月1万・3万・5万・10万円の積立シミュレーション比較"), route);
       assert.ok(!text.includes("検証済み月次実績を使い"), route);
       assert.ok(!text.includes("本ページの積立実績"), route);
       assert.ok(!text.includes("SBI証券・楽天証券ともに積立金額の変更・停止はいつでも無料"), route);
@@ -38,6 +41,12 @@ try {
         assert.ok(answer.includes(value), `${route}: ${value}`);
       }
       assert.ok(text.includes("金融庁の最新の対象商品一覧と金融機関の正式な取扱い"), route);
+      const ageAnswer = faqs.mainEntity.find(item => item.name.includes("年齢によってポートフォリオ"))?.acceptedAnswer?.text || "";
+      const reviewAnswer = faqs.mainEntity.find(item => item.name.includes("どのくらいの頻度で見直す"))?.acceptedAnswer?.text || "";
+      assert.ok(ageAnswer.includes("年齢だけで一律に決められません"), route);
+      assert.ok(reviewAnswer.includes("決まった頻度はありません"), route);
+      assert.ok(!ageAnswer.includes("60代以降も一定の株式比率を維持する運用が増えています"));
+      assert.ok(!reviewAnswer.includes("程度で十分です"));
       assert.ok(await page.locator('a[href="https://www.fsa.go.jp/policy/nisa2/products/"]').count() > 0);
       assert.ok(await page.locator('a[href="https://www.fsa.go.jp/policy/nisa2/know/index.html"]').count() > 0);
     }
