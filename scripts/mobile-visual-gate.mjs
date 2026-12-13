@@ -94,6 +94,10 @@ try {
         }
       }
       if (path === '/tools/nisa-year-room') {
+        const sitemap = await page.request.get(`${base}/sitemap.xml`)
+        if (sitemap.status() !== 200 || (await sitemap.text()).includes('/tools/nisa-year-room')) {
+          throw new Error(`${path} at ${width}px: unreleased NISA tool appeared in the sitemap`)
+        }
         await page.getByRole('spinbutton', { name: '現在保有中の新NISA商品の取得価額：合計（円）' }).fill('17900000')
         await page.getByRole('spinbutton', { name: '今年売却した新NISA商品の取得価額：合計（円）' }).fill('100000')
         if (!await page.getByText('1,800,000円').count()) {
