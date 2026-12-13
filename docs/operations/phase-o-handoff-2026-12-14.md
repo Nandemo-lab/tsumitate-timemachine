@@ -160,3 +160,17 @@
 ## フェーズW：成人NISAの両枠対象を別一覧で確認する手順
 
 - GSC 2026-11-14〜12-11の28日実測 `/guide/nisa-tsumitate-vs-seicho` は0クリック/384表示、平均46.2位。既存FAQが2商品の両枠対象について金融庁のつみたて枠一覧だけを参照先に挙げていたため、成長投資枠の国内籍投信・ETF等は資産運用業協会の対象一覧へ分け、米国上場ETFを含む購入可否は金融機関の正式取扱いで確認する案内を追加。金融庁/資産運用業協会の一次リンクと実HTML/FAQ JSON-LDをブラウザCIで検査する。既に改善対象の同一1 URLであり、今夜のユニーク改善数は増えない。公開98・固定39・権利停止・noindex境界は変更しない。
+
+## フェーズX：新しい繰上返済方式比較と公開経路の限定
+
+- PR [#301](https://github.com/Nandemo-lab/tsumitate-timemachine/pull/301) は既存 `/guide/nisa-tsumitate-vs-seicho` の対象商品一覧の根拠を、つみたて枠＝金融庁、成長枠の国内籍投信・ETF等＝資産運用業協会と分離し、FAQ JSON-LDと実HTMLを検査して開発本線 `feaea92f1706dae452094eebdacf7214b070ec9d` へ統合。同URLは#291で既に数えたためユニーク改善増分0。
+- PR [#302](https://github.com/Nandemo-lab/tsumitate-timemachine/pull/302) の最終head `6b8ef31d6ac5a1f549287a1228921ebddafa9422` をdev `4a498fb27e7c3eadcc096934a936b3790f394bd4` に統合。新 `/tools/mortgage-prepay-methods` は本人の残債・繰上額・手数料・一定と仮定した年利・家計現金から、現金維持、返済額軽減、期間短縮の3案を同じ月次収支で比較する。住宅金融支援機構の両方式案内を一次根拠とするが、実際の契約条件・控除・変動金利・将来成果は予測しない。各月利息の円切上げに対して原返済期間内に完済する最小整数円の月額を3案で整合させ、最終回の多額バルーンを防止。ゼロ繰上時の手数料不適格、全額繰上時の月額・最後の支払0、円端数・年15%/600カ月の境界を数値テストで確認。既存共通の返済額軽減計算器は変更せず、旧計算ページの「手数料を計算しない」という本文だけ、入力した手数料を月0現金から実際に引く既存挙動に合わせ訂正した。新旧の月額は端数処理により差が出る場合があると明記。
+- #302最終headのCI4系統 success：Independent `49156576073`、Phase N `49156576062`、Planning `49156576068`、Mobile `49156576074`。Mobileは単体・Next build・新画面の375/390/430/1366pxでHTTP 200、入力変更、横はみ出しなし、自己canonical、noindex、旧計算からの流入リンク、sitemap除外を検査。Phase N build実測は**803静的経路/QA794ページ/Errors0/Warnings0/100点**。新URLは固定39/137対象外で開発noindex、本番98 URL・AdSense・DNS・広告は不変。
+- 開始時800静的/QA791との差は**新規3 URL**（従来2 URL＋`/tools/mortgage-prepay-methods`）。既存改善は前節21 URL＋旧 `/tools/mortgage-prepay-liquidity` 1 URL＝重複除外**22 URL**（本番98所属15、固定39候補4、その他開発3）。#301は同URL再改善で加算0。公式の比較仕様レコード追加0。開発候補の増分は本番配信数・実SEO流入の増分ではない。
+
+## フェーズX：無課金公開候補39のRSC・切り戻し停止条件（read-only）
+
+- 2026-12-14 JSTにVercel正規連携で team `nandemo-labs-projects` のplanを `hobby`、現行production `dpl_HphcVq2gQv7qTvoax9fuApxWbxW9` READY/source `e3567040cb15c096d869f5c69c1fdfda5ef954b5` と確認。デプロイ一覧では現行と直前 `dpl_GGkZBnbsn95TSsicSN4pVV9ojSoy` が `isRollbackCandidate:true`、さらに古い `dpl_5NsjZGKBo4WHjvyrd3U7wq5B6neP` はfalse。Vercel公式 [Instant Rollback](https://vercel.com/docs/instant-rollback) はHobbyで直前のproduction実行物に限って、再ビルドなしで戻せるとする。新137を**Vercel production置換**で配信し、e356実行物がその直前としてREADY/保持/対象資格を公開直前に再確認できる場合だけ候補。保存容量10GB満杯と古い実行物の削除通知があり将来の残存は保証できない。#295の固定SHA再ビルド差異（RSC素URLが307、HTML 0/98 byte一致）も未解決。
+- 新137を**Cloudflare Worker経由の同一origin route上書き**で配信する場合、Vercel aliasのInstant RollbackだけではWorkerによる応答を解除できない。exact route map、Cloudflare側の安全な戻し方、元の98 HTML/RSC/資産/広告・canonical・indexとDNS戻し先を隔離実HTTPで確認するまで、既存98の置換公開は不可。Hobby rollback候補をWorker停止手順の代替とみなさない。
+- 独立39の別origin静的候補は `scripts/package-rights-safe-candidate.mjs` が39 HTMLと参照 `/_next/static/` 等だけを抽出し、`.rsc` はコピーしない。`scripts/audit-rights-safe-public.mjs` の許可リストもRSCファイルを含めず、`scripts/rights-safe-mobile-gate.mjs` の39×3幅確認は直アクセスと一部計算操作で、Next `<Link>` をクリックした際の `?_rsc` 応答・MIME・権利マーカー・hydration/遷移結果を全件検証していない。静的HTMLの直アクセス成功は機能同等性ではない。`wrangler.rights-safe-static.jsonc` はassets-onlyのdry-runで本番deployではない。
+- 最小の次の開発ゲートは(1)候補39の生成HTML・RSC・参照資産の正確な配信対象と権利マーカーをCIで全量監査、(2)別origin隔離HTTPで39/39直アクセスとNext内部リンク/RSC遷移を実操作し、RSC型・HTTPと不足時404を検査、(3)URL別の権利・重複・有用性を審査、(4)OWNERの別origin/DNS・費用・保護環境判断。その前は別originも公開しない。Cloudflare [Free制限](https://developers.cloudflare.com/workers/platform/limits/)は100,000 requests/日、静的資産20,000件・単体25MiBだが、実際のアカウント使用量と正確なDNS経路・Workersの適用資格は未確認であり、追加課金・有料プランを使用しない。noindex39/39を保持し、固定137 `blocked:true` / `releaseAllowed:false` を維持。本番配信/AdSense再申請/インデックス申請は行っていない。
