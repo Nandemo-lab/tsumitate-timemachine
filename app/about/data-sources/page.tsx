@@ -184,6 +184,10 @@ export default function DataSourcesPage() {
                     <span className="text-slate-500 flex-shrink-0 w-20">使用系列</span>
                     <span className="text-slate-600">{source.storedSeries}</span>
                   </div>
+                  <div className="flex gap-2">
+                    <span className="text-slate-500 flex-shrink-0 w-20">商用再利用</span>
+                    <span className="text-amber-800">{source.commercialPublicationStatus === "held" ? "系列と派生結果の公開許諾を確認中" : "検証済みの月次系列なし"}</span>
+                  </div>
                   {source.sourceStatus === "verified" && (
                     <>
                       <div className="flex gap-2">
@@ -260,6 +264,12 @@ export default function DataSourcesPage() {
                   <a href={source.fxSourceUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 max-w-full items-center gap-1 rounded-lg px-2 text-left text-xs text-slate-600 hover:text-slate-700 transition-colors break-words">
                     <ExternalLink className="h-2.5 w-2.5" />
                     {source.fxSourceName}
+                  </a>
+                )}
+                {source.commercialPublicationTermsUrl && (
+                  <a href={source.commercialPublicationTermsUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 max-w-full items-center gap-1 rounded-lg px-2 text-left text-xs text-slate-600 hover:text-slate-700 transition-colors break-words">
+                    <ExternalLink className="h-2.5 w-2.5" />
+                    利用条件
                   </a>
                 )}
                 <p className="text-xs text-slate-500 leading-relaxed">{source.notes}</p>
