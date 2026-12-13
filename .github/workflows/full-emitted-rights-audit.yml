@@ -13,6 +13,7 @@ on:
       - 'app/guide/[slug]/page.tsx'
       - 'app/sitemap.ts'
       - 'app/tools/product-check/page.tsx'
+      - 'components/articles/ArticleBlocks.tsx'
       - 'components/common/ReturnQualityPill.tsx'
       - 'lib/article-pages.ts'
       - 'lib/return-data-sources.ts'
@@ -28,6 +29,8 @@ on:
       - 'scripts/rights-safe-compare-index.test.mjs'
       - 'scripts/rights-safe-product-routes.test.mjs'
       - 'scripts/full-emitted-rights-audit.mjs'
+      - 'scripts/rights-safe-source-boundary.mjs'
+      - 'scripts/rights-safe-source-boundary.test.mjs'
       - 'scripts/static-137-release-audit.mjs'
       - 'scripts/static-137-release-audit.test.mjs'
       - 'scripts/og-comparison-audit.mjs'
@@ -48,6 +51,10 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
+      - name: Reject historical source dependencies in reviewed 39 routes
+        run: |
+          node --test scripts/rights-safe-source-boundary.test.mjs
+          node scripts/rights-safe-source-boundary.mjs
       - run: node scripts/return-series-audit.mjs
       - run: node --test scripts/rights-safe-compare-index.test.mjs
       - run: node --test scripts/rights-safe-product-routes.test.mjs

@@ -40,5 +40,6 @@ test("guide formatting does not import a historical calculator only to print yen
   const guide = read("lib/planning-guides-phase14-content.ts");
   assert.match(guide, /from "\.\/currency-format"/);
   assert.doesNotMatch(guide, /from "\.\/simulation"|return-series|monthlyReturn/);
-  assert.match(read("lib/simulation.ts"), /export \{ formatCurrencyFull \} from "\.\/currency-format"/);
+  assert.match(read("lib/simulation.ts"), /export \{ formatCurrency, formatCurrencyFull \} from "\.\/currency-format"/);
+  assert.match(read("components/articles/ArticleBlocks.tsx"), /import \{ formatCurrency \} from "@\/lib\/currency-format"/);
 });
