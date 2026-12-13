@@ -82,12 +82,14 @@ export const rightsSafeComparisonInfo = {
   "sp500-vs-nasdaq100": {
     first: "S&P500", second: "NASDAQ100",
     title: "S&P500とNASDAQ100の違い｜投資範囲と重複銘柄",
+    updatedAt: "2026-12-14",
     answer: "eMAXIS Slim米国株式（S&P500）は米国大型株を対象とし、iFreeNEXT NASDAQ100はNasdaq上場の大型非金融企業を対象とする国内投信です。投資対象の選び方が違い、共通する企業もあるため、二本を保有する際は同じ企業への合計額を確認します。",
-    decision: "新しい投資先の国を増やす目的なら二本化だけでは足りません。家計の支払期限から株式に置ける期間を決め、投資先が重複する円額を組入資料で確認してから配分を検討します。",
+    decision: "NASDAQ100には米国外に本拠を置く企業も含まれるため、二本とも米国企業のみとは扱いません。一方、投資先の国数と国別投資額の分散は別です。両商品の同日付の組入資料で国別比率と共通企業への合計保有額を確認し、家計の支払期限から投資期間を決めます。",
     sourceA: { label: "三菱UFJアセットマネジメント：S&P500", url: "https://fund.sc.mufg.jp/mumss/qsearch.exe?F=tpsp%2Fdetail_open&KEY1=03311187" },
     sourceB: { label: "大和アセットマネジメント：NASDAQ100", url: "https://www.daiwa-am.co.jp/funds/detail/3373/detail_top.html" },
+    sourceIndex: { label: "Nasdaq：NASDAQ-100の対象企業と国籍", url: "https://www.nasdaq.com/newsroom/what-is-the-nasdaq-100-guide-to-one-of-worlds-most-watched-indexes" },
     checkA: "米国大型株の対象範囲と国内投信の費用",
-    checkB: "Nasdaq上場企業の選定範囲と同日付の組入企業",
+    checkB: "Nasdaq上場企業の選定範囲と同日付の組入企業・国別比率",
     extra: "二つの指数の過去順位で将来の優劣を決めません。両商品を合計した予算を維持したまま仮定を入力し、支払予定額への不足がどう変わるかを確認します。",
   },
   "nasdaq100-vs-fangplus": {
