@@ -33,7 +33,7 @@ try {
         if (state.robots !== "index,follow") failures.push(`${width} ${path}: robots ${state.robots}`);
         if (state.brokenImages.length) failures.push(`${width} ${path}: ${state.brokenImages.length} broken images`);
         if (route === "plan" || route === "nisa-budget") {
-          const nisaText = await page.locator(route === "plan" ? "#nisa" : "article").innerText();
+          const nisaText = await page.locator(route === "plan" ? "section[aria-labelledby=\"nisa\"]" : "article").innerText();
           for (const phrase of ["1月1日時点で18歳以上", "2027年1月", "0〜17歳", "年60万円", "600万円", "成長投資枠はありません"]) {
             if (!nisaText.includes(phrase)) failures.push(`${width} ${path}: NISA age boundary missing ${phrase}`);
           }
