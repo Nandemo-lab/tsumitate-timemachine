@@ -25,6 +25,7 @@ export type CashBucketRow = {
   saleUnfilledYen: number;
   confirmedReceiptYen: number;
   oneTimePaymentYen: number;
+  cashBeforeReceiptYen: number;
   cashAfterBillsYen: number;
   investedAfterSaleYen: number;
 };
@@ -66,13 +67,16 @@ export function calculateWithdrawalCashBucket(input: CashBucketInput) {
       const unsettledSalesYen = pendingSales.filter(x => x.availableMonth > month).reduce((sum, x) => sum + x.yen, 0);
       const confirmedReceiptYen = input.confirmedReceipts.filter(x => x.month === month).reduce((sum, x) => sum + x.yen, 0);
       const oneTimePaymentYen = input.oneTimePayments.filter(x => x.month === month).reduce((sum, x) => sum + x.yen, 0);
-      cash += input.monthlyConfirmedIncomeYen + confirmedReceiptYen + saleTransferredYen -
+      // A month alone does not establish that a separate receipt precedes a bill.
+      // Preserve the month-end balance, but test the earlier payment deadline.
+      const cashBeforeReceiptYen = cash + input.monthlyConfirmedIncomeYen + saleTransferredYen -
         input.monthlyBillsYen - oneTimePaymentYen;
-      if (cash < 0 && firstCashShortageMonth === null) firstCashShortageMonth = month;
-      if (cash < input.reserveFloorYen && firstBelowReserveMonth === null) firstBelowReserveMonth = month;
-      additionalOpeningCashYen = Math.max(additionalOpeningCashYen, input.reserveFloorYen - cash);
+      if (cashBeforeReceiptYen < 0 && firstCashShortageMonth === null) firstCashShortageMonth = month;
+      if (cashBeforeReceiptYen < input.reserveFloorYen && firstBelowReserveMonth === null) firstBelowReserveMonth = month;
+      additionalOpeningCashYen = Math.max(additionalOpeningCashYen, input.reserveFloorYen - cashBeforeReceiptYen);
+      cash = cashBeforeReceiptYen + confirmedReceiptYen;
       rows.push({ month, appliedShockYen, saleTransferredYen, saleRequestedThisMonthYen, unsettledSalesYen, saleUnfilledYen,
-        confirmedReceiptYen, oneTimePaymentYen, cashAfterBillsYen: cash, investedAfterSaleYen: invested });
+        confirmedReceiptYen, oneTimePaymentYen, cashBeforeReceiptYen, cashAfterBillsYen: cash, investedAfterSaleYen: invested });
     }
     return { id, rows, firstCashShortageMonth, firstBelowReserveMonth, additionalOpeningCashYen,
       endingCashYen: cash, endingInvestedYen: invested };
