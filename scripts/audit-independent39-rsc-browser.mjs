@@ -23,8 +23,8 @@ try {
     const robotsContent = robotsTag?.match(/\bcontent=["']([^"']*)/i)?.[1] ?? "";
     const canonicalTag = [...body.matchAll(/<link\b[^>]*>/gi)].map(match => match[0]).find(tag => /\brel=["']canonical["']/i.test(tag));
     const canonical = canonicalTag?.match(/\bhref=["']([^"']*)/i)?.[1] ?? "";
-    if (htmlResponse.status() !== 200 || !robotsContent.includes("noindex") || canonical !== "https://tsumitate-timemachine.com/tools/" + route) {
-      failures.push(path + " HTML status/robots/held canonical");
+    if (htmlResponse.status() !== 200 || !(htmlResponse.headers()["content-type"] || "").startsWith("text/html") || !robotsContent.includes("noindex") || canonical !== "https://tsumitate-timemachine.com/tools/" + route) {
+      failures.push(path + " HTML status/MIME/robots/held canonical " + JSON.stringify({ status: htmlResponse.status(), mime: htmlResponse.headers()["content-type"], robotsContent, canonical }));
     } else html++;
     const payload = await context.request.get(origin + path + "?_rsc=isolated-audit", { headers: { RSC: "1" } });
     const contentType = payload.headers()["content-type"] || "";
@@ -75,8 +75,8 @@ const report = {
   referencedStaticAssetsHttp200: staticAssets, expectedReferencedStaticAssets: manifest.assets.length,
   actualLinkTarget: "/tools/plan/ → /tools/goal-cost/",
   releaseAllowed: false, metadataUnrewritten: true, productionChanged: false,
-  failures,
+  failureCount: failures.length, failures,
 };
 await writeFile(reportPath, JSON.stringify(report, null, 2) + "\n");
-console.log(JSON.stringify({ ...report, failures: failures.slice(0, 10) }));
+console.log(JSON.stringify({ ...report, failures: failures.length > 10 ? [...failures.slice(0, 3), ...failures.slice(-7)] : failures }));
 if (failures.length || html !== 39 || rsc !== 39 || staticAssets !== manifest.assets.length) process.exitCode = 1;
