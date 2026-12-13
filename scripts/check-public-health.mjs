@@ -55,6 +55,16 @@ export async function checkPublicHealth(fetcher = fetch, origin = ORIGIN, date =
       if (response.status !== 200) throw new Error(`HTTP ${response.status}`);
       const body = await response.text();
       if (sitemap) return sitemapPaths(body, origin);
+      if (path === '/robots.txt') {
+        const lines = body.split(/\r?\n/).map(line => line.trim());
+        const sitemaps = lines.filter(line => /^sitemap\s*:/i.test(line))
+          .map(line => line.replace(/^sitemap\s*:/i, '').trim());
+        if (!sitemaps.includes(`${origin}/sitemap.xml`)) throw new Error('robots sitemap directive missing');
+        if (lines.some(line => /^disallow\s*:\s*\/\*?\s*(?:#.*)?$/i.test(line))) {
+          throw new Error('robots disallows the whole site');
+        }
+        return null;
+      }
       const canonical = [...body.matchAll(/<link\b[^>]*rel=["']canonical["'][^>]*>/gi)]
         .map(([tag]) => tag.match(/href=["']([^"']+)["']/i)?.[1]);
       if (canonical.length !== 1 || new URL(canonical[0], origin).href !== new URL(path, origin).href) {
@@ -69,6 +79,7 @@ export async function checkPublicHealth(fetcher = fetch, origin = ORIGIN, date =
       return null;
     }
   }
+  await read('/robots.txt');
   const paths = await read('/sitemap.xml', true);
   if (paths) {
     const published = new Set(paths.map(path => path === '/' ? '/' : path.replace(/\/+$/, '')));
