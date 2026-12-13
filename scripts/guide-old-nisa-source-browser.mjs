@@ -34,6 +34,7 @@ try {
     "https://www.fsa.go.jp/policy/nisa2/till2023/",
     "https://www.jsda.or.jp/nisa/faq/",
     "https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1463.htm",
+    "https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1331.htm",
   ]) assert.ok(await page.locator(`a[href="${link}"]`).count() > 0, `missing: ${link}`);
   assert.equal(await page.locator('a[href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/joto/1932.htm"]').count(), 0);
   console.log("Old NISA: official links, rollover, tax account cost basis and FAQ in actual HTML verified");
