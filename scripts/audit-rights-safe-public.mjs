@@ -1,6 +1,7 @@
 import { rightsSafeRoutes as routes } from "./rights-safe-routes.mjs";
 import { readFile, readdir } from "node:fs/promises";
 import { join, relative, resolve } from "node:path";
+import { checkCandidateLinks } from "./candidate-links.mjs";
 
 // Run on the isolated artifact before any proposed publication. No network or
 // credentials are needed, and this script never changes the artifact.
@@ -48,11 +49,7 @@ for (const route of routes) {
   if (canonicals.length !== 1 || !canonicals[0][0].includes(`href="${url}"`)) throw new Error(`Bad canonical: ${route}`);
   if (!/<meta\s+name="robots"\s+content="index,follow"\s*\/?\s*>/i.test(html)) throw new Error(`Bad robots meta: ${route}`);
   if (forbidden.test(html)) throw new Error(`Historical data or ad marker: ${route}`);
-  // Bundle-only tools must not send readers to an absent route after release.
-  for (const match of html.matchAll(/href="(\/tools\/[^"?#]+)[^"\s]*"/g)) {
-    const destination = `${match[1].replace(/\/$/, "")}/`;
-    if (!expectedRoutes.includes(destination)) throw new Error(`Broken tool link from ${route}: ${destination}`);
-  }
+  checkCandidateLinks(html, route, expectedRoutes);
   for (const match of html.matchAll(/\/_next\/static\/[\w./-]+\.(?:js|css|woff2?|png|svg|webp|ico)/g)) assetRefs.add(match[0].slice(1));
 }
 for (const asset of assetRefs) if (!names.has(asset)) throw new Error(`Missing referenced asset: ${asset}`);
