@@ -24,6 +24,8 @@ on:
       - 'lib/simulation.ts'
       - 'lib/planning-guides-phase14-content.ts'
       - 'data/verified/series-metadata.json'
+      - 'data/verified/publication-rights.json'
+      - 'scripts/return-publication-rights.test.mjs'
       - 'scripts/return-series-audit.mjs'
       - 'scripts/compare-shared-series-boundary.mjs'
       - 'scripts/rights-safe-compare-index.test.mjs'
@@ -59,6 +61,7 @@ jobs:
           node --test scripts/rights-safe-source-boundary.test.mjs
           node scripts/rights-safe-source-boundary.mjs
       - run: node scripts/return-series-audit.mjs
+      - run: node --test scripts/return-publication-rights.test.mjs
       - run: node --test scripts/rights-safe-compare-index.test.mjs
       - run: node --test scripts/rights-safe-product-routes.test.mjs
       - name: Test exact 137 static release allowlist

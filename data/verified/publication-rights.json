@@ -1,0 +1,18 @@
+{
+  "reviewedAt": "2026-12-14",
+  "scope": "Commercial republication of historical observations and their derived balances, comparisons, and rankings",
+  "funds": {
+    "vt": { "ledger": "vt-monthly.json", "provider": "Vanguard Advisors", "termsUrl": "https://advisors.vanguard.com/site/terms-and-conditions", "publicationStatus": "held", "permissionEvidence": null },
+    "vti": { "ledger": "vti-monthly.json", "provider": "Vanguard Advisors", "termsUrl": "https://advisors.vanguard.com/site/terms-and-conditions", "publicationStatus": "held", "permissionEvidence": null },
+    "vym": { "ledger": "vym-monthly.json", "provider": "Vanguard Advisors", "termsUrl": "https://advisors.vanguard.com/site/terms-and-conditions", "publicationStatus": "held", "permissionEvidence": null },
+    "emerging": { "ledger": "eem-monthly.json", "provider": "iShares / BlackRock", "termsUrl": "https://www.blackrock.com/corporate/compliance/terms-and-conditions", "publicationStatus": "held", "permissionEvidence": null },
+    "india": { "ledger": "inda-monthly.json", "provider": "iShares / BlackRock", "termsUrl": "https://www.blackrock.com/corporate/compliance/terms-and-conditions", "publicationStatus": "held", "permissionEvidence": null },
+    "orcan": { "ledger": "orcan-monthly.json", "provider": "三菱UFJアセットマネジメント", "termsUrl": null, "publicationStatus": "held", "permissionEvidence": null },
+    "sp500": { "ledger": "sp500-monthly.json", "provider": "三菱UFJアセットマネジメント", "termsUrl": null, "publicationStatus": "held", "permissionEvidence": null },
+    "nasdaq100": { "ledger": "nasdaq100-monthly.json", "provider": "大和アセットマネジメント", "termsUrl": "https://www.daiwa-am.co.jp/notice/index.html", "publicationStatus": "held", "permissionEvidence": null },
+    "fangplus": { "ledger": "fangplus-monthly.json", "provider": "大和アセットマネジメント", "termsUrl": "https://www.daiwa-am.co.jp/notice/index.html", "publicationStatus": "held", "permissionEvidence": null }
+  },
+  "fx": {
+    "boj-month-end-usd-jpy": { "provider": "日本銀行時系列統計データ検索サイト", "termsUrl": "https://www.stat-search.boj.or.jp/ssi/docs/info/notice.html", "publicationStatus": "held", "permissionEvidence": null }
+  }
+}

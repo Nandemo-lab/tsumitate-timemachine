@@ -1,5 +1,6 @@
 import { FundId } from "@/types";
 import { RETURN_SERIES_REGISTRY } from "@/lib/return-series-metadata";
+import publicationRights from "@/data/verified/publication-rights.json";
 
 export type ReturnSeriesClassification = "A" | "G";
 
@@ -14,6 +15,8 @@ export interface ReturnDataSource {
   fxSourceName?: string;
   fxSourceUrl?: string;
   sourceStatus: "verified" | "reference-candidate";
+  commercialPublicationStatus: "held" | "not-applicable";
+  commercialPublicationTermsUrl?: string;
   currency: string;
   returnType: string;
   priceBasis: string;
@@ -70,6 +73,9 @@ export const RETURN_DATA_SOURCES = Object.fromEntries(
       fxSourceName: definition.fxTreatment.includes("日本銀行") || definition.currency.startsWith("JPY（USD") ? "日本銀行 USD/JPY" : undefined,
       fxSourceUrl: definition.fxTreatment.includes("日本銀行") || definition.currency.startsWith("JPY（USD") ? "https://www.stat-search.boj.or.jp/ssi/mtshtml/fm08_m_1_en.html" : undefined,
       sourceStatus: verified ? "verified" : "reference-candidate",
+      // Accuracy (A/G) and permission to republish are separate decisions.
+      commercialPublicationStatus: verified ? publicationRights.funds[fundId as keyof typeof publicationRights.funds].publicationStatus as "held" : "not-applicable",
+      commercialPublicationTermsUrl: verified ? publicationRights.funds[fundId as keyof typeof publicationRights.funds].termsUrl ?? undefined : undefined,
       currency: definition.currency,
       returnType: toReaderLabel(definition.returnType),
       priceBasis: toReaderLabel(definition.priceBasis),
