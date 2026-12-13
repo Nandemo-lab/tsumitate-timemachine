@@ -26,7 +26,8 @@ try {
     assert.ok((await page.locator('a[href="https://www.jhf.go.jp/hensai/kuriage/index.html"]').count()) > 0);
     assert.ok((await page.evaluate(() => document.documentElement.scrollWidth)) <= width + 1,
       `${width}: horizontal overflow`);
-    assert.equal(await page.locator('[role="alert"]').count(), 0);
+    const alerts = await page.locator('[role="alert"]').allTextContents();
+    assert.deepEqual(alerts, [], `${width}: unexpected alerts ${JSON.stringify(alerts)}`);
   }
   const old = await page.goto(origin + "/tools/mortgage-prepay-liquidity");
   assert.equal(old?.status(), 200);
