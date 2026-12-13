@@ -79,8 +79,8 @@ export const rightsSafeComparisonInfo = {
   },
   "sp500-vs-nasdaq100": {
     first: "S&P500", second: "NASDAQ100",
-    title: "S&P500とNASDAQ100、米国大型株の重複と集中を確認",
-    answer: "eMAXIS Slim米国株式（S&P500）は米国大型株指数、iFreeNEXT NASDAQ100はNasdaq上場の大型非金融企業の指数への連動を目指します。銘柄は一部重なり、NASDAQ100を追加すると同じ企業への配分が増えます。",
+    title: "S&P500とNASDAQ100の違い｜投資範囲と重複銘柄",
+    answer: "eMAXIS Slim米国株式（S&P500）は米国大型株を対象とし、iFreeNEXT NASDAQ100はNasdaq上場の大型非金融企業を対象とする国内投信です。投資対象の選び方が違い、共通する企業もあるため、二本を保有する際は同じ企業への合計額を確認します。",
     decision: "新しい投資先の国を増やす目的なら二本化だけでは足りません。家計の支払期限から株式に置ける期間を決め、投資先が重複する円額を組入資料で確認してから配分を検討します。",
     sourceA: { label: "三菱UFJアセットマネジメント：S&P500", url: "https://fund.sc.mufg.jp/mumss/qsearch.exe?F=tpsp%2Fdetail_open&KEY1=03311187" },
     sourceB: { label: "大和アセットマネジメント：NASDAQ100", url: "https://www.daiwa-am.co.jp/funds/detail/3373/detail_top.html" },
