@@ -1058,7 +1058,7 @@ export const GUIDE_PAGES: GuidePage[] = [
     ],
     faqs: [
       { q: "月いくらから新NISAで積み立てられますか？", a: "制度は最低積立額を一律に定めていません。最低買付額、積立頻度、決済方法は金融機関・商品で異なるため、利用先の最新の取引条件を確認してください。" },
-      { q: "毎月均等に積み立てる場合、つみたて投資枠の上限はいくらですか？", a: `利用年1月1日時点で${KODOMO_NISA_LIMITS.adultTransitionAge}歳以上の成人向け枠では、年${formatManEn(NISA_LIMITS.tsumitateAnnual)}で月均等なら${formatManEn(NISA_LIMITS.tsumitateAnnual / 12)}に相当します。${KODOMO_NISA_LIMITS.startYear}年からの${KODOMO_NISA_LIMITS.minAge}〜${KODOMO_NISA_LIMITS.maxAge}歳向け枠は年${formatManEn(KODOMO_NISA_LIMITS.annual)}で、月均等なら${formatManEn(KODOMO_NISA_LIMITS.annual / 12)}です。いずれも上限まで使う必要はありません。` },
+      { q: "毎月均等に積み立てる場合、つみたて投資枠の上限はいくらですか？", a: `利用年1月1日時点で${KODOMO_NISA_LIMITS.adultTransitionAge}歳以上の成人向け枠では、年${formatManEn(NISA_LIMITS.tsumitateAnnual)}で月均等なら${formatManEn(NISA_LIMITS.tsumitateAnnual / 12)}に相当します。${KODOMO_NISA_LIMITS.startYear}年からの未成年者（${KODOMO_NISA_LIMITS.minAge}〜${KODOMO_NISA_LIMITS.maxAge}歳）向け枠は年${formatManEn(KODOMO_NISA_LIMITS.annual)}で、月均等なら${formatManEn(KODOMO_NISA_LIMITS.annual / 12)}です。いずれも上限まで使う必要はありません。` },
       { q: "クレジットカード積立のポイントも月額に含めて考えますか？", a: "ポイント付与率や対象カード、年間利用額の条件は変更されるため、本ページで示す拠出元本には含めていません。投資額は家計から拠出できる金額で決め、ポイントは利用する金融機関・カード会社の最新条件を別に確認します。" },
       { q: "年収が上がったら積立額も増やすべきですか？", a: "一律に増額する必要はありません。生活費・緊急時の資金・近く使うお金を先に確認し、家計の余裕と投資に回せる期間を踏まえて積立額を見直します。変更・停止の条件は利用する金融機関の公式案内を確認してください。" },
       { q: "積立金額は途中で変更できますか？", a: "変更や停止の手続き、締切日、反映時期、費用は利用する金融機関と商品で異なります。現在の積立設定の変更方法を金融機関の公式画面で確認してください。" },
