@@ -11,6 +11,12 @@ export type MortgageResetInput = {
   monthlyIncomeYen: number;
   monthlyNonLoanBillsYen: number;
   monthlyContributionYen: number;
+  // Optional, visitor-confirmed one-off amounts. A receipt is not available
+  // for an earlier bill, including one due earlier in the same month.
+  oneTimeHomeBillYen?: number;
+  oneTimeHomeBillMonth?: number;
+  laterReceiptYen?: number;
+  laterReceiptMonth?: number;
 };
 
 const validYen = (n: number) => Number.isSafeInteger(n) && n >= 0 && n <= 200_000_000;
@@ -23,10 +29,16 @@ function annuity(balance: number, bps: number, months: number) {
 }
 
 export function calculateMortgageResetCash(input: MortgageResetInput) {
+  const oneTimeHomeBillYen = input.oneTimeHomeBillYen ?? 0;
+  const oneTimeHomeBillMonth = input.oneTimeHomeBillMonth ?? 1;
+  const laterReceiptYen = input.laterReceiptYen ?? 0;
+  const laterReceiptMonth = input.laterReceiptMonth ?? 1;
   if (![input.balanceYen, input.openingCashYen, input.reserveFloorYen,
-    input.monthlyIncomeYen, input.monthlyNonLoanBillsYen, input.monthlyContributionYen].every(validYen) ||
+    input.monthlyIncomeYen, input.monthlyNonLoanBillsYen, input.monthlyContributionYen,
+    oneTimeHomeBillYen, laterReceiptYen].every(validYen) ||
     !validMonths(input.remainingMonths, 600) || !validMonths(input.horizonMonths, 120) ||
     input.horizonMonths > input.remainingMonths || !validMonths(input.resetAfterMonths, input.horizonMonths) ||
+    !validMonths(oneTimeHomeBillMonth, 120) || !validMonths(laterReceiptMonth, 120) ||
     ![input.currentRateBps, input.resetRateBps].every(n => Number.isSafeInteger(n) && n >= 0 && n <= 1500)) {
     throw new RangeError("残債・家計・期間・仮定金利を確認してください。期間は返済残期間内、金利は0〜15%です。");
   }
@@ -51,11 +63,18 @@ export function calculateMortgageResetCash(input: MortgageResetInput) {
       const loanPaid = Math.min(payment, balance + interest);
       balance += interest - loanPaid;
       totalLoanPaid += loanPaid;
-      cash += input.monthlyIncomeYen - input.monthlyNonLoanBillsYen - input.monthlyContributionYen - loanPaid;
-      minCash = Math.min(minCash, cash);
-      if (firstBelowFloor === null && cash < input.reserveFloorYen) firstBelowFloor = month;
-      if (firstNegative === null && cash < 0) firstNegative = month;
-      rows.push({ month, loanPaidYen: loanPaid, cashYen: cash, balanceYen: balance });
+      const homeBillYen = month === oneTimeHomeBillMonth ? oneTimeHomeBillYen : 0;
+      const receiptYen = month === laterReceiptMonth ? laterReceiptYen : 0;
+      const cashBeforeReceiptYen = cash + input.monthlyIncomeYen - input.monthlyNonLoanBillsYen -
+        input.monthlyContributionYen - loanPaid - homeBillYen;
+      // Keep the lowest point before a later receipt. A same-month receipt
+      // cannot retroactively finance an earlier payment in this model.
+      minCash = Math.min(minCash, cashBeforeReceiptYen);
+      if (firstBelowFloor === null && cashBeforeReceiptYen < input.reserveFloorYen) firstBelowFloor = month;
+      if (firstNegative === null && cashBeforeReceiptYen < 0) firstNegative = month;
+      cash = cashBeforeReceiptYen + receiptYen;
+      rows.push({ month, loanPaidYen: loanPaid, homeBillYen, receiptYen,
+        cashBeforeReceiptYen, cashYen: cash, balanceYen: balance });
     }
     return { initialPaymentYen: annuity(input.balanceYen, input.currentRateBps, input.remainingMonths),
       paymentAtResetYen: paymentAtReset, endingCashYen: cash, endingBalanceYen: balance,

@@ -16,7 +16,7 @@ jobs:
       - run: npm ci
       - run: npm install --no-save --package-lock=false playwright@1.64.1
       - run: npx playwright install --with-deps chromium
-      - run: node --test scripts/receipt-delay-stress.test.mjs
+      - run: node --test scripts/receipt-delay-stress.test.mjs scripts/mortgage-timed-cash.test.mjs scripts/phase-r-cash-bridge.test.mjs
       - run: npm run build
       - name: Keep AdSense resubmission behind production evidence and OWNER review
         run: |
