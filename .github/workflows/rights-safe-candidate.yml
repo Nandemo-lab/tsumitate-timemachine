@@ -13,6 +13,7 @@ on:
       - 'components/**'
       - 'lib/**'
       - 'scripts/*rights-safe*'
+      - 'scripts/candidate-links*'
       - 'scripts/staged-release-live-audit*'
       - 'scripts/write-release-approval*'
       - 'docs/production-baseline-*.json'
@@ -72,7 +73,9 @@ jobs:
           RIGHTS_SAFE_SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: node scripts/prepare-rights-safe-public.mjs
       - name: Audit routes, assets and historical data markers
-        run: node scripts/audit-rights-safe-public.mjs
+        run: |
+          node --test scripts/candidate-links.test.mjs
+          node scripts/audit-rights-safe-public.mjs
       - name: Prepare exact-head OWNER approval evidence without publishing
         run: |
           curl --fail --location --retry 2 --max-time 20 https://tsumitate-timemachine.com/sitemap.xml -o /tmp/tsumitate-live-sitemap.xml
