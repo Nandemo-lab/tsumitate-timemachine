@@ -27,6 +27,7 @@ const pages = [
   '/tools/plan',
   '/tools/withdrawal',
   '/plan/education-cashflow',
+  '/tools/nisa-year-room',
 ]
 const widths = [375, 390, 430, 1440]
 const results = []
@@ -90,6 +91,13 @@ try {
         await page.getByRole('button', { name: 'この月額を入力欄に反映' }).click()
         if (await page.getByRole('spinbutton', { name: '毎月の現金積立額（円）' }).inputValue() !== '16667') {
           throw new Error(`${path} at ${width}px: required monthly amount was not applied`)
+        }
+      }
+      if (path === '/tools/nisa-year-room') {
+        await page.getByRole('spinbutton', { name: '現在保有中の新NISA商品の取得価額：合計（円）' }).fill('17900000')
+        await page.getByRole('spinbutton', { name: '今年売却した新NISA商品の取得価額：合計（円）' }).fill('100000')
+        if (!await page.getByText('1,800,000円').count()) {
+          throw new Error(`${path} at ${width}px: current-year sale incorrectly restored room`)
         }
       }
       if (path === '/tools/goal-cash-allocation') {
@@ -209,6 +217,8 @@ try {
           layout.text.includes('1円単位で切り上げ')
         : path === '/plan/education-cashflow'
         ? layout.text.includes('月 16,667円') && layout.text.includes('すべての支払い後に残高が0円以上') && layout.robots.includes('noindex')
+        : path === '/tools/nisa-year-room'
+        ? layout.text.includes('この入力条件では枠に入らない予定額：1,800,000円') && layout.robots.includes('noindex')
         : path === '/tools/withdrawal'
         ? layout.text.includes('定額収入：2年目から2年目まで月100円') &&
           layout.text.includes('期間中に定期支出へ充てた総額は1,200円') &&
