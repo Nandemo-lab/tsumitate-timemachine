@@ -16,6 +16,7 @@ export type ParentalLeaveCashInput = {
   monthlyLivingYen: number;
   monthlyHousingYen: number;
   monthlyContributionYen: number;
+  reducedContributionYen: number;
   oneTimePayments: { month: number; yen: number }[];
   confirmedReceipts: { month: number; yen: number }[];
 };
@@ -31,7 +32,7 @@ export type LeaveCashRow = {
 };
 
 export type LeaveCashScenario = {
-  id: "maintain" | "pauseDuringLeave";
+  id: "maintain" | "reduceDuringLeave" | "pauseDuringLeave";
   rows: LeaveCashRow[];
   firstBelowReserveMonth: number | null;
   firstNegativeMonth: number | null;
@@ -47,7 +48,7 @@ export function calculateConstantContributionCeiling(input: ParentalLeaveCashInp
   zeroContributionOpeningGapYen: number;
   bindingMonth: number | null;
 } {
-  const [zero] = calculateParentalLeaveCash({ ...input, monthlyContributionYen: 0 });
+  const [zero] = calculateParentalLeaveCash({ ...input, monthlyContributionYen: 0, reducedContributionYen: 0 });
   const gap = zero.additionalOpeningCashYen;
   if (gap > 0) return { ceilingYen: null, zeroContributionOpeningGapYen: gap,
     bindingMonth: zero.rows.find(row => row.endingCashYen === zero.lowestCashYen)?.month ?? 0 };
@@ -70,15 +71,16 @@ export function calculateParentalLeaveCash(input: ParentalLeaveCashInput): Leave
     Number.isSafeInteger(x.month) && x.month >= 1 && x.month <= months && yen(x.yen));
   if (!Number.isSafeInteger(months) || months < 1 || months > 24 ||
       ![input.openingCashYen, input.reserveFloorYen, input.monthlyLivingYen,
-        input.monthlyHousingYen, input.monthlyContributionYen].every(yen) ||
+        input.monthlyHousingYen, input.monthlyContributionYen, input.reducedContributionYen].every(yen) ||
+      input.reducedContributionYen > input.monthlyContributionYen ||
       !person(input.adultA) || !person(input.adultB) ||
       !dated(input.oneTimePayments) || !dated(input.confirmedReceipts)) {
-    throw new RangeError("期間は1〜24か月、各金額は0〜1億円、休業期間と一時項目は指定範囲内で入力してください");
+    throw new RangeError("期間は1〜24か月、各金額は0〜1億円、休業期間と一時項目は指定範囲内で、減額中の積立は通常額以下で入力してください");
   }
 
   const onLeave = (p: IncomePeriod, month: number) => month >= p.leaveFromMonth && month < p.returnMonth;
   const income = (p: IncomePeriod, month: number) => onLeave(p, month) ? p.leaveYen : p.regularYen;
-  return (["maintain", "pauseDuringLeave"] as const).map(id => {
+  return (["maintain", "reduceDuringLeave", "pauseDuringLeave"] as const).map(id => {
     let cash = input.openingCashYen;
     let lowestCashYen = cash;
     let firstBelowReserveMonth: number | null = cash < input.reserveFloorYen ? 0 : null;
@@ -90,8 +92,9 @@ export function calculateParentalLeaveCash(input: ParentalLeaveCashInput): Leave
       const adultBIncomeYen = income(input.adultB, month);
       const paymentYen = input.oneTimePayments.filter(x => x.month === month).reduce((n, x) => n + x.yen, 0);
       const receiptYen = input.confirmedReceipts.filter(x => x.month === month).reduce((n, x) => n + x.yen, 0);
-      const pause = id === "pauseDuringLeave" && (onLeave(input.adultA, month) || onLeave(input.adultB, month));
-      const contributionYen = pause ? 0 : input.monthlyContributionYen;
+      const leave = onLeave(input.adultA, month) || onLeave(input.adultB, month);
+      const contributionYen = leave && id === "pauseDuringLeave" ? 0 :
+        leave && id === "reduceDuringLeave" ? input.reducedContributionYen : input.monthlyContributionYen;
       cash += adultAIncomeYen + adultBIncomeYen + receiptYen - input.monthlyLivingYen -
         input.monthlyHousingYen - paymentYen - contributionYen;
       totalContributionsYen += contributionYen;
