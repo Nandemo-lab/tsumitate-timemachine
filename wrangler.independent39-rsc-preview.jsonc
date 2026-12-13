@@ -1,0 +1,15 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "tsumitate-independent39-rsc-local-audit",
+  "compatibility_date": "2026-12-14",
+  "workers_dev": false,
+  "preview_urls": false,
+  "main": "worker.independent39-rsc-preview.mjs",
+  "assets": {
+    "directory": "./rights-safe-rsc-preview",
+    "binding": "ASSETS",
+    "run_worker_first": true,
+    "not_found_handling": "none",
+    "html_handling": "force-trailing-slash"
+  }
+}
