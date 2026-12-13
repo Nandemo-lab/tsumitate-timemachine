@@ -3,7 +3,7 @@ import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync } from "nod
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { auditStatic137Release } from "./static-137-release-audit.mjs";
+import { auditStatic137Release, historicalDerivedClaim } from "./static-137-release-audit.mjs";
 
 function fixture() {
   const root = mkdtempSync(join(tmpdir(), "static-137-audit-"));
@@ -65,5 +65,30 @@ test("route map drift, unblocked manifest, and a different Worker entry fail clo
     assert.ok(result.failures.some((failure) => failure.includes("Worker entry")));
     assert.ok(result.failures.some((failure) => failure.includes("blocked")));
     assert.ok(result.failures.some((failure) => failure.includes("route map")));
+  } finally { rmSync(item.root, { recursive: true, force: true }); }
+});
+
+test("derived historical figures block release even when no raw ledger markers are bundled", () => {
+  const item = fixture();
+  try {
+    writeFileSync(join(item.assets, "old-1.html"),
+      "<h2>積立シミュレーション比較</h2><p>評価額 504万円</p><p>利益 +261万円</p>");
+    writeFileSync(join(item.assets, "old-2.html"),
+      "<dt>共通期間の年率リターン（CAGR）</dt><dd>+12.34%</dd>");
+    writeFileSync(join(item.assets, "old-3.html"),
+      "<h2>元本割れ月数</h2><p>5か月</p>");
+    writeFileSync(join(item.assets, "old-4.html"),
+      "<p>分配金再投資基準価額が13,288から13,641へ変化</p>");
+    writeFileSync(join(item.assets, "old-5.html"),
+      "<h2>過去の積立シミュレーションで比較</h2><p>元本 243万円</p><p>評価額 504万円</p>");
+    writeFileSync(join(item.assets, "old-6.html"),
+      "<h2>もし2020年から積み立てていたら？</h2><p>利益 +229万円</p><p>期間末評価額 472万円</p>");
+    writeFileSync(join(item.assets, "old-7.html"),
+      "<p>積立タイムマシン実績データ 利益 +261万円（+107.7%）元本243万円 評価額504万円</p>");
+    const report = auditStatic137Release(item);
+    assert.equal(report.valid, false);
+    assert.equal(report.failures.filter(failure => failure.includes("Uncleared historical derivative")).length, 7);
+    assert.equal(report.releaseAllowed, false);
+    assert.equal(historicalDerivedClaim("想定年率4%の評価額は利用者が入力した条件による"), null);
   } finally { rmSync(item.root, { recursive: true, force: true }); }
 });

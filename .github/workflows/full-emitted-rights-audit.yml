@@ -33,6 +33,9 @@ on:
       - 'scripts/rights-safe-source-boundary.test.mjs'
       - 'scripts/static-137-release-audit.mjs'
       - 'scripts/static-137-release-audit.test.mjs'
+      - 'scripts/live98-remaining-rights-ledger.test.mjs'
+      - 'docs/operations/live98-remaining89-rights-2026-12-14.md'
+      - 'docs/operations/live98-remaining89-rights-ledger-2026-12-14.csv'
       - 'scripts/og-comparison-audit.mjs'
       - 'scripts/content-trust-audit.mjs'
       - '.github/workflows/full-emitted-rights-audit.yml'
@@ -59,7 +62,7 @@ jobs:
       - run: node --test scripts/rights-safe-compare-index.test.mjs
       - run: node --test scripts/rights-safe-product-routes.test.mjs
       - name: Test exact 137 static release allowlist
-        run: node --test scripts/static-137-release-audit.test.mjs
+        run: node --test scripts/static-137-release-audit.test.mjs scripts/live98-remaining-rights-ledger.test.mjs
       - run: npm run build:cloudflare
       - name: Record every emitted static, server, public and OG blocker
         run: node scripts/full-emitted-rights-audit.mjs --expect-blocked
