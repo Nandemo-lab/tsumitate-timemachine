@@ -57,3 +57,31 @@ test("rejects unsupported input and keeps new route outside blocked fixed 39/137
   assert.ok(![...release.existingPaths, ...release.newPaths].some(path => path.includes("mortgage-prepay-methods")));
   assert.ok(!rightsSafeRoutes.includes("mortgage-prepay-methods"));
 });
+
+test("rounding residue is settled without rejecting valid zero-prepayment inputs", () => {
+  const result = calculatePrepaymentMethods({
+    ...base, balanceYen: 30_000_000, remainingMonths: 300,
+    annualRateBps: 150, prepaymentYen: 0, openingCashYen: 5_000_000,
+    horizonMonths: 120, reserveFloorYen: 0,
+  });
+  assert.equal(result.keepCash.paymentYen, 119_981);
+  assert.equal(result.termShortening.payoffMonth, 300);
+  assert.equal(result.paymentReduction.payoffMonth, 300);
+  assert.equal(result.keepCash.payoffMonth, 300);
+  assert.equal(result.keepCash.endingBalanceYen, result.termShortening.endingBalanceYen);
+  assert.equal(result.keepCash.endingCashYen, result.termShortening.endingCashYen);
+});
+
+test("full prepayment has zero future monthly loan payment in both methods", () => {
+  const result = calculatePrepaymentMethods({
+    ...base, prepaymentYen: 1_000, openingCashYen: 1_000, reserveFloorYen: 0,
+  });
+  assert.equal(result.paymentReduction.paymentYen, 0);
+  assert.equal(result.termShortening.originalPaymentYen, 0);
+  assert.equal(result.termShortening.payoffMonth, 0);
+  assert.ok(result.termShortening.rows.every(row => row.paidYen === 0));
+});
+
+test("comparison horizon beyond original repayment term is rejected", () => {
+  assert.throws(() => calculatePrepaymentMethods({ ...base, remainingMonths: 6, horizonMonths: 12 }), RangeError);
+});
