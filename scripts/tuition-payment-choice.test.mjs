@@ -42,3 +42,36 @@ test("reject invented refund and duplicate payment months", () => {
   assert.throws(() => calculateTuitionPaymentChoice({ ...input, installments: [{ month: 2, yen: 1 }] }), RangeError);
   assert.throws(() => calculateTuitionPaymentChoice({ ...input, lumpPaymentYen: 0 }), RangeError);
 });
+
+test("same-month refund cannot hide a tuition payment before the actual receipt", () => {
+  const sameMonth = calculateTuitionPaymentChoice({ ...input, months: 4,
+    openingCashYen: 1_000_000, reserveFloorYen: 0,
+    monthlyConfirmedIncomeYen: 0, monthlyLivingExTuitionYen: 0, monthlyContributionYen: 0,
+    depositYen: 1_000_000, depositMonth: 1,
+    confirmedRefundYen: 1_000_000, refundMonth: 2,
+    lumpPaymentYen: 1_000_000, lumpMonth: 2,
+    installments: [{ month: 3, yen: 100_000 }, { month: 4, yen: 100_000 }] });
+  assert.equal(sameMonth.lump.rows[0].endingCashYen, 0);
+  assert.equal(sameMonth.lump.rows[1].cashBeforeRefundYen, -1_000_000);
+  assert.equal(sameMonth.lump.rows[1].endingCashYen, 0); // Net month end alone hid the gap.
+  assert.equal(sameMonth.lump.firstNegativeMonth, 2);
+  assert.equal(sameMonth.lump.firstBelowReserveMonth, 2);
+  assert.equal(sameMonth.lump.minimumCashYen, -1_000_000);
+  assert.equal(sameMonth.lump.additionalOpeningCashForReserveYen, 1_000_000);
+  assert.equal(sameMonth.installments.rows[1].cashBeforeRefundYen, 0);
+  assert.equal(sameMonth.installments.rows[1].endingCashYen, 1_000_000);
+  assert.equal(sameMonth.installments.firstNegativeMonth, null);
+
+  // A receipt actually dated before the bill would require verifying the day
+  // with the school/bank; month-only input deliberately assumes the later order.
+  const laterReceipt = calculateTuitionPaymentChoice({ ...input, months: 4,
+    openingCashYen: 1_000_000, reserveFloorYen: 0,
+    monthlyConfirmedIncomeYen: 0, monthlyLivingExTuitionYen: 0, monthlyContributionYen: 0,
+    depositYen: 1_000_000, depositMonth: 1,
+    confirmedRefundYen: 1_000_000, refundMonth: 3,
+    lumpPaymentYen: 1_000_000, lumpMonth: 2,
+    installments: [{ month: 3, yen: 100_000 }, { month: 4, yen: 100_000 }] });
+  assert.equal(laterReceipt.lump.rows[1].endingCashYen, -1_000_000);
+  assert.equal(laterReceipt.lump.firstNegativeMonth, 2);
+  assert.equal(laterReceipt.lump.additionalOpeningCashForReserveYen, 1_000_000);
+});
