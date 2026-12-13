@@ -7,6 +7,9 @@ import { calculateMortgagePrepayLiquidity, type MortgagePrepayInput } from "./mo
  */
 export function calculatePrepaymentMethods(input: MortgagePrepayInput) {
   calculateMortgagePrepayLiquidity(input);
+  if (input.prepaymentYen === 0 && input.prepaymentFeeYen > 0) {
+    throw new RangeError("繰上返済額が0円の場合、手数料も0円にしてください。");
+  }
   const monthlyRate = input.annualRateBps / 10_000 / 12;
 
   const monthlyPaymentForTerm = (principalYen: number): number => {
@@ -69,6 +72,7 @@ export function calculatePrepaymentMethods(input: MortgagePrepayInput) {
     if (balanceYen !== 0 || payoffMonth === null) throw new RangeError("予定期間内に完済しない入力です。");
     return {
       paymentYen: scheduledPaymentYen, payoffMonth, lastLoanPaymentYen, cashAfterPrepaymentYen,
+      finalBalanceYen: balanceYen,
       endingBalanceYen, endingCashYen: cashYen,
       minimumCashYen, firstBelowFloorMonth, interestDuringHorizonYen, rows,
     };
