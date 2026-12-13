@@ -34,6 +34,11 @@ test("after shortening payoff, payments stop; only the original prepayment reduc
   assert.equal(result.termShortening.firstBelowFloorMonth, 0);
   assert.equal(result.paymentReduction.endingCashYen, -10);
   assert.equal(result.keepCash.endingCashYen, 0);
+  assert.equal(result.keepCash.cashAfterPrepaymentYen, 1_000);
+  assert.equal(result.paymentReduction.cashAfterPrepaymentYen, 790);
+  assert.equal(result.termShortening.cashAfterPrepaymentYen, 790);
+  assert.deepEqual([result.keepCash.rows.length, result.paymentReduction.rows.length, result.termShortening.rows.length], [10, 10, 10]);
+  for (const plan of [result.keepCash, result.paymentReduction, result.termShortening]) assert.equal(plan.finalBalanceYen, 0);
 });
 
 test("nominal 12% one-month interest and integer-yen calibrated annuity payments", () => {
@@ -102,4 +107,16 @@ test("small principal and long high-rate term does not create a final-payment ba
   assert.equal(result.keepCash.lastLoanPaymentYen <= 85, true);
   assert.equal(result.keepCash.endingBalanceYen, result.termShortening.endingBalanceYen);
   assert.equal(result.paymentReduction.paymentYen, 85);
+});
+
+test("maximum allowed annual rate and term still amortize without unsafe integer balances", () => {
+  const result = calculatePrepaymentMethods({ ...base, balanceYen: 200_000_000,
+    remainingMonths: 600, annualRateBps: 1500, prepaymentYen: 0,
+    openingCashYen: 0, reserveFloorYen: 0, horizonMonths: 120 });
+  assert.equal(result.keepCash.paymentYen, 2_501_450);
+  assert.equal(result.keepCash.payoffMonth, 600);
+  for (const plan of [result.keepCash, result.paymentReduction, result.termShortening]) {
+    assert.equal(plan.finalBalanceYen, 0);
+    assert.ok(plan.rows.every(row => Number.isSafeInteger(row.cashYen) && Number.isSafeInteger(row.balanceYen)));
+  }
 });
