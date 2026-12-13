@@ -296,10 +296,10 @@ export const GUIDE_PAGES: GuidePage[] = [
     slug: "nisa-beginner",
     metaTitle: "新NISAの積立候補3銘柄を比較｜初心者向けに特徴を整理",
     metaDescription:
-      "新NISAの積立候補として挙がるオルカン・S&P500・NASDAQ100を、投資対象・費用・設定日・NISA対象区分と資金を使う時期に分けて比較します。",
+      `成人向けNISAの積立候補として挙がるオルカン・S&P500・NASDAQ100を投資対象・費用・商品適格性で比較。${KODOMO_NISA_LIMITS.startYear}年からの未成年者向け枠とは制度上限が異なります。`,
     h1: "新NISAの商品選択で確認すること｜オルカン・S&P500・NASDAQ100を比較",
     intro:
-      `新NISAの商品を比較するときは、過去リターンの順位だけでなく、投資対象、費用、設定日、NISA対象区分、資金を使う時期を分けて確認します。つみたて投資枠（年${formatManEn(NISA_LIMITS.tsumitateAnnual)}）で購入できる3商品の違いを、商品属性と家計の条件から整理します。${NISA_SYSTEM_DISCLAIMER}`,
+      `商品を比較するときは、過去リターンの順位だけでなく、投資対象、費用、設定日、NISA対象区分、資金を使う時期を分けて確認します。本文の年${formatManEn(NISA_LIMITS.tsumitateAnnual)}・総額${formatManEn(NISA_LIMITS.lifetimeTotal)}は利用年1月1日時点で${KODOMO_NISA_LIMITS.adultTransitionAge}歳以上の成人向け枠です。${KODOMO_NISA_LIMITS.startYear}年開始の未成年者（${KODOMO_NISA_LIMITS.minAge}〜${KODOMO_NISA_LIMITS.maxAge}歳）向け枠は年${formatManEn(KODOMO_NISA_LIMITS.annual)}・総額${formatManEn(KODOMO_NISA_LIMITS.lifetimeTotal)}で成長投資枠は使えません。3商品の投資対象と費用を比較し、個別の商品適格性と金融機関の取扱いを最新の公式一覧で確認してください。${NISA_SYSTEM_DISCLAIMER}`,
     conclusion: [
       "新NISAは利益が非課税になる制度で、元本や利益を保証する制度ではありません。",
       "商品は投資対象・費用・設定日・値動きの違いを同じ条件で比較します。",
@@ -308,16 +308,22 @@ export const GUIDE_PAGES: GuidePage[] = [
     lastUpdated: "2026年12月",
     systemCheck: [
       {
-        topic: "つみたて投資枠・成長投資枠・非課税保有限度額と対象商品",
-        lastConfirmed: "2026-08-14",
-        source: "金融庁 NISA特設ウェブサイト",
-        sourceUrl: "https://www.fsa.go.jp/policy/nisa2/index.html",
+        topic: "成人・2027年未成年者向け枠",
+        lastConfirmed: "2026-12-14",
+        source: "金融庁 NISAを知る",
+        sourceUrl: "https://www.fsa.go.jp/policy/nisa2/know/index.html",
+      },
+      {
+        topic: "つみたて投資枠対象商品届出一覧のオルカン・S&P500・iFreeNEXT NASDAQ100",
+        lastConfirmed: "2026-12-14",
+        source: "金融庁 つみたて投資枠対象商品届出一覧（2026-11-30版）",
+        sourceUrl: "https://www.fsa.go.jp/policy/nisa2/products/",
       },
     ],
     points: [
       {
         title: "新NISAは「非課税で長期積立」が最大の強み",
-        body: `通常、投資の利益には約20%の税金がかかります。新NISAの非課税保有限度額は生涯${formatManEn(NISA_LIMITS.lifetimeTotal)}です。運用成果は相場によって変動しますが、課税口座との税負担の違いが生じます。`,
+        body: `通常、投資の利益には約20%の税金がかかります。成人向け新NISAの非課税保有限度額は生涯${formatManEn(NISA_LIMITS.lifetimeTotal)}です。${KODOMO_NISA_LIMITS.startYear}年からの未成年者向け枠は総額${formatManEn(KODOMO_NISA_LIMITS.lifetimeTotal)}で別に扱います。運用成果は相場によって変動し、元本は保証されません。`,
       },
       {
         title: "投資対象・費用・値動きの違いを先に確認する",
@@ -325,7 +331,7 @@ export const GUIDE_PAGES: GuidePage[] = [
       },
       {
         title: "元本割れがあるため、積立額と資金を使う時期を分ける",
-        body: "積立期間が異なれば、積立回数と元本も異なるため、期間末評価額だけでは条件を比較できません。毎月の積立額、資金を使う時期、値動きを許容できる範囲を先に確認します。積立設定の変更条件は利用する金融機関の公式情報で確認してください。",
+        body: "積立期間が異なれば、積立回数と元本も異なります。このページの元本例だけで運用後の評価額を比較することはできません。毎月の積立額、資金を使う時期、値動きを許容できる範囲を確認します。積立設定の変更条件は利用する金融機関の公式情報で確認してください。",
       },
     ],
     fundCards: [
@@ -339,10 +345,10 @@ export const GUIDE_PAGES: GuidePage[] = [
       { label: "2020年から月3万円 NASDAQ100", fundSlug: "nasdaq100", year: 2020, month: 1, amount: 30000 },
     ],
     faqs: [
-      { q: "新NISAのつみたて投資枠と成長投資枠の違いは？", a: `つみたて投資枠（年${formatManEn(NISA_LIMITS.tsumitateAnnual)}）は長期・積立・分散投資に適した一定の投資信託、成長投資枠（年${formatManEn(NISA_LIMITS.growthAnnual)}）は一定の除外要件を除く上場株式・投資信託等が対象です。` },
+      { q: "新NISAのつみたて投資枠と成長投資枠の違いは？", a: `成人向けNISAではつみたて投資枠（年${formatManEn(NISA_LIMITS.tsumitateAnnual)}）は金融庁の基準を満たす投資信託・ETF、成長投資枠（年${formatManEn(NISA_LIMITS.growthAnnual)}）は一定の除外要件を除く上場株式・投資信託等が対象です。${KODOMO_NISA_LIMITS.startYear}年開始の未成年者向け枠は年${formatManEn(KODOMO_NISA_LIMITS.annual)}のつみたて投資枠のみで、成長投資枠はありません。つみたて投資枠の商品は金融庁の対象商品届出一覧、成長投資枠の国内籍投資信託・ETF等は資産運用業協会の対象商品一覧で確認し、実際の取扱いは利用する金融機関に確認してください。` },
       { q: "新NISAはどの証券会社で始めればいいですか？", a: "証券会社ごとに取扱商品、積立方法、手数料、ポイント条件、アプリ機能が異なります。条件は変更されるため、利用前に各社の公式情報で比較してください。" },
       { q: "新NISAで損が出た場合はどうなりますか？", a: "NISA口座の損失は、課税口座の利益との損益通算や繰越控除ができません。保有期間だけで損失を避けられるとは限らないため、資金を使う時期と許容できる値動きを確認します。" },
-      { q: `新NISAの${formatManEn(NISA_LIMITS.lifetimeTotal)}の非課税枠はどう使えばいいですか？`, a: `つみたて投資枠の年間上限は${formatManEn(NISA_LIMITS.tsumitateAnnual)}、成長投資枠は${formatManEn(NISA_LIMITS.growthAnnual)}です。利用額は家計・投資目的・リスク許容度に応じて判断する必要があります。` },
+      { q: `成人向け新NISAの${formatManEn(NISA_LIMITS.lifetimeTotal)}の非課税枠はどう使えばいいですか？`, a: `成人向けのつみたて投資枠は年${formatManEn(NISA_LIMITS.tsumitateAnnual)}、成長投資枠は年${formatManEn(NISA_LIMITS.growthAnnual)}です。${KODOMO_NISA_LIMITS.startYear}年開始の未成年者向け枠は総額${formatManEn(KODOMO_NISA_LIMITS.lifetimeTotal)}で成長投資枠はありません。利用額は家計・投資目的・リスク許容度から検討します。` },
       { q: "オルカン・S&P500・NASDAQ100は何を比べますか？", a: "投資対象の地域・業種・銘柄数、費用、商品設定日、NISA対象区分を確認します。過去リターンの順位から値動きの大きさや将来の適性は判断できません。" },
     ],
     relatedGuides: ["index-investing", "how-to-start", "dollar-cost-averaging", "orukan-yameta-houga-ii", "nisa-tsumitate-ikura"],
@@ -357,7 +363,9 @@ export const GUIDE_PAGES: GuidePage[] = [
           },
         ],
         sourceLinks: [
-          { label: "金融庁 NISA対象商品一覧", href: "https://www.fsa.go.jp/policy/nisa2/about/tsumitate/index.html" },
+          { label: "金融庁 つみたて投資枠対象商品届出一覧", href: "https://www.fsa.go.jp/policy/nisa2/products/" },
+          { label: "資産運用業協会 成長投資枠の対象商品（国内籍投資信託・ETF等）", href: "https://www.imaj.or.jp/find/nisa_growth_productslist/" },
+          { label: "金融庁 NISAを知る（成人と未成年の制度区分）", href: "https://www.fsa.go.jp/policy/nisa2/know/index.html" },
         ],
       },
       {
@@ -376,7 +384,7 @@ export const GUIDE_PAGES: GuidePage[] = [
       "信託報酬・設定日・銘柄数を同じ基準で比較する",
       "過去実績と将来の適性を区別する",
       "積立額を決める前に資金を使う時期を確認する",
-      `年間${formatManEn(NISA_LIMITS.tsumitateAnnual)}のつみたて投資枠を公式情報と照合する`,
+      `成人向けの年${formatManEn(NISA_LIMITS.tsumitateAnnual)}と未成年者向けの年${formatManEn(KODOMO_NISA_LIMITS.annual)}を区別し、公式情報と照合する`,
     ],
     recommendHeading: "このページで確認すること",
     commonMistakes: [
