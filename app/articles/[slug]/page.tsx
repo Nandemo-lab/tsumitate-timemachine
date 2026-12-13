@@ -81,7 +81,8 @@ export default async function ArticlePage({ params }: Props) {
       name: "積立タイムマシン",
     },
     datePublished: meta.publishedAt,
-    dateModified: meta.publishedAt,
+    // lastUpdated is a month label, not a verified ISO date. Do not invent an
+    // exact modification day by reusing the original publication date.
     image: buildOgImageUrl(meta, BASE_URL),
     url: `${BASE_URL}/articles/${slug}`,
     inLanguage: "ja",
