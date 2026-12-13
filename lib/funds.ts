@@ -1,5 +1,4 @@
 import { Fund, FundId, FundCategory, FundCategoryMeta } from "@/types";
-import { VERIFIED_ANNUAL_JPY_RETURNS } from "@/lib/verified-return-series";
 
 export const FUND_CATEGORIES: Record<FundCategory, FundCategoryMeta> = {
   global:   { id: "global",   label: "全世界",   emoji: "🌍", description: "世界中の株式に分散投資" },
@@ -18,7 +17,7 @@ export const FUNDS: Record<FundId, Fund> = {
     color: "#6366f1", riskLevel: 3,
     description: "世界中の企業へまとめて投資できる",
     shareCount: "約3,000銘柄",
-    annualReturns: VERIFIED_ANNUAL_JPY_RETURNS.orcan,
+    annualReturns: {},
     encyclopedia: {
       nickname: "オルカン",
       formalName: "eMAXIS Slim 全世界株式（オール・カントリー）",
@@ -41,7 +40,7 @@ export const FUNDS: Record<FundId, Fund> = {
     color: "#818cf8", riskLevel: 3,
     description: "世界中へETFで分散投資できる",
     shareCount: "約10,000銘柄",
-    annualReturns: VERIFIED_ANNUAL_JPY_RETURNS.vt,
+    annualReturns: {},
     encyclopedia: {
       nickname: "VT",
       formalName: "Vanguard Total World Stock ETF（VT）",
@@ -66,7 +65,7 @@ export const FUNDS: Record<FundId, Fund> = {
     color: "#f59e0b", riskLevel: 3,
     description: "アメリカの代表企業500社に投資できる",
     shareCount: "500銘柄",
-    annualReturns: VERIFIED_ANNUAL_JPY_RETURNS.sp500,
+    annualReturns: {},
     encyclopedia: {
       nickname: "S&P500",
       formalName: "eMAXIS Slim 米国株式（S&P500）",
@@ -89,7 +88,7 @@ export const FUNDS: Record<FundId, Fund> = {
     color: "#3b82f6", riskLevel: 3,
     description: "アメリカ株式市場全体に幅広く投資できる",
     shareCount: "約3,500銘柄",
-    annualReturns: VERIFIED_ANNUAL_JPY_RETURNS.vti,
+    annualReturns: {},
     encyclopedia: {
       nickname: "VTI",
       formalName: "Vanguard Morningstar Total Stock Market ETF（VTI、旧名称：Vanguard Total Stock Market ETF）",
@@ -114,7 +113,7 @@ export const FUNDS: Record<FundId, Fund> = {
     color: "#10b981", riskLevel: 2,
     description: "アメリカの配当が多い企業に投資できる",
     shareCount: "約600銘柄",
-    annualReturns: VERIFIED_ANNUAL_JPY_RETURNS.vym,
+    annualReturns: {},
     encyclopedia: {
       nickname: "VYM",
       formalName: "Vanguard High Dividend Yield ETF（VYM）",
@@ -164,7 +163,7 @@ export const FUNDS: Record<FundId, Fund> = {
     color: "#8b5cf6", riskLevel: 4,
     description: "Nasdaq上場の国内外の大型非金融企業を対象とする",
     shareCount: "約100銘柄",
-    annualReturns: VERIFIED_ANNUAL_JPY_RETURNS.nasdaq100,
+    annualReturns: {},
     encyclopedia: {
       nickname: "NASDAQ100（ナスダック）",
       formalName: "iFreeNEXT NASDAQ100 インデックス",
@@ -187,7 +186,7 @@ export const FUNDS: Record<FundId, Fund> = {
     color: "#ef4444", riskLevel: null,
     description: "大型テクノロジー企業など10銘柄を均等加重する指数への連動を目指す",
     shareCount: "10銘柄",
-    annualReturns: VERIFIED_ANNUAL_JPY_RETURNS.fangplus,
+    annualReturns: {},
     encyclopedia: {
       nickname: "FANG+（ファング・プラス）",
       formalName: "iFreeNEXT FANG+インデックス",
@@ -212,7 +211,7 @@ export const FUNDS: Record<FundId, Fund> = {
     color: "#f97316", riskLevel: 5,
     description: "インド株式市場を対象とする米国ETF",
     shareCount: "約165銘柄",
-    annualReturns: VERIFIED_ANNUAL_JPY_RETURNS.india,
+    annualReturns: {},
     encyclopedia: {
       nickname: "インド株",
       formalName: "iShares MSCI インド ETF（INDA）",
@@ -235,7 +234,7 @@ export const FUNDS: Record<FundId, Fund> = {
     color: "#ec4899", riskLevel: 4,
     description: "中国・台湾など新興国全体に分散投資できる",
     shareCount: "約1,200銘柄",
-    annualReturns: VERIFIED_ANNUAL_JPY_RETURNS.emerging,
+    annualReturns: {},
     encyclopedia: {
       nickname: "新興国株（EEM）",
       formalName: "iShares MSCI 新興国株式 ETF（EEM）",
@@ -273,18 +272,6 @@ export function getFundsByCategory(category: FundCategory): Fund[] {
   return FUND_LIST.filter((f) => f.category === category);
 }
 
-/**
- * 指定年の暦年リターンを「約-33%」のような表示用文字列で返す。
- * 記事・比較ページの下落率はハードコードせず、必ずこの関数か FUNDS[id].annualReturns を参照する。
- */
-export function formatAnnualReturn(fundId: FundId, year: number): string {
-  const value = FUNDS[fundId].annualReturns[year];
-  if (value === undefined) return "データなし";
-  const pct = Math.round(value * 1000) / 10; // 小数第1位まで
-  const sign = pct > 0 ? "+" : "";
-  const display = pct < 0 ? `−${Math.abs(pct)}` : `${sign}${pct}`; // 負値は全角マイナス(−)でサイト表記に統一
-  return `約${display}%`;
-}
 /**
  * 信託報酬・経費率を「年0.05775%」のような表示用文字列で返す。
  * FUNDS[id].encyclopedia.managementFee（"0.05775%（年率）"）を唯一の参照元とする。
