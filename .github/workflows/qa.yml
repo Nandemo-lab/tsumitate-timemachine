@@ -51,6 +51,14 @@ jobs:
       - name: Verify historical content evidence against current pages
         run: npm run content-value-audit http://localhost:3000
 
+      - name: Setup Node.js for calculation regression tests
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+
+      - name: Check education cashflow calculations
+        run: node --experimental-strip-types --test tests/education-cashflow.test.mjs
+
       - name: Stop server
         if: always()
         run: pkill -f "next start" || true
