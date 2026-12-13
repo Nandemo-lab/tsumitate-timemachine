@@ -1,0 +1,36 @@
+name: Independent 39 RSC evidence (blocked)
+on:
+  pull_request:
+    branches: ['codex/phase-n-cont-integrated-20261204']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: Build isolated rights-safe candidate only
+        env:
+          RIGHTS_SAFE_CANDIDATE: '1'
+          NEXT_PUBLIC_RIGHTS_SAFE_CANDIDATE: '1'
+        run: npm run build
+      - name: Record exact checkout and requested PR head
+        run: |
+          printf 'checkedOutSha=%s\nrequestedHeadSha=%s\n' "$(git rev-parse HEAD)" "${{ github.event.pull_request.head.sha || github.sha }}"
+      - name: Inventory all 39 RSC bodies without publishing
+        run: node scripts/audit-independent39-rsc.mjs independent39-rsc-evidence.json
+      - name: Save blocked digest-only evidence even if audit fails
+        uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: independent39-rsc-evidence-${{ github.sha }}
+          path: independent39-rsc-evidence.json
+          if-no-files-found: warn
+          retention-days: 7
