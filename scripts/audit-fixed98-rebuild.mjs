@@ -73,6 +73,18 @@ const probe = async (path, headers = {}) => {
 };
 const rsc = await probe("/from/2019", { RSC: "1" });
 const og = await probe("/api/og?static=1");
+const rscCanonical = await probe("/from/2019?_rsc", { RSC: "1" });
+const liveRsc = await (async () => {
+  try {
+    const response = await fetch("https://tsumitate-timemachine.com/from/2019", {
+      headers: { RSC: "1" }, redirect: "manual", signal: AbortSignal.timeout(20000),
+    });
+    const bytes = Buffer.from(await response.arrayBuffer());
+    return { path: "/from/2019", status: response.status,
+      contentType: response.headers.get("content-type"), location: response.headers.get("location"),
+      bytes: bytes.length, sha256: sha256(bytes) };
+  } catch (error) { return { path: "/from/2019", error: String(error) }; }
+})();
 const fingerprint = html => {
   const text = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "")
     .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, "")
@@ -128,6 +140,9 @@ const summary = {
   assetCountMatchesRecorded22: assets.length === baseline.summary.uniqueStaticAssetsReferenced,
   rscHttp200: rsc.status === 200 && (rsc.contentType || "").includes("text/x-component"),
   ogHttp200: og.status === 200 && (og.contentType || "").startsWith("image/"),
+  rscCanonicalHttp200: rscCanonical.status === 200 && (rscCanonical.contentType || "").includes("text/x-component"),
+  liveRscHttp200: liveRsc.status === 200 && (liveRsc.contentType || "").includes("text/x-component"),
+  initialRscRoutingMatchesLive: rsc.status === liveRsc.status && rsc.contentType === liveRsc.contentType,
   fullRollbackEquivalenceProven: false,
 };
 const report = {
@@ -141,13 +156,15 @@ const report = {
     "A local Next server is not a production-equivalent routing, CDN, or DNS test.",
     "A successful structural check does not authorize publishing or prove a full rollback.",
   ],
-  summary, representative, routes, assets, rsc, og,
+  summary, representative, routes, assets, rsc, rscCanonical, liveRsc, og,
 };
 await mkdir("rollback-evidence", { recursive: true });
 await writeFile("rollback-evidence/fixed98-rebuild-comparison.json", JSON.stringify(report, null, 2) + "\n");
-console.log(JSON.stringify({ summary, rsc, og, representative }, null, 2));
+console.log(JSON.stringify({ summary, rsc, rscCanonical, liveRsc, og, representative }, null, 2));
 assert.equal(summary.html200, 98, "some pinned-source routes are missing");
 assert.equal(summary.structuralMatches, 98, "pinned-source HTML structure differs from live snapshot");
 assert.equal(summary.assetHttp200, summary.referencedStaticAssets, "referenced static asset unavailable");
-assert.ok(summary.rscHttp200, "RSC probe failed");
+assert.ok(summary.rscCanonicalHttp200, "explicit local RSC query probe failed");
+assert.ok(summary.liveRscHttp200, "live RSC baseline probe failed");
+assert.ok(summary.initialRscRoutingMatchesLive, "initial RSC routing differs from live production");
 assert.ok(summary.ogHttp200, "OG probe failed");
