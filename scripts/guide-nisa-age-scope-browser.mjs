@@ -21,6 +21,8 @@ try {
     "2027年から利用できる0〜17歳向け",
     "年60万円・非課税保有限度額600万円",
     "成長投資枠は使えません",
+    "成人向け新NISAでは、つみたて投資枠と成長投資枠を同時に併用できます",
+    "未成年者向けの口座では成長投資枠は利用できません",
   ]) assert.ok(intro.includes(text), `missing: ${text}`);
 
   const faqs = await page.locator('script[type="application/ld+json"]').evaluateAll(
