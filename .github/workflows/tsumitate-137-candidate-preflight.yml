@@ -8,6 +8,8 @@ on:
       - 'scripts/tsumitate-137-candidate-preflight.mjs'
       - 'scripts/release-route-inventory.mjs'
       - 'scripts/release-route-inventory.test.mjs'
+      - 'scripts/full-release-http-audit.mjs'
+      - 'scripts/full-release-http-audit.test.mjs'
       - '.github/workflows/tsumitate-137-candidate-preflight.yml'
   workflow_dispatch:
 
@@ -31,6 +33,7 @@ jobs:
       - name: Classify all built routes against reviewed 98+39
         run: |
           node --test scripts/release-route-inventory.test.mjs
+          node --test scripts/full-release-http-audit.test.mjs
           node scripts/release-route-inventory.mjs docs/operations/tsumitate-137-migration-manifest.json release-route-inventory.json
       - name: Verify exact 98+39 and record exclusions and blockers
         run: node scripts/tsumitate-137-candidate-preflight.mjs --expect-blocked --report tsumitate-137-preflight.json
