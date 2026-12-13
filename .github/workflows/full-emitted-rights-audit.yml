@@ -4,6 +4,15 @@ on:
     branches: ['codex/phase*-integrated-*']
     paths:
       - 'app/api/og/route.tsx'
+      - 'app/fund/page.tsx'
+      - 'app/tools/product-check/page.tsx'
+      - 'components/common/ReturnQualityPill.tsx'
+      - 'lib/article-pages.ts'
+      - 'lib/return-data-sources.ts'
+      - 'lib/return-series.ts'
+      - 'lib/return-series-metadata.ts'
+      - 'data/verified/series-metadata.json'
+      - 'scripts/return-series-audit.mjs'
       - 'scripts/full-emitted-rights-audit.mjs'
       - 'scripts/static-137-release-audit.mjs'
       - 'scripts/static-137-release-audit.test.mjs'
@@ -25,6 +34,7 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
+      - run: node scripts/return-series-audit.mjs
       - name: Test exact 137 static release allowlist
         run: node --test scripts/static-137-release-audit.test.mjs
       - run: npm run build:cloudflare

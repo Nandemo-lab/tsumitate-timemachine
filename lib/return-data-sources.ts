@@ -1,5 +1,5 @@
 import { FundId } from "@/types";
-import { RETURN_SERIES_REGISTRY } from "@/lib/return-series";
+import { RETURN_SERIES_REGISTRY } from "@/lib/return-series-metadata";
 
 export type ReturnSeriesClassification = "A" | "G";
 
