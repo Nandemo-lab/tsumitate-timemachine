@@ -38,6 +38,17 @@ try {
             if (!nisaText.includes(phrase)) failures.push(`${width} ${path}: NISA age boundary missing ${phrase}`);
           }
         }
+        if (route === "education-two-deadlines") {
+          await page.getByRole("spinbutton", { name: "先の支払までの年数" }).fill("3");
+          await page.getByRole("spinbutton", { name: "後の支払までの年数" }).fill("4");
+          await page.getByRole("spinbutton", { name: "先に使う現金（円）" }).fill("1030301");
+          await page.getByRole("spinbutton", { name: /最初の期限まで毎月確保できる合計額/ }).fill("0");
+          await page.getByRole("spinbutton", { name: /仮の物価上昇率・年率/ }).fill("1");
+          const scenarioText = await page.getByRole("heading", { name: "物価上昇1%" }).locator("..").innerText();
+          if (!scenarioText.includes("先の期限：将来額 1,030,301円、必要月額 0円") || scenarioText.includes("1,030,302円")) {
+            failures.push(`${width} ${path}: inflation floating-point overcharge reached displayed cash goal`);
+          }
+        }
         if (route === "goal-cost") {
           await page.getByRole("button", { name: "必要な月額を比較する" }).click();
           await page.getByRole("heading", { name: "同じ目標額まで積み立てる場合" }).waitFor();
