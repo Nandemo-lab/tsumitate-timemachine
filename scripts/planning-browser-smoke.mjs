@@ -44,8 +44,11 @@ try {
     assert.match(threeFromPlan, /threeGoals=1/);
     assert.match(threeFromPlan, /monthlyBudgetYen=50000/);
     assert.match(threeFromPlan, /initialYen=100000/);
-    assert.equal(await page.locator("table tbody tr").count(), 3);
-    const handoff = await page.getByRole("link", { name: "期末残高を渡す" }).first().getAttribute("href");
+    const resultCards = page.locator("section[aria-labelledby^='compare-result-']");
+    assert.equal(await resultCards.count(), 3);
+    assert.match(await resultCards.first().innerText(), /目標までの不足額/);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth <= 1), `compare-plans overflow at ${width}px`);
+    const handoff = await resultCards.first().getByRole("link", { name: "期末残高を取り崩し計算機へ渡す" }).getAttribute("href");
     assert.match(handoff, /^\/tools\/withdrawal\?initialYen=\d+/);
     const ownDataHandoff = await page.getByRole("link", { name: "計画Aの月額で手元の過去データを検証" }).getAttribute("href");
     assert.match(ownDataHandoff, /monthlyAmount=50000/);
