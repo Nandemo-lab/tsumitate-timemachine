@@ -4,7 +4,7 @@ import { join, relative, resolve } from "node:path";
 // All of these pages have a dedicated, user-assumption-only comparison. The
 // old history-backed client must not even be referenced in their HTML/RSC:
 // browser JS chunks can otherwise redistribute the nine third-party ledgers.
-const pairSource = readFileSync(new URL("../app/compare/[slug]/RightsSafeComparison.tsx", import.meta.url), "utf8");
+const pairSource = readFileSync(new URL("../lib/rights-safe-comparison-info.ts", import.meta.url), "utf8");
 const slugs = [...pairSource.matchAll(/^  "([a-z0-9-]+)": \{/gm)].map((match) => match[1]);
 if (slugs.length !== 15 || new Set(slugs).size !== slugs.length) throw new Error("Comparison scope changed; review the rights boundary");
 

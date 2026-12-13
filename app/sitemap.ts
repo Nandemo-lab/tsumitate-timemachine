@@ -1,6 +1,6 @@
 import { MetadataRoute } from "next";
 import { FUND_SEO_PAGES } from "@/lib/fund-seo";
-import { COMPARE_PAGES } from "@/lib/compare-pages";
+import { rightsSafeComparisonInfo } from "@/lib/rights-safe-comparison-info";
 import { FUND_PAGES } from "@/lib/fund-seo-pages";
 import { MONTHLY_PAGES } from "@/lib/monthly-pages";
 import { GUIDE_PAGES } from "@/lib/guide-pages";
@@ -30,8 +30,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
   }));
 
   // 比較ページ
-  const comparePages: MetadataRoute.Sitemap = COMPARE_PAGES.map((p) => ({
-    url: `${BASE_URL}/compare/${p.slug}`,
+  const comparePages: MetadataRoute.Sitemap = Object.keys(rightsSafeComparisonInfo).map((slug) => ({
+    url: `${BASE_URL}/compare/${slug}`,
     changeFrequency: "monthly" as const,
     priority: 0.9,
   }));

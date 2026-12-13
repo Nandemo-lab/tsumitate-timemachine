@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import RightsSafeComparison, { rightsSafeComparisonInfo, type RightsSafeComparisonSlug } from "./RightsSafeComparison";
+import RightsSafeComparison from "./RightsSafeComparison";
+import { rightsSafeComparisonInfo, type RightsSafeComparisonSlug } from "@/lib/rights-safe-comparison-info";
 
 const BASE_URL = "https://tsumitate-timemachine.com";
 
