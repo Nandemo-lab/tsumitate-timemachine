@@ -106,13 +106,14 @@ try {
           throw new Error(`${path} at ${width}px: current-year sale incorrectly restored room`)
         }
         const purchasedGrowth = page.getByRole('spinbutton', { name: '今年すでに買った額：成長投資枠（円）' })
+        const nisaInputError = page.locator('section[aria-labelledby="nisa-room-heading"] p[role="alert"]')
         await purchasedGrowth.fill('2400000')
-        await page.getByRole('alert').waitFor({ state: 'visible' })
+        await nisaInputError.waitFor({ state: 'visible' })
         if (await outsideRoom.count()) {
           throw new Error(`${path} at ${width}px: inconsistent acquisition values still displayed as available NISA room`)
         }
         await purchasedGrowth.fill('0')
-        await page.getByRole('alert').waitFor({ state: 'hidden' })
+        await nisaInputError.waitFor({ state: 'hidden' })
         if (await outsideRoom.count() !== 1 || !(await outsideRoom.innerText()).includes('1,800,000円')) {
           throw new Error(`${path} at ${width}px: valid input did not restore the NISA result`)
         }
