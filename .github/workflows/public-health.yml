@@ -4,6 +4,12 @@ on:
     - cron: '37 0 * * *'
     - cron: '17 0 * * 1'
   workflow_dispatch:
+  pull_request:
+    branches: [main, 'codex/phase*-integrated-*']
+    paths:
+      - '.github/workflows/public-health.yml'
+      - 'scripts/check-public-health.mjs'
+      - 'scripts/check-public-health.test.mjs'
 permissions:
   contents: read
   issues: write
@@ -11,7 +17,18 @@ concurrency:
   group: tsumitate-public-health
   cancel-in-progress: false
 jobs:
+  regression:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - run: node --test scripts/check-public-health.test.mjs
   check:
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
