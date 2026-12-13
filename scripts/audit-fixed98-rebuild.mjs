@@ -66,6 +66,7 @@ const probe = async (path, headers = {}) => {
     const { response, bytes } = await get(path, headers);
     return {
       path, status: response.status, contentType: response.headers.get("content-type"),
+      location: response.headers.get("location"),
       bytes: bytes.length, sha256: sha256(bytes),
     };
   } catch (error) { return { path, error: String(error) }; }
