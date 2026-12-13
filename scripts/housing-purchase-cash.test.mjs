@@ -31,6 +31,32 @@ test("two hypothetical fixed rates produce an interpretable monthly difference",
   assert.ok(result.scenarios[0].estimatedInterestYen > 0);
 });
 
+test("displayed whole-yen payment clears the rounded-interest schedule without a final balloon", () => {
+  const principalYen = 30_000_000;
+  const result = calculateHousingPurchaseCash({ ...input, priceYen: principalYen,
+    downPaymentYen: 0, termYears: 25, annualRateBpsA: 150 });
+  const paymentYen = result.scenarios[0].monthlyLoanPaymentYen;
+  // Independent month-by-month oracle: the former analytic 119,981 yen
+  // leaves 147 yen outstanding after 300 whole-yen interest postings.
+  let oldBalanceYen = principalYen;
+  for (let month = 1; month <= 300; month++) {
+    const interestYen = Math.ceil(oldBalanceYen * 150 / 120_000);
+    oldBalanceYen = Math.max(0, oldBalanceYen + interestYen - 119_981);
+  }
+  assert.equal(oldBalanceYen, 147);
+  assert.equal(paymentYen, 119_982);
+  let balanceYen = principalYen;
+  let totalPaidYen = 0;
+  for (let month = 1; month <= 300; month++) {
+    const dueYen = balanceYen + Math.ceil(balanceYen * 150 / 120_000);
+    const paidYen = Math.min(paymentYen, dueYen);
+    balanceYen = dueYen - paidYen;
+    totalPaidYen += paidYen;
+  }
+  assert.equal(balanceYen, 0);
+  assert.equal(result.scenarios[0].estimatedTotalLoanPaymentsYen, totalPaidYen);
+});
+
 test("zero interest and cash purchase boundaries have finite payments", () => {
   const zero = calculateHousingPurchaseCash({ ...input, priceYen: 1_200_000, downPaymentYen: 0,
     termYears: 1, annualRateBpsA: 0, annualRateBpsB: 0 });

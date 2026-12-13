@@ -1,3 +1,5 @@
+import { monthlyMortgageInterestYen, monthlyMortgagePaymentYen } from "./mortgage-prepay-liquidity.ts";
+
 /** Compare the timing of household cash under user-entered rent and purchase
  * assumptions. A home or refundable deposit is not cash available for bills. */
 export type EducationBill = { month: number; yen: number };
@@ -44,18 +46,12 @@ function requireInput(input: RentBuyEducationInput) {
   }
 }
 
-function monthlyLoanPayment(principal: number, annualRatePercent: number, periods: number) {
-  if (principal === 0) return 0;
-  const rate = annualRatePercent / 1200;
-  return Math.ceil(rate === 0 ? principal / periods : principal * rate / (1 - (1 + rate) ** -periods));
-}
-
 export function calculateRentBuyEducationCash(input: RentBuyEducationInput) {
   requireInput(input);
   const principal = input.buy.priceYen - input.buy.downPaymentYen;
   const loanPeriods = input.buy.loanYears * 12;
-  const paymentYen = monthlyLoanPayment(principal, input.buy.annualRatePercent, loanPeriods);
-  const rate = input.buy.annualRatePercent / 1200;
+  const annualRateBps = Math.round(input.buy.annualRatePercent * 100);
+  const paymentYen = monthlyMortgagePaymentYen(principal, loanPeriods, annualRateBps);
   const makeScenario = (id: "rent" | "buy") => {
     const upfrontYen = id === "rent"
       ? input.rent.upfrontFeesYen + input.rent.refundableDepositYen
@@ -73,7 +69,7 @@ export function calculateRentBuyEducationCash(input: RentBuyEducationInput) {
       if (id === "buy") {
         let actualPayment = 0;
         if (loanBalance > 0 && month <= loanPeriods) {
-          const interest = Math.round(loanBalance * rate);
+          const interest = monthlyMortgageInterestYen(loanBalance, annualRateBps);
           actualPayment = month === loanPeriods ? loanBalance + interest :
             Math.min(paymentYen, loanBalance + interest);
           loanBalance = Math.max(0, loanBalance + interest - actualPayment);

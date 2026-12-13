@@ -60,6 +60,33 @@ test("positive rate amortizes and is fully settled after the entered term", () =
   assert.equal(buy.rows[12].housingCashOutYen, 20_000);
 });
 
+test("rent-versus-buy displays a payment that clears a whole-yen interest schedule", () => {
+  const principalYen = 82_789_324;
+  const result = calculateRentBuyEducationCash({ ...example, months: 60,
+    educationBills: [], buy: { ...example.buy, priceYen: principalYen,
+      downPaymentYen: 0, loanYears: 35, annualRatePercent: 10 } });
+  // Independently reproduce the old displayed analytic payment and its
+  // 71-yen balloon under the old nearest-yen monthly interest schedule.
+  const monthlyRate = 10 / 1200;
+  const analyticYen = Math.ceil(principalYen * monthlyRate /
+    (1 - (1 + monthlyRate) ** -420));
+  assert.equal(analyticYen, 711_717);
+  let oldBalanceYen = principalYen;
+  for (let month = 1; month <= 420; month++) {
+    oldBalanceYen = Math.max(0, oldBalanceYen +
+      Math.round(oldBalanceYen * monthlyRate) - analyticYen);
+  }
+  assert.equal(oldBalanceYen, 71);
+  assert.equal(result.buy.monthlyLoanPaymentYen, 711_718);
+  let balanceYen = principalYen;
+  for (let month = 1; month <= 420; month++) {
+    const dueYen = balanceYen + Math.ceil(balanceYen * 1000 / 120_000);
+    balanceYen = dueYen - Math.min(result.buy.monthlyLoanPaymentYen, dueYen);
+    if (month === 60) assert.equal(result.buy.remainingLoanYen, balanceYen);
+  }
+  assert.equal(balanceYen, 0);
+});
+
 test("same-month education bills aggregate, no unentered bill is inferred", () => {
   const { rent } = calculateRentBuyEducationCash({ ...example, educationBills: [
     { month: 2, yen: 300_000 }, { month: 2, yen: 50_000 } ] });

@@ -1,3 +1,5 @@
+import { monthlyMortgageInterestYen, monthlyMortgagePaymentYen } from "./mortgage-prepay-liquidity.ts";
+
 /** A deliberately limited fixed-rate annuity and household cash comparison.
  * Rate, fees, income and home expenses are all visitor-supplied assumptions.
  * Actual contract schedules, changing rates, taxes and eligibility are outside it. */
@@ -46,20 +48,13 @@ export function calculateHousingPurchaseCash(input: HousingCashInput) {
   const months = input.termYears * 12;
   const closingCashYen = input.openingCashYen - input.downPaymentYen - input.upfrontFeesYen;
   const closingReserveGapYen = Math.max(0, input.reserveFloorYen - closingCashYen);
-  const monthlyPayment = (bps: number) => {
-    if (!principalYen) return 0;
-    const monthlyRate = bps / 10_000 / 12;
-    // For r=0 the annuity expression is 0/0; handle it explicitly.
-    return Math.ceil(monthlyRate === 0 ? principalYen / months :
-      principalYen * monthlyRate / (1 - (1 + monthlyRate) ** -months));
-  };
   const scenarios: HousingCashScenario[] = [input.annualRateBpsA, input.annualRateBpsB].map(annualRateBps => {
-    const monthlyLoanPaymentYen = monthlyPayment(annualRateBps);
-    const monthlyRate = annualRateBps / 10_000 / 12;
+    // Use the same whole-yen schedule for the displayed payment and amortization.
+    const monthlyLoanPaymentYen = monthlyMortgagePaymentYen(principalYen, months, annualRateBps);
     let balanceYen = principalYen;
     let estimatedTotalLoanPaymentsYen = 0;
     for (let month = 1; month <= months && balanceYen > 0; month++) {
-      const interestYen = Math.ceil(balanceYen * monthlyRate);
+      const interestYen = monthlyMortgageInterestYen(balanceYen, annualRateBps);
       const paymentYen = month === months ? balanceYen + interestYen :
         Math.min(monthlyLoanPaymentYen, balanceYen + interestYen);
       estimatedTotalLoanPaymentsYen += paymentYen;
