@@ -98,6 +98,11 @@ const report = {
 await mkdir("live98-dependency-evidence", { recursive: true });
 await writeFile("live98-dependency-evidence/digest-ledger.json", JSON.stringify(report, null, 2) + "\n");
 console.log(JSON.stringify(summary, null, 2));
+const durableLedger = JSON.stringify(report);
+for (let offset = 0, index = 0; offset < durableLedger.length; offset += 4000, index++) {
+  console.log("LEDGER_CHUNK " + index + " " + durableLedger.slice(offset, offset + 4000));
+}
+console.log("LEDGER_CHUNKS_COMPLETE " + Math.ceil(durableLedger.length / 4000));
 assert.equal(summary.html200, 98);
 assert.equal(summary.htmlExactBodyMatchesSaved, 98, "the production HTML baseline has changed");
 assert.equal(summary.htmlCanonicalCountsMatchSaved, 98);
