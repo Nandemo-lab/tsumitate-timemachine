@@ -21,6 +21,9 @@ export async function auditFullRelease(manifest, fetcher = fetch) {
   const request = async path => fetcher(`${manifest.origin}${path}`, { redirect: "manual" });
   const sitemapResponse = await request("/sitemap.xml");
   if (sitemapResponse.status !== 200) throw new Error(`sitemap HTTP ${sitemapResponse.status}`);
+  if (!/^(?:application|text)\/xml(?:\s*;|$)/i.test(sitemapResponse.headers.get("content-type") ?? "")) {
+    throw new Error("sitemap is not XML");
+  }
   const xml = await sitemapResponse.text();
   const listed = [...xml.matchAll(/<loc>\s*([^<]+)\s*<\/loc>/gi)].map(([, location]) => {
     const url = new URL(location.trim());
@@ -38,6 +41,10 @@ export async function auditFullRelease(manifest, fetcher = fetch) {
       try {
         const res = await request(path);
         if (res.status !== 200) { failures.push({ path, reason: `HTTP ${res.status}` }); return; }
+        if (!/^text\/html(?:\s*;|$)/i.test(res.headers.get("content-type") ?? "")) {
+          failures.push({ path, reason: "response is not HTML" });
+          return;
+        }
         const html = await res.text();
         const canonicalTags = [...html.matchAll(/<link\b[^>]*>/gi)]
           .map(match => match[0]).filter(tag => /\brel=["']canonical["']/i.test(tag));
