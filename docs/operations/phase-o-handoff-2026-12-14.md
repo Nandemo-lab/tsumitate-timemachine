@@ -103,3 +103,9 @@
 
 - PR #286（最終head `eaaf33b3f76973e33f46888829ade3a8948908f1`）を開発本線 `c3e6e33cd3b1e647b58120eee613797353816698` に統合。既存 `/tools/rent-buy-education-cash` の年利入力は小数第2位まで許可する仕様なのに、`rate*100` の整数厳密比較により0.29%、0.57%、0.58%、1.15%などを浮動小数点誤差で拒否していた。基点への近さに微小許容値を設けて正しい2桁入力を受理し、0.291%等の3桁は引き続き拒否する。返済・教育支払の計算式は不変。
 - 既存の数値テストはCIから呼ばれていなかったため、Mobile visual gateの既存単体テスト行へ `scripts/rent-buy-education-cash.test.mjs` を追加。最終headの3CIはすべて成功：Independent `49141415954`（QA793ページ/Errors0/Warnings0/100点）、Phase N mobile `49141415986`、Mobile visual `49141416132`（追加した数値テストステップ成功）。開発本線 `295a6189bc4605be5d93e0d1950e67b0cefc1384` とmerge-tree競合なし、PR mergeable trueを確認して統合。新規経路0、noindex・固定39/137公開停止条件・本番98 URLは不変。改善後の本番実測は未取得。
+
+## フェーズU：独立39経路の権利台帳とNISA対象年齢
+
+- PR #287（最終head `a4add1e7d81d062916ee2abb47a04ed96626a93e`）を開発本線 `36e9d8abf88741de1bd181b20ef02a30b1c9f7c8` に統合。独立39経路をURL別にP0=2、P1=6、P2=31として `docs/operations/phase-u-independent39-rights-ledger-2026-12-14.md` に記録し、39/39すべて公開保留とした。審査用成果物の外部参照は金融庁25、日銀1、文科省1、外部リンクなし12経路。外部URLのHTTP 200は権利許諾や有用性の証明ではない。ユーザー持込月次系列 `/tools/own-data/` の第三者権利は入力元ごとに未解決。
+- 金融庁の現行公式案内は成人の利用年1月1日時点18歳以上、2027年1月から未成年0〜17歳はつみたて投資枠年60万円・非課税保有限度額600万円・成長投資枠なし。`/tools/plan/` と `/tools/nisa-budget/` の成人枠の年齢条件欠落だけを訂正した。`plan` の資産試算自体は年齢無限定で、NISA枠との照合のみ対象年齢を要する。実画面3幅×39経路のゲートへ両経路の年齢/金額表示検証を追加。初回CIはゲートが見出しだけを読み失敗したため本文節のlocatorに修正し再実行した。
+- 最終headの4 CI success：Independent `49141575023`、Phase N mobile `49141574940`（39×3=117実HTTP/実画面）、Planning browser `49141574908`、Mobile visual `49141574901`。最新dev `66d96c3675aa0966bce3962cf1a7b974cf2e8784` とのmerge-tree競合なし。開発ソースのnoindexは維持。独立39のindexable成果物は未公開の審査用のみ。同一ドメイン98→137は98のHTML/RSC/資産固定、権利・SEO差分解消、137全HTTP、OWNER承認がなく保留。本番98 URL・AdSense/DNS/広告は変更していない。
