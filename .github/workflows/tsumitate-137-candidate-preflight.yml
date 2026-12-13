@@ -12,6 +12,9 @@ on:
       - 'scripts/full-release-http-audit.test.mjs'
       - 'scripts/fixed-public-seo-parity.mjs'
       - 'scripts/fixed-public-seo-parity.test.mjs'
+      - 'scripts/live98-nine-rights-hold.mjs'
+      - 'scripts/live98-nine-rights-hold.test.mjs'
+      - 'docs/operations/live98-nine-historical-rights-2026-12-14.md'
       - '.github/workflows/tsumitate-137-candidate-preflight.yml'
   workflow_dispatch:
 
@@ -37,8 +40,10 @@ jobs:
           node --test scripts/release-route-inventory.test.mjs
           node --test scripts/full-release-http-audit.test.mjs
           node --test scripts/fixed-public-seo-parity.test.mjs
+          node --test scripts/live98-nine-rights-hold.test.mjs
           node scripts/release-route-inventory.mjs docs/operations/tsumitate-137-migration-manifest.json release-route-inventory.json
           node scripts/fixed-public-seo-parity.mjs release-route-inventory.json docs/operations/phase-r-live-98-readonly-2026-12-08.json fixed-public-seo-parity.json
+          node scripts/live98-nine-rights-hold.mjs docs/operations/tsumitate-137-migration-manifest.json docs/operations/phase-r-live-98-readonly-2026-12-08.json fixed-public-seo-parity.json live98-nine-rights-hold.json
       - name: Verify exact 98+39 and record exclusions and blockers
         run: node scripts/tsumitate-137-candidate-preflight.mjs --expect-blocked --report tsumitate-137-preflight.json
       - run: npm run qa
@@ -51,5 +56,6 @@ jobs:
             tsumitate-137-preflight.json
             release-route-inventory.json
             fixed-public-seo-parity.json
+            live98-nine-rights-hold.json
           if-no-files-found: warn
           retention-days: 7
