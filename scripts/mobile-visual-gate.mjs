@@ -69,6 +69,28 @@ try {
         await page.locator('#own-returns').fill('2025-01,10\n2025-02,-10')
         await page.getByRole('button', { name: '端末内で計算' }).click()
       }
+      if (['/orukan', '/sp500', '/nasdaq100', '/vti'].includes(path)) {
+        const form = page.locator('section[aria-labelledby="assumption-title"]')
+        if (await form.getByRole('spinbutton', { name: '毎月の積立額' }).inputValue() !== '') {
+          throw new Error(`${path} at ${width}px: product page prefilled a financial assumption`)
+        }
+        await form.getByRole('button', { name: '0%の入力例を入れる' }).click()
+        if (await form.getByRole('spinbutton', { name: '費用控除前の仮定年率' }).inputValue() !== '0') {
+          throw new Error(`${path} at ${width}px: neutral example did not fill zero return`)
+        }
+        await form.getByRole('button', { name: '入力条件で計算する' }).click()
+        if (await form.getByText('12,000,000円', { exact: true }).count() !== 2) {
+          throw new Error(`${path} at ${width}px: neutral example disagrees with total contributions`)
+        }
+        await form.getByRole('spinbutton', { name: '毎月の積立額' }).fill('30000')
+        if (await form.getByRole('heading', { name: '同じ入力条件での計算結果' }).count()) {
+          throw new Error(`${path} at ${width}px: result stayed visible after changing an input`)
+        }
+        await form.getByRole('button', { name: '入力条件で計算する' }).click()
+        if (await form.getByText('7,200,000円', { exact: true }).count() !== 2) {
+          throw new Error(`${path} at ${width}px: edited example did not recalculate`)
+        }
+      }
       if (path === '/tools/goal-cost') await page.getByRole('button', { name: '必要な月額を比較する' }).click()
       if (path === '/plan/education-cashflow') {
         const inputError = page.locator('section[aria-labelledby="calculator-heading"] p[role="alert"]')
