@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { calculatePrepaymentMethods } from "../lib/mortgage-prepay-methods.ts";
+import { calculateMortgagePrepayLiquidity } from "../lib/mortgage-prepay-liquidity.ts";
 import { rightsSafeRoutes } from "../scripts/rights-safe-routes.mjs";
 
 const base = {
@@ -118,5 +119,28 @@ test("maximum allowed annual rate and term still amortize without unsafe integer
   for (const plan of [result.keepCash, result.paymentReduction, result.termShortening]) {
     assert.equal(plan.finalBalanceYen, 0);
     assert.ok(plan.rows.every(row => Number.isSafeInteger(row.cashYen) && Number.isSafeInteger(row.balanceYen)));
+  }
+});
+
+test("legacy reduction and three-way comparison share yen-rounded amortization and horizon cash", () => {
+  for (const input of [
+    { ...base, balanceYen: 1_200, remainingMonths: 12, annualRateBps: 1200, prepaymentYen: 600, horizonMonths: 12 },
+    { ...base, balanceYen: 30_000_000, remainingMonths: 300, annualRateBps: 150,
+      prepaymentYen: 0, openingCashYen: 5_000_000, horizonMonths: 120, reserveFloorYen: 0 },
+    { ...base, balanceYen: 10_000, remainingMonths: 600, annualRateBps: 1000,
+      prepaymentYen: 0, openingCashYen: 12_000, horizonMonths: 120, reserveFloorYen: 0 },
+  ]) {
+    const legacy = calculateMortgagePrepayLiquidity(input);
+    const methods = calculatePrepaymentMethods(input);
+    for (const [left, right] of [[legacy.keepCash, methods.keepCash], [legacy.prepay, methods.paymentReduction]]) {
+      assert.equal(left.paymentYen, right.paymentYen);
+      assert.equal(left.endingBalanceYen, right.endingBalanceYen);
+      assert.equal(left.endingCashYen, right.endingCashYen);
+      assert.deepEqual(left.rows.map(row => row.loanPaidYen), right.rows.map(row => row.paidYen));
+    }
+    if (input.horizonMonths === input.remainingMonths) {
+      assert.equal(legacy.keepCash.endingBalanceYen, 0);
+      assert.equal(legacy.prepay.endingBalanceYen, 0);
+    }
   }
 });

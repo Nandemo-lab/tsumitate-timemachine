@@ -7,6 +7,29 @@ export type MortgagePrepayInput = {
   monthlyContributionYen: number; horizonMonths: number;
 };
 
+/** Minimum whole-yen payment that clears the ceil-interest schedule by the stated term. Inputs are validated by the callers. */
+export function monthlyMortgagePaymentYen(principalYen: number, remainingMonths: number, annualRateBps: number): number {
+  if (principalYen === 0) return 0;
+  const monthlyRate = annualRateBps / 10_000 / 12;
+  const clearsWithinTerm = (paymentYen: number): boolean => {
+    let balanceYen = principalYen;
+    for (let month = 1; month <= remainingMonths; month++) {
+      balanceYen = Math.max(0, balanceYen + Math.ceil(balanceYen * monthlyRate) - paymentYen);
+      if (balanceYen === 0) return true;
+    }
+    return false;
+  };
+  // Paying principal plus first-month interest immediately is a valid upper bound.
+  let low = 0;
+  let high = principalYen + Math.ceil(principalYen * monthlyRate);
+  while (low + 1 < high) {
+    const mid = Math.floor((low + high) / 2);
+    if (clearsWithinTerm(mid)) high = mid;
+    else low = mid;
+  }
+  return high;
+}
+
 export function calculateMortgagePrepayLiquidity(input: MortgagePrepayInput) {
   const yen = (n: number) => Number.isSafeInteger(n) && n >= 0 && n <= 200_000_000;
   if (![input.balanceYen, input.prepaymentYen, input.prepaymentFeeYen,
@@ -26,8 +49,7 @@ export function calculateMortgagePrepayLiquidity(input: MortgagePrepayInput) {
     let minCash = cash;
     let firstBelowFloorMonth: number | null = cash < input.reserveFloorYen ? 0 : null;
     let interestPaidYen = 0;
-    const payment = balance === 0 ? 0 : Math.ceil(r === 0 ? balance / input.remainingMonths :
-      balance * r / (1 - (1 + r) ** -input.remainingMonths));
+    const payment = monthlyMortgagePaymentYen(balance, input.remainingMonths, input.annualRateBps);
     const rows = [];
     for (let month = 1; month <= input.horizonMonths; month++) {
       const interest = Math.ceil(balance * r);
