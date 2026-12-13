@@ -21,10 +21,29 @@ test("both annual frames can be used without confusing yearly and book-value lim
 
 test("already purchased amounts consume this year's limits even after a sale", () => {
   const result = calculate({ boughtTsumitateYen: 1_100_000, boughtGrowthYen: 2_300_000,
+    heldTotalYen: 3_400_000, heldGrowthYen: 2_300_000,
     monthlyTsumitateYen: 100_000, monthlyGrowthYen: 100_000, remainingMonths: 2 });
   assert.deepEqual(result.tsumitateFirst.months.map(row => row.outsideRoomYen), [0, 200_000]);
   assert.equal(result.tsumitateFirst.acceptedTsumitateYen, 100_000);
   assert.equal(result.tsumitateFirst.acceptedGrowthYen, 100_000);
+});
+
+test("current-year purchases must be in current holdings or current-year sales of the same NISA frame", () => {
+  for (const invalid of [
+    { boughtGrowthYen: 2_400_000 },
+    { boughtTsumitateYen: 100_000, heldTotalYen: 100_000, heldGrowthYen: 100_000 },
+    { boughtGrowthYen: 100_000, soldThisYearTotalYen: 100_000 },
+  ]) assert.throws(() => calculate(invalid), RangeError);
+
+  // Selling all this year's purchases is valid; the sale consumes annual and
+  // current-year lifetime room even though the currently held balance is zero.
+  const sold = calculate({ boughtGrowthYen: 200_000, soldThisYearTotalYen: 200_000,
+    soldThisYearGrowthYen: 200_000, remainingMonths: 1 });
+  assert.equal(sold.growthFirst.acceptedGrowthYen, 200_000);
+  assert.equal(sold.growthFirst.months[0].outsideRoomYen, 0);
+  // Old positions sold this year may exceed this year's purchases.
+  assert.equal(calculate({ soldThisYearTotalYen: 500_000,
+    soldThisYearGrowthYen: 500_000, remainingMonths: 1 }).growthFirst.months[0].growthYen, 200_000);
 });
 
 test("shared book-value room changes allocation by order, not total available yen", () => {
