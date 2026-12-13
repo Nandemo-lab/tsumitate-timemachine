@@ -476,7 +476,13 @@ for (const phrase of ["G品質（参考データ・原典未検証）", "値動�
 const sitemapSource = read("app/sitemap.ts");
 const staticParamSource = read("app/[slug]/page.tsx");
 const proxySource = read("middleware.ts");
-if (!sitemapSource.includes('p.slug !== "schd"') || !staticParamSource.includes('p.slug !== "schd"')) throw new Error("legacy /schd is still generated or included in sitemap");
+const landingScope = staticParamSource.match(/rightsSafeSlugs = new Set<string>\(\[([^\]]+)\]\)/);
+const indexedLandings = landingScope ? JSON.parse(`[${landingScope[1]}]`) : [];
+if (!sitemapSource.includes('p.slug !== "schd"') ||
+  indexedLandings.length !== 5 || indexedLandings.includes("schd") ||
+  !staticParamSource.includes("isRightsSafeSlug(page.slug)")) {
+  throw new Error("legacy /schd is still generated or included in sitemap");
+}
 if (!proxySource.includes('"/schd": "/fund/schd"')) throw new Error("legacy /schd permanent redirect missing");
 console.log("PASS: /schd consolidation and dividend category evidence boundaries");
 

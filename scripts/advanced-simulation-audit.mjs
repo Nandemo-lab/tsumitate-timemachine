@@ -7,7 +7,12 @@ import ts from 'typescript'
 const source = readFileSync(new URL('../lib/simulation.ts', import.meta.url), 'utf8')
 const code = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText
 const exports = {}
+const currencySource = readFileSync(new URL('../lib/currency-format.ts', import.meta.url), 'utf8')
+const currencyCode = ts.transpileModule(currencySource, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText
+const currencyExports = {}
+new Function('exports', currencyCode)(currencyExports)
 const mockRequire = path => {
+  if (path === './currency-format') return currencyExports
   if (path === './funds') return { FUNDS: { orcan: { shortName: 'test', color: '#000' }, sp500: { shortName: 'test2', color: '#111' } }, FUND_LIST: [] }
   if (path === './return-series') return {
     VERIFIED_FUND_IDS: ['orcan', 'sp500'],
@@ -21,7 +26,9 @@ const mockRequire = path => {
   throw new Error(`Unexpected import: ${path}`)
 }
 new Function('require', 'exports', code)(mockRequire, exports)
-const { simulate, simulateAdvanced } = exports
+const { simulate, simulateAdvanced, formatCurrencyFull } = exports
+assert.equal(formatCurrencyFull(-12_345), '-12,345円')
+assert.equal(formatCurrencyFull(0), '0円')
 const historical = { fundId: 'orcan', startYear: 2020, startMonth: 1, monthlyAmount: 100 }
 assert.equal(simulate({ ...historical, endYear: 2021, endMonth: 12 }).monthsElapsed, 24)
 assert.throws(() => simulate({ ...historical, endYear: 2022, endMonth: 1 }), /outside the verified/,
