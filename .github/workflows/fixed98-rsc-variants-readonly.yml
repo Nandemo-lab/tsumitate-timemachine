@@ -2,7 +2,7 @@ name: Fixed 98 RSC variants read-only audit
 
 on:
   pull_request:
-    branches: ['codex/phase*-integrated-*']
+    branches: ['codex/phase*-integrated-*', 'codex/phase-p-fixed98-rsc-variants-20261214']
     paths:
       - '.github/workflows/fixed98-rsc-variants-readonly.yml'
       - 'scripts/audit-fixed98-rsc-variants.mjs'
@@ -29,7 +29,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@v7
         with:
-          node-version: '22'
+          node-version: '24'
           cache: npm
           cache-dependency-path: legacy/package-lock.json
       - name: Verify response and redirect safety rules
