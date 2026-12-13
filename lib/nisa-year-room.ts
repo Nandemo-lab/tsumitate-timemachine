@@ -49,10 +49,14 @@ export function calculateNisaYearRoom(input: NisaYearRoomInput, limits: NisaYear
       boughtTsumitateYen > limits.tsumitateAnnual ||
       boughtGrowthYen > limits.growthAnnual ||
       heldGrowthYen > heldTotalYen || soldThisYearGrowthYen > soldThisYearTotalYen ||
+      // A purchase made this year must still be held or have been sold this year.
+      // Check each frame separately so old growth holdings do not mask missing tsumitate purchases.
+      boughtGrowthYen > heldGrowthYen + soldThisYearGrowthYen ||
+      boughtTsumitateYen > (heldTotalYen - heldGrowthYen) + (soldThisYearTotalYen - soldThisYearGrowthYen) ||
       heldTotalYen + soldThisYearTotalYen > limits.lifetimeTotal ||
       heldGrowthYen + soldThisYearGrowthYen > limits.lifetimeGrowthOnly ||
       monthlyTsumitateYen > limits.lifetimeTotal || monthlyGrowthYen > limits.lifetimeTotal) {
-    throw new RangeError("NISA purchases, book balances and current-year sales must fit the stated limits");
+    throw new RangeError("NISA purchases must be included in current holdings or current-year sales, and all book balances must fit the stated limits");
   }
 
   const simulate = (first: "tsumitate" | "growth"): NisaAllocation => {
