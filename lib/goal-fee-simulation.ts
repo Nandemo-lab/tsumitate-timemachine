@@ -21,9 +21,9 @@ function roundedNominalTargetYen(targetToday: number, years: number, inflationPe
   if (Math.abs(inflationPercent * 100 - basisPoints) > 1e-8) {
     return Math.round(targetToday * Math.pow(1 + inflationPercent / 100, years));
   }
-  const denominator = 10_000n ** BigInt(years);
-  const numerator = BigInt(targetToday) * (10_000n + BigInt(basisPoints)) ** BigInt(years);
-  return Number((numerator + denominator / 2n) / denominator);
+  const denominator = BigInt(10_000) ** BigInt(years);
+  const numerator = BigInt(targetToday) * (BigInt(10_000) + BigInt(basisPoints)) ** BigInt(years);
+  return Number((numerator + denominator / BigInt(2)) / denominator);
 }
 
 export function projectGoal(inputs: GoalInputs) {
