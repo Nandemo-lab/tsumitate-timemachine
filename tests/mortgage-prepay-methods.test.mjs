@@ -49,6 +49,7 @@ test("nominal 12% one-month interest and integer-yen calibrated annuity payments
 
 test("rejects unsupported input and keeps new route outside blocked fixed 39/137 manifest", () => {
   assert.throws(() => calculatePrepaymentMethods({ ...base, prepaymentYen: 1_001 }), RangeError);
+  assert.throws(() => calculatePrepaymentMethods({ ...base, prepaymentYen: 0, prepaymentFeeYen: 1 }), RangeError);
   const release = JSON.parse(readFileSync("docs/operations/tsumitate-137-migration-manifest.json", "utf8"));
   assert.equal(release.blocked, true);
   assert.equal(release.releaseAllowed, false);
@@ -68,6 +69,9 @@ test("rounding residue is settled without rejecting valid zero-prepayment inputs
   assert.equal(result.termShortening.payoffMonth, 300);
   assert.equal(result.paymentReduction.payoffMonth, 300);
   assert.equal(result.keepCash.payoffMonth, 300);
+  assert.equal(result.keepCash.finalBalanceYen, 0);
+  assert.equal(result.paymentReduction.finalBalanceYen, 0);
+  assert.equal(result.termShortening.finalBalanceYen, 0);
   assert.equal(result.keepCash.endingBalanceYen, result.termShortening.endingBalanceYen);
   assert.equal(result.keepCash.endingCashYen, result.termShortening.endingCashYen);
 });
@@ -79,6 +83,8 @@ test("full prepayment has zero future monthly loan payment in both methods", () 
   assert.equal(result.paymentReduction.paymentYen, 0);
   assert.equal(result.termShortening.originalPaymentYen, 0);
   assert.equal(result.termShortening.payoffMonth, 0);
+  assert.equal(result.termShortening.lastLoanPaymentYen, 0);
+  assert.equal(result.paymentReduction.lastLoanPaymentYen, 0);
   assert.ok(result.termShortening.rows.every(row => row.paidYen === 0));
 });
 
