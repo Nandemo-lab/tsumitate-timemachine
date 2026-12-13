@@ -36,13 +36,13 @@ test("after shortening payoff, payments stop; only the original prepayment reduc
   assert.equal(result.keepCash.endingCashYen, 0);
 });
 
-test("nominal 12% one-month interest and rounded annuity payments", () => {
+test("nominal 12% one-month interest and integer-yen calibrated annuity payments", () => {
   const result = calculatePrepaymentMethods({ ...base, balanceYen: 1_200, remainingMonths: 12,
     annualRateBps: 1200, prepaymentYen: 600, horizonMonths: 1, reserveFloorYen: 0 });
-  // 1% monthly interest: 1200×1%=12, 600×1%=6. Annuities round up to 107/54 yen.
-  assert.equal(result.keepCash.paymentYen, 107);
+  // 1% monthly interest: 1200×1%=12, 600×1%=6. Whole-yen schedules require 108/54 yen to amortize within 12 months.
+  assert.equal(result.keepCash.paymentYen, 108);
   assert.equal(result.paymentReduction.paymentYen, 54);
-  assert.equal(result.termShortening.rows[0].balanceYen, 499);
+  assert.equal(result.termShortening.rows[0].balanceYen, 498);
   assert.equal(result.paymentReduction.rows[0].balanceYen, 552);
   assert.deepEqual(result.interestSavedDuringHorizonYen, { paymentReduction: 6, termShortening: 6 });
 });
@@ -64,7 +64,7 @@ test("rounding residue is settled without rejecting valid zero-prepayment inputs
     annualRateBps: 150, prepaymentYen: 0, openingCashYen: 5_000_000,
     horizonMonths: 120, reserveFloorYen: 0,
   });
-  assert.equal(result.keepCash.paymentYen, 119_981);
+  assert.equal(result.keepCash.paymentYen, 119_982);
   assert.equal(result.termShortening.payoffMonth, 300);
   assert.equal(result.paymentReduction.payoffMonth, 300);
   assert.equal(result.keepCash.payoffMonth, 300);
@@ -84,4 +84,16 @@ test("full prepayment has zero future monthly loan payment in both methods", () 
 
 test("comparison horizon beyond original repayment term is rejected", () => {
   assert.throws(() => calculatePrepaymentMethods({ ...base, remainingMonths: 6, horizonMonths: 12 }), RangeError);
+});
+
+test("small principal and long high-rate term does not create a final-payment balloon", () => {
+  const result = calculatePrepaymentMethods({ ...base, balanceYen: 10_000,
+    remainingMonths: 600, annualRateBps: 1000, prepaymentYen: 0,
+    openingCashYen: 12_000, reserveFloorYen: 0, horizonMonths: 120 });
+  assert.equal(result.keepCash.paymentYen, 85);
+  assert.equal(result.keepCash.payoffMonth, 523);
+  assert.equal(result.termShortening.payoffMonth, 523);
+  assert.equal(result.keepCash.lastLoanPaymentYen <= 85, true);
+  assert.equal(result.keepCash.endingBalanceYen, result.termShortening.endingBalanceYen);
+  assert.equal(result.paymentReduction.paymentYen, 85);
 });
