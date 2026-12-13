@@ -29,7 +29,7 @@ export default function NisaYearRoomPage() {
         <a href="https://www.fsa.go.jp/policy/nisa2/know/" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-[#236B8E] underline underline-offset-2">出典：金融庁「NISAを知る」</a>
         <p className="text-xs">{NISA_SYSTEM_DISCLAIMER} 2026年12月に上記の金融庁資料を照合しました。2027年からの未成年者向け区分にはこの計算を使用できません。</p>
       </section>
-      <nav className="border-t border-[#D9E3E8] pt-6 text-sm leading-7" aria-label="関連ページ"><Link href="/tools/nisa-budget" className="text-[#236B8E] underline underline-offset-2">必要積立額とNISA枠を照合する手順</Link></nav>
+      <nav className="flex flex-col gap-2 border-t border-[#D9E3E8] pt-6 text-sm leading-7" aria-label="関連ページ"><Link href="/tools/nisa-budget" className="text-[#236B8E] underline underline-offset-2">必要積立額とNISA枠を照合する手順</Link><Link href="/tools/nisa-sale-next-year" className="text-[#236B8E] underline underline-offset-2">今年売却した後、来年の枠に入る購入額を比較する</Link></nav>
     </main><SiteFooter />
   </div>;
 }
