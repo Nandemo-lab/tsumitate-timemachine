@@ -18,7 +18,7 @@ const fields: DecisionField<Key>[] = [
   { key: "income", label: "毎月の確実な手取り", unit: "万円", max: 20000 },
   { key: "bills", label: "ローン以外の毎月の支出", unit: "万円", max: 20000 },
   { key: "invest", label: "毎月の投資積立", unit: "万円", max: 20000 },
-  { key: "horizon", label: "現金の比較期間", unit: "カ月", max: 120, step: "1" },
+  { key: "horizon", label: "現金の比較期間（残りの返済期間以下）", unit: "カ月", max: 120, step: "1" },
 ];
 const below = (month: number | null) => month === null ? "比較期間内に割り込まず" :
   month === 0 ? "繰上返済直後" : `${month}カ月目`;
@@ -56,12 +56,15 @@ export default function PrepayMethodsClient() {
             { title: "期間短縮型", value: result.value.termShortening, payment: result.value.termShortening.originalPaymentYen },
           ] as const).map(item => <div key={item.title} className="min-w-0 rounded-lg bg-slate-100 p-4">
             <h3 className="font-semibold">{item.title}</h3>
-            <p>毎月返済額の概算：{displayYen(item.payment)}</p>
+            <p>繰上返済直後の現金：{displayYen(item.value.cashAfterPrepaymentYen)}</p>
+            <p>完済までの毎月返済額の概算：{displayYen(item.payment)}</p>
+            <p>計算上の完済月：{item.value.payoffMonth}カ月目</p>
+            <p>完済月の最終支払：{displayYen(item.value.lastLoanPaymentYen)}</p>
             <p>比較期間末の現金：{displayYen(item.value.endingCashYen)}</p>
             <p>期間中の最低現金：{displayYen(item.value.minimumCashYen)}</p>
             <p>予備費を割る最初の月：{below(item.value.firstBelowFloorMonth)}</p>
             <p>期間末の借入残高：{displayYen(item.value.endingBalanceYen)}</p>
-            {item.title === "期間短縮型" && <p>計算上の完済月：{result.value.termShortening.payoffMonth}カ月目</p>}
+            
           </div>)}
         </div>
         <p>期間内の支払利息の減少分（現金維持案との差）：返済額軽減型 {displayYen(result.value.interestSavedDuringHorizonYen.paymentReduction)}、期間短縮型 {displayYen(result.value.interestSavedDuringHorizonYen.termShortening)}。利息の差額を現金へ重複して加算していません。</p>
