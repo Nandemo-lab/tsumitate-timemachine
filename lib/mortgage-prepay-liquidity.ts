@@ -7,21 +7,28 @@ export type MortgagePrepayInput = {
   monthlyContributionYen: number; horizonMonths: number;
 };
 
+/** Exact nominal monthly interest: annual basis points / 12, rounded up to whole yen.
+ * For validated inputs, even a zero-payment 200m-yen balance at 15% over 600 months
+ * stays below 346bn yen; balance*bps remains a safe integer.
+ */
+export function monthlyMortgageInterestYen(balanceYen: number, annualRateBps: number): number {
+  return Math.ceil(balanceYen * annualRateBps / 120_000);
+}
+
 /** Minimum whole-yen payment that clears the ceil-interest schedule by the stated term. Inputs are validated by the callers. */
 export function monthlyMortgagePaymentYen(principalYen: number, remainingMonths: number, annualRateBps: number): number {
   if (principalYen === 0) return 0;
-  const monthlyRate = annualRateBps / 10_000 / 12;
   const clearsWithinTerm = (paymentYen: number): boolean => {
     let balanceYen = principalYen;
     for (let month = 1; month <= remainingMonths; month++) {
-      balanceYen = Math.max(0, balanceYen + Math.ceil(balanceYen * monthlyRate) - paymentYen);
+      balanceYen = Math.max(0, balanceYen + monthlyMortgageInterestYen(balanceYen, annualRateBps) - paymentYen);
       if (balanceYen === 0) return true;
     }
     return false;
   };
   // Paying principal plus first-month interest immediately is a valid upper bound.
   let low = 0;
-  let high = principalYen + Math.ceil(principalYen * monthlyRate);
+  let high = principalYen + monthlyMortgageInterestYen(principalYen, annualRateBps);
   while (low + 1 < high) {
     const mid = Math.floor((low + high) / 2);
     if (clearsWithinTerm(mid)) high = mid;
@@ -45,7 +52,6 @@ export function calculateMortgagePrepayLiquidity(input: MortgagePrepayInput) {
   if (input.prepaymentYen === 0 && input.prepaymentFeeYen > 0) {
     throw new RangeError("繰上返済額が0円の場合、手数料も0円にしてください。");
   }
-  const r = input.annualRateBps / 10_000 / 12;
   const project = (prepay: boolean) => {
     let balance = input.balanceYen - (prepay ? input.prepaymentYen : 0);
     let cash = input.openingCashYen - (prepay ? input.prepaymentYen + input.prepaymentFeeYen : 0);
@@ -55,7 +61,7 @@ export function calculateMortgagePrepayLiquidity(input: MortgagePrepayInput) {
     const payment = monthlyMortgagePaymentYen(balance, input.remainingMonths, input.annualRateBps);
     const rows = [];
     for (let month = 1; month <= input.horizonMonths; month++) {
-      const interest = Math.ceil(balance * r);
+      const interest = monthlyMortgageInterestYen(balance, input.annualRateBps);
       const paid = Math.min(payment, balance + interest);
       balance += interest - paid;
       interestPaidYen += interest;

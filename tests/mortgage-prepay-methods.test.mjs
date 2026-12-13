@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { calculatePrepaymentMethods } from "../lib/mortgage-prepay-methods.ts";
-import { calculateMortgagePrepayLiquidity } from "../lib/mortgage-prepay-liquidity.ts";
+import { calculateMortgagePrepayLiquidity, monthlyMortgageInterestYen } from "../lib/mortgage-prepay-liquidity.ts";
 import { rightsSafeRoutes } from "../scripts/rights-safe-routes.mjs";
 
 const base = {
@@ -155,4 +155,56 @@ test("no prepayment has no fee; both calculators reject a fee without a prepayme
   const expected = { name: "RangeError", message: "繰上返済額が0円の場合、手数料も0円にしてください。" };
   assert.throws(() => calculateMortgagePrepayLiquidity(invalid), expected);
   assert.throws(() => calculatePrepaymentMethods(invalid), expected);
+});
+
+test("exact annual-basis-point monthly interest avoids a one-yen floating overcharge", () => {
+  assert.equal(monthlyMortgageInterestYen(17_004_000, 100), 14_170);
+  assert.equal(monthlyMortgageInterestYen(33_600, 25), 7);
+  assert.equal(monthlyMortgageInterestYen(1_000_000, 99), 825);
+  // The binary-search probe with zero payment is the largest possible balance
+  // from a validated 200m yen / 15% / 600-month input; its integer numerator
+  // remains safe throughout the term.
+  let largestProbeBalance = 200_000_000;
+  for (let month = 1; month <= 600; month++) {
+    assert.ok(Number.isSafeInteger(largestProbeBalance * 1500));
+    largestProbeBalance += monthlyMortgageInterestYen(largestProbeBalance, 1500);
+  }
+  assert.ok(Number.isSafeInteger(largestProbeBalance * 1500));
+});
+
+test("integer interest reconciles payment, loan balance and cash across both prepayment screens", () => {
+  const oneMillion = {
+    ...base, balanceYen: 1_000_000, remainingMonths: 2, annualRateBps: 99,
+    prepaymentYen: 0, openingCashYen: 1_000_000, reserveFloorYen: 0, horizonMonths: 2,
+  };
+  const old = calculateMortgagePrepayLiquidity(oneMillion);
+  const methods = calculatePrepaymentMethods(oneMillion);
+  assert.equal(old.keepCash.paymentYen, 500_619); // A float-ceil overcharge previously produced 500,620.
+  assert.equal(old.keepCash.rows[0].balanceYen, 500_206);
+  assert.equal(old.keepCash.endingBalanceYen, 0);
+  assert.equal(old.keepCash.endingCashYen, -1_238);
+  assert.deepEqual(old.keepCash.rows.map(row => row.loanPaidYen), [500_619, 500_619]);
+  assert.equal(methods.keepCash.paymentYen, old.keepCash.paymentYen);
+  assert.equal(methods.keepCash.endingBalanceYen, old.keepCash.endingBalanceYen);
+  assert.equal(methods.keepCash.endingCashYen, old.keepCash.endingCashYen);
+  assert.deepEqual(methods.keepCash.rows.map(row => row.paidYen), old.keepCash.rows.map(row => row.loanPaidYen));
+
+  const larger = { ...oneMillion, balanceYen: 17_004_000,
+    remainingMonths: 300, annualRateBps: 100, openingCashYen: 18_000_000, horizonMonths: 1 };
+  const oldLarger = calculateMortgagePrepayLiquidity(larger);
+  const newLarger = calculatePrepaymentMethods(larger);
+  assert.equal(oldLarger.keepCash.paymentYen, 64_084);
+  assert.equal(oldLarger.keepCash.rows[0].balanceYen, 16_954_086);
+  assert.equal(newLarger.keepCash.rows[0].balanceYen, oldLarger.keepCash.rows[0].balanceYen);
+
+  const small = { ...oneMillion, balanceYen: 33_600, remainingMonths: 60,
+    annualRateBps: 25, openingCashYen: 40_000, horizonMonths: 60 };
+  const oldSmall = calculateMortgagePrepayLiquidity(small);
+  const newSmall = calculatePrepaymentMethods(small);
+  assert.equal(oldSmall.keepCash.paymentYen, 565);
+  assert.equal(oldSmall.keepCash.rows[0].balanceYen, 33_042);
+  assert.equal(oldSmall.keepCash.endingBalanceYen, 0);
+  assert.equal(newSmall.keepCash.paymentYen, oldSmall.keepCash.paymentYen);
+  assert.equal(newSmall.keepCash.endingBalanceYen, 0);
+  assert.equal(newSmall.keepCash.endingCashYen, oldSmall.keepCash.endingCashYen);
 });
