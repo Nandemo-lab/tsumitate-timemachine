@@ -41,6 +41,10 @@ try {
         if (route === "goal-cost") {
           await page.getByRole("button", { name: "必要な月額を比較する" }).click();
           await page.getByRole("heading", { name: "同じ目標額まで積み立てる場合" }).waitFor();
+          const nisaText = await page.getByRole("complementary", { name: "NISA枠との照合" }).innerText();
+          for (const phrase of ["1月1日時点で18歳以上", "年齢や口座開設資格を判定する機能ではありません", "2027年1月", "0〜17歳", "年60万円", "600万円", "成長投資枠はありません", "成人枠との判定を使わず"]) {
+            if (!nisaText.includes(phrase)) failures.push(`${width} ${path}: calculated NISA age boundary missing ${phrase}`);
+          }
         }
         if (route === "withdrawal") {
           await page.getByRole("button", { name: "取り崩しを試算する" }).click();
