@@ -102,11 +102,11 @@ export const COMPARE_PAGES: ComparePage[] = [
     slug: "sp500-vs-nasdaq100",
     fundAId: "sp500",
     fundBId: "nasdaq100",
-    metaTitle: "S&P500 vs NASDAQ100 どっちがいい？リスク・リターン・積立実績を比較",
+    metaTitle: "S&P500とNASDAQ100の違い｜投資対象・費用・積立実績を比較",
     metaDescription:
       "eMAXIS Slim米国株式（S&P500）とiFreeNEXT NASDAQ100を同じ開始月・月額で比較。2022年の暦年リターンと積立途中の元本割れを、公式月次データの範囲で確認します。",
-    relatedDescription: "安定の500社 vs ハイテク100社",
-    h1: "S&P500とNASDAQ100、リスクとリターンどっちを選ぶ？",
+    relatedDescription: "米国の複数業種 vs 非金融大型株への集中",
+    h1: "S&P500とNASDAQ100の違い｜投資対象・費用・積立実績を比べる",
     intro:
       "比較対象は指数そのものではなく、eMAXIS Slim米国株式（S&P500）とiFreeNEXT NASDAQ100の国内投信です。商品設定後の共通期間について、同じ月額の積立経路と銘柄構成を分けて比べます。",
     searchIntentAnswer:

@@ -39,8 +39,14 @@ baselineModule._compile(ts.transpileModule(execFileSync("git", ["show", "7d758b3
 delete fundModule.formatAnnualReturn;
 for (const previous of baselineModule.exports.COMPARE_PAGES) {
   const current = COMPARE_PAGES.find((page) => page.slug === previous.slug);
+  // Search Console 28-day evidence selected this page for a title/H1 rewrite.
+  // Pin the exact new heading, while all other comparisons retain the baseline.
+  const approvedHeading = previous.slug === "sp500-vs-nasdaq100"
+    ? "S&P500とNASDAQ100の違い｜投資対象・費用・積立実績を比べる"
+    : previous.h1;
   for (const key of ["slug", "h1", "fundAId", "fundBId", "simYear", "simMonth", "simAmount"]) {
-    if (JSON.stringify(current[key]) !== JSON.stringify(previous[key])) throw new Error(`unexpected regression ${previous.slug} ${key}`);
+    const expected = key === "h1" ? approvedHeading : previous[key];
+    if (JSON.stringify(current[key]) !== JSON.stringify(expected)) throw new Error(`unexpected regression ${previous.slug} ${key}`);
   }
   const authorizedFaqs = {
     "orukan-vs-sp500": [
@@ -145,9 +151,13 @@ for (const previous of baselineModule.exports.COMPARE_PAGES) {
     if (!(authorizedFaqs[previous.slug] ?? []).includes(oldFaq.q) && newFaq.a !== oldFaq.a) throw new Error(`unexpected FAQ regression ${previous.slug}`);
   }
   const authorizedMetadata = new Set(["orukan-vs-sp500", "vt-vs-sp500", "schd-vs-vym", "schd-vs-sp500", "orukan-vs-schd", "nasdaq100-vs-fangplus", "orukan-vs-fangplus"]);
-  if (!authorizedMetadata.has(previous.slug) && (current.metaTitle !== previous.metaTitle || current.metaDescription !== previous.metaDescription)) throw new Error(`metadata regression ${previous.slug}`);
+  const approvedSpNasdaqTitle = previous.slug === "sp500-vs-nasdaq100" &&
+    current.metaTitle === "S&P500とNASDAQ100の違い｜投資対象・費用・積立実績を比較" &&
+    current.metaDescription === previous.metaDescription;
+  if (!authorizedMetadata.has(previous.slug) && !approvedSpNasdaqTitle &&
+      (current.metaTitle !== previous.metaTitle || current.metaDescription !== previous.metaDescription)) throw new Error(`metadata regression ${previous.slug}`);
 }
-console.log("PASS: all 15 compare H1/slug/simulation unchanged; only authorized fact-correction FAQs changed; metadata changes limited to authorized fact corrections");
+console.log("PASS: all 15 compare slugs/simulation unchanged; one exact GSC-backed H1/title rewrite and authorized fact-correction FAQs; other metadata retained");
 const read = (file) => fs.readFileSync(path.join(root, file), "utf8");
 const vt = JSON.parse(read("data/verified/vt-monthly.json")).observations;
 const fileKey = { india: "inda", emerging: "eem" };
