@@ -271,9 +271,7 @@ export function formatCurrency(amount: number): string {
   return `${sign}${abs.toLocaleString()}円`;
 }
 
-export function formatCurrencyFull(amount: number): string {
-  return `${amount < 0 ? "-" : ""}${Math.abs(amount).toLocaleString()}円`;
-}
+export { formatCurrencyFull } from "./currency-format";
 
 export function calcElapsedMonths(startYear: number, startMonth: number): number {
   return (CURRENT_YEAR - startYear) * 12 + (CURRENT_MONTH - startMonth) + 1;

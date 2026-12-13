@@ -1,6 +1,6 @@
 import type { GuidePage } from "./guide-pages";
 import { compareFeeHorizons } from "./goal-fee-simulation";
-import { formatCurrencyFull } from "./simulation";
+import { formatCurrencyFull } from "./currency-format";
 
 const feeExamples = compareFeeHorizons({
   targetToday: 1_000_000, years: 20, grossAnnualPercent: 4,

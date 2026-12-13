@@ -35,3 +35,10 @@ test("all 12 existing and fixed-137 product routes keep their history-free rende
   assert.match(read("app/[slug]/RightsSafeFundLanding.tsx"), /<RightsSafeAssumptionClient \/>/);
   assert.match(read("app/fund/[slug]/RightsSafeProductProfile.tsx"), /href="\/tools\/goal-cost"/);
 });
+
+test("guide formatting does not import a historical calculator only to print yen", () => {
+  const guide = read("lib/planning-guides-phase14-content.ts");
+  assert.match(guide, /from "\.\/currency-format"/);
+  assert.doesNotMatch(guide, /from "\.\/simulation"|return-series|monthlyReturn/);
+  assert.match(read("lib/simulation.ts"), /export \{ formatCurrencyFull \} from "\.\/currency-format"/);
+});
