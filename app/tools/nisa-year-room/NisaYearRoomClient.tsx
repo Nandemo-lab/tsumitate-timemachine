@@ -43,13 +43,13 @@ export default function NisaYearRoomClient() {
   return <section aria-labelledby="nisa-room-heading" className="space-y-6">
     <div className="rounded-xl border border-[#D9E3E8] bg-white p-5">
       <h2 id="nisa-room-heading" className="text-xl font-bold">今年の残り枠に購入予定を当てはめる</h2>
-      <p className="mt-2 text-sm leading-7">初期値は入力例です。金額は評価額ではなく取得価額（簿価）を入力し、すでに購入した額には今年売却した分も含めてください。入力内容は送信しません。</p>
+      <p className="mt-2 text-sm leading-7">初期値は入力例です。金額は評価額ではなく取得価額（簿価）を入力し、すでに購入した額には今年売却した分も含めてください。今年購入した額は、枠ごとに現在保有中の取得価額と今年売却した取得価額の合計以下になるよう、2024年以降の新NISA口座（過去の金融機関で保有する分も含む）の記録を照合してください。旧NISAの保有分は含めません。入力内容は送信しません。</p>
       <div className="mt-5 grid gap-4 sm:grid-cols-2">{fields.map(({ key, label, hint }) => <label key={key} className="text-sm font-semibold leading-6">{label}
         <input type="number" min={key === "remainingMonths" ? 1 : 0} max={key === "remainingMonths" ? 12 : 18000000} step="1" inputMode="numeric" value={Number.isFinite(input[key]) ? input[key] : ""} onChange={event => { const value = event.currentTarget.valueAsNumber; setInput(previous => ({ ...previous, [key]: value })); }} className="mt-2 block min-h-12 w-full rounded-lg border border-slate-300 px-3 text-base font-normal" />
         {hint && <span className="mt-1 block text-xs font-normal text-slate-600">{hint}</span>}
       </label>)}</div>
     </div>
-    {!result ? <p role="alert" className="rounded-lg border border-rose-300 bg-rose-50 p-4 text-sm text-rose-800">空欄や負の値をなくし、年間枠・保有中と今年売却した取得価額の合計が制度上限を超えていないか確認してください。成長投資枠の取得価額は合計以下にしてください。</p> : <>
+    {!result ? <p role="alert" className="rounded-lg border border-rose-300 bg-rose-50 p-4 text-sm text-rose-800">空欄や負の値をなくし、年間枠・保有中と今年売却した取得価額の合計が制度上限を超えていないか確認してください。成長投資枠の取得価額は合計以下にし、今年購入した額は、各枠の保有中と今年売却した取得価額の合計以下にしてください。</p> : <>
       <p className="rounded-lg border border-[#C9DFE6] bg-[#F2F7F9] p-4 text-sm leading-7">合計の非課税保有限度額を両枠で共有します。同じ月に両方を買うとき、共通枠が少なければ先にどちらへ割り当てるかで内訳が変わります。以下は購入順を変えた制度上の枠だけの比較です。</p>
       <Allocation title="各回につみたて投資枠を先に割り当てる場合" value={result.tsumitateFirst} />
       {!result.sameAllocation && <Allocation title="各回に成長投資枠を先に割り当てる場合" value={result.growthFirst} />}

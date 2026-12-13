@@ -100,8 +100,22 @@ try {
         }
         await page.getByRole('spinbutton', { name: '現在保有中の新NISA商品の取得価額：合計（円）' }).fill('17900000')
         await page.getByRole('spinbutton', { name: '今年売却した新NISA商品の取得価額：合計（円）' }).fill('100000')
-        if (!await page.getByText('1,800,000円').count()) {
+        const outsideRoom = page.locator('section[aria-labelledby="nisa-room-heading"] section p')
+          .filter({ hasText: 'この入力条件では枠に入らない予定額' })
+        if (await outsideRoom.count() !== 1 || !(await outsideRoom.innerText()).includes('1,800,000円')) {
           throw new Error(`${path} at ${width}px: current-year sale incorrectly restored room`)
+        }
+        const purchasedGrowth = page.getByRole('spinbutton', { name: '今年すでに買った額：成長投資枠（円）' })
+        const nisaInputError = page.locator('section[aria-labelledby="nisa-room-heading"] p[role="alert"]')
+        await purchasedGrowth.fill('2400000')
+        await nisaInputError.waitFor({ state: 'visible' })
+        if (await outsideRoom.count()) {
+          throw new Error(`${path} at ${width}px: inconsistent acquisition values still displayed as available NISA room`)
+        }
+        await purchasedGrowth.fill('0')
+        await nisaInputError.waitFor({ state: 'hidden' })
+        if (await outsideRoom.count() !== 1 || !(await outsideRoom.innerText()).includes('1,800,000円')) {
+          throw new Error(`${path} at ${width}px: valid input did not restore the NISA result`)
         }
       }
       if (path === '/tools/goal-cash-allocation') {
