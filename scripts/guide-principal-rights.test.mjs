@@ -20,4 +20,13 @@ test("published guide template does not calculate third-party historical returns
   assert.doesNotMatch(content, /\bsimulate\(|formatAnnualReturn\(|nisaMonthly10kExample|continuationOrcanExample/);
   assert.match(content, /guideMonths\(2020, 1\) \* 10000/);
   assert.match(content, /guideMonths\(2020, 1\) \* 30000/);
+  // The cards render only contribution count × monthly amount. A source label
+  // must not promise historical performance or price movement in that card.
+  const cards = [...content.matchAll(/simRows:\s*\[([\s\S]*?)\]/g)];
+  assert.ok(cards.length >= 40, "expected the guide card inventory");
+  for (const card of cards) {
+    for (const [, label] of card[1].matchAll(/label:\s*"([^"]+)"/g)) {
+      assert.doesNotMatch(label, /実績|価格変動/, `principal-only card label: ${label}`);
+    }
+  }
 });

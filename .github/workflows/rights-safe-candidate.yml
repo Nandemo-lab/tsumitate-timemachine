@@ -13,6 +13,7 @@ on:
       - 'components/**'
       - 'lib/**'
       - 'scripts/*rights-safe*'
+      - 'scripts/guide-principal-rights.test.mjs'
       - 'scripts/candidate-links*'
       - 'scripts/staged-release-live-audit*'
       - 'scripts/write-release-approval*'
@@ -36,6 +37,8 @@ jobs:
           cache: npm
       - name: Install pinned dependencies
         run: npm ci
+      - name: Keep guide principal cards free of historical-result promises
+        run: node --test scripts/guide-principal-rights.test.mjs
       - name: Build actual source in isolated mode
         env:
           RIGHTS_SAFE_CANDIDATE: '1'
