@@ -18,7 +18,7 @@ try {
   assert.ok(faqs);
   const frameAnswer = faqs.mainEntity.find(item => item.name.includes("つみたて投資枠と成長投資枠の違い"))?.acceptedAnswer?.text || "";
   for (const phrase of ["成人向けNISA", "年120万円", "投資信託・ETF", "年240万円",
-    "未成年者向け枠", "年60万円", "成長投資枠はありません", "金融庁の最新一覧"]) {
+    "未成年者向け枠", "年60万円", "成長投資枠はありません", "金融庁の対象商品届出一覧", "資産運用業協会の対象商品一覧", "金融機関"]) {
     assert.ok(frameAnswer.includes(phrase), `FAQ missing: ${phrase}`);
   }
   const lifetime = faqs.mainEntity.find(item => item.name.includes("非課税枠はどう使えば"))?.acceptedAnswer?.text || "";
@@ -33,9 +33,10 @@ try {
   for (const href of [
     "https://www.fsa.go.jp/policy/nisa2/know/index.html",
     "https://www.fsa.go.jp/policy/nisa2/products/",
+    "https://www.imaj.or.jp/find/nisa_growth_productslist/",
   ]) assert.ok(await page.locator(`a[href="${href}"]`).count() > 0, href);
   assert.equal(await page.locator('a[href="https://www.fsa.go.jp/policy/nisa2/about/tsumitate/index.html"]').count(), 0);
-  console.log("NISA beginner: adult/minor limits, ETF, principal-only claim, current FSA source in real HTML");
+  console.log("NISA beginner: adult/minor limits, ETF, principal-only claim, current FSA and IMAJ sources in real HTML");
 } finally {
   await browser.close();
 }
