@@ -1,21 +1,46 @@
 import { calculateMortgagePrepayLiquidity, type MortgagePrepayInput } from "./mortgage-prepay-liquidity.ts";
 
 /**
- * Compare identical cash flows using the existing annuity-payment convention.
- * All three schedules settle rounding residue in the original final month.
+ * Compare a single prepayment under one discrete-yen repayment schedule.
+ * The original calculator supplies input validation; this tool calibrates
+ * both monthly payments so monthly ceiling interest cannot cause a balloon.
  */
 export function calculatePrepaymentMethods(input: MortgagePrepayInput) {
-  // Reuse the established range checks and rounded monthly annuity amounts.
-  const base = calculateMortgagePrepayLiquidity(input);
+  calculateMortgagePrepayLiquidity(input);
   const monthlyRate = input.annualRateBps / 10_000 / 12;
-  const originalPaymentYen = base.keepCash.paymentYen;
+
+  const monthlyPaymentForTerm = (principalYen: number): number => {
+    if (principalYen === 0) return 0;
+    const clearsWithinTerm = (paymentYen: number): boolean => {
+      let balanceYen = principalYen;
+      for (let month = 1; month <= input.remainingMonths; month++) {
+        balanceYen = Math.max(0, balanceYen + Math.ceil(balanceYen * monthlyRate) - paymentYen);
+        if (balanceYen === 0) return true;
+      }
+      return false;
+    };
+    // Paying the entire initial balance plus one month's interest in month 1
+    // is a proven upper bound; binary search finds the minimum whole-yen
+    // payment clearing the actual rounded schedule within the term.
+    let low = 0;
+    let high = principalYen + Math.ceil(principalYen * monthlyRate);
+    while (low + 1 < high) {
+      const mid = Math.floor((low + high) / 2);
+      if (clearsWithinTerm(mid)) high = mid;
+      else low = mid;
+    }
+    return high;
+  };
+
+  const originalPaymentYen = monthlyPaymentForTerm(input.balanceYen);
+  const reducedPaymentYen = monthlyPaymentForTerm(input.balanceYen - input.prepaymentYen);
 
   const project = (method: "keep" | "reduce" | "shorten") => {
     const prepay = method !== "keep";
     let balanceYen = input.balanceYen - (prepay ? input.prepaymentYen : 0);
     let cashYen = input.openingCashYen - (prepay ? input.prepaymentYen + input.prepaymentFeeYen : 0);
     const scheduledPaymentYen = balanceYen === 0 ? 0 :
-      method === "reduce" ? base.prepay.paymentYen : originalPaymentYen;
+      method === "reduce" ? reducedPaymentYen : originalPaymentYen;
     let minimumCashYen = cashYen;
     let firstBelowFloorMonth: number | null = cashYen < input.reserveFloorYen ? 0 : null;
     let payoffMonth: number | null = balanceYen === 0 ? 0 : null;
@@ -26,9 +51,7 @@ export function calculatePrepaymentMethods(input: MortgagePrepayInput) {
     for (let month = 1; month <= input.remainingMonths; month++) {
       const interestYen = Math.ceil(balanceYen * monthlyRate);
       const dueYen = balanceYen + interestYen;
-      // Ceiling the monthly interest can leave a few yen at the final month;
-      // settle that residual for EVERY method on the same contractual horizon.
-      const paidYen = month === input.remainingMonths ? dueYen : Math.min(scheduledPaymentYen, dueYen);
+      const paidYen = Math.min(scheduledPaymentYen, dueYen);
       balanceYen = dueYen - paidYen;
       if (payoffMonth === null && balanceYen === 0) payoffMonth = month;
       if (month <= input.horizonMonths) {
@@ -41,6 +64,7 @@ export function calculatePrepaymentMethods(input: MortgagePrepayInput) {
       }
     }
 
+    if (balanceYen !== 0 || payoffMonth === null) throw new RangeError("予定期間内に完済しない入力です。");
     return {
       paymentYen: scheduledPaymentYen, payoffMonth, endingBalanceYen, endingCashYen: cashYen,
       minimumCashYen, firstBelowFloorMonth, interestDuringHorizonYen, rows,
