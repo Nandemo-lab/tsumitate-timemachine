@@ -1,4 +1,4 @@
-import { calculateMortgagePrepayLiquidity, monthlyMortgagePaymentYen, type MortgagePrepayInput } from "./mortgage-prepay-liquidity.ts";
+import { calculateMortgagePrepayLiquidity, monthlyMortgagePaymentYen, monthlyMortgageInterestYen, type MortgagePrepayInput } from "./mortgage-prepay-liquidity.ts";
 
 /**
  * Compare a single prepayment under one discrete-yen repayment schedule.
@@ -7,10 +7,6 @@ import { calculateMortgagePrepayLiquidity, monthlyMortgagePaymentYen, type Mortg
  */
 export function calculatePrepaymentMethods(input: MortgagePrepayInput) {
   calculateMortgagePrepayLiquidity(input);
-  if (input.prepaymentYen === 0 && input.prepaymentFeeYen > 0) {
-    throw new RangeError("繰上返済額が0円の場合、手数料も0円にしてください。");
-  }
-  const monthlyRate = input.annualRateBps / 10_000 / 12;
 
   const originalPaymentYen = monthlyMortgagePaymentYen(input.balanceYen, input.remainingMonths, input.annualRateBps);
   const reducedPaymentYen = monthlyMortgagePaymentYen(input.balanceYen - input.prepaymentYen, input.remainingMonths, input.annualRateBps);
@@ -31,7 +27,7 @@ export function calculatePrepaymentMethods(input: MortgagePrepayInput) {
     const rows: { month: number; cashYen: number; balanceYen: number; paidYen: number }[] = [];
 
     for (let month = 1; month <= input.remainingMonths; month++) {
-      const interestYen = Math.ceil(balanceYen * monthlyRate);
+      const interestYen = monthlyMortgageInterestYen(balanceYen, input.annualRateBps);
       const dueYen = balanceYen + interestYen;
       const paidYen = Math.min(scheduledPaymentYen, dueYen);
       balanceYen = dueYen - paidYen;
