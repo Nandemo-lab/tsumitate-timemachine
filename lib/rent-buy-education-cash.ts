@@ -33,7 +33,9 @@ function requireInput(input: RentBuyEducationInput) {
   if (!Number.isSafeInteger(input.months) || input.months < 1 || input.months > 60 ||
     !Number.isSafeInteger(input.buy.loanYears) || input.buy.loanYears < 1 || input.buy.loanYears > 35 ||
     !Number.isFinite(input.buy.annualRatePercent) || input.buy.annualRatePercent < 0 ||
-    input.buy.annualRatePercent > 15 || Math.round(input.buy.annualRatePercent * 100) !== input.buy.annualRatePercent * 100 ||
+    input.buy.annualRatePercent > 15 ||
+    // A valid 0.29% can become 28.999999999999996 basis points in binary floats.
+    Math.abs(input.buy.annualRatePercent * 100 - Math.round(input.buy.annualRatePercent * 100)) > 1e-8 ||
     !amounts.every(yen) || input.buy.downPaymentYen > input.buy.priceYen ||
     !Array.isArray(input.educationBills) || input.educationBills.length > 3 ||
     !input.educationBills.every(entry => Number.isSafeInteger(entry.month) &&
