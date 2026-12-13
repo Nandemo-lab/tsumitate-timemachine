@@ -27,7 +27,8 @@ export function compareFixedSeoParity(inventory, live) {
     const liveIndexable = !/noindex/i.test(actual.robots ?? '') &&
       !/noindex/i.test(actual.xRobots ?? '');
     const builtIndexable = !!built.robots && !/noindex/i.test(built.robots);
-    if (liveIndexable && !builtIndexable) regressions.push({ path: built.path, reason: 'live indexable, candidate noindex or unspecified' });
+    if (liveIndexable !== builtIndexable) regressions.push({ path: built.path, reason:
+      liveIndexable ? 'live indexable, candidate noindex or unspecified' : 'live noindex, candidate indexable' });
     const expected = `${origin}${normalize(built.path)}`;
     if (actual.canonical?.length === 1 && actual.canonical[0].replace(/\/+$/, '') === expected.replace(/\/+$/, '') &&
         built.canonical?.replace(/\/+$/, '') !== expected.replace(/\/+$/, '')) {

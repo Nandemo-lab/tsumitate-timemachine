@@ -28,3 +28,11 @@ test('an unreviewed URL cannot replace any of the live 98 paths', () => {
   changed.existingRoutes[2].path = '/unexpected';
   assert.throws(() => compareFixedSeoParity(changed, live), /candidate existing paths differ/);
 });
+
+test('indexing a previously held live URL is also reported', () => {
+  const held = structuredClone(live);
+  held.pages[4].robots = 'noindex, follow';
+  const report = compareFixedSeoParity(inventory, held);
+  assert.ok(report.seoRegressions.some(item => item.path === '/existing-4' &&
+    item.reason === 'live noindex, candidate indexable'));
+});
