@@ -40,6 +40,7 @@ jobs:
           node scripts/guide-live-decisions.test.mjs
           node scripts/withdrawal-simulation.test.mjs
           node scripts/dual-goal-budget.test.mjs
+          node --experimental-strip-types --test scripts/education-deadlines-cash.test.mjs
           node scripts/funding-timing.test.mjs
           node scripts/plan-comparison.test.mjs
           node --test scripts/plan-handoff.test.mjs
