@@ -1563,7 +1563,7 @@ export const GUIDE_PAGES: GuidePage[] = [
     faqs: [
       { q: "つみたて投資枠と成長投資枠の違いは何ですか？", a: `成人向けのつみたて投資枠（年${formatManEn(NISA_LIMITS.tsumitateAnnual)}）は金融庁の基準を満たした投資信託・ETFに限定され、成長投資枠（年${formatManEn(NISA_LIMITS.growthAnnual)}）は個別株やより幅広いETF・投資信託も対象です。${KODOMO_NISA_LIMITS.startYear}年からの未成年者向け枠はつみたて投資枠だけで、成長投資枠はありません。${NISA_SYSTEM_DISCLAIMER}` },
       { q: `つみたて投資枠だけで${formatManEn(NISA_LIMITS.lifetimeTotal)}の非課税枠を使い切れますか？`, a: `成人向け枠では可能です。つみたて投資枠のみ年${formatManEn(NISA_LIMITS.tsumitateAnnual)}ずつ投資した場合、買付額ベースで${NISA_LIMITS.lifetimeTotal / NISA_LIMITS.tsumitateAnnual}年で${formatManEn(NISA_LIMITS.lifetimeTotal)}に到達します。成長投資枠で使えるのは総枠のうち${formatManEn(NISA_LIMITS.lifetimeGrowthOnly)}までです。未成年者向け枠の上限は別に${formatManEn(KODOMO_NISA_LIMITS.lifetimeTotal)}です。` },
-      { q: "オルカンやS&P500はどちらの枠で買えますか？", a: `挙げたeMAXIS Slimの2商品については成人向けのつみたて投資枠・成長投資枠で購入できます。${KODOMO_NISA_LIMITS.startYear}年からの未成年者は成長投資枠を使えません。金融庁の対象商品一覧と証券会社の取扱いを購入前に確認してください。` },
+      { q: "オルカンやS&P500はどちらの枠で買えますか？", a: `挙げたeMAXIS Slimの2商品については成人向けのつみたて投資枠・成長投資枠で購入できます。${KODOMO_NISA_LIMITS.startYear}年からの未成年者は成長投資枠を使えません。つみたて投資枠は金融庁の届出一覧、成長投資枠の国内籍投信は資産運用業協会の対象商品一覧を別々に確認し、購入前に証券会社で両枠の取扱いを照合してください。` },
       { q: "SCHDやVYMなど高配当ETFはどちらの枠で買えますか？", a: "米国ETF SCHD・VYMと、それらを投資対象とする国内投信は別商品です。NISA区分や取扱いは商品ごとに異なるため、証券会社の商品ページで確認してください。" },
       { q: "2つの枠はどちらから使うのが一般的ですか？", a: "「まずつみたて投資枠で長期積立の土台を作り、余裕資金ができたら成長投資枠を追加する」という順序が紹介されることが多いです。ただしこれは一つの考え方であり、資産状況や投資目的によって異なります。" },
       { q: "成長投資枠だけで積立設定はできますか？", a: "証券会社によっては成長投資枠でも毎月の積立設定に対応しています。つみたて投資枠と異なり対象商品が広いため、高配当ETFなどをつみたて感覚で定期購入したい場合に成長投資枠の積立設定が使われることがあります。" },
@@ -1580,8 +1580,9 @@ export const GUIDE_PAGES: GuidePage[] = [
       },
       {
         h2: "成長投資枠で購入できる商品の範囲",
-        body: `成人向けの成長投資枠では、つみたて投資枠の対象商品に加えて、上場株式（個別株）・ETF・REIT・高配当ファンドなど、より幅広い商品が購入対象になります。ただし整理・監理銘柄に指定されている株式や、信託期間20年未満・毎月分配型・デリバティブ取引を用いた一定の投資信託などは対象から除外されています。${KODOMO_NISA_LIMITS.startYear}年からの未成年者は成長投資枠を使えません。`,
+        body: `成人向けの成長投資枠では、つみたて投資枠の対象商品に加えて、上場株式（個別株）・ETF・REIT・高配当ファンドなど、より幅広い商品が購入対象になります。ただし整理・監理銘柄に指定されている株式や、信託期間20年未満・毎月分配型・デリバティブ取引を用いた一定の投資信託などは対象から除外されています。${KODOMO_NISA_LIMITS.startYear}年からの未成年者は成長投資枠を使えません。国内籍の投資信託・ETF等は資産運用業協会の対象一覧を確認し、米国上場ETFを含む個別商品の購入可否は利用する証券会社で確認します。`,
         simCallout: 0,
+        sourceLinks: [{ label: "資産運用業協会 成長投資枠の対象商品（国内籍投信・ETF等）", href: "https://www.imaj.or.jp/find/nisa_growth_productslist/" }],
       },
       {
         h2: "2つの枠を組み合わせる考え方",
