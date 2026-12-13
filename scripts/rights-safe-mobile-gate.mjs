@@ -40,6 +40,20 @@ try {
           await page.getByRole("button", { name: "取り崩しを試算する" }).click();
           await page.getByRole("heading", { name: "試算結果" }).waitFor();
         }
+        if (route === "own-data") {
+          await page.locator("#own-returns").fill("2025-01,2\n2025-02,-1");
+          await page.getByRole("button", { name: "端末内で計算" }).click();
+          await page.getByRole("heading", { name: /過去データを適用した結果/ }).waitFor();
+        }
+        // Check hydrated links too: calculations may reveal links absent from SSR HTML.
+        const localHrefs = await page.locator('a[href^="/"]').evaluateAll(links =>
+          links.map(link => link.getAttribute("href") || ""));
+        const allowed = new Set(["/", ...rightsSafeRoutes.map(item => `/tools/${item}/`)]);
+        for (const href of localHrefs) {
+          const path = href.split(/[?#]/, 1)[0].replace(/\/$/, "") || "/";
+          const destination = path === "/" ? "/" : `${path}/`;
+          if (!allowed.has(destination)) failures.push(`${width} ${route}: unbundled local link ${destination}`);
+        }
         if (route === "goal-cost" || route === "withdrawal") {
           const resultWidth = await page.evaluate(() => document.documentElement.scrollWidth);
           if (resultWidth > width + 1) failures.push(`${width} ${path}: result overflow ${resultWidth}`);
