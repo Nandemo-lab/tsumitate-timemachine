@@ -2347,19 +2347,19 @@ export const GUIDE_PAGES: GuidePage[] = [
     h1: "旧NISAから新NISAへの移行はどうなる？",
     intro:
       "2024年に始まった新NISAと、2023年までの旧NISA（一般NISA・つみたてNISA）は、制度上別の非課税枠として管理されています。この記事では、旧NISAで保有していた商品が新NISAへ自動的に移行するのか、非課税期間が終了した後どうなるのかを整理します。",
-    lastUpdated: "2026年7月",
+    lastUpdated: "2026年12月",
     systemCheck: [
       {
-        topic: "旧NISA（一般NISA・つみたてNISA）と新NISAの制度上の関係",
-        lastConfirmed: "2026-07-28",
-        source: "金融庁 NISA特設ウェブサイト",
-        sourceUrl: "https://www.fsa.go.jp/policy/nisa2/index.html",
+        topic: "2023年までの旧NISAと2024年からのNISAの外枠・移管可否",
+        lastConfirmed: "2026-12-14",
+        source: "金融庁 2023年までのNISA",
+        sourceUrl: "https://www.fsa.go.jp/policy/nisa2/till2023/",
       },
       {
-        topic: "旧NISAの非課税期間終了後の取り扱い",
-        lastConfirmed: "2026-07-28",
-        source: "国税庁「NISA及びつみたてNISAの非課税措置」",
-        sourceUrl: "https://www.nta.go.jp/taxes/shiraberu/taxanswer/joto/1932.htm",
+        topic: "旧NISA非課税期間終了後の課税口座移管と取得価額",
+        lastConfirmed: "2026-12-14",
+        source: "日本証券業協会 NISAのよくある質問 Q14",
+        sourceUrl: "https://www.jsda.or.jp/nisa/faq/",
       },
     ],
     points: [
@@ -2369,7 +2369,7 @@ export const GUIDE_PAGES: GuidePage[] = [
       },
       {
         title: "新NISAへのロールオーバーはできない",
-        body: "旧制度では非課税期間満了時に翌年の非課税枠へ商品を移す「ロールオーバー」が可能でしたが、新NISAではこのロールオーバーの仕組みは設けられていません。旧NISAの商品を新NISAの非課税枠に移すには、一度売却して新NISA枠内で買い直す必要があります。",
+        body: "2023年までの一般NISA・つみたてNISAで買った商品は、2024年以降のNISAへそのまま移管（ロールオーバー）できません。旧制度の非課税期間中は保有を続けられ、満了前に売却するか、満了後に課税口座へ払い出すかを確認します。新NISAで同じ商品を保有するには、旧制度の商品を売却し、新たな年間投資枠内で買い直す必要があります。",
       },
       {
         title: "旧NISAの非課税期間が終了すると、課税口座へ移管される",
@@ -2387,7 +2387,7 @@ export const GUIDE_PAGES: GuidePage[] = [
     faqs: [
       { q: "旧NISAで保有している商品は自動的に新NISA口座に移りますか？", a: "移りません。旧NISA（一般NISA・つみたてNISA）と新NISAは別枠で管理されており、自動的な移行は行われません。新NISA枠で保有したい場合は、旧NISA内の商品を売却し、新NISA枠で改めて買い付ける必要があります。" },
       { q: "旧NISAの非課税期間が終了したらどうなりますか？", a: "非課税期間（一般NISAは5年、つみたてNISAは20年）が終了すると、保有商品は自動的に特定口座・一般口座（課税口座）に移管されます。移管時点の時価が新たな取得価額として引き継がれます。" },
-      { q: "旧NISAの非課税期間中に売却した場合、新NISAの非課税枠は増えますか？", a: "増えません。旧NISA口座と新NISA口座は別の非課税枠として管理されているため、旧NISA内での売却は新NISAの生涯非課税保有限度額（1,800万円）に影響しません。" },
+      { q: "旧NISAの非課税期間中に売却した場合、新NISAの非課税枠は増えますか？", a: `増えません。旧NISA口座と新NISA口座は別の非課税枠として管理されているため、旧NISA内での売却は成人向け新NISAの生涯非課税保有限度額（${formatManEn(NISA_LIMITS.lifetimeTotal)}）に影響しません。` },
       { q: "つみたてNISAと一般NISAで非課税期間は違いますか？", a: "異なります。一般NISAの非課税期間は5年、つみたてNISAの非課税期間は20年です。それぞれの非課税期間が終了するタイミングで、保有商品は課税口座へ移管されます。" },
       { q: "旧NISA口座で保有中の商品も、新NISAの非課税枠を使い切ったら影響しますか？", a: "影響しません。新NISAの非課税枠（年間投資枠・生涯非課税保有限度額）の計算には、旧NISA口座で保有している商品は含まれません。" },
     ],
@@ -2397,19 +2397,21 @@ export const GUIDE_PAGES: GuidePage[] = [
         h2: "旧NISAと新NISAが別枠で管理される仕組み",
         body: "2024年に始まった新NISAは、2023年までの旧NISA（一般NISA・つみたてNISA）とは別の制度として設計されています。旧NISA口座で保有していた商品は新NISAの非課税枠には含まれず、旧NISA口座はそのまま非課税期間満了まで存続します（出典：金融庁 NISA特設ウェブサイト）。",
         sourceLinks: [
-          { label: "金融庁 NISA特設ウェブサイト", href: "https://www.fsa.go.jp/policy/nisa2/index.html" },
+          { label: "金融庁 2023年までのNISA", href: "https://www.fsa.go.jp/policy/nisa2/till2023/" },
         ],
         simCallout: 0,
       },
       {
-        h2: "新NISAにロールオーバーの仕組みがない理由",
-        body: "旧制度（一般NISA）では非課税期間満了時にロールオーバーという移行の仕組みがありましたが、新NISAの生涯非課税保有限度額は「簿価残高」で管理される方式に変わったため、ロールオーバーという仕組み自体が設けられていません。新NISA枠で保有し直したい場合は、旧NISA内の商品を売却し、新NISA枠で改めて買い付ける必要があります。",
+        h2: "旧NISAから新NISAへのロールオーバー可否",
+        body: "金融庁は、2023年までの一般NISA・つみたてNISAの商品を2024年以降のNISAへ移管（ロールオーバー）できないと案内しています。旧制度の非課税期間を使い続けるか、満了前に売却するか、満了後に課税口座へ払い出すかを確認します。新NISAで同じ商品を買い直す場合は、その年の新規買付けとして年間投資枠を使用します。",
+        sourceLinks: [{ label: "金融庁 2023年までのNISA", href: "https://www.fsa.go.jp/policy/nisa2/till2023/" }],
       },
       {
         h2: "非課税期間終了後の課税口座への移管",
-        body: `旧NISAの非課税期間（一般NISAは5年、つみたてNISAは20年）が終了すると、保有商品は自動的に特定口座・一般口座（課税口座）に移管されます。移管時点の時価が新たな取得価額として引き継がれ、以後の譲渡益・配当には課税口座の税率（合計${formatTaxRate(TAX_RATES.totalOnGainsAndDividends)}）が適用されます（出典：国税庁「NISA及びつみたてNISAの非課税措置」）。${NISA_SYSTEM_DISCLAIMER} 新NISA制度に関する他のテーマは[制度ガイド一覧](/guide/system)でまとめて確認できます。`,
+        body: `旧NISAの非課税期間（一般NISAは5年、つみたてNISAは20年）が終了すると、保有商品は特定口座または一般口座（課税口座）に移管されます。特定口座を開設済みなら原則として特定口座へ、未開設なら一般口座へ移され、特定口座から一般口座への変更希望には所定の手続きが必要です。移管時点の時価が課税口座での取得価額となり、以後の譲渡益・配当には原則として課税口座の税率（合計${formatTaxRate(TAX_RATES.totalOnGainsAndDividends)}）が適用されます。${NISA_SYSTEM_DISCLAIMER} 新NISA制度に関する他のテーマは[制度ガイド一覧](/guide/system)でまとめて確認できます。`,
         sourceLinks: [
-          { label: "国税庁「NISA及びつみたてNISAの非課税措置」", href: "https://www.nta.go.jp/taxes/shiraberu/taxanswer/joto/1932.htm" },
+          { label: "日本証券業協会 NISAのよくある質問 Q14", href: "https://www.jsda.or.jp/nisa/faq/" },
+          { label: "国税庁 株式等を譲渡したときの課税", href: "https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1463.htm" },
         ],
       },
     ],
