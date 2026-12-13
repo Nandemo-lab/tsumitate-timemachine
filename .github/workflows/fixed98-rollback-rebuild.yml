@@ -1,0 +1,60 @@
+name: Fixed 98 rollback rebuild audit
+
+on:
+  pull_request:
+    branches: ['codex/phase*-integrated-*']
+    paths:
+      - '.github/workflows/fixed98-rollback-rebuild.yml'
+      - 'scripts/audit-fixed98-rebuild.mjs'
+      - 'docs/operations/phase-v-fixed98-rebuild-audit-2026-12-14.md'
+
+permissions:
+  contents: read
+
+jobs:
+  pinned-production-source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out audit instructions and saved live digest ledger
+        uses: actions/checkout@v6
+        with:
+          path: audit
+      - name: Check out exact production source, never the candidate
+        uses: actions/checkout@v6
+        with:
+          ref: e3567040cb15c096d869f5c69c1fdfda5ef954b5
+          path: legacy
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: legacy/package-lock.json
+      - name: Install and build only the exact production source
+        working-directory: legacy
+        env:
+          NEXT_TELEMETRY_DISABLED: '1'
+        run: |
+          npm ci
+          npm run build
+      - name: Start isolated legacy Next server
+        working-directory: legacy
+        run: |
+          npm run start -- -p 3000 > /tmp/fixed98-rebuild.log 2>&1 &
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:3000/ > /dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/fixed98-rebuild.log
+          exit 1
+      - name: Compare every published route and probe assets, RSC and OG
+        run: node audit/scripts/audit-fixed98-rebuild.mjs
+      - name: Preserve digest-only diagnostic evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fixed98-rebuild-diagnostic-${{ github.run_id }}
+          path: rollback-evidence/fixed98-rebuild-comparison.json
+          if-no-files-found: warn
+          retention-days: 7
