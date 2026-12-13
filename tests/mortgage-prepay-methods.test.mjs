@@ -144,3 +144,15 @@ test("legacy reduction and three-way comparison share yen-rounded amortization a
     }
   }
 });
+
+test("no prepayment has no fee; both calculators reject a fee without a prepayment", () => {
+  const valid = { ...base, prepaymentYen: 0, prepaymentFeeYen: 0, horizonMonths: 10 };
+  const old = calculateMortgagePrepayLiquidity(valid);
+  const methods = calculatePrepaymentMethods(valid);
+  assert.deepEqual(old.prepay.rows, old.keepCash.rows);
+  assert.equal(old.prepay.endingCashYen, methods.paymentReduction.endingCashYen);
+  const invalid = { ...valid, prepaymentFeeYen: 1 };
+  const expected = { name: "RangeError", message: "繰上返済額が0円の場合、手数料も0円にしてください。" };
+  assert.throws(() => calculateMortgagePrepayLiquidity(invalid), expected);
+  assert.throws(() => calculatePrepaymentMethods(invalid), expected);
+});

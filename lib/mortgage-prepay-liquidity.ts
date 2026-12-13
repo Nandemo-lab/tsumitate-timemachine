@@ -42,6 +42,9 @@ export function calculateMortgagePrepayLiquidity(input: MortgagePrepayInput) {
     input.horizonMonths > input.remainingMonths) {
     throw new RangeError("残債、繰上返済額、手数料、現金、期間と仮定金利を確認してください。");
   }
+  if (input.prepaymentYen === 0 && input.prepaymentFeeYen > 0) {
+    throw new RangeError("繰上返済額が0円の場合、手数料も0円にしてください。");
+  }
   const r = input.annualRateBps / 10_000 / 12;
   const project = (prepay: boolean) => {
     let balance = input.balanceYen - (prepay ? input.prepaymentYen : 0);

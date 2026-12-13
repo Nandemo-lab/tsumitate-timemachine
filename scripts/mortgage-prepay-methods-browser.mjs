@@ -32,6 +32,15 @@ try {
   const old = await page.goto(origin + "/tools/mortgage-prepay-liquidity");
   assert.equal(old?.status(), 200);
   assert.ok(await page.locator(`a[href="${path}"]`).count() > 0, "incoming route from existing calculator");
+  await page.getByLabel(/今すぐ繰上返済する額/).fill("0");
+  const fee = page.getByLabel(/繰上返済の手数料/);
+  await fee.fill("0.01");
+  const oldError = page.locator('main article p[role="alert"]');
+  await oldError.waitFor();
+  assert.match((await oldError.textContent()) || "", /繰上返済額が0円の場合、手数料も0円/);
+  await fee.fill("0");
+  await page.getByRole("heading", { name: "現金を残す案と繰上返済する案" }).waitFor();
+  assert.equal(await oldError.count(), 0, "zero prepayment and zero fee remains a valid reference");
   const xml = await (await page.request.get(origin + "/sitemap.xml")).text();
   assert.ok(!xml.includes(path), "new noindex tool must stay outside sitemap");
   console.log("Mortgage prepayment methods: 4 widths, real HTTP, changed input, noindex, canonical, inbound link and sitemap exclusion");
