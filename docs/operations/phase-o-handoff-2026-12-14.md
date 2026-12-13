@@ -115,3 +115,9 @@
 - 固定公開98 manifestに `/tools/` 経路は0件。GSC実測28日で表示が多い `/compare/orukan-vs-nasdaq100`（973表示）を本番Cloud Browserで開くと、固定過去実績の公開旧版で数値入力欄はない。開発版の権利安全な本人仮定フォームと別物であり、旧数値を新版へ転記・配信しない。独立計算URLではなく、本番トップ `/` の簡易選択計算を対象にした。トップ自体のGSCページ別表示回数はGSC Wizard connectorが `INVALID_ARGUMENT` を返し未取得、表示上位と主張しない。
 - 2026-12-14 JST、本番トップをCloud Browserの1363px幅で実操作。オルカン2018年11月・月3万円の入口657万円、月1万円に変更すると219万円。NASDAQ100へ変更すると公式実績開始2018年9月へ自動調整され、月1万円の入口298万円。詳細結果は2018年9月〜2026年9月の97か月×1万円で元本97万円、評価298万円、損益201万円と画面内で整合。空欄はトップのボタン選択式UIに入力欄がなく対象外。選択と結果への更新操作に再現できる欠陥はなし。
 - 本番375/390/430pxの実操作・横はみ出しは未検査。Cloud Browser APIはviewport変更を提供せず、ローカルChromium実体がなくPlaywright公式ダウンロードが403。既存のMobile visual CIは開発候補の隔離ビルドを対象とし、本番98のモバイル実操作証拠ではない。重複CIのため一時的な本番専用PRは作らず、コード変更なし。公開98/39の権利境界・本番状態に変更なし。
+
+## フェーズU：動的NISA判定と独立39のP1監査
+
+- PR #288（最終head `f6015ff3a63c2f0baf582c406c2fad833091e39d`）を開発本線 `7226dae5dad15a02c9b5f7ef8973f5d00d77d07d` に統合。`/tools/goal-cost/` は計算後の結果だけで成人NISA枠を年齢無限定に見せていた。成人対象・年齢未判定の境界と2027年からの未成年別枠を結果内に明示。`/tools/plan/`・`/tools/nisa-budget/` を含む3経路の未成年制度数値を `KODOMO_NISA_LIMITS` と `formatManEn` に統一し、直接記載を解消。金融庁公式と独立レビュー照合済み。
+- 最終head 4CI success：Independent `49143081198`、Phase N mobile `49143081290`（独立39×3幅・goal-cost計算後の制度境界を実操作）、Mobile visual `49143081225`、Planning browser `49143081242`。最新統合前dev `23c3bc0bacbef59d1c7fd46a8cc2d43c29bbb4e2` とのmerge-tree競合なし。実本番未配信、開発ソースのnoindex、固定39/137公開停止条件、98本番URLは不変。
+- P1残り4経路の実HTMLと金融庁一次案内、計算を監査。`fee-impact` は20年の実HTML/関数/閉形式を突合、`withdrawal` は12か月の単純収支、`own-data` は架空2か月の算術と同梱/送信境界を確認。この範囲で追加の確定欠陥なし。`own-data` の利用者持込系列は個別の権利未審査。全39経路の公開保留を維持し、同一ドメイン137の権利/SEO/HTTPゲートを省略しない。詳細は `docs/operations/phase-u-independent39-rights-ledger-2026-12-14.md`。
