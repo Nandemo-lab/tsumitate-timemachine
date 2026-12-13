@@ -32,3 +32,10 @@
 - PR #273 を `7bba57fd1153e58957c33e52f5687056917a0c62` へ開発本線のみ統合。複数の学費支払月・支払額と初期資金から、各支払後の現金残高、最初の不足時期、全支払に間に合う最低月額を1円単位で計算する `/plan/education-cashflow` を追加した。投資利回り・物価・税金は計算に含めない旨を画面に明示。金融庁の資産形成基礎へのリンクを掲載。
 - 計算単体5件、Next build、モバイル375/390/430pxでのHTTP 200・操作・noindex・横幅を含む Mobile visual gate `49131815390` は成功。39候補の権利安全隔離検査と3幅の全経路検査 `49131815427` も成功。Independent calculators workflow `49131815392` は統合時点でGitHub Actionsの実行待ちだったが、新計算の単体テストとビルドは成功した Mobile gate でも実行済み。
 - この新経路はnoindexでサイトマップと固定39/137公開候補の外に置き、追加の権利・有用性・実HTTP審査まで本番公開対象へ自動追加しない。実本番98 URLは不変。
+
+## フェーズR：固定137のSEO・権利停止条件
+
+- PR #277（head `33ac28a03399aaa34bb37d061d9fedbc3bcf7272`）は固定98の保存済み本番SEOと開発HTMLを全件突合する回帰監査。現時点ではdraftでCI実行待ち、開発本線へ未統合。根拠は PR #272 の固定137 CI成果物と保存済み2026-12-08本番98 HTTP証拠で、公開直前には再取得が必要。
+- 開発ビルドの既存98のうち9 URL（`/from/2019〜2024`、`/orukan/monthly/30000`、`/ranking`、`/ranking/high-return`）は意図的に `noindex,follow`・canonicalなし。保存済み本番では同じ9 URLが `index,follow`・自己canonical。検索意図・第三者過去系列の権利確認が済むまで一括noindex解除も全137置換も行わない。
+- 追加39経路は開発HTMLで39/39 `noindex,nofollow`、自己canonical 39/39。別origin用の独立候補artifactは39 URL・65配信ファイル・18参照アセットでCI監査済み、source SHA `c48dd9dbdd963a18793218b9d0fc6546138ff1ec`、originは `https://plan.tsumitate-timemachine.com`。39 HTMLの公開用metaはindex,followだが、同一ドメイン用配信物ではない。`prepare-rights-safe-public.mjs` は同一originを拒否する。
+- Vercel正規連携で現在の本番aliasを再照合。deployment `dpl_HphcVq2gQv7qTvoax9fuApxWbxW9` はREADY、source `e3567040cb15c096d869f5c69c1fdfda5ef954b5`（main）。固定manifestと一致。開発全量には過去系列server chunkが残り、exact 137 Worker route mapがない。公開可能SHAは未確定、本番98 URL不変。
