@@ -46,6 +46,12 @@ try {
             if (!nisaText.includes(phrase)) failures.push(`${width} ${path}: calculated NISA age boundary missing ${phrase}`);
           }
         }
+        if (route === "scenario/later-raise-plan") {
+          const description = await page.locator('meta[name="description"]').getAttribute("content");
+          const rows = await page.locator("main article table tbody tr").allInnerTexts();
+          if (!description?.includes("月4万円を継続する案と比べて") || description.includes("同じ元本の継続案")) failures.push(`${width} ${path}: metadata promises equal principal despite different inputs`);
+          if (rows.length !== 2 || !rows[0].includes("12,000,000円") || !rows[1].includes("13,800,000円")) failures.push(`${width} ${path}: 25-year actual contribution totals disagree`);
+        }
         if (route === "scenario/early-retirement-handoff") {
           const articleText = await page.locator("main article").innerText();
           for (const phrase of ["15年間積み立てたときの仮定上の期末残高", "15年、今の価値で20,000,000円"]) {

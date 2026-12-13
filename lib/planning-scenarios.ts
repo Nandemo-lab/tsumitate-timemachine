@@ -70,7 +70,7 @@ const initialPlanningScenarios: PlanningScenario[] = [
     ], decision: ["追加額の原資が確定しているか", "追加できない年の月額でも家計を維持できるか"], next: { href: "/tools/annual-bonus", label: "追加する月の違いを確認する" },
   },
   {
-    slug: "later-raise-plan", title: "後から積立額を増やす計画は家計と両立するか", description: "今の月額を控え、10年後に増額する場合、同じ元本の継続案と比べて予定通り実行できる条件を整理する。",
+    slug: "later-raise-plan", title: "後から積立額を増やす計画は家計と両立するか", description: "今の月額を控え、10年後に増額する場合、月4万円を継続する案と比べて予定通り実行できる条件を整理する。",
     lead: "10年後の収入増を前提にした積立計画は、実際の手取り増が起きなければ成立しません。増額しない案と同じ期間で並べ、必要な変更幅を数字にします。",
     assumptions: { ...base, years: 25 }, a: plan(40_000), b: plan(25_000, 60_000, 10), labelA: "月4万円を継続", labelB: "10年後に2.5万→6万円",
     sections: [
