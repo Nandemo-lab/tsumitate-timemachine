@@ -48,6 +48,7 @@ function fingerprints(html) {
   }
 }
 const rows = []
+const rebuiltAssetPaths = new Set()
 for (const expected of baseline.pages) {
   const path = expected.path
   try {
@@ -55,6 +56,7 @@ for (const expected of baseline.pages) {
     const recordedStillLive = published.status === expected.status && hash(published.bytes) === expected.sha256
     const a = fingerprints(rebuilt.bytes.toString('utf8'))
     const b = fingerprints(published.bytes.toString('utf8'))
+    for (const match of rebuilt.bytes.toString('utf8').matchAll(/\/_next\/static\/[A-Za-z0-9_./%-]+/g)) rebuiltAssetPaths.add(match[0])
     const semantic = Object.fromEntries(Object.keys(a).map(key => [key, a[key] === b[key]]))
     let rsc = await request(local, path, { RSC: '1' })
     const bareRscStatus = rsc.status
@@ -76,6 +78,13 @@ for (const expected of baseline.assets) {
       byteMatchesRecorded: hash(rebuilt.bytes) === expected.sha256 })
   } catch (error) { assets.push({ path: expected.path, error: error instanceof Error ? error.name : 'unknown' }) }
 }
+const rebuiltAssets = []
+for (const path of [...rebuiltAssetPaths].sort()) {
+  try {
+    const response = await request(local, path)
+    rebuiltAssets.push({ path, status: response.status, ...digest(response.bytes) })
+  } catch (error) { rebuiltAssets.push({ path, error: error instanceof Error ? error.name : 'unknown' }) }
+}
 let og = { status: null, byteMatchesRecorded: false }
 try {
   const rebuilt = await request(local, baseline.og.path)
@@ -93,14 +102,18 @@ const summary = { sourceSha, existingCount: rows.length, currentLiveMatchesRecor
   rscByteMatchesRecorded: count('rscByteMatchesRecorded'),
   baselineAssetPathsAvailable: assets.filter(asset => asset.status === 200).length,
   baselineAssetBytesMatch: assets.filter(asset => asset.byteMatchesRecorded).length,
+  rebuiltAssetCount: rebuiltAssets.length,
+  rebuiltAssetHttp200: rebuiltAssets.filter(asset => asset.status === 200).length,
   og, independentPublicOriginVerified: false, executableVercelArtifactPreserved: false,
   fullRollbackEquivalenceProven: false }
 await mkdir('rollback-evidence', { recursive: true })
 await writeFile('rollback-evidence/fixed98-local-recovery.json', JSON.stringify({ capturedAt: new Date().toISOString(),
-  purpose: 'internal-only diagnostic; not a release or rollback approval', summary, rows, assets }, null, 2) + '\n')
+  purpose: 'internal-only diagnostic; not a release or rollback approval', summary, rows, assets, rebuiltAssets }, null, 2) + '\n')
 console.log(JSON.stringify(summary, null, 2))
 // CI success means the diagnostic ran completely, not that rollback is ready.
 assert.equal(rows.length, 98)
 assert.equal(rows.filter(row => row.error).length, 0, 'incomplete 98-route recovery diagnostic')
 assert.equal(summary.currentLiveMatchesRecorded, 98, 'saved production reference changed')
 assert.equal(summary.localHtml200, 98, 'isolated rebuild lost published routes')
+assert.equal(summary.rebuiltAssetCount, 22, 'isolated rebuild changed referenced static asset count')
+assert.equal(summary.rebuiltAssetHttp200, 22, 'isolated rebuild has broken static assets')
