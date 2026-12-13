@@ -49,4 +49,5 @@ test("rejects invalid assumptions", () => {
   assert.throws(() => projectMonthlyEndSavings(-1, 216, 5), RangeError);
   assert.throws(() => projectMonthlyEndSavings(10_000, 0, 5), RangeError);
   assert.throws(() => projectMonthlyEndSavings(10_000, 216, -101), RangeError);
+  assert.throws(() => projectMonthlyEndSavings(Number.MAX_SAFE_INTEGER, 2, 5), RangeError);
 });
