@@ -148,7 +148,10 @@ for (const previous of baselineModule.exports.COMPARE_PAGES) {
     const newFaq = current.faqs[index];
     const expectedQuestion = authorizedQuestionChanges[previous.slug]?.get(oldFaq.q) ?? oldFaq.q;
     if (newFaq.q !== expectedQuestion) throw new Error(`FAQ question regression ${previous.slug}`);
-    if (!(authorizedFaqs[previous.slug] ?? []).includes(oldFaq.q) && newFaq.a !== oldFaq.a) throw new Error(`unexpected FAQ regression ${previous.slug}`);
+    const approvedVtiNisaClarification = previous.slug === "vti-vs-sp500" &&
+      oldFaq.q === "新NISAでVTIとS&P500はどちらが使いやすいですか？" &&
+      newFaq.a === "この比較のVTIは米国上場ETF、S&P500連動商品は国内投信です。買付可能なNISA枠、注文単位、積立設定、通貨と分配金の扱いを利用する金融機関で確認してください。VTI連動の国内投信はVTI ETFそのものとは別の商品です。";
+    if (!(authorizedFaqs[previous.slug] ?? []).includes(oldFaq.q) && !approvedVtiNisaClarification && newFaq.a !== oldFaq.a) throw new Error(`unexpected FAQ regression ${previous.slug}`);
   }
   const authorizedMetadata = new Set(["orukan-vs-sp500", "vt-vs-sp500", "schd-vs-vym", "schd-vs-sp500", "orukan-vs-schd", "nasdaq100-vs-fangplus", "orukan-vs-fangplus"]);
   const approvedSpNasdaqTitle = previous.slug === "sp500-vs-nasdaq100" &&

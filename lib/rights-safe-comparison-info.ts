@@ -136,8 +136,8 @@ export const rightsSafeComparisonInfo = {
   },
   "vti-vs-sp500": {
     first: "VTI", second: "S&P500",
-    title: "VTIとS&P500、米国全体ETFと大型株投信の使い分け",
-    answer: "VTIは米国の大型株から小型株までを対象とするETF、eMAXIS Slim米国株式（S&P500）は大型株指数への連動を目指す国内投信です。対象企業に大きな重複があり、追加購入だけで新たな国へ分散しません。",
+    title: "VTIとS&P500の違い｜米国全体ETFと国内投信を比較",
+    answer: "VTIは米国の大型株から小型株までを対象とする米国上場ETF、eMAXIS Slim米国株式（S&P500）は米国大型株指数への連動を目指す国内投信です。対象企業は大きく重なり、二本に分けても新たな国への分散にはなりません。注文単位、取引通貨、分配金、円への換金条件を比較します。",
     decision: "毎月の購入額がETFの口数単位に合うか、円の自動積立を使うかを金融機関で確認します。売却日に必要な円額を考える際、ETFの市場価格、外貨換金、国内投信の受渡を同一条件と仮定しません。",
     sourceA: { label: "Vanguard Advisors：VTI", url: "https://advisors.vanguard.com/investments/products/vti/vanguard-total-stock-market-etf" },
     sourceB: { label: "三菱UFJアセットマネジメント：S&P500", url: "https://fund.sc.mufg.jp/mumss/qsearch.exe?F=tpsp%2Fdetail_open&KEY1=03311187" },
