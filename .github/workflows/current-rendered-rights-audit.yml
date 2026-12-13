@@ -7,6 +7,7 @@ on:
       - '.github/workflows/current-rendered-rights-audit.yml'
       - 'scripts/compare-return-audit.mjs'
       - 'scripts/ranking-held-rights-audit.mjs'
+      - 'scripts/nisa-ranking-eligibility-http.mjs'
       - 'app/ranking/**'
       - 'lib/ranking-cash-decision.ts'
       - 'app/fund/**'
@@ -45,3 +46,5 @@ jobs:
           exit 1
       - name: Check all sitemap URLs and current rights-safe product decisions
         run: node scripts/compare-return-audit.mjs --server http://127.0.0.1:4177
+      - name: Check NISA eligibility sources and visible FAQ over HTTP
+        run: node scripts/nisa-ranking-eligibility-http.mjs http://127.0.0.1:4177
