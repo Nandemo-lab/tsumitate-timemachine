@@ -33,7 +33,7 @@ try {
         await page.getByLabel("両案共通の入学時預け金（万円）").fill("100");
         await page.getByLabel("返金額・時期が確定した預け金（未確定なら0）（万円）").fill("100");
         await page.getByLabel("返金の月（か月目）").fill("2");
-        const lump = await page.getByRole("heading", { name: "一括納付" }).locator("..").innerText();
+        const lump = await page.getByRole("heading", { name: "一括納付", exact: true }).locator("..").innerText();
         assert.match(lump, /現金不足の最初の月：2か月目/);
         assert.match(lump, /予備費を守るため開始時に追加する現金：1,000,000円/);
         assert.match(lump, /期間末の現金：0円/);
