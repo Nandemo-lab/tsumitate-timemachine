@@ -5,6 +5,7 @@ import { evaluateMonthlyBudget, type GoalInputs } from "@/lib/goal-fee-simulatio
 
 const yen = (value: number) => `${value.toLocaleString("ja-JP")}円`;
 const initial = { target: "", monthly: "", years: "", inflation: "", rateA: "", rateB: "", feeA: "", feeB: "" };
+const arithmeticExample = { target: "10000000", monthly: "50000", years: "20", inflation: "0", rateA: "0", rateB: "0", feeA: "0", feeB: "0" };
 type Field = keyof typeof initial;
 
 export default function RightsSafePairClient({ labelA, labelB }: { labelA: string; labelB: string }) {
@@ -38,7 +39,11 @@ export default function RightsSafePairClient({ labelA, labelB }: { labelA: strin
     <p className="mt-2 text-sm leading-7">積立額・期間・目標・物価条件を揃え、各商品の年率と費用は自分で入力します。過去実績や将来の順位ではなく、仮定が違う時の予算不足を確認する計算です。</p>
     <form onSubmit={submit} className="mt-5 space-y-5"><div className="grid gap-4 sm:grid-cols-2">{inputs.map(input => <label key={input.key} className="text-sm font-medium text-slate-700">
       <span className="block">{input.label}</span><span className="mt-2 flex items-center gap-2"><input required type="number" inputMode="decimal" min={input.min} max={input.max} step={input.step} value={fields[input.key]} onChange={event => update(input.key, event.target.value)} className="min-h-11 min-w-0 w-full rounded-md border border-slate-400 bg-white px-3 text-base text-[#263A53]" /><span className="shrink-0">{input.unit}</span></span>
-    </label>)}</div><button type="submit" className="min-h-11 rounded-md bg-[#236B8E] px-5 py-2 text-sm font-bold text-white">入力条件で比較する</button>{error && <p role="alert" className="text-sm text-rose-700">{error}</p>}</form>
+    </label>)}</div><div className="flex flex-wrap gap-3">
+      <button type="button" onClick={() => { setFields({ ...arithmeticExample }); setResult(null); setError(""); }}
+        className="min-h-11 rounded-md border border-[#236B8E] px-4 py-2 text-sm font-bold text-[#236B8E]">共通0%の入力例を入れる</button>
+      <button type="submit" className="min-h-11 rounded-md bg-[#236B8E] px-5 py-2 text-sm font-bold text-white">入力条件で比較する</button>
+    </div><p className="text-xs leading-6 text-slate-600">入力例は目標1,000万円・毎月5万円・20年間で、両方の年率・費用率と物価上昇率を0%にした単純な入金額の比較です。商品実績や将来の順位ではありません。各条件を変えて試せます。</p>{error && <p role="alert" className="text-sm text-rose-700">{error}</p>}</form>
     {result && <div aria-live="polite" className="mt-6 border-t border-slate-300 pt-5 text-sm leading-7">
       <p>共通の積立元本：{yen(Number(fields.monthly) * Number(fields.years) * 12)} ／ 物価を反映した目標：{yen(result.a.target)}</p>
       <div className="mt-3 grid gap-3 sm:grid-cols-2">{[{ label: labelA, data: result.a }, { label: labelB, data: result.b }].map(({ label, data }) => <div key={label} className="rounded-xl border border-slate-300 p-4"><h3 className="font-bold">{label}への入力仮定</h3><p>仮定した期末残高：{yen(data.projectedA)}</p><p>目標との差額（不足時）：{yen(data.shortfallA)}</p></div>)}</div>
