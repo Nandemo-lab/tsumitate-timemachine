@@ -26,6 +26,7 @@ const pages = [
   '/tools/mortgage-reset-buffer',
   '/tools/plan',
   '/tools/withdrawal',
+  '/plan/education-cashflow',
 ]
 const widths = [375, 390, 430, 1440]
 const results = []
@@ -68,6 +69,16 @@ try {
         await page.getByRole('button', { name: '端末内で計算' }).click()
       }
       if (path === '/tools/goal-cost') await page.getByRole('button', { name: '必要な月額を比較する' }).click()
+      if (path === '/plan/education-cashflow') {
+        await page.getByRole('spinbutton', { name: '毎月の現金積立額（円）' }).fill('10000')
+        if (!await page.getByText('180,000円 不足').count()) {
+          throw new Error(`${path} at ${width}px: intermediate shortfall was not calculated`)
+        }
+        await page.getByRole('button', { name: 'この月額を入力欄に反映' }).click()
+        if (await page.getByRole('spinbutton', { name: '毎月の現金積立額（円）' }).inputValue() !== '16667') {
+          throw new Error(`${path} at ${width}px: required monthly amount was not applied`)
+        }
+      }
       if (path === '/tools/goal-cash-allocation') {
         if (!await page.getByText('3か月目から発生').count() || !await page.getByText('初月に別途必要な現金 0万円').count()) {
           throw new Error(`${path} at ${width}px: default allocation result missing`)
@@ -183,6 +194,8 @@ try {
         ? layout.text.includes('同じ目標額まで積み立てる場合') &&
           (layout.text.includes('必要月額が、費用') || layout.text.includes('AとBの必要月額は同じです')) &&
           layout.text.includes('1円単位で切り上げ')
+        : path === '/plan/education-cashflow'
+        ? layout.text.includes('月 16,667円') && layout.text.includes('すべての支払い後に残高が0円以上') && layout.robots.includes('noindex')
         : path === '/tools/withdrawal'
         ? layout.text.includes('定額収入：2年目から2年目まで月100円') &&
           layout.text.includes('期間中に定期支出へ充てた総額は1,200円') &&
