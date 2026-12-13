@@ -12,6 +12,20 @@ const integer = (value: number) => Number.isSafeInteger(value);
 // Discard only floating-point noise in whole-yen goal comparisons.
 const YEN_ROUNDING_TOLERANCE = 1e-7;
 
+/** Round a positive future goal to whole yen. When the entered annual rate is
+ * exactly representable to 0.01%, use its decimal ratio so an exact half yen
+ * rounds upward rather than drifting below the boundary in binary floats.
+ * Finer rate inputs retain the existing floating-point calculation unchanged. */
+function roundedNominalTargetYen(targetToday: number, years: number, inflationPercent: number): number {
+  const basisPoints = Math.round(inflationPercent * 100);
+  if (Math.abs(inflationPercent * 100 - basisPoints) > 1e-8) {
+    return Math.round(targetToday * Math.pow(1 + inflationPercent / 100, years));
+  }
+  const denominator = BigInt(10_000) ** BigInt(years);
+  const numerator = BigInt(targetToday) * (BigInt(10_000) + BigInt(basisPoints)) ** BigInt(years);
+  return Number((numerator + denominator / BigInt(2)) / denominator);
+}
+
 export function projectGoal(inputs: GoalInputs) {
   const { targetToday, years, grossAnnualPercent, inflationAnnualPercent, annualFeeLowPercent, annualFeeHighPercent } = inputs;
   if (!integer(targetToday) || targetToday < 100_000 || targetToday > 100_000_000) throw new RangeError("目標額は10万円〜1億円の整数で入力してください");
@@ -38,7 +52,7 @@ export function projectGoal(inputs: GoalInputs) {
     throw new RangeError("この条件では月額1,000万円を超えます。目標額や年数を見直してください");
   }
   return {
-    nominalTarget: Math.round(nominalTarget),
+    nominalTarget: roundedNominalTargetYen(targetToday, years, inflationAnnualPercent),
     monthlyA: Math.ceil(requiredA),
     monthlyB: Math.ceil(requiredB),
     monthlyDifference: Math.ceil(requiredB) - Math.ceil(requiredA),
