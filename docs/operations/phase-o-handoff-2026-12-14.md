@@ -126,3 +126,10 @@
 
 - OWNER共有の2026-12-11付Vercel公式通知はFree teamのDeployment Storage 10GB満杯、古いdeployment自動削除を示す。正規連携で現在のalias付き `dpl_HphcVq2gQv7qTvoax9fuApxWbxW9` はREADY、source `e3567040cb15c096d869f5c69c1fdfda5ef954b5` と再確認したが、旧ID/URLの永続性はない。現行固定hostnameは認証壁のため直接の98公開originとも扱えない。
 - Gitのe356固定commit、package-lock、追跡public素材は存在する一方、再ビルド版が現行98のHTML/RSC/22種静的資産/OG/画像/広告・計測/SEOと同等であることは**未検証**。大規模ローカル再ビルドは共有disk不足により行っていない。旧deployment IDだけを切り戻し案と認めず、隔離で固定SHAの98/98実HTTP・実資産同等性、DNS戻し先、137/137実HTTPを揃えるまで98→137公開保留。詳細は `docs/operations/phase-p-release-inventory-2026-12-14.md`。本番・課金・プラン・DNS変更なし。
+
+## フェーズV：元本カードの誤約束修正と未実装の年率監査
+
+- PR #289（最終head `86f6f315f9d56b33f33bf4717805ceada7097da1`）をdev `ee5788f47d4ca249b3375fb0effb4bd179a600b9` に統合。`/guide/tsumitate-torikuzushi`、`/guide/kodomo-nisa-tsumitate-ikura`、`/guide/kodomo-nisa-vs-gakushi-hoken`、`/guide/kodomo-nisa-daigaku-shikin-deguchi` の4ページ/6カードラベルが「過去実績」「価格変動を確認」と約束する一方、現行描画は月額×入金回数の拠出元本だけだった。実表示に合う元本例へ限定修正。全ガイドの元本カードに実績・価格変動の誤約束が戻るのを拒否するテストを独立候補CIへ追加。試算値、制度、robots、固定39境界は変更していない。
+- 最終headの4CI success：Independent `49144534876`、Phase N mobile `49144534940`、Planning browser `49144534826`、Mobile visual `49144534817`。開発本線の増分2docsファイルとPR差分3ファイルの非重複をGitHub compare APIで確認して統合。executor offlineのためlocal merge-treeは最終時点で実行不可だった。
+- `/guide/kodomo-nisa-tsumitate-ikura` の年3/5/7％・月末積立18年の9将来値は、記事の年率÷12換算と共通計算器の `(1+年率)^(1/12)` の定義が一致しないことを**調査で確認しただけ**。修正コード/PR/CIは未実施。別PRで共通実効年率と月末積立、元本/丸めを数値検証し、仮定表示を保って本文と計算を合わせる。未実装を改善済みとして数えない。
+- 本番98 URL、DNS、広告、AdSenseは変更していない。137同一ドメイン公開は権利/SEO/同等切り戻し/全HTTP/OWNER承認が未達で停止。旧Vercel IDのみを切り戻し保証としない。
