@@ -82,6 +82,7 @@ export const rightsSafeComparisonInfo = {
   "sp500-vs-nasdaq100": {
     first: "S&P500", second: "NASDAQ100",
     title: "S&P500とNASDAQ100の違い｜投資範囲と重複銘柄",
+    updatedAt: "2026-12-14",
     answer: "eMAXIS Slim米国株式（S&P500）は米国大型株を対象とし、iFreeNEXT NASDAQ100はNasdaq上場の大型非金融企業を対象とする国内投信です。投資対象の選び方が違い、共通する企業もあるため、二本を保有する際は同じ企業への合計額を確認します。",
     decision: "NASDAQ100には米国外に本拠を置く企業も含まれるため、二本とも米国企業のみとは扱いません。一方、投資先の国数と国別投資額の分散は別です。両商品の同日付の組入資料で国別比率と共通企業への合計保有額を確認し、家計の支払期限から投資期間を決めます。",
     sourceA: { label: "三菱UFJアセットマネジメント：S&P500", url: "https://fund.sc.mufg.jp/mumss/qsearch.exe?F=tpsp%2Fdetail_open&KEY1=03311187" },
