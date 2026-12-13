@@ -35,7 +35,10 @@
 
 ## フェーズR：固定137のSEO・権利停止条件
 
-- PR #277（head `33ac28a03399aaa34bb37d061d9fedbc3bcf7272`）は固定98の保存済み本番SEOと開発HTMLを全件突合する回帰監査。現時点ではdraftでCI実行待ち、開発本線へ未統合。根拠は PR #272 の固定137 CI成果物と保存済み2026-12-08本番98 HTTP証拠で、公開直前には再取得が必要。
+- PR #277（head `33ac28a03399aaa34bb37d061d9fedbc3bcf7272`）は固定98の保存済み本番SEOと開発HTMLを全件突合する回帰監査。固定137 CI run `49132610292` は全ステップ成功し、証拠artifact `fixed-137-blocked-preflight` を保存した。PR #277を `dd3bfea33ea04c7544a43387db2867c45797d54b` へ開発本線のみ統合。公開停止判定は継続。根拠は PR #272 の固定137 CI成果物と保存済み2026-12-08本番98 HTTP証拠で、公開直前には再取得が必要。
 - 開発ビルドの既存98のうち9 URL（`/from/2019〜2024`、`/orukan/monthly/30000`、`/ranking`、`/ranking/high-return`）は意図的に `noindex,follow`・canonicalなし。保存済み本番では同じ9 URLが `index,follow`・自己canonical。検索意図・第三者過去系列の権利確認が済むまで一括noindex解除も全137置換も行わない。
 - 追加39経路は開発HTMLで39/39 `noindex,nofollow`、自己canonical 39/39。別origin用の独立候補artifactは39 URL・65配信ファイル・18参照アセットでCI監査済み、source SHA `c48dd9dbdd963a18793218b9d0fc6546138ff1ec`、originは `https://plan.tsumitate-timemachine.com`。39 HTMLの公開用metaはindex,followだが、同一ドメイン用配信物ではない。`prepare-rights-safe-public.mjs` は同一originを拒否する。
 - Vercel正規連携で現在の本番aliasを再照合。deployment `dpl_HphcVq2gQv7qTvoax9fuApxWbxW9` はREADY、source `e3567040cb15c096d869f5c69c1fdfda5ef954b5`（main）。固定manifestと一致。開発全量には過去系列server chunkが残り、exact 137 Worker route mapがない。公開可能SHAは未確定、本番98 URL不変。
+
+- 監査結果は固定98のうち9件の既存公開index/canonical回帰を明示する。9件のページ別GSC実績は未取得であり、流入損失数を推測しない。39候補は個々の権利・出典・有用性審査を終えた公開可否とは別で、noindex解除は自動化しない。
+- `main` は本番98のsource `e3567040cb15c096d869f5c69c1fdfda5ef954b5` のまま。開発統合は保護本番公開の実行を意味しない。新規 `/plan/education-cashflow` も固定39には含めない。
