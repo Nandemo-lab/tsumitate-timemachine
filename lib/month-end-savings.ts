@@ -14,14 +14,16 @@ export function projectMonthlyEndSavings(
     throw new RangeError("月額・積立月数・年率を確認してください");
   }
 
+  const principalYen = monthlyYen * months;
+  if (!Number.isSafeInteger(principalYen)) throw new RangeError("積立元本が安全な整数範囲を超えます");
+
   const multiplier = Math.pow(1 + annualRatePercent / 100, 1 / 12);
   let balance = 0;
   for (let month = 0; month < months; month++) {
     balance = balance * multiplier + monthlyYen;
   }
 
-  return {
-    principalYen: monthlyYen * months,
-    projectedYen: Math.round(balance),
-  };
+  const projectedYen = Math.round(balance);
+  if (!Number.isSafeInteger(projectedYen)) throw new RangeError("試算額が安全な整数範囲を超えます");
+  return { principalYen, projectedYen };
 }
