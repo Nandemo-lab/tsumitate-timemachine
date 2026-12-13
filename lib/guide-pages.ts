@@ -2412,6 +2412,7 @@ export const GUIDE_PAGES: GuidePage[] = [
         sourceLinks: [
           { label: "日本証券業協会 NISAのよくある質問 Q14", href: "https://www.jsda.or.jp/nisa/faq/" },
           { label: "国税庁 株式等を譲渡したときの課税", href: "https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1463.htm" },
+          { label: "国税庁 上場株式等の配当等に係る申告分離課税", href: "https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1331.htm" },
         ],
       },
     ],
