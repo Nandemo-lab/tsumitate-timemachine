@@ -17,11 +17,24 @@ async function request(path, headers = {}) {
   const body = Buffer.from(await response.arrayBuffer());
   return { response, body };
 }
+function safeLocation(raw) {
+  if (!raw) return null;
+  try {
+    const target = new URL(raw, origin);
+    if (target.origin !== origin) return "[cross-origin-redirect]";
+    if (!/^\/[A-Za-z0-9/_\-.%]+$/.test(target.pathname)) return "[other-same-origin-path]";
+    return target.pathname;
+  } catch { return "[invalid-location]"; }
+}
+function safeMatchedPath(raw) {
+  if (!raw) return null;
+  return /^\/[A-Za-z0-9/_\-.%]+$/.test(raw) ? raw : "[redacted-matched-path]";
+}
 function responseRecord(path, response, body) {
   return {
     path, status: response.status, contentType: response.headers.get("content-type"),
-    location: response.headers.get("location"),
-    matchedPath: response.headers.get("x-matched-path"),
+    location: safeLocation(response.headers.get("location")),
+    matchedPath: safeMatchedPath(response.headers.get("x-matched-path")),
     bytes: body.length, sha256: digest(body),
   };
 }
@@ -42,8 +55,8 @@ for (const previous of baseline.routes) {
       robotsCount: countTag(html, "meta", "name", "robots"),
       hasEmbeddedRsc: html.includes("self.__next_f"),
     });
-    for (const match of html.matchAll(/\/_next\/static\/[A-Za-z0-9_./%?=&-]+/g)) {
-      const path = match[0].replace(/&amp;/g, "&");
+    for (const match of html.matchAll(/\/_next\/static\/[A-Za-z0-9_./%-]+/g)) {
+      const path = match[0];
       if (!assetReferences.has(path)) assetReferences.set(path, []);
       assetReferences.get(path).push(previous.path);
     }
@@ -92,17 +105,13 @@ const report = {
     "Only one OG query variant is checked; browser interactions, calculation outputs and all CDN variants are not audited.",
     "The saved previous baseline had only HTML body digests; new asset and RSC digests cannot be compared with an older known-good body.",
     "No rights clearance, new 39 routes, or 137-route same-origin delivery is established.",
+    "Redirect locations omit query and fragment; unexpected route headers are redacted before persistence.",
   ],
   pages, assets, og,
 };
 await mkdir("live98-dependency-evidence", { recursive: true });
 await writeFile("live98-dependency-evidence/digest-ledger.json", JSON.stringify(report, null, 2) + "\n");
 console.log(JSON.stringify(summary, null, 2));
-const durableLedger = JSON.stringify(report);
-for (let offset = 0, index = 0; offset < durableLedger.length; offset += 4000, index++) {
-  console.log("LEDGER_CHUNK " + index + " " + durableLedger.slice(offset, offset + 4000));
-}
-console.log("LEDGER_CHUNKS_COMPLETE " + Math.ceil(durableLedger.length / 4000));
 assert.equal(summary.html200, 98);
 assert.equal(summary.htmlExactBodyMatchesSaved, 98, "the production HTML baseline has changed");
 assert.equal(summary.htmlCanonicalCountsMatchSaved, 98);
