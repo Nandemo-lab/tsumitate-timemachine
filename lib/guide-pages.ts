@@ -345,7 +345,7 @@ export const GUIDE_PAGES: GuidePage[] = [
       { label: "2020年から月3万円 NASDAQ100", fundSlug: "nasdaq100", year: 2020, month: 1, amount: 30000 },
     ],
     faqs: [
-      { q: "新NISAのつみたて投資枠と成長投資枠の違いは？", a: `成人向けNISAではつみたて投資枠（年${formatManEn(NISA_LIMITS.tsumitateAnnual)}）は金融庁の基準を満たす投資信託・ETF、成長投資枠（年${formatManEn(NISA_LIMITS.growthAnnual)}）は一定の除外要件を除く上場株式・投資信託等が対象です。${KODOMO_NISA_LIMITS.startYear}年開始の未成年者向け枠は年${formatManEn(KODOMO_NISA_LIMITS.annual)}のつみたて投資枠のみで、成長投資枠はありません。個別商品の適格性は金融庁の最新一覧と金融機関の正式取扱いで確認してください。` },
+      { q: "新NISAのつみたて投資枠と成長投資枠の違いは？", a: `成人向けNISAではつみたて投資枠（年${formatManEn(NISA_LIMITS.tsumitateAnnual)}）は金融庁の基準を満たす投資信託・ETF、成長投資枠（年${formatManEn(NISA_LIMITS.growthAnnual)}）は一定の除外要件を除く上場株式・投資信託等が対象です。${KODOMO_NISA_LIMITS.startYear}年開始の未成年者向け枠は年${formatManEn(KODOMO_NISA_LIMITS.annual)}のつみたて投資枠のみで、成長投資枠はありません。つみたて投資枠の商品は金融庁の対象商品届出一覧、成長投資枠の国内籍投資信託・ETF等は資産運用業協会の対象商品一覧で確認し、実際の取扱いは利用する金融機関に確認してください。` },
       { q: "新NISAはどの証券会社で始めればいいですか？", a: "証券会社ごとに取扱商品、積立方法、手数料、ポイント条件、アプリ機能が異なります。条件は変更されるため、利用前に各社の公式情報で比較してください。" },
       { q: "新NISAで損が出た場合はどうなりますか？", a: "NISA口座の損失は、課税口座の利益との損益通算や繰越控除ができません。保有期間だけで損失を避けられるとは限らないため、資金を使う時期と許容できる値動きを確認します。" },
       { q: `成人向け新NISAの${formatManEn(NISA_LIMITS.lifetimeTotal)}の非課税枠はどう使えばいいですか？`, a: `成人向けのつみたて投資枠は年${formatManEn(NISA_LIMITS.tsumitateAnnual)}、成長投資枠は年${formatManEn(NISA_LIMITS.growthAnnual)}です。${KODOMO_NISA_LIMITS.startYear}年開始の未成年者向け枠は総額${formatManEn(KODOMO_NISA_LIMITS.lifetimeTotal)}で成長投資枠はありません。利用額は家計・投資目的・リスク許容度から検討します。` },
@@ -364,6 +364,7 @@ export const GUIDE_PAGES: GuidePage[] = [
         ],
         sourceLinks: [
           { label: "金融庁 つみたて投資枠対象商品届出一覧", href: "https://www.fsa.go.jp/policy/nisa2/products/" },
+          { label: "資産運用業協会 成長投資枠の対象商品（国内籍投資信託・ETF等）", href: "https://www.imaj.or.jp/find/nisa_growth_productslist/" },
           { label: "金融庁 NISAを知る（成人と未成年の制度区分）", href: "https://www.fsa.go.jp/policy/nisa2/know/index.html" },
         ],
       },
