@@ -33,10 +33,10 @@ export default function EducationCashflowCalculator() {
       <p className="mt-2 text-sm leading-7 text-slate-600">入力欄の金額は計算例です。実際の学校・家庭の支払い予定に書き換えてください。端末上で計算し、入力内容は送信しません。</p>
       <div className="mt-6 grid gap-4 sm:grid-cols-2">
         <label className="text-sm font-semibold">現在確保している現金（万円）
-          <input type="number" min="0" max="1000000" step="1" inputMode="numeric" value={initialMan} onChange={(e) => setInitialMan(Number(e.target.value))} className="mt-2 block min-h-12 w-full rounded-lg border border-slate-300 px-3 text-base font-normal" />
+          <input type="number" min="0" max="1000000" step="1" inputMode="numeric" value={Number.isFinite(initialMan) ? initialMan : ""} onChange={(e) => setInitialMan(e.currentTarget.valueAsNumber)} className="mt-2 block min-h-12 w-full rounded-lg border border-slate-300 px-3 text-base font-normal" />
         </label>
         <label className="text-sm font-semibold">毎月の現金積立額（円）
-          <input type="number" min="0" max="10000000" step="1000" inputMode="numeric" value={monthlyYen} onChange={(e) => setMonthlyYen(Number(e.target.value))} className="mt-2 block min-h-12 w-full rounded-lg border border-slate-300 px-3 text-base font-normal" />
+          <input type="number" min="0" max="10000000" step="1000" inputMode="numeric" value={Number.isFinite(monthlyYen) ? monthlyYen : ""} onChange={(e) => setMonthlyYen(e.currentTarget.valueAsNumber)} className="mt-2 block min-h-12 w-full rounded-lg border border-slate-300 px-3 text-base font-normal" />
         </label>
       </div>
       <div className="mt-7 space-y-4">
@@ -46,8 +46,8 @@ export default function EducationCashflowCalculator() {
             <legend className="px-1 text-sm font-bold">{payment.label || "支払い"}</legend>
             <div className="grid gap-3 sm:grid-cols-[1fr_1fr_1fr_auto] sm:items-end">
               <label className="text-xs font-semibold text-slate-700">名称<input type="text" maxLength={24} value={payment.label} onChange={(e) => update(payment.id, { label: e.target.value })} className="mt-1 block min-h-11 w-full rounded-lg border border-slate-300 px-3 text-base font-normal" /></label>
-              <label className="text-xs font-semibold text-slate-700">何か月後<input type="number" min="1" max="600" step="1" inputMode="numeric" value={payment.month} onChange={(e) => update(payment.id, { month: Number(e.target.value) })} className="mt-1 block min-h-11 w-full rounded-lg border border-slate-300 px-3 text-base font-normal" /></label>
-              <label className="text-xs font-semibold text-slate-700">支払額（万円）<input type="number" min="0" max="1000000" step="1" inputMode="numeric" value={payment.amountMan} onChange={(e) => update(payment.id, { amountMan: Number(e.target.value) })} className="mt-1 block min-h-11 w-full rounded-lg border border-slate-300 px-3 text-base font-normal" /></label>
+              <label className="text-xs font-semibold text-slate-700">何か月後<input type="number" min="1" max="600" step="1" inputMode="numeric" value={Number.isFinite(payment.month) ? payment.month : ""} onChange={(e) => update(payment.id, { month: e.currentTarget.valueAsNumber })} className="mt-1 block min-h-11 w-full rounded-lg border border-slate-300 px-3 text-base font-normal" /></label>
+              <label className="text-xs font-semibold text-slate-700">支払額（万円）<input type="number" min="0" max="1000000" step="1" inputMode="numeric" value={Number.isFinite(payment.amountMan) ? payment.amountMan : ""} onChange={(e) => update(payment.id, { amountMan: e.currentTarget.valueAsNumber })} className="mt-1 block min-h-11 w-full rounded-lg border border-slate-300 px-3 text-base font-normal" /></label>
               <button type="button" disabled={payments.length === 1} onClick={() => setPayments((current) => current.filter(({ id }) => id !== payment.id))} className="min-h-11 rounded-lg border border-slate-300 px-3 text-sm disabled:opacity-40">削除</button>
             </div>
           </fieldset>
