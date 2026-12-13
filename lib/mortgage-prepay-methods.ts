@@ -1,9 +1,9 @@
-import { calculateMortgagePrepayLiquidity, type MortgagePrepayInput } from "./mortgage-prepay-liquidity.ts";
+import { calculateMortgagePrepayLiquidity, monthlyMortgagePaymentYen, type MortgagePrepayInput } from "./mortgage-prepay-liquidity.ts";
 
 /**
  * Compare a single prepayment under one discrete-yen repayment schedule.
- * The original calculator supplies input validation; this tool calibrates
- * both monthly payments so monthly ceiling interest cannot cause a balloon.
+ * The original calculator supplies input validation; both tools share the
+ * same discrete-yen payment schedule so monthly interest cannot leave a balloon.
  */
 export function calculatePrepaymentMethods(input: MortgagePrepayInput) {
   calculateMortgagePrepayLiquidity(input);
@@ -12,31 +12,8 @@ export function calculatePrepaymentMethods(input: MortgagePrepayInput) {
   }
   const monthlyRate = input.annualRateBps / 10_000 / 12;
 
-  const monthlyPaymentForTerm = (principalYen: number): number => {
-    if (principalYen === 0) return 0;
-    const clearsWithinTerm = (paymentYen: number): boolean => {
-      let balanceYen = principalYen;
-      for (let month = 1; month <= input.remainingMonths; month++) {
-        balanceYen = Math.max(0, balanceYen + Math.ceil(balanceYen * monthlyRate) - paymentYen);
-        if (balanceYen === 0) return true;
-      }
-      return false;
-    };
-    // Paying the entire initial balance plus one month's interest in month 1
-    // is a proven upper bound; binary search finds the minimum whole-yen
-    // payment clearing the actual rounded schedule within the term.
-    let low = 0;
-    let high = principalYen + Math.ceil(principalYen * monthlyRate);
-    while (low + 1 < high) {
-      const mid = Math.floor((low + high) / 2);
-      if (clearsWithinTerm(mid)) high = mid;
-      else low = mid;
-    }
-    return high;
-  };
-
-  const originalPaymentYen = monthlyPaymentForTerm(input.balanceYen);
-  const reducedPaymentYen = monthlyPaymentForTerm(input.balanceYen - input.prepaymentYen);
+  const originalPaymentYen = monthlyMortgagePaymentYen(input.balanceYen, input.remainingMonths, input.annualRateBps);
+  const reducedPaymentYen = monthlyMortgagePaymentYen(input.balanceYen - input.prepaymentYen, input.remainingMonths, input.annualRateBps);
 
   const project = (method: "keep" | "reduce" | "shorten") => {
     const prepay = method !== "keep";
