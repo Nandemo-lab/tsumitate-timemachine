@@ -27,11 +27,16 @@ const { MONTHLY_PAGES } = require(path.join(root, "lib/monthly-pages.ts"));
 const baselineModule = new Module(path.join(root, "lib/compare-pages-baseline.ts"));
 baselineModule.filename = path.join(root, "lib/compare-pages-baseline.ts");
 baselineModule.paths = Module._nodeModulePaths(path.join(root, "lib"));
+// The archived baseline evaluated annual copy through the old metadata helper.
+// Supply an audit-local placeholder only while loading it for route/FAQ structure.
+const fundModule = require(path.join(root, "lib/funds.ts"));
+fundModule.formatAnnualReturn = () => "archived annual value";
 // Compare this phase with the last fully integrated development snapshot.
 // The older afc2 baseline predates approved FAQ corrections and rejects them.
 baselineModule._compile(ts.transpileModule(execFileSync("git", ["show", "7d758b34293de7a0064d4b3152104844eeb1016b:lib/compare-pages.ts"], { encoding: "utf8" }), {
   compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
 }).outputText, baselineModule.filename);
+delete fundModule.formatAnnualReturn;
 for (const previous of baselineModule.exports.COMPARE_PAGES) {
   const current = COMPARE_PAGES.find((page) => page.slug === previous.slug);
   for (const key of ["slug", "h1", "fundAId", "fundBId", "simYear", "simMonth", "simAmount"]) {
@@ -55,6 +60,8 @@ for (const previous of baselineModule.exports.COMPARE_PAGES) {
       "初心者にはオルカンとNASDAQ100のどちらが向いていますか？",
       "オルカンとNASDAQ100を両方積み立てるのはありですか？",
       "新NISAでオルカンとNASDAQ100どちらが人気ですか？",
+      "オルカンとNASDAQ100、過去のリターンはどちらが高いですか？",
+      "暴落時に強いのはオルカンとNASDAQ100のどちらですか？",
     ],
     "nasdaq100-vs-fangplus": [
       "NASDAQ100とFANG+の違いは何ですか？",
@@ -171,7 +178,7 @@ if (read("lib/compare-pages.ts").includes("2015〜2025年平均")) throw new Err
 console.table(rows);
 console.log("PASS: 9 verified common-period CAGRs; independent log-compounding matches; G rejected; no legacy averages");
 
-const { FUNDS, FUND_CATEGORIES, formatAnnualReturn } = require(path.join(root, "lib/funds.ts"));
+const { FUNDS, FUND_CATEGORIES } = require(path.join(root, "lib/funds.ts"));
 const { FUND_SEO_MAP } = require(path.join(root, "lib/fund-seo.ts"));
 const { getGuidePage } = require(path.join(root, "lib/guide-pages.ts"));
 const guide = getGuidePage("tsumitate-nansnen-keizoku");
@@ -186,30 +193,23 @@ const independentPoints = points("orcan").filter((point) => point.month >= "2020
 const independentPrincipal = independentPoints.length * 30000;
 const example = guide.sections.flatMap((section) => section.subsections ?? []).find((section) => section.h3.includes("2020年1月"));
 if (!example.body.includes(`${independentPrincipal.toLocaleString()}円`) || !example.body.includes(`${independentPoints.length}回`) || /評価額は|利益は/.test(example.body)) throw new Error("guide principal example mismatch");
-for (const [fundId, year] of [["vt", 2022], ["sp500", 2022], ["orcan", 2022], ["fangplus", 2022], ["fangplus", 2023]]) {
-  const yearly = points(fundId).filter((point) => point.month.startsWith(`${year}-`));
-  const annual = Math.expm1(yearly.reduce((sum, point) => sum + Math.log1p(point.monthlyReturn), 0));
-  if (yearly.length !== 12 || Math.abs(annual - FUNDS[fundId].annualReturns[year]) > 1e-12) throw new Error(`annual mismatch ${fundId} ${year}`);
-  console.log(`OK SSOT annual ${fundId} ${year}: ${formatAnnualReturn(fundId, year)}`);
+// Product metadata and indexable page copy must not carry derived third-party annual returns.
+for (const fund of Object.values(FUNDS)) {
+  if (Object.keys(fund.annualReturns).length) throw new Error(`historical annual returns remain in fund metadata: ${fund.id}`);
 }
-const vtFaq = COMPARE_PAGES.find((page) => page.slug === "vt-vs-sp500").faqs.find((faq) => faq.q === "暴落時に強いのはどちらですか？");
-for (const id of ["vt", "sp500"]) if (!vtFaq.a.includes(formatAnnualReturn(id, 2022))) throw new Error("VT comparison FAQ mismatch");
-const fangPage = COMPARE_PAGES.find((page) => page.slug === "orukan-vs-fangplus");
-const annualSpec = fangPage.specs.find((spec) => spec.label === "2022年の暦年リターン");
-if (annualSpec.a !== formatAnnualReturn("orcan", 2022) || annualSpec.b !== formatAnnualReturn("fangplus", 2022)) throw new Error("FANG annual spec mismatch");
-if (!fangPage.faqs.at(-1).a.includes(formatAnnualReturn("fangplus", 2023))) throw new Error("FANG recovery FAQ mismatch");
-for (const [slug, fundA, fundB] of [
-  ["sp500-vs-nasdaq100", "sp500", "nasdaq100"],
-  ["orukan-vs-nasdaq100", "orcan", "nasdaq100"],
-  ["nasdaq100-vs-fangplus", "nasdaq100", "fangplus"],
-  ["vti-vs-nasdaq100", "vti", "nasdaq100"],
+for (const file of ["lib/funds.ts", "lib/compare-pages.ts", "lib/fund-seo.ts", "lib/fund-seo-pages.ts", "lib/planning-guides-phase14-content.ts"]) {
+  if (/formatAnnualReturn|VERIFIED_ANNUAL_JPY_RETURNS/.test(read(file))) throw new Error(`historical annual return dependency: ${file}`);
+}
+for (const [slug, label] of [
+  ["sp500-vs-nasdaq100", "対象銘柄"], ["orukan-vs-nasdaq100", "対象地域"],
+  ["nasdaq100-vs-fangplus", "対象銘柄"], ["orukan-vs-fangplus", "対象銘柄"],
+  ["vti-vs-nasdaq100", "対象銘柄"],
 ]) {
-  const page = COMPARE_PAGES.find((entry) => entry.slug === slug);
-  const spec = page.specs.find((entry) => entry.label === "2022年の暦年リターン");
-  if (!spec || spec.a !== formatAnnualReturn(fundA, 2022) || spec.b !== formatAnnualReturn(fundB, 2022)) throw new Error(`calendar return spec mismatch ${slug}`);
-  if (!spec.note?.includes("最大下落率ではありません")) throw new Error(`calendar/max-drawdown distinction missing ${slug}`);
+  const page = COMPARE_PAGES.find(entry => entry.slug === slug);
+  if (!page?.specs.some(spec => spec.label === label) || page.specs.some(spec => /暦年リターン/.test(spec.label))) {
+    throw new Error(`product structure comparison missing or annual data remains: ${slug}`);
+  }
 }
-if (/label:\s*"最大下落[^\n]*formatAnnualReturn/.test(read("lib/compare-pages.ts"))) throw new Error("calendar return mislabeled as max drawdown");
 const articleSource = read("content/articles/sp500-vs-nasdaq100.tsx");
 if (!articleSource.includes("<PrincipalDecision") || !articleSource.includes('href="/compare/sp500-vs-nasdaq100"') || /simulate\(|formatAnnualReturn\(/.test(articleSource)) throw new Error("article principal and product decision boundary missing");
 if (/最大下落幅（2022年）|約-18%|約-33%|\+53\.8%/.test(articleSource)) throw new Error("article hard-coded annual return or drawdown label remains");
@@ -217,7 +217,7 @@ const beginnerGuide = getGuidePage("nisa-beginner");
 if (!beginnerGuide.sections?.some((section) => section.body.includes("入金元本は共通") && section.body.includes("過去の利益額や順位をこのページでは表示しません"))) throw new Error("beginner guide principal-only comparison missing");
 const schdPage = COMPARE_PAGES.find((page) => page.slug === "schd-vs-sp500");
 const schdDrawdownFaq = schdPage.faqs.find((faq) => faq.q === "暴落時に強いのはSCHDとS&P500どちらですか？");
-if (!schdDrawdownFaq.a.includes(formatAnnualReturn("sp500", 2022)) || !schdDrawdownFaq.a.includes("G品質") || /約−18%|約-18%/.test(schdDrawdownFaq.a)) throw new Error("SCHD/S&P500 quality-aware return explanation mismatch");
+if (!schdDrawdownFaq.a.includes("G品質") || !schdDrawdownFaq.a.includes("数値実績の順位を示しません") || /約−18%|約-18%/.test(schdDrawdownFaq.a)) throw new Error("SCHD/S&P500 quality-aware return explanation mismatch");
 const orcanNasdaqArticle = read("content/articles/orukan-vs-nasdaq100.tsx");
 for (const reference of [
   'formatExpenseRatio("orcan")',
@@ -292,20 +292,13 @@ for (const page of [schdVymPage, schdSpPage]) {
   }
 }
 
-for (const [fundId, question, years] of [
-  ["sp500", "S&P500で大きく下落した年はありますか？", [2022, 2023]],
-  ["nasdaq100", "NASDAQ100のリスクはどのくらいですか？", [2022]],
-  ["fangplus", "FANG+のリスクはどのくらいですか？", [2022]],
+for (const [fundId, question, expected] of [
+  ["sp500", "S&P500で大きく下落した年はありますか？", "家計"],
+  ["nasdaq100", "NASDAQ100のリスクはどのくらいですか？", "集中"],
+  ["fangplus", "FANG+のリスクはどのくらいですか？", "重複額"],
 ]) {
-  const page = FUND_PAGES.find((entry) => entry.fundId === fundId);
-  const faq = page?.faqs.find((entry) => entry.q === question);
-  if (!faq) throw new Error(`fund return FAQ missing ${fundId}`);
-  for (const year of years) {
-    if (!faq.a.includes(formatAnnualReturn(fundId, year))) throw new Error(`fund return FAQ SSOT mismatch ${fundId} ${year}`);
-  }
-  if (!faq.a.includes("円ベース・分配金再投資込みの暦年リターン") || !faq.a.includes("最大下落率")) {
-    throw new Error(`fund return type distinction missing ${fundId}`);
-  }
+  const faq = FUND_PAGES.find(entry => entry.fundId === fundId)?.faqs.find(entry => entry.q === question);
+  if (!faq?.a.includes(expected) || /暦年リターンは.*約/.test(faq.a)) throw new Error(`rights-safe fund FAQ missing ${fundId}`);
 }
 
 const fromSource = read("app/from/[year]/page.tsx");
@@ -320,11 +313,11 @@ for (const obsolete of ["S&P500が年間+31%", "S&P500約−18%", "NASDAQ100約�
 
 const orcanGuide = getGuidePage("orukan-yameta-houga-ii");
 const orcanGuideText = JSON.stringify(orcanGuide);
-if (!orcanGuideText.includes("拠出元本") || !orcanGuideText.includes("利益・損失・評価額は計算しません") || orcanGuideText.includes(formatAnnualReturn("orcan", 2022))) {
+if (!orcanGuideText.includes("拠出元本") || !orcanGuideText.includes("利益・損失・評価額は計算しません")) {
   throw new Error("orcan guide must show principal without historical series outputs");
 }
 if (orcanGuideText.includes("本サイトの過去比較値はドルベースの参考系列")) throw new Error("obsolete orcan data explanation remains");
-console.log(`PASS: fact corrections and return-type labels; independent guide principal = ${independentPrincipal.toLocaleString()}円; annual figures match monthly ledgers`);
+console.log(`PASS: fact corrections and return-type labels; independent guide principal = ${independentPrincipal.toLocaleString()}円; product metadata does not embed historical annual returns`);
 
 if (process.argv.includes("--server")) {
   const server = process.argv[process.argv.indexOf("--server") + 1];
@@ -374,7 +367,7 @@ if (process.argv.includes("--server")) {
     const html = htmlByPath.get(`/fund/${fundId}`);
     if (!html?.includes("商品情報と過去実績の境界") ||
         !html.includes("従来の過去実績結果は利用できなくなります") ||
-        years.some(year => html.includes(formatAnnualReturn(fundId, year)))) {
+        years.some(year => html.includes(`2022年の暦年リターンは約`))) {
       throw new Error(`/fund/${fundId} rights-safe performance boundary missing`);
     }
   }
