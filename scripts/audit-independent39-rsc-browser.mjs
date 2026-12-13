@@ -12,6 +12,7 @@ if (manifest.releaseAllowed !== false || manifest.metadataUnrewritten !== true |
 }
 const failures = [];
 let html = 0, rsc = 0, staticAssets = 0;
+let requestFailureSummary = null;
 const browser = await chromium.launch({ headless: true });
 const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
 try {
@@ -40,12 +41,29 @@ try {
   }
   const page = await context.newPage();
   const observedRsc = [], runtimeFailures = [];
+  const responseStatusByRequest = new WeakMap();
+  const failedRequestGroups = new Map();
+  let canceledRscPrefetches = 0;
   page.on("response", response => {
+    responseStatusByRequest.set(response.request(), response.status());
     if (response.url().includes("_rsc=")) observedRsc.push({ path: new URL(response.url()).pathname, status: response.status(), mime: response.headers()["content-type"] || "" });
     if (response.url().startsWith(origin) && response.status() >= 400) runtimeFailures.push("HTTP " + response.status() + " " + new URL(response.url()).pathname);
   });
   page.on("requestfailed", request => {
-    if (request.url().startsWith(origin)) runtimeFailures.push("request failed " + new URL(request.url()).pathname);
+    if (!request.url().startsWith(origin)) return;
+    const url = new URL(request.url());
+    const reason = request.failure()?.errorText || "unknown";
+    const rsc = url.searchParams.has("_rsc");
+    const method = request.method();
+    const resource = request.resourceType();
+    const responseStatus = responseStatusByRequest.get(request) ?? null;
+    const group = JSON.stringify({ reason, method, resource, rsc, responseStatus });
+    failedRequestGroups.set(group, (failedRequestGroups.get(group) || 0) + 1);
+    if (reason === "net::ERR_ABORTED" && method === "GET" && resource === "fetch" && rsc) {
+      canceledRscPrefetches++;
+      return;
+    }
+    runtimeFailures.push("request failed " + group + " " + url.pathname);
   });
   page.on("pageerror", error => runtimeFailures.push("pageerror " + error.message));
   const initial = await page.goto(origin + "/tools/plan/", { waitUntil: "load", timeout: 30000 });
@@ -66,7 +84,9 @@ try {
   if (!observedRsc.some(row => row.path.startsWith("/tools/goal-cost") && row.status === 200 && row.mime.startsWith("text/x-component"))) {
     failures.push("actual Next Link did not receive a valid goal-cost RSC response");
   }
+  await page.waitForTimeout(400);
   for (const issue of runtimeFailures) failures.push(issue);
+  requestFailureSummary = { canceledRscPrefetches, groups: Object.fromEntries(failedRequestGroups) };
 } catch (error) { failures.push("browser navigation: " + error.message); }
 finally { await browser.close(); }
 const report = {
@@ -76,7 +96,9 @@ const report = {
   referencedStaticAssetsHttp200: staticAssets, expectedReferencedStaticAssets: manifest.assets.length,
   actualLinkTarget: "/tools/plan/ → /tools/goal-cost/",
   releaseAllowed: false, metadataUnrewritten: true, productionChanged: false,
-  failureCount: failures.length, failures,
+  failureCount: failures.length,
+  requestFailureSummary,
+  failures,
 };
 await writeFile(reportPath, JSON.stringify(report, null, 2) + "\n");
 console.log(JSON.stringify({ ...report, failures: failures.length > 10 ? [...failures.slice(0, 3), ...failures.slice(-7)] : failures }));
