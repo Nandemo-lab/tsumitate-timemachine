@@ -12,3 +12,9 @@
 | ソースSHA・Vercel deployment ID | CIで明示的に固定SHAをcheckoutし、台帳のSHAと照合。 | 本番aliasやCDN、保護・DNSを含む配信再現、既存98の権利、137経路の公開適格性。 |
 
 CIの構造検査が通っても、`fullRollbackEquivalenceProven` は必ず `false` と記録する。HTML byte不一致は診断結果として保存し、資産・RSC・OGの元digestが欠ける状態で「同等」と誤報しない。構造・HTTPが壊れたときだけCIを失敗させる。98+39の同一origin公開には、既存98の権利・SEO差9経路・新規39の個別適格性・配信物全体・137全件HTTP・独立した復帰手順が別途必要。本番98、main、DNS、課金、Vercel保護は変更しない。
+
+## 初回CIの観測（2026-12-14 JST）
+
+[run 49149885162](https://github.com/Nandemo-lab/tsumitate-timemachine/actions/runs/49149885162) では固定SHAの `npm ci`・Next build・隔離起動が成功。全98 HTMLがHTTP 200で、記録済みcanonical/robots数・埋込みRSC有無の構造は98/98一致した。HTML本文の**厳密なbyte digestは0/98一致**。参照静的資産は22種類、すべて隔離HTTP 200で、保存済み参照数22と一致した。OG画像はHTTP 200・画像型。RSC代表経路は期待した200 `text/x-component` 判定を満たさず、CIは失敗した。
+
+0/98 byte不一致の原因は、この結果だけでは未特定。可変のNext build ID・実行環境差・配信時変換・実コンテンツ差のいずれかを推測で確定しない。追加CIでは本番トップ1経路を読み取り専用GETし、保存済みdigestとの一致、隔離再ビルドとの可視テキスト・title・metaの**ハッシュ比較だけ**を証拠に残す。本文や秘密値の差分をartifactに保存しない。RSC status/content-typeも記録し、失敗判定は維持する。HTML構造や代表テキストが一致しても、本人計算の操作同等性・RSC/OG/22資産の本体同一性・本番配信再現は別ゲートの必要条件。
