@@ -18,6 +18,7 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: node --test scripts/receipt-delay-stress.test.mjs scripts/mortgage-timed-cash.test.mjs scripts/phase-r-cash-bridge.test.mjs scripts/move-overlap-cash.test.mjs scripts/tuition-payment-choice.test.mjs scripts/mortgage-refinance-cash.test.mjs
       - run: node --experimental-strip-types --test tests/education-cashflow.test.mjs
+      - run: node --experimental-strip-types --test tests/nisa-year-room.test.mjs
       - run: npm run build
       - name: Keep AdSense resubmission behind production evidence and OWNER review
         run: |
