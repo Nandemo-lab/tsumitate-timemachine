@@ -91,6 +91,30 @@ try {
           throw new Error(`${path} at ${width}px: edited example did not recalculate`)
         }
       }
+      if (path.startsWith('/compare/')) {
+        const form = page.locator('section[aria-labelledby="pair-assumption-title"]')
+        if (await form.getByRole('spinbutton', { name: '毎月の共通予算' }).inputValue() !== '') {
+          throw new Error(`${path} at ${width}px: comparison prefilled a financial assumption`)
+        }
+        await form.getByRole('button', { name: '共通0%の入力例を入れる' }).click()
+        if (await form.getByRole('spinbutton', { name: '毎月の共通予算' }).inputValue() !== '50000' ||
+            await form.getByRole('spinbutton').nth(6).inputValue() !== '0') {
+          throw new Error(`${path} at ${width}px: neutral comparison example did not fill both plans`)
+        }
+        await form.getByRole('button', { name: '入力条件で比較する' }).click()
+        if (await form.getByText('仮定した期末残高：12,000,000円').count() !== 2) {
+          throw new Error(`${path} at ${width}px: identical zero-return assumptions did not agree`)
+        }
+        await form.getByRole('spinbutton').nth(6).fill('2')
+        if (await form.getByRole('heading', { name: /への入力仮定/ }).count()) {
+          throw new Error(`${path} at ${width}px: old comparison stayed visible after editing`)
+        }
+        await form.getByRole('button', { name: '入力条件で比較する' }).click()
+        if (await form.getByRole('heading', { name: /への入力仮定/ }).count() !== 2 ||
+            await form.getByText('仮定した期末残高：12,000,000円').count() !== 1) {
+          throw new Error(`${path} at ${width}px: edited rate did not recalculate the second plan`)
+        }
+      }
       if (path === '/tools/goal-cost') await page.getByRole('button', { name: '必要な月額を比較する' }).click()
       if (path === '/plan/education-cashflow') {
         const inputError = page.locator('section[aria-labelledby="calculator-heading"] p[role="alert"]')
