@@ -14,7 +14,7 @@ import {
   ListOrdered,
 } from "lucide-react";
 import { getGuidePage, GUIDE_PAGES, getGuideSeriesForSlug, GUIDE_REFERENCE_YEAR, GUIDE_REFERENCE_MONTH } from "@/lib/guide-pages";
-import { COMPARE_PAGES } from "@/lib/compare-pages";
+import { rightsSafeComparisonInfo, type RightsSafeComparisonSlug } from "@/lib/rights-safe-comparison-info";
 import { FUNDS } from "@/lib/funds";
 import { FundId } from "@/types";
 import SiteFooter from "@/components/layout/SiteFooter";
@@ -565,7 +565,7 @@ export default async function GuidePage({ params }: Props) {
                 const fund = FUNDS[fundId];
                 const enc = fund.encyclopedia;
                 const compareInfo = card.compareSlug
-                  ? COMPARE_PAGES.find((p) => p.slug === card.compareSlug)
+                  ? rightsSafeComparisonInfo[card.compareSlug as RightsSafeComparisonSlug]
                   : undefined;
                 const amtLabel =
                   card.monthlyAmount >= 10000
@@ -609,10 +609,10 @@ export default async function GuidePage({ params }: Props) {
                     {compareInfo && (
                       <div className="border-t border-[#E1E8EC] px-4 py-2">
                         <Link
-                          href={`/compare/${compareInfo.slug}`}
+                          href={`/compare/${card.compareSlug}`}
                           className="flex items-center justify-end gap-1 text-[10px] font-bold text-slate-500 hover:text-slate-700 transition-colors"
                         >
-                          {compareInfo.relatedDescription}
+                          {compareInfo.title}
                           <ArrowRight className="h-2.5 w-2.5" />
                         </Link>
                       </div>

@@ -1,18 +1,21 @@
 import Link from "next/link";
 import { Metadata } from "next";
 import { ArrowRight, GitCompareArrows } from "lucide-react";
-import { COMPARE_PAGES } from "@/lib/compare-pages";
+import { rightsSafeComparisonInfo } from "@/lib/rights-safe-comparison-info";
 import { FUNDS } from "@/lib/funds";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import SiteFooter from "@/components/layout/SiteFooter";
 import Breadcrumbs from "@/components/layout/Breadcrumbs";
 
 const BASE_URL = SITE_URL;
+const fundColors = Object.fromEntries(Object.values(FUNDS).map((fund) => [fund.shortName, fund.color]));
+fundColors.INDA = FUNDS.india.color;
+fundColors.EEM = FUNDS.emerging.color;
 
 const PAGE_TITLE = "銘柄比較一覧";
 const TITLE = `${PAGE_TITLE}｜${SITE_NAME}`;
 const DESCRIPTION =
-  "オルカン・S&P500・NASDAQ100・SCHD・VYM・VTIなど、主要銘柄同士の過去実績・コスト・NISA対応を比較したページ一覧です。";
+  "オルカン・S&P500・NASDAQ100・SCHD・VYM・VTIなど、主要銘柄の投資対象・費用・家計の期限を公式資料と本人入力の仮定で比較します。";
 
 export const metadata: Metadata = {
   title: PAGE_TITLE,
@@ -65,7 +68,7 @@ export default function CompareIndexPage() {
               銘柄比較一覧
             </h1>
             <p className="text-sm text-slate-600 leading-relaxed">
-              主要銘柄同士の過去実績・コスト・NISA対応を比較したページ一覧です。気になる2銘柄を選んで、過去データで違いを確認できます。
+              主要銘柄同士の投資対象と費用を比べ、家計で使う年と金額に当てはめられます。過去の月次系列から算出した評価額は表示しません。
             </p>
           </header>
 
@@ -73,7 +76,7 @@ export default function CompareIndexPage() {
             {[
               ["全世界と米国", "オルカン・VTとS&P500・VTIで、地域分散と米国集中の違いを確認"],
               ["米国とハイテク", "S&P500・VTIとNASDAQ100・FANG+で、構成範囲と値動きの違いを確認"],
-              ["配当方針", "VYM・SCHDで商品設計を確認。SCHD実績はG品質の参考系列として分離"],
+              ["配当方針", "VYM・SCHDで指数ルール、分配と外貨換金の違いを確認"],
             ].map(([title, body]) => (
               <div key={title} className="rounded-xl border border-[#D9E3E8] bg-white p-3">
                 <p className="text-xs font-bold text-violet-300">{title}</p>
@@ -82,26 +85,24 @@ export default function CompareIndexPage() {
             ))}
           </section>
           <p className="text-xs leading-relaxed text-slate-500">
-            各ページは同じ開始月・月額・共通終端で元本をそろえます。商品の仕組みを読みたい場合はコラム、数値を変えて確かめたい場合は比較ページを選んでください。
+            商品の指数と費用を公式資料で確かめ、本人が入力した年率仮定と支払期限を各比較ページで変更できます。仮定の結果は実績や将来の予測ではありません。
           </p>
 
           <div className="space-y-2">
-            {COMPARE_PAGES.map((cp) => {
-              const fA = FUNDS[cp.fundAId];
-              const fB = FUNDS[cp.fundBId];
+            {Object.entries(rightsSafeComparisonInfo).map(([slug, cp]) => {
               return (
                 <Link
-                  key={cp.slug}
-                  href={`/compare/${cp.slug}`}
+                  key={slug}
+                  href={`/compare/${slug}`}
                   className="block rounded-xl border border-[#D9E3E8] p-4 hover:bg-white transition-colors group"
                 >
                   <div className="flex items-center gap-2 mb-1.5">
-                    <span className="text-sm font-bold" style={{ color: fA.color }}>{fA.shortName}</span>
+                    <span className="text-sm font-bold" style={{ color: fundColors[cp.first] ?? "#263A53" }}>{cp.first}</span>
                     <span className="text-xs text-slate-500">vs</span>
-                    <span className="text-sm font-bold" style={{ color: fB.color }}>{fB.shortName}</span>
+                    <span className="text-sm font-bold" style={{ color: fundColors[cp.second] ?? "#263A53" }}>{cp.second}</span>
                     <ArrowRight className="h-3.5 w-3.5 text-slate-500 group-hover:text-slate-700 transition-colors ml-auto flex-shrink-0" />
                   </div>
-                  <p className="text-xs text-slate-500 leading-relaxed line-clamp-2">{cp.relatedDescription}</p>
+                  <p className="text-xs text-slate-500 leading-relaxed line-clamp-2">{cp.answer}</p>
                 </Link>
               );
             })}
