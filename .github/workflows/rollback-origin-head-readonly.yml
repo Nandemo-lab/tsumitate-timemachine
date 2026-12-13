@@ -1,0 +1,35 @@
+name: Rollback origin public HEAD preflight
+
+on:
+  pull_request:
+    branches: ['codex/phase-p-fixed98-rsc-variants-20261214']
+    paths:
+      - '.github/workflows/rollback-origin-head-readonly.yml'
+      - 'scripts/rollback-origin-head-preflight.mjs'
+      - 'scripts/rollback-origin-head-preflight.test.mjs'
+      - 'docs/operations/phase-v-rollback-origin-2026-12-14.md'
+
+permissions:
+  contents: read
+
+jobs:
+  public-metadata-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - name: Verify redirect redaction and fail-closed behavior
+        run: node --test scripts/rollback-origin-head-preflight.test.mjs
+      - name: Check independent public host HEAD metadata without fetching bodies
+        run: node scripts/rollback-origin-head-preflight.mjs
+      - name: Save statuses and redacted Location only
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: rollback-origin-head-${{ github.run_id }}
+          path: rollback-evidence/origin-head-preflight.json
+          if-no-files-found: warn
+          retention-days: 7
