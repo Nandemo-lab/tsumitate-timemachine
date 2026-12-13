@@ -1462,8 +1462,8 @@ export const GUIDE_PAGES: GuidePage[] = [
       { fundSlug: "sp500", monthlyAmount: 50000, compareSlug: "orukan-vs-sp500" },
     ],
     simRows: [
-      { label: "2020年から月3万円 オルカン（取り崩し前の積立実績確認）", fundSlug: "orukan", year: 2020, month: 1, amount: 30000 },
-      { label: "2020年から月5万円 S&P500（取り崩し前の積立実績確認）", fundSlug: "sp500", year: 2020, month: 1, amount: 50000 },
+      { label: "2020年から月3万円 オルカンの拠出元本例", fundSlug: "orukan", year: 2020, month: 1, amount: 30000 },
+      { label: "2020年から月5万円 S&P500の拠出元本例", fundSlug: "sp500", year: 2020, month: 1, amount: 50000 },
     ],
     faqs: [
       { q: "積立資産の取り崩し方にはどんな種類がありますか？", a: "代表的なものとして「定率取り崩し」（資産残高の一定割合を毎年取り崩す）、「定額取り崩し」（毎年決まった金額を取り崩す）、「バケット戦略」（生活費を現金・債券・株式など複数のバケツに分けて管理する）の3つが紹介されています。それぞれ資産の減り方・管理の手間・値動きへの耐性が異なります。" },
@@ -3163,7 +3163,7 @@ export const GUIDE_PAGES: GuidePage[] = [
       { h2: "積立額を決める順番", body: "生活費や緊急資金、使う時期が決まった教育費を先に分け、残った長期資金の範囲で月額を検討します。金額を増やすほど将来の評価額だけでなく、下落時の含み損も大きくなります。" },
     ],
     fundCards: [{ fundSlug: "orukan", monthlyAmount: 10000 }, { fundSlug: "sp500", monthlyAmount: 10000 }],
-    simRows: [{ label: "オルカンの過去実績で月1万円を確認", fundSlug: "orukan", year: 2020, month: 1, amount: 10000 }],
+    simRows: [{ label: "2020年から月1万円の拠出元本を確認", fundSlug: "orukan", year: 2020, month: 1, amount: 10000 }],
     faqs: [
       { q: "月5万円なら18年間ずっとこどもNISAで積み立てられますか？", a: `いいえ。月5万円は年間枠${formatManEn(KODOMO_NISA_LIMITS.annual)}に相当し、10年で非課税保有限度額${formatManEn(KODOMO_NISA_LIMITS.lifetimeTotal)}に達します。` },
       { q: "年5%で必ず増えますか？", a: "いいえ。年5%は比較用の仮定で、実際のリターンは年ごとに変動し、元本割れもあります。" },
@@ -3229,7 +3229,7 @@ export const GUIDE_PAGES: GuidePage[] = [
       { h2: "契約・投資前に確認する項目", body: `こどもNISAは[制度全体の解説](/guide/kodomo-nisa)と払出し条件を確認します。学資保険は満期金、保険料総額、途中解約時の返戻金、保障・払込免除の条件を契約概要と注意喚起情報で確認します。`, sourceLinks: [{ label: "金融庁 令和8年度税制改正の主要項目", href: "https://www.fsa.go.jp/news/r7/sonota/20251226-2/01.pdf" }, { label: "生命保険文化センター 解約と解約返戻金", href: "https://jili.or.jp/knows_learns/basic/continuance/96.html" }] },
     ],
     fundCards: [],
-    simRows: [{ label: "オルカンの過去実績で価格変動を確認", fundSlug: "orukan", year: 2020, month: 1, amount: 30000 }],
+    simRows: [{ label: "2020年から月3万円の拠出元本を確認", fundSlug: "orukan", year: 2020, month: 1, amount: 30000 }],
     faqs: [
       { q: "学資保険なら元本割れしませんか？", a: "商品・契約条件によります。満期まで継続した場合の受取額だけでなく、途中解約時の解約返戻金を確認する必要があります。一般に短期間での解約では払込保険料総額を下回ることがあります。" },
       { q: "こどもNISAには親の死亡保障がありますか？", a: "ありません。こどもNISAは非課税投資制度であり、死亡保障や保険料払込免除を備えた保険契約ではありません。" },
@@ -3297,7 +3297,7 @@ export const GUIDE_PAGES: GuidePage[] = [
       { h2: "払出し条件と売却判断は分けて考える", body: `制度上は${KODOMO_NISA_LIMITS.conditionalWithdrawalAge}歳以降、一定要件で払出し可能とされています。しかし、払出し可能な年齢と、投資信託を売るのに適した価格は同じではありません。[こどもNISAの払出し条件](/guide/kodomo-nisa-hikidashi)と[月額別の積立試算](/guide/kodomo-nisa-tsumitate-ikura)を分けて確認します。`, sourceLinks: [{ label: "金融庁 令和8年度税制改正の主要項目", href: "https://www.fsa.go.jp/news/r7/sonota/20251226-2/01.pdf" }] },
     ],
     fundCards: [{ fundSlug: "orukan", monthlyAmount: 30000 }, { fundSlug: "sp500", monthlyAmount: 30000 }],
-    simRows: [{ label: "オルカン：2020年から月3万円の過去実績", fundSlug: "orukan", year: 2020, month: 1, amount: 30000 }, { label: "S&P500：2020年から月3万円の過去実績", fundSlug: "sp500", year: 2020, month: 1, amount: 30000 }],
+    simRows: [{ label: "オルカン：2020年から月3万円の拠出元本", fundSlug: "orukan", year: 2020, month: 1, amount: 30000 }, { label: "S&P500：2020年から月3万円の拠出元本", fundSlug: "sp500", year: 2020, month: 1, amount: 30000 }],
     faqs: [
       { q: "大学進学の何年前に現金化すべきですか？", a: "一律の年数は決められません。必要額、確保済みの預貯金、残り期間、価格下落時に不足を補えるかを確認し、近く使う資金の値動きをどこまで許容するかで判断します。" },
       { q: "18歳まで運用を続けても大丈夫ですか？", a: "制度上は18歳時に成人向けNISAへ自動移行しますが、進学直前の価格下落リスクは残ります。18歳という年齢だけでなく、実際の納付時期と必要額を基準に考えます。" },
