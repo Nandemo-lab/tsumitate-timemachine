@@ -18,6 +18,7 @@ try {
   assert.ok(faqs);
   const answer = faqs.mainEntity.find(item => item.name.includes("どちらに戻りますか"))?.acceptedAnswer?.text || "";
   for (const expected of [
+    "成人向けNISAでは",
     "翌年以降の総枠1,800万円",
     "内数上限1,200万円",
     "つみたて投資枠での買付けにも総枠の空きを使えます",
