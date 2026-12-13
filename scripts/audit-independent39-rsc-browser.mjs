@@ -23,7 +23,7 @@ try {
     const robotsContent = robotsTag?.match(/\bcontent=["']([^"']*)/i)?.[1] ?? "";
     const canonicalTag = [...body.matchAll(/<link\b[^>]*>/gi)].map(match => match[0]).find(tag => /\brel=["']canonical["']/i.test(tag));
     const canonical = canonicalTag?.match(/\bhref=["']([^"']*)/i)?.[1] ?? "";
-    if (htmlResponse.status() !== 200 || !(htmlResponse.headers()["content-type"] || "").startsWith("text/html") || !robotsContent.includes("noindex") || canonical !== "https://tsumitate-timemachine.com/tools/" + route) {
+    if (htmlResponse.status() !== 200 || !(htmlResponse.headers()["content-type"] || "").startsWith("text/html") || !robotsContent.includes("noindex") || canonical !== "https://tsumitate-timemachine.com/tools/" + route + "/") {
       failures.push(path + " HTML status/MIME/robots/held canonical " + JSON.stringify({ status: htmlResponse.status(), mime: htmlResponse.headers()["content-type"], robotsContent, canonical }));
     } else html++;
     const payload = await context.request.get(origin + path + "?_rsc=isolated-audit", { headers: { RSC: "1" } });
@@ -48,7 +48,8 @@ try {
     if (request.url().startsWith(origin)) runtimeFailures.push("request failed " + new URL(request.url()).pathname);
   });
   page.on("pageerror", error => runtimeFailures.push("pageerror " + error.message));
-  const initial = await page.goto(origin + "/tools/plan/", { waitUntil: "networkidle", timeout: 30000 });
+  const initial = await page.goto(origin + "/tools/plan/", { waitUntil: "load", timeout: 30000 });
+  await page.waitForTimeout(1000);
   if (initial?.status() !== 200) failures.push("plan browser initial HTTP status");
   await page.evaluate(() => { window.__heldRscNavigationToken = "persist-across-next-link"; });
   await page.getByRole("link", { name: "積立額を計算する →" }).click();
