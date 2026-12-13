@@ -13,9 +13,11 @@ export function checkWorkflowText(path, source) {
   if (/^\s*(?:pull_request_target|workflow_run|repository_dispatch):/m.test(text)) {
     errors.push('privileged event trigger in audit workflow');
   }
-  for (const match of text.matchAll(/^\s+([a-z-]+):\s*write\s*(?:#.*)?$/gm)) {
-    if (!(path.endsWith('/public-health.yml') && match[1] === 'issues' &&
-      /check:\s*\n\s*if:\s*github\.event_name != 'pull_request'/.test(text))) {
+  const writes = [...text.matchAll(/^\s+([a-z-]+):\s*write\s*(?:#.*)?$/gm)];
+  const incidentGrant = "  check:\n    if: github.event_name != 'pull_request'\n    permissions:\n      contents: read\n      issues: write";
+  for (const match of writes) {
+    if (!(path === '.github/workflows/public-health.yml' && match[1] === 'issues' &&
+      writes.length === 1 && text.includes(incidentGrant))) {
       errors.push(`unexpected write permission: ${match[1]}`);
     }
   }

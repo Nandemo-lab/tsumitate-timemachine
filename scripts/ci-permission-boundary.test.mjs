@@ -21,7 +21,9 @@ test('safe dry-run is allowed; secret, elevated event, write scope and live depl
 });
 
 test('only the existing issue incident job may request write access', () => {
-  const incident = safe.replace('  check:\n', "  check:\n    if: github.event_name != 'pull_request'\n    permissions:\n      issues: write\n");
+  const incident = safe.replace('  check:\n', "  check:\n    if: github.event_name != 'pull_request'\n    permissions:\n      contents: read\n      issues: write\n");
   assert.deepEqual(checkWorkflowText('.github/workflows/public-health.yml', incident), []);
   assert.ok(checkWorkflowText('.github/workflows/other.yml', incident).length);
+  assert.ok(checkWorkflowText('.github/workflows/public-health.yml', incident +
+    "  another-job:\n    permissions:\n      issues: write\n").length);
 });
