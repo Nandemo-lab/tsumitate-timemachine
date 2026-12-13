@@ -46,6 +46,21 @@ try {
             if (!nisaText.includes(phrase)) failures.push(`${width} ${path}: calculated NISA age boundary missing ${phrase}`);
           }
         }
+        if (route === "scenario/accumulation-withdrawal-handoff") {
+          const articleText = await page.locator("main article").innerText();
+          for (const phrase of ["積立計画の25年後の残高", "25年、今の価値で30,000,000円"]) {
+            if (!articleText.includes(phrase)) failures.push(`${width} ${path}: 25-year input and explanation disagree: ${phrase}`);
+          }
+          if (articleText.includes("積立計画の20年後の残高")) failures.push(`${width} ${path}: obsolete 20-year example`);
+        }
+        if (route === "scenario/goal-hit-before-deadline") {
+          const headers = await page.locator("main article table thead").innerText();
+          const articleText = await page.locator("main article").innerText();
+          if (headers.includes("到達月")) failures.push(`${width} ${path}: scenario table unexpectedly promises arrival month`);
+          for (const phrase of ["この比較表は期間末の金額だけを示します", "比較計算機で開き"]) {
+            if (!articleText.includes(phrase)) failures.push(`${width} ${path}: actual table and arrival link disagree: ${phrase}`);
+          }
+        }
         if (route === "withdrawal") {
           await page.getByRole("button", { name: "取り崩しを試算する" }).click();
           await page.getByRole("heading", { name: "試算結果" }).waitFor();
