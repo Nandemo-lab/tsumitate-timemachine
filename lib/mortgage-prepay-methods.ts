@@ -44,6 +44,8 @@ export function calculatePrepaymentMethods(input: MortgagePrepayInput) {
     let minimumCashYen = cashYen;
     let firstBelowFloorMonth: number | null = cashYen < input.reserveFloorYen ? 0 : null;
     let payoffMonth: number | null = balanceYen === 0 ? 0 : null;
+    let lastLoanPaymentYen = 0;
+    const cashAfterPrepaymentYen = cashYen;
     let interestDuringHorizonYen = 0;
     let endingBalanceYen = balanceYen;
     const rows: { month: number; cashYen: number; balanceYen: number; paidYen: number }[] = [];
@@ -53,7 +55,7 @@ export function calculatePrepaymentMethods(input: MortgagePrepayInput) {
       const dueYen = balanceYen + interestYen;
       const paidYen = Math.min(scheduledPaymentYen, dueYen);
       balanceYen = dueYen - paidYen;
-      if (payoffMonth === null && balanceYen === 0) payoffMonth = month;
+      if (payoffMonth === null && balanceYen === 0) { payoffMonth = month; lastLoanPaymentYen = paidYen; }
       if (month <= input.horizonMonths) {
         interestDuringHorizonYen += interestYen;
         cashYen += input.monthlyIncomeYen - input.monthlyOtherBillsYen - input.monthlyContributionYen - paidYen;
@@ -66,7 +68,8 @@ export function calculatePrepaymentMethods(input: MortgagePrepayInput) {
 
     if (balanceYen !== 0 || payoffMonth === null) throw new RangeError("予定期間内に完済しない入力です。");
     return {
-      paymentYen: scheduledPaymentYen, payoffMonth, endingBalanceYen, endingCashYen: cashYen,
+      paymentYen: scheduledPaymentYen, payoffMonth, lastLoanPaymentYen, cashAfterPrepaymentYen,
+      endingBalanceYen, endingCashYen: cashYen,
       minimumCashYen, firstBelowFloorMonth, interestDuringHorizonYen, rows,
     };
   };
