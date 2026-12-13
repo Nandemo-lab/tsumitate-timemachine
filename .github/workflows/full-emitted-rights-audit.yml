@@ -5,6 +5,8 @@ on:
     paths:
       - 'app/api/og/route.tsx'
       - 'app/fund/page.tsx'
+      - 'app/fund/[slug]/page.tsx'
+      - 'app/[slug]/page.tsx'
       - 'app/compare/page.tsx'
       - 'app/compare/[slug]/page.tsx'
       - 'app/compare/[slug]/RightsSafeComparison.tsx'
@@ -21,6 +23,7 @@ on:
       - 'scripts/return-series-audit.mjs'
       - 'scripts/compare-shared-series-boundary.mjs'
       - 'scripts/rights-safe-compare-index.test.mjs'
+      - 'scripts/rights-safe-product-routes.test.mjs'
       - 'scripts/full-emitted-rights-audit.mjs'
       - 'scripts/static-137-release-audit.mjs'
       - 'scripts/static-137-release-audit.test.mjs'
@@ -44,6 +47,7 @@ jobs:
       - run: npm ci
       - run: node scripts/return-series-audit.mjs
       - run: node --test scripts/rights-safe-compare-index.test.mjs
+      - run: node --test scripts/rights-safe-product-routes.test.mjs
       - name: Test exact 137 static release allowlist
         run: node --test scripts/static-137-release-audit.test.mjs
       - run: npm run build:cloudflare
