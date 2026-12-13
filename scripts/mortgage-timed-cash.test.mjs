@@ -40,3 +40,33 @@ test('timed amounts and months reject invalid values; optional zeros preserve ol
   assert.throws(() => calculateMortgageResetCash({ ...input, oneTimeHomeBillMonth: 0 }), RangeError);
   assert.throws(() => calculateMortgageResetCash({ ...input, laterReceiptMonth: 121 }), RangeError);
 });
+
+test('yen-rounded repayment schedule matches the existing prepayment calculator instead of leaving a final balloon', () => {
+  const r = calculateMortgageResetCash({
+    ...input, balanceYen: 30_000_000, remainingMonths: 300,
+    currentRateBps: 150, resetRateBps: 150, resetAfterMonths: 13,
+    horizonMonths: 120, oneTimeHomeBillYen: 0, laterReceiptYen: 0,
+  });
+  // The analytic formula returned 119,981 yen but left 147 yen unpaid
+  // when its monthly interest was rounded up to whole yen for 300 months.
+  assert.equal(r.unchanged.initialPaymentYen, 119_982);
+  assert.equal(r.unchanged.rows[0].balanceYen, 29_917_518);
+  assert.equal(r.unchanged.endingBalanceYen, 19_328_520);
+  assert.equal(r.reset.paymentAtResetYen, 119_982);
+  assert.deepEqual(r.reset.rows, r.unchanged.rows);
+});
+
+test('an unchanged positive rate must not invent a monthly-payment difference at reset', () => {
+  const r = calculateMortgageResetCash({
+    ...input, balanceYen: 10_000, remainingMonths: 12,
+    currentRateBps: 100, resetRateBps: 100, resetAfterMonths: 5,
+    horizonMonths: 12, oneTimeHomeBillYen: 0, laterReceiptYen: 0,
+  });
+  assert.equal(r.unchanged.initialPaymentYen, 839);
+  assert.equal(r.reset.paymentAtResetYen, 839);
+  assert.deepEqual(r.reset.rows, r.unchanged.rows);
+  assert.equal(r.unchanged.rows.at(-1).balanceYen, 0);
+  assert.equal(r.unchanged.rows.at(-1).loanPaidYen, 831);
+  assert.equal(r.additionalLoanPaidYen, 0);
+  assert.equal(r.endingCashDifferenceYen, 0);
+});
