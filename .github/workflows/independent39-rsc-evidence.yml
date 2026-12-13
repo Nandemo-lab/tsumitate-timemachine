@@ -2,6 +2,11 @@ name: Independent 39 RSC evidence (blocked)
 on:
   pull_request:
     branches: ['codex/phase-n-cont-integrated-20261204']
+    paths:
+      - '.github/workflows/independent39-rsc-evidence.yml'
+      - 'scripts/audit-independent39-rsc.mjs'
+      - 'scripts/rights-safe-routes.mjs'
+      - 'scripts/package-rights-safe-candidate.mjs'
   workflow_dispatch:
 permissions:
   contents: read
