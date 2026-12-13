@@ -291,16 +291,16 @@ export const GUIDE_PAGES: GuidePage[] = [
     slug: "nisa-beginner",
     metaTitle: "新NISAの積立候補3銘柄を比較｜初心者向けに特徴を整理",
     metaDescription:
-      "新NISAの積立候補として挙がるオルカン・S&P500・NASDAQ100を、投資対象・費用・設定日・検証済み実績の条件に分けて比較します。",
+      "新NISAの積立候補として挙がるオルカン・S&P500・NASDAQ100を、投資対象・費用・設定日・NISA対象区分と資金を使う時期に分けて比較します。",
     h1: "新NISAの商品選択で確認すること｜オルカン・S&P500・NASDAQ100を比較",
     intro:
-      `新NISAの商品を比較するときは、過去リターンの順位だけでなく、投資対象、費用、設定日、NISA対象区分、資金を使う時期を分けて確認します。つみたて投資枠（年${formatManEn(NISA_LIMITS.tsumitateAnnual)}）で購入できる3商品の違いを、同じ条件の検証済み実績と商品属性から整理します。${NISA_SYSTEM_DISCLAIMER}`,
+      `新NISAの商品を比較するときは、過去リターンの順位だけでなく、投資対象、費用、設定日、NISA対象区分、資金を使う時期を分けて確認します。つみたて投資枠（年${formatManEn(NISA_LIMITS.tsumitateAnnual)}）で購入できる3商品の違いを、商品属性と家計の条件から整理します。${NISA_SYSTEM_DISCLAIMER}`,
     conclusion: [
       "新NISAは利益が非課税になる制度で、元本や利益を保証する制度ではありません。",
       "商品は投資対象・費用・設定日・値動きの違いを同じ条件で比較します。",
       "近く使う資金と分け、元本割れを許容できる範囲を先に確認します。",
     ],
-    lastUpdated: "2026年8月",
+    lastUpdated: "2026年12月",
     systemCheck: [
       {
         topic: "つみたて投資枠・成長投資枠・非課税保有限度額と対象商品",
@@ -357,8 +357,9 @@ export const GUIDE_PAGES: GuidePage[] = [
       },
       {
         h2: "オルカン・S&P500・NASDAQ100の投資先と家計負担を比較",
-        body: `同じ月3万円の積立でも、投資先の地域と集中度は異なります。オルカンは全世界株式、S&P500は米国大型株、NASDAQ100は米国の非金融大手企業を中心とする指数です。入金元本は共通なので、費用・為替・値下がり時の家計への影響を別々に確認します。過去の利益額や順位をこのページでは表示しません。[投資先の違いを比較](/compare/orukan-vs-sp500)。`,
+        body: `同じ月3万円の積立でも、投資先の地域と集中度は異なります。オルカンは全世界株式、S&P500は米国大型株、NASDAQ100はNasdaq市場に上場する非金融の大型企業を対象とし、米国外企業も含みます。入金元本は共通なので、費用・為替・値下がり時の家計への影響を別々に確認します。過去の利益額や順位をこのページでは表示しません。[投資先の違いを比較](/compare/orukan-vs-sp500)。`,
         simCallout: 0,
+        sourceLinks: [{ label: "Nasdaq公式 NASDAQ100指数概要", href: "https://indexes.nasdaq.com/Index/Overview/NDX" }],
       },
       {
         h2: "SBI証券と楽天証券の違いを確認する",
