@@ -46,6 +46,13 @@ try {
             if (!nisaText.includes(phrase)) failures.push(`${width} ${path}: calculated NISA age boundary missing ${phrase}`);
           }
         }
+        if (route === "scenario/early-retirement-handoff") {
+          const articleText = await page.locator("main article").innerText();
+          for (const phrase of ["15年間積み立てたときの仮定上の期末残高", "15年、今の価値で20,000,000円"]) {
+            if (!articleText.includes(phrase)) failures.push(`${width} ${path}: conditional retirement balance and 15-year input disagree: ${phrase}`);
+          }
+          if (articleText.includes("15年後に受け取る額")) failures.push(`${width} ${path}: unsupported fixed future receipt`);
+        }
         if (route === "scenario/accumulation-withdrawal-handoff") {
           const articleText = await page.locator("main article").innerText();
           for (const phrase of ["積立計画の25年後の残高", "25年、今の価値で30,000,000円"]) {
