@@ -28,6 +28,8 @@ try {
       }
       assert.ok(text.includes("このガイドの表示は拠出元本だけ"), route);
       assert.ok(!text.includes("検証済み月次実績を使い"), route);
+      assert.ok(!text.includes("本ページの積立実績"), route);
+      assert.ok(!text.includes("SBI証券・楽天証券ともに積立金額の変更・停止はいつでも無料"), route);
       assert.ok(!text.includes("評価額の差だけで商品や月額の優劣"), route);
       assert.ok(await page.locator('a[href="https://www.fsa.go.jp/policy/nisa2/know/index.html"]').count() > 0);
     } else {
