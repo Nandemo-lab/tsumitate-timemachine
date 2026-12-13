@@ -1,4 +1,4 @@
-import { RETURN_SERIES_REGISTRY } from "@/lib/return-series";
+import { RETURN_SERIES_REGISTRY } from "@/lib/return-series-metadata";
 import type { FundId } from "@/types";
 
 export interface ArticleMeta {
