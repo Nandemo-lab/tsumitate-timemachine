@@ -74,3 +74,14 @@ test("invalid term, date, rate precision, down payment and negative values are r
   assert.throws(() => calculateRentBuyEducationCash({ ...example, buy: { ...example.buy, downPaymentYen: 2_000_001 } }), RangeError);
   assert.throws(() => calculateRentBuyEducationCash({ ...example, buy: { ...example.buy, annualRatePercent: 1.234 } }), RangeError);
 });
+
+test("two-decimal rate remains valid despite binary floating-point representation", () => {
+  for (const annualRatePercent of [0.29, 0.57, 0.58, 1.15]) {
+    const result = calculateRentBuyEducationCash({ ...example,
+      buy: { ...example.buy, annualRatePercent } });
+    assert.ok(result.buy.monthlyLoanPaymentYen > 125_000);
+    assert.ok(result.buy.rows[0].loanBalanceYen < 1_500_000);
+  }
+  assert.throws(() => calculateRentBuyEducationCash({ ...example,
+    buy: { ...example.buy, annualRatePercent: 0.291 } }), RangeError);
+});
