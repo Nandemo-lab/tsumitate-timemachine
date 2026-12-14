@@ -14,6 +14,8 @@
 
 専用の隔離CIは、この条件で生成した39 HTMLのnoindex/canonical、B3の部分集合外リンク0、375/390/430pxでのB3の初期表示・`goal-cost`計算後のリンク・既存ガイドへのブラウザ遷移を確認する。CIの成功は**B3リンク問題だけ**の解決証拠であり、旧98の権利・同等性、同一ドメインの実配信物、切り戻しの欠如を解決しない。B3はAに昇格させず、公開適格数0・`releaseAllowed:false`を維持する。
 
+隔離候補ビルドの `trailingSlash:true` は生成canonicalを `/tools/.../` 形にするため、このビルドの監査は末尾スラッシュを**厳密に**期待する。現本番98の非スラッシュURLと同一originで共存する最終URL規則は、実HTTP 301/308、sitemap、内部リンク、RSCの最終URLを調べるまで未解決。HTML内のcanonical文字列一致だけで移行完了とは扱わない。
+
 | 経路 | 分類 | 次の個別作業 | 部分集合外の内部リンク数（検査ビルド） |
 | --- | --- | --- | ---: |
 | `/tools/plan` | C | Reviewed arithmetic, but links to calculators outside the narrow subset need design | 22 |

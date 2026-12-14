@@ -21,7 +21,7 @@ try {
           canonical: document.querySelector('link[rel="canonical"]')?.getAttribute("href"),
           robots: document.querySelector('meta[name="robots"]')?.getAttribute("content"),
         }));
-        if (head.canonical !== `https://tsumitate-timemachine.com${path}` || !head.robots?.includes("noindex")) {
+        if (head.canonical !== `https://tsumitate-timemachine.com${path}/` || !head.robots?.includes("noindex")) {
           throw new Error(`${path}: source metadata changed before same-origin release review`);
         }
         if (path === "/tools/goal-cost") {
