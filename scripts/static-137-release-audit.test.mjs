@@ -92,3 +92,20 @@ test("derived historical figures block release even when no raw ledger markers a
     assert.equal(historicalDerivedClaim("想定年率4%の評価額は利用者が入力した条件による"), null);
   } finally { rmSync(item.root, { recursive: true, force: true }); }
 });
+
+test("a historical derivative hidden only in Flight/RSC fails the same release gate", () => {
+  const item = fixture();
+  try {
+    // Synthetic claims only. Do not copy actual third-party observations into
+    // a fixture, CI artifact, or newly served route.
+    writeFileSync(join(item.assets, "old-1.rsc"),
+      JSON.stringify("過去の積立シミュレーションで比較 元本 200万円 評価額 230万円"));
+    writeFileSync(join(item.assets, "old-2.rsc"),
+      `1:["${[..."元本割れ月数"].map(char => `\\u${char.charCodeAt(0).toString(16)}`).join("")}", "5か月"]`);
+    const report = auditStatic137Release(item);
+    assert.equal(report.valid, false);
+    assert.equal(report.releaseAllowed, false);
+    assert.equal(report.failures.filter(failure => failure.includes("Uncleared historical derivative")).length, 2);
+    assert.equal(historicalDerivedClaim('1:["想定年率4%の評価額 230万円"]'), null);
+  } finally { rmSync(item.root, { recursive: true, force: true }); }
+});
