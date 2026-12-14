@@ -47,7 +47,7 @@ export default function NisaSaleNextYearClient() {
       <p className="mt-2 text-slate-700">初期値は架空の入力例です。今年の購入を済ませてから売却する順序で計算します。今年の枠が売却で回復するとは扱いません。金額は本人の新NISA口座の取得価額で照合してください。入力内容は送信しません。</p>
       <div className="mt-4 grid gap-4 sm:grid-cols-2">{fields.map(field => <label key={field.key} className="font-medium">{field.label}
         <input type="number" inputMode="numeric" min={field.key === "nextYearPurchaseMonths" ? 1 : 0} max={field.key === "nextYearPurchaseMonths" ? 12 : 18000000} step="1" value={Number.isFinite(input[field.key]) ? input[field.key] : ""}
-          onChange={event => setInput(previous => ({ ...previous, [field.key]: event.currentTarget.valueAsNumber }))}
+          onChange={event => { const value = event.currentTarget.valueAsNumber; setInput(previous => ({ ...previous, [field.key]: value })); }}
           className="mt-1 block min-h-11 w-full min-w-0 rounded-md border border-slate-400 px-3 text-base font-normal" />
         {field.hint && <span className="mt-1 block text-xs font-normal text-slate-600">{field.hint}</span>}
       </label>)}</div>
