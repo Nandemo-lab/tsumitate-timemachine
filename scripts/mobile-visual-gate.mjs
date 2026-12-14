@@ -28,6 +28,7 @@ const pages = [
   '/tools/withdrawal',
   '/plan/education-cashflow',
   '/tools/nisa-year-room',
+  '/tools/nisa-sale-next-year',
 ]
 const widths = [375, 390, 430, 1440]
 const results = []
@@ -164,6 +165,28 @@ try {
           throw new Error(`${path} at ${width}px: valid input did not restore the NISA result`)
         }
       }
+      if (path === '/tools/nisa-sale-next-year') {
+        const sitemap = await page.request.get(`${base}/sitemap.xml`)
+        if (sitemap.status() !== 200 || (await sitemap.text()).includes(path)) {
+          throw new Error(`${path} at ${width}px: unreleased NISA tool appeared in sitemap`)
+        }
+        const summary = page.locator('section[aria-labelledby="reuse-input-heading"] section')
+        if (!(await summary.nth(0).innerText()).includes('400,000円') ||
+            !(await summary.nth(1).innerText()).includes('1,400,000円')) {
+          throw new Error(`${path} at ${width}px: next-year book cost release did not change usable room`)
+        }
+        const sale = page.getByRole('spinbutton', { name: '今年売る商品の取得価額・成長投資枠（円）' })
+        await sale.fill('0')
+        if (!(await summary.nth(1).innerText()).includes('1,100,000円')) {
+          throw new Error(`${path} at ${width}px: changing a sale did not recalculate next-year room`)
+        }
+        await sale.fill('12000000')
+        const nisaSaleError = page.locator('section[aria-labelledby="reuse-input-heading"] p[role="alert"]')
+        await nisaSaleError.waitFor({ state: 'visible' })
+        if (await summary.count()) throw new Error(`${path} at ${width}px: invalid sale retained results`)
+        await sale.fill('300000')
+        await nisaSaleError.waitFor({ state: 'hidden' })
+      }
       if (path === '/tools/goal-cash-allocation') {
         if (!await page.getByText('3か月目から発生').count() || !await page.getByText('初月に別途必要な現金 0万円').count()) {
           throw new Error(`${path} at ${width}px: default allocation result missing`)
@@ -283,6 +306,8 @@ try {
         ? layout.text.includes('月 16,667円') && layout.text.includes('すべての支払い後に残高が0円以上') && layout.robots.includes('noindex')
         : path === '/tools/nisa-year-room'
         ? layout.text.includes('この入力条件では枠に入らない予定額：1,800,000円') && layout.robots.includes('noindex')
+        : path === '/tools/nisa-sale-next-year'
+        ? layout.text.includes('売却した場合') && layout.text.includes('1,400,000円') && layout.robots.includes('noindex')
         : path === '/tools/withdrawal'
         ? layout.text.includes('定額収入：2年目から2年目まで月100円') &&
           layout.text.includes('期間中に定期支出へ充てた総額は1,200円') &&
