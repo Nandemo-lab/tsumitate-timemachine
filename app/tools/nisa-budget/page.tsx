@@ -10,8 +10,9 @@ export const metadata: Metadata = {
 };
 
 export default function NisaBudgetPage() {
+  const narrowSubset = process.env.NEXT_PUBLIC_RIGHTS_SAFE_CANDIDATE === "1" && process.env.NEXT_PUBLIC_RIGHTS_SAFE_SUBSET === "1";
   return <main className="min-h-dvh bg-[#FAFAF7] px-4 py-8 text-[#263A53]"><article className="mx-auto max-w-3xl space-y-7 text-sm leading-7 text-slate-700">
-    <Link href="/tools/plan" className="inline-flex min-h-11 items-center underline underline-offset-4">資産計画の入口へ</Link>
+    <Link href={narrowSubset ? "/guide" : "/tools/plan"} className="inline-flex min-h-11 items-center underline underline-offset-4">{narrowSubset ? "投資ガイド一覧へ" : "資産計画の入口へ"}</Link>
     <header><h1 className="text-2xl font-semibold leading-snug text-[#263A53]">必要積立額とNISA枠を分けて考える</h1><p className="mt-3">目標額から逆算した「毎月いくら必要か」は、すべてをNISAで購入できるかという問いとは別です。月額を年額へ直し、年間枠と保有限度額を順に照合します。</p><p className="mt-3">以下の年間・生涯枠は、利用する年の1月1日時点で{KODOMO_NISA_LIMITS.adultTransitionAge}歳以上の人を対象とする制度の数字です。必要積立額の計算例を子どものNISA枠の上限として使わないでください。</p></header>
     <section><h2 className="text-lg font-medium text-[#263A53]">まず一年の購入予定額</h2><p className="mt-2">つみたて投資枠の年間上限は{formatManEn(NISA_LIMITS.tsumitateAnnual)}、成長投資枠は{formatManEn(NISA_LIMITS.growthAnnual)}、両枠を合わせた年間上限は{formatManEn(NISA_LIMITS.tsumitateAnnual + NISA_LIMITS.growthAnnual)}です。仮に毎月5万円なら年60万円、毎月10万円なら年120万円の購入予定額です。商品や買付方法が対象となるかは別途確認してください。</p><p className="mt-2">年の途中から始める場合は残り月数と既に購入した額を数えます。毎月の予算が年額上限以下でも、同じ年に既に枠を使っているなら残り枠は少なくなります。</p></section>
     <section><h2 className="text-lg font-medium text-[#263A53]">次に生涯の保有枠</h2><p className="mt-2">非課税保有限度額は取得価額で総枠{formatManEn(NISA_LIMITS.lifetimeTotal)}、うち成長投資枠の上限は{formatManEn(NISA_LIMITS.lifetimeGrowthOnly)}です。たとえば月5万円を30年続けるなら拠出額の合計は1,800万円です。ただし「合計が枠以内」とだけ見て全期間のNISA利用可能額を判断できません。現在の保有分と売却による翌年以降の枠再利用、対象商品を別途確認してください。</p></section>

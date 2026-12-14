@@ -1,0 +1,51 @@
+name: Held 39 narrow subset links
+on:
+  pull_request:
+    branches: ['codex/phase-n-cont-integrated-20261204', 'codex/phase-q-39-canonical-classification-20261214']
+    paths:
+      - 'app/tools/PlannerSteps.tsx'
+      - 'app/tools/goal-cost/GoalCostClient.tsx'
+      - 'app/tools/fee-impact/page.tsx'
+      - 'app/tools/nisa-budget/page.tsx'
+      - 'scripts/39-coexistence-audit.mjs'
+      - 'scripts/39-subset-links-browser.mjs'
+      - '.github/workflows/39-subset-links.yml'
+permissions:
+  contents: read
+jobs:
+  local-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      RIGHTS_SAFE_CANDIDATE: '1'
+      NEXT_PUBLIC_RIGHTS_SAFE_CANDIDATE: '1'
+      NEXT_PUBLIC_RIGHTS_SAFE_SUBSET: '1'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm install --no-save --package-lock=false playwright@1.64.1
+      - run: npx playwright install --with-deps chromium
+      - run: node --test scripts/39-coexistence-audit.test.mjs
+      - run: npm run build
+      - name: Confirm every held canonical and the B3 link closure
+        run: |
+          node scripts/39-coexistence-audit.mjs .next/server/app --expect-blocked > "$RUNNER_TEMP/39-subset-report.json"
+          node -e 'const r=require(process.argv[1]); if(!r.auditValid || r.releaseAllowed || r.subsetLinkBlockers.length || r.categories.B!==3 || r.classified!==39) process.exit(1)' "$RUNNER_TEMP/39-subset-report.json"
+      - name: Start internal preview only
+        run: |
+          npx next start -p 4179 > "$RUNNER_TEMP/39-subset-server.log" 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4179/tools/goal-cost/ >/dev/null && break; sleep 1; done
+      - run: node scripts/39-subset-links-browser.mjs
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: held-39-subset-link-report
+          path: ${{ runner.temp }}/39-subset-report.json
+          retention-days: 7
+          if-no-files-found: ignore

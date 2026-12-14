@@ -6,7 +6,8 @@ import { assess39Coexistence } from "./39-coexistence-audit.mjs";
 const manifest = JSON.parse(readFileSync("docs/operations/tsumitate-137-migration-manifest.json", "utf8"));
 const baseline = JSON.parse(readFileSync("docs/operations/phase-r-live-98-readonly-2026-12-08.json", "utf8"));
 const url = path => `https://tsumitate-timemachine.com${path.replace(/\/+$/, "")}`;
-const html = path => `<html><head><meta name="robots" content="noindex, nofollow"/><link rel="canonical" href="${url(path)}"/></head><body><a href="/guide">案内</a></body></html>`;
+const canonical = path => `${url(path)}${process.env.RIGHTS_SAFE_CANDIDATE === "1" ? "/" : ""}`;
+const html = path => `<html><head><meta name="robots" content="noindex, nofollow"/><link rel="canonical" href="${canonical(path)}"/></head><body><a href="/guide">案内</a></body></html>`;
 const sitemap = `<urlset>${manifest.existingPaths.map(path => `<loc>${url(path)}</loc>`).join("")}</urlset>`;
 const audit = (overrides = {}) => assess39Coexistence({ manifest, baseline, htmlFor: html,
   sitemapXml: sitemap, sourceSha: "test", ...overrides });
@@ -32,7 +33,7 @@ test("a reviewed route pointing at an excluded calculator remains a recorded rel
 
 test("canonical, noindex, sitemap and the recorded 98 baseline cannot silently drift", () => {
   const wrongHtml = audit({ htmlFor: path => path === "/tools/nisa-budget"
-    ? html(path).replace("noindex, nofollow", "index, follow").replace(url(path), "https://example.org/tools/nisa-budget")
+    ? html(path).replace("noindex, nofollow", "index, follow").replace(canonical(path), "https://example.org/tools/nisa-budget")
     : html(path) });
   assert.ok(wrongHtml.errors.some(error => error.includes("noindex hold")));
   assert.ok(wrongHtml.errors.some(error => error.includes("canonical differs")));

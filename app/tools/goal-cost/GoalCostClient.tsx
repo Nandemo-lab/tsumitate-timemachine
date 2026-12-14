@@ -136,9 +136,10 @@ export default function GoalCostClient() {
     return `/tools/compare-plans?${query}`;
   })() : null;
 
+  const narrowSubset = process.env.NEXT_PUBLIC_RIGHTS_SAFE_CANDIDATE === "1" && process.env.NEXT_PUBLIC_RIGHTS_SAFE_SUBSET === "1";
   return <main className="min-h-dvh bg-[#FAFAF7] px-4 py-8 text-[#263A53]">
     <div className="mx-auto max-w-3xl space-y-6">
-      <Link href="/tools/plan" className="text-sm underline underline-offset-4">資産計画の入口へ戻る</Link>
+      <Link href={narrowSubset ? "/guide" : "/tools/plan"} className="text-sm underline underline-offset-4">{narrowSubset ? "投資ガイド一覧へ" : "資産計画の入口へ戻る"}</Link>
       <PlannerSteps current="goal" />
       <header className="space-y-3"><p className="text-xs text-slate-600">実績データを使わない試算</p>
         <h1 className="text-2xl font-semibold leading-snug sm:text-3xl">信託報酬の長期差と必要積立額を計算</h1>
@@ -215,8 +216,8 @@ export default function GoalCostClient() {
           {([ ["費用A", result.monthlyA], ["費用B", result.monthlyB] ] as const).map(([label, amount]) =>
             <div key={label} className="grid grid-cols-[4rem_1fr] items-center gap-2"><span>{label}</span><div className="h-5 rounded-sm bg-slate-100"><div className="h-5 rounded-sm bg-[#526D82]" style={{ width: `${Math.max(2, amount / Math.max(result.monthlyA, result.monthlyB) * 100)}%` }} /></div><span className="col-start-2 text-xs">月{yen(amount)}</span></div>)}
         </div>
-        <p className="text-sm leading-7">物価を反映した名目目標額を開始資産として、次の取り崩し試算に渡せます。費用Aを一度だけ控除した年率と物価の仮定を初期値にします。実際に使える資産、取り崩し時の年率・期間・月額は移動先で確認してください。</p>
-        {planHandoff && <div className="space-y-2 border-l-2 border-[#526D82] bg-white p-4 text-sm leading-7"><h3 className="font-bold">同じ条件で3計画を比較</h3><p>この画面の月予算と年率費用Aを共通に、Aは定額継続、Bは途中変更・休止、Cは途中変更・休止に年一回の追加投資を重ねます。変更時期、休止期間、追加月も渡します。費用Bは別条件のため引き継がず、移動先で共通費用を変更できます。</p><Link href={planHandoff} className="inline-flex min-h-11 items-center underline underline-offset-4">入力条件を3計画比較へ渡す →</Link></div>}
+        {!narrowSubset && <p className="text-sm leading-7">物価を反映した名目目標額を開始資産として、次の取り崩し試算に渡せます。費用Aを一度だけ控除した年率と物価の仮定を初期値にします。実際に使える資産、取り崩し時の年率・期間・月額は移動先で確認してください。</p>}
+        {!narrowSubset && planHandoff && <div className="space-y-2 border-l-2 border-[#526D82] bg-white p-4 text-sm leading-7"><h3 className="font-bold">同じ条件で3計画を比較</h3><p>この画面の月予算と年率費用Aを共通に、Aは定額継続、Bは途中変更・休止、Cは途中変更・休止に年一回の追加投資を重ねます。変更時期、休止期間、追加月も渡します。費用Bは別条件のため引き継がず、移動先で共通費用を変更できます。</p><Link href={planHandoff} className="inline-flex min-h-11 items-center underline underline-offset-4">入力条件を3計画比較へ渡す →</Link></div>}
         <aside className="border-t border-slate-200 pt-4 text-sm leading-7" aria-label="NISA枠との照合">
           <h3 className="font-medium">NISA枠と積立元本を照合</h3>
           <p>資産額の試算は年齢を入力せず、指定した条件だけで計算します。以下のNISA枠との照合は、利用する年の1月1日時点で{KODOMO_NISA_LIMITS.adultTransitionAge}歳以上の成人向けです。年齢や口座開設資格を判定する機能ではありません。</p>
@@ -225,11 +226,11 @@ export default function GoalCostClient() {
           <p>金融庁の案内では、{KODOMO_NISA_LIMITS.startYear}年1月から{KODOMO_NISA_LIMITS.minAge}〜{KODOMO_NISA_LIMITS.maxAge}歳のつみたて投資枠は年{formatManEn(KODOMO_NISA_LIMITS.annual)}、非課税保有限度額は{formatManEn(KODOMO_NISA_LIMITS.lifetimeTotal)}で、成長投資枠はありません。未成年の資金計画には上の成人枠との判定を使わず、公式案内を確認してください。</p>
           <p>{NISA_SYSTEM_DISCLAIMER} <a className="underline" href="https://www.fsa.go.jp/policy/nisa2/know/index.html">金融庁の制度案内</a></p>
         </aside>
-        {targetWithdrawal ? <><Link href={targetWithdrawal.href} className="inline-flex min-h-11 items-center rounded-md bg-[#263A53] px-4 py-2 text-sm font-semibold text-white">この目標額で取り崩しを試す →</Link>{targetWithdrawal.rateNeedsInput && <p className="text-xs text-red-800">費用控除後年率が取り崩し計算機の入力範囲外です。移動先で年率を設定してください。</p>}</> : <p className="text-xs text-slate-600">物価を反映した名目目標額が取り崩し計算機の入力上限（10億円）を超えるため、自動転記できません。</p>}
+        {narrowSubset ? <Link href="/guide/tsumitate-torikuzushi" className="inline-flex min-h-11 items-center rounded-md bg-[#263A53] px-4 py-2 text-sm font-semibold text-white">取り崩し方の考え方を読む →</Link> : targetWithdrawal ? <><Link href={targetWithdrawal.href} className="inline-flex min-h-11 items-center rounded-md bg-[#263A53] px-4 py-2 text-sm font-semibold text-white">この目標額で取り崩しを試す →</Link>{targetWithdrawal.rateNeedsInput && <p className="text-xs text-red-800">費用控除後年率が取り崩し計算機の入力範囲外です。移動先で年率を設定してください。</p>}</> : <p className="text-xs text-slate-600">物価を反映した名目目標額が取り崩し計算機の入力上限（10億円）を超えるため、自動転記できません。</p>}
         <button type="button" onClick={share} className="min-h-11 rounded-lg border border-indigo-700 px-4 py-2 text-sm font-bold text-indigo-800">この条件のURLをコピー</button>
         <p role="status" className="text-sm">{shareStatus}</p>
       </section>}
-      <p className="text-sm leading-7">積立後の資産を取り崩す期間も試したい場合は、<Link href="/tools/withdrawal" className="font-bold text-indigo-800 underline underline-offset-4">資産取り崩しシミュレーション</Link>へ。両方とも過去の運用実績は読み込みません。</p>
+      {narrowSubset ? <p className="text-sm leading-7">積立後に資産を使う時期を考える際は、<Link href="/guide/tsumitate-torikuzushi" className="font-bold text-indigo-800 underline underline-offset-4">取り崩し方の解説</Link>も参照できます。この計算は過去の運用実績を読み込みません。</p> : <p className="text-sm leading-7">積立後の資産を取り崩す期間も試したい場合は、<Link href="/tools/withdrawal" className="font-bold text-indigo-800 underline underline-offset-4">資産取り崩しシミュレーション</Link>へ。両方とも過去の運用実績は読み込みません。</p>}
       <section className="space-y-2 text-sm leading-7"><h2 className="text-lg font-semibold">費用の差を10年・20年・30年で確認する</h2>
         <p>上の表は同じ月額と運用年率で費用率だけを変えた仮定です。<Link href="/tools/fee-impact" className="underline underline-offset-4">信託報酬0.1%と1%の比較例</Link>で、累積費用と複利の差、物価を考慮した見方を確認できます。</p>
       </section>

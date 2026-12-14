@@ -40,7 +40,10 @@ export function assess39Coexistence({ manifest, baseline, htmlFor, sitemapXml, s
     const head = html.split(/<\/head>/i)[0];
     const robotTags = headTag(head, "meta", "name").filter(tag => /name=["']robots["']/i.test(tag));
     const canonicalTags = headTag(head, "link", "rel").filter(tag => /rel=["']canonical["']/i.test(tag));
-    const expectedUrl = `${origin}${path}`;
+    // next.config.ts enables trailingSlash only for the isolated candidate.
+    // Check that exact build mode, rather than accepting both URLs and hiding
+    // an accidental canonical flip behind path normalization.
+    const expectedUrl = `${origin}${path}${process.env.RIGHTS_SAFE_CANDIDATE === "1" ? "/" : ""}`;
     if (robotTags.length !== 1 || !/content=["'][^"']*noindex\s*,\s*nofollow/i.test(robotTags[0])) {
       errors.push(`Candidate source lost its noindex hold: ${path}`);
     }

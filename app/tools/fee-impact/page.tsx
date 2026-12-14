@@ -16,9 +16,10 @@ const rows = compareFeeHorizons({
 const yen = (value: number) => `${value.toLocaleString("ja-JP")}円`;
 
 export default function FeeImpactPage() {
+  const narrowSubset = process.env.NEXT_PUBLIC_RIGHTS_SAFE_CANDIDATE === "1" && process.env.NEXT_PUBLIC_RIGHTS_SAFE_SUBSET === "1";
   return <main className="min-h-dvh bg-[#FAFAF7] px-4 py-8 text-[#263A53]">
     <article className="mx-auto max-w-3xl space-y-7 text-sm leading-7">
-      <Link href="/tools/plan" className="inline-flex min-h-11 items-center underline underline-offset-4">資産計画の入口へ</Link>
+      <Link href={narrowSubset ? "/guide" : "/tools/plan"} className="inline-flex min-h-11 items-center underline underline-offset-4">{narrowSubset ? "投資ガイド一覧へ" : "資産計画の入口へ"}</Link>
       <header className="space-y-3"><p className="text-slate-600">実在商品のリターンを使用しない仮定の比較</p>
         <h1 className="text-2xl font-semibold leading-snug sm:text-3xl">信託報酬0.1%と1%。10・20・30年で資産差を比べる</h1>
         <p>毎月同じ5万円を積み立て、費用を引く前の運用年率を4%と仮定します。二つの費用率だけを変えたときの差です。年率4%は予測ではなく入力例であり、元本割れも起こり得ます。</p></header>

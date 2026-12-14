@@ -8,6 +8,14 @@
 
 本記録に使った98件のHTTP基準は2026-12-08保存スナップショットであり、公開直前の再採取ではない。旧98の第三者過去系列の権利、独立した98切り戻しorigin、全98のHTML/RSC資産同等性、98+部分集合の実配信・canonical・sitemap・redirect・スマホと計算回帰が揃うまで `releaseAllowed:false`。本番、DNS、保護環境、AdSenseは変更していない。
 
+## B3の内部リンク修正候補
+
+通常の開発ビルドの導線は維持し、`NEXT_PUBLIC_RIGHTS_SAFE_CANDIDATE=1` と `NEXT_PUBLIC_RIGHTS_SAFE_SUBSET=1` の両方が指定された隔離ビルドだけ、B3から未同梱の `plan`、`withdrawal`、計算後の `compare-plans` への誘導を抑える。入口は既存98の `/guide`、取り崩し方の説明は既存98の `/guide/tsumitate-torikuzushi` に案内する。取り崩し**計算機**への自動転記が可能かのような文言はこの候補では表示しない。B3相互の計算機リンクは残す。
+
+専用の隔離CIは、この条件で生成した39 HTMLのnoindex/canonical、B3の部分集合外リンク0、375/390/430pxでのB3の初期表示・`goal-cost`計算後のリンク・既存ガイドへのブラウザ遷移を確認する。CIの成功は**B3リンク問題だけ**の解決証拠であり、旧98の権利・同等性、同一ドメインの実配信物、切り戻しの欠如を解決しない。B3はAに昇格させず、公開適格数0・`releaseAllowed:false`を維持する。
+
+隔離候補ビルドの `trailingSlash:true` は生成canonicalを `/tools/.../` 形にするため、このビルドの監査は末尾スラッシュを**厳密に**期待する。現本番98の非スラッシュURLと同一originで共存する最終URL規則は、実HTTP 301/308、sitemap、内部リンク、RSCの最終URLを調べるまで未解決。HTML内のcanonical文字列一致だけで移行完了とは扱わない。
+
 | 経路 | 分類 | 次の個別作業 | 部分集合外の内部リンク数（検査ビルド） |
 | --- | --- | --- | ---: |
 | `/tools/plan` | C | Reviewed arithmetic, but links to calculators outside the narrow subset need design | 22 |
