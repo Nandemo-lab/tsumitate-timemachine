@@ -2,29 +2,28 @@ import Link from "next/link";
 import {
   CheckCircle2,
   AlertTriangle,
-  TrendingUp,
   Flag,
   Cpu,
   ArrowRight,
 } from "lucide-react";
-import { simulate, formatCurrency, CURRENT_YEAR, CURRENT_MONTH } from "@/lib/simulation";
-import { formatAnnualReturn, formatExpenseRatio } from "@/lib/funds";
+import { formatExpenseRatio } from "@/lib/funds";
 import { NISA_LIMITS, formatManEn, NISA_SYSTEM_DISCLAIMER } from "@/lib/nisa";
 import GuideEeat from "@/components/guide/GuideEeat";
 import DisclaimerBar from "@/components/common/DisclaimerBar";
-import { SectionHeading, SpecCard, SimCard } from "@/components/articles/ArticleBlocks";
+import { SectionHeading, SpecCard } from "@/components/articles/ArticleBlocks";
 import ArticleToc from "@/components/articles/ArticleToc";
+import PrincipalDecision from "@/components/articles/PrincipalDecision";
 import type { ArticleMeta } from "@/lib/article-pages";
 
 // ─── メタデータ ────────────────────────────────────────────────────────────
 
 export const meta: ArticleMeta = {
   slug: "sp500-vs-nasdaq100",
-  h1: "S&P500とNASDAQ100どっち？違い・過去実績・判断材料を比較",
-  metaTitle: "S&P500とNASDAQ100どっち？違い・過去実績・確認点を比較",
+  h1: "S&P500とNASDAQ100どっち？集中・費用・家計の期限を比較",
+  metaTitle: "S&P500とNASDAQ100どっち？集中・費用・確認点を比較",
   metaDescription:
-    "S&P500とNASDAQ100の対象業種・銘柄集中・費用・新NISAでの取扱いを整理。過去シミュレーションの条件と結果の読み方を確認できます。",
-  lastUpdated: "2026年7月",
+    "S&P500とNASDAQ100の対象業種・銘柄集中・費用・新NISAでの取扱いを整理。同じ月額の元本と重複企業への持分を確認します。",
+  lastUpdated: "2026年12月",
   publishedAt: "2026-07-03",
   category: "比較コラム",
   ogFundA: "sp500",
@@ -44,10 +43,6 @@ export const meta: ArticleMeta = {
 
 // ─── シミュレーションデータ ─────────────────────────────────────────────────
 
-const simSp500      = simulate({ fundId: "sp500",     startYear: 2020, startMonth: 1, monthlyAmount: 30000 });
-const simNasdaq      = simulate({ fundId: "nasdaq100", startYear: 2020, startMonth: 1, monthlyAmount: 30000 });
-const simSp500Long   = simulate({ fundId: "sp500",     startYear: 2018, startMonth: 9, monthlyAmount: 30000 });
-const simNasdaqLong  = simulate({ fundId: "nasdaq100", startYear: 2018, startMonth: 9, monthlyAmount: 30000 });
 
 // ─── 目次 ────────────────────────────────────────────────────────────────────
 
@@ -56,12 +51,12 @@ const TOC = [
   "S&P500とは？特徴と仕組み",
   "NASDAQ100とは？特徴と仕組み",
   "S&P500とNASDAQ100の違いを比較",
-  "過去の積立シミュレーションで比較",
+  "拠出元本と商品選択の判断条件",
   "暴落時の動き方の違い",
   "新NISAで確認する条件",
   "購入前に2商品を並べて確認",
   "NASDAQ100側の条件",
-  "積立タイムマシンで実際に確かめよう",
+  "商品と家計の条件を自分で確認",
 ];
 
 // ─── 記事コンテンツコンポーネント ────────────────────────────────────────────
@@ -84,7 +79,7 @@ export default function ArticleContent({ meta }: { meta: ArticleMeta }) {
             {[
               "対象範囲：S&P500は米国大型株の全業種、NASDAQ100は金融を除く大型株が中心",
               "重複：上位銘柄が重なるため、2本の本数だけで地域や業種の分散は判断できない",
-              "実績：同じ開始月・月額・終了月にそろえた結果は比較ページで再計算する",
+              "家計：同じ元本でも重複する企業への投資額と使用時期を確認する",
             ].map((t, i) => (
               <li key={i} className="flex items-start gap-2 text-sm text-slate-700">
                 <CheckCircle2 className="h-4 w-4 text-[#236B8E] flex-shrink-0 mt-0.5" />
@@ -130,7 +125,7 @@ export default function ArticleContent({ meta }: { meta: ArticleMeta }) {
           ["新NISA対応", "つみたて投資枠・成長投資枠ともに対象"],
         ]} />
         <p className="text-sm text-slate-600 leading-relaxed">
-          2020年は{formatAnnualReturn("nasdaq100", 2020)}、2023年は{formatAnnualReturn("nasdaq100", 2023)}と高い暦年リターンを記録した一方、2022年は{formatAnnualReturn("nasdaq100", 2022)}でした。いずれも円ベース・分配金再投資込みの暦年リターンです。金融株を含まないため、S&P500よりもテクノロジー分野への集中度が高い構造です。
+          NASDAQ100はナスダック上場の非金融大型企業を対象とします。金融株を含むS&amp;P500よりも対象業種と上位企業への集中度が高い構造です。購入前に運用会社の最新の保有明細で共通企業とその比率を確認し、二本に分けた金額を合算してください。
         </p>
       </section>
 
@@ -156,7 +151,7 @@ export default function ArticleContent({ meta }: { meta: ArticleMeta }) {
                 ["銘柄数",     "500銘柄",                  "100銘柄"],
                 ["業種分散",   "金融を含む複数業種",         "金融を除く。情報技術などの比率が高い"],
                 ["リスク",     "株式・為替・集中度を確認",   "株式・為替・上位銘柄集中度を確認"],
-                ["2022年の暦年リターン", formatAnnualReturn("sp500", 2022), formatAnnualReturn("nasdaq100", 2022)],
+                ["重複の確認", "上位銘柄を合算", "上位銘柄を合算"],
                 ["信託報酬",   formatExpenseRatio("sp500"), formatExpenseRatio("nasdaq100")],
                 ["NISA対応",   "○ つみたて・成長両対応",    "○ つみたて・成長両対応"],
               ].map(([k, a, b]) => (
@@ -170,7 +165,7 @@ export default function ArticleContent({ meta }: { meta: ArticleMeta }) {
           </table>
         </div>
         <p className="text-xs text-slate-500 leading-relaxed">
-          ※暦年リターンは円ベース・分配金再投資込みで、年中の高値から安値までの最大下落率ではありません。信託報酬はサイト共通の商品定義を参照し、最新値は各運用会社の交付目論見書でも確認してください。
+          ※拠出元本は商品間で同じ条件にそろえますが、運用後の評価額や年中の最大下落率は示しません。信託報酬はサイト共通の商品定義を参照し、最新値は各運用会社の交付目論見書でも確認してください。
         </p>
         <p className="text-xs text-slate-600 leading-relaxed">
           指数の対象範囲は<a href="https://indexes.nasdaq.com/Index/Overview/NDX" target="_blank" rel="noopener noreferrer" className="underline">Nasdaq公式の指数概要</a>、比較対象の国内投信は<a href="https://www.daiwa-am.co.jp/funds/detail/3373/detail_top.html" target="_blank" rel="noopener noreferrer" className="underline">大和アセットマネジメントの商品資料</a>で確認できます。上位銘柄の重複率や業種比率は基準日で変わるため、固定値を置いていません。
@@ -180,48 +175,14 @@ export default function ArticleContent({ meta }: { meta: ArticleMeta }) {
         </p>
       </section>
 
-      {/* 4. 過去シミュレーション */}
+      {/* 4. 入金元本と判断条件（第三者の過去系列を使用しない） */}
       <section id="section-4" className="space-y-4">
-        <SectionHeading index={4} title="過去の積立シミュレーションで比較" />
-        <p className="text-sm text-slate-700 leading-relaxed">
-          両商品の公式な分配金再投資基準価額から検証した、商品設定後の月次実績を使った計算結果です。
-        </p>
-        <div className="space-y-2">
-          <p className="text-xs font-bold text-slate-600">
-            【2020年1月〜{CURRENT_YEAR}年{CURRENT_MONTH}月】毎月{formatCurrency(30000)}積立
-          </p>
-          <div className="grid grid-cols-2 gap-3">
-            <SimCard name="S&P500" color="#f59e0b" sim={simSp500} />
-            <SimCard name="NASDAQ100" color="#8b5cf6" sim={simNasdaq} />
-          </div>
-        </div>
-        <div className="space-y-2">
-          <p className="text-xs font-bold text-slate-600">
-              【2018年9月〜{CURRENT_YEAR}年{CURRENT_MONTH}月】毎月{formatCurrency(30000)}積立（両商品の検証済み実績が揃う期間）
-          </p>
-          <div className="grid grid-cols-2 gap-3">
-            <SimCard name="S&P500" color="#f59e0b" sim={simSp500Long} />
-            <SimCard name="NASDAQ100" color="#8b5cf6" sim={simNasdaqLong} />
-          </div>
-        </div>
-        <div className="rounded-xl bg-white border border-[#E1E8EC] p-4 space-y-1.5">
-          <p className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-            <TrendingUp className="h-3.5 w-3.5 text-emerald-700" />
-            読み取れること
-          </p>
-          <ul className="space-y-1.5 pl-5">
-            {[
-              "表の数値は同じ積立開始月・月額・終了月で比較する。元本と期末評価額を分けて読む",
-              "2期間だけを根拠に将来の優劣や元本割れ確率を示すことはできない",
-              "開始年・期間によって差は大きく変動する（特定の期間が未来を保証しない）",
-            ].map((t, i) => (
-              <li key={i} className="text-xs text-slate-600 list-disc">{t}</li>
-            ))}
-          </ul>
-        </div>
-        <p className="text-xs text-slate-500 leading-relaxed">
-          ※両系列とも「A：公式月次データ」です。商品設定後の実績を使用しており、将来の成果を示すものではありません。
-        </p>
+        <SectionHeading index={4} title="拠出元本と商品選択の判断条件" />
+        <PrincipalDecision
+          products={["S&P500", "NASDAQ100"]}
+          periods={[{ year: 2020, month: 1, monthlyYen: 30000 }, { year: 2018, month: 9, monthlyYen: 30000 }]}
+          decisions={["NASDAQ100は金融を含まず大型企業の集中が強く、S&P500と共通する企業もある", "二本持つ場合は同じ企業への投資額を各商品の保有明細で合算する", "値下がり時も使う予定のない月額を家計から決める"]}
+        />
       </section>
 
       {/* 5. 暴落時 */}
@@ -234,20 +195,20 @@ export default function ArticleContent({ meta }: { meta: ArticleMeta }) {
           {[
             {
               event: "コロナショック（2020年2〜3月）",
-              body: `2020年の円ベース・分配金再投資込みの暦年リターンは、S&P500が${formatAnnualReturn("sp500", 2020)}、NASDAQ100が${formatAnnualReturn("nasdaq100", 2020)}でした。この暦年値から、コロナショック時の日次最大下落率や回復期間の優劣は判定できません。`,
-              diff: "暦年値と日次下落・回復は別指標",
+              body: "コロナショック時の日次最大下落率や回復期間を、このページの入金元本から計算することはできません。資金を使う時期が近かった家庭では、値下がりしても待てる現金を別に確保する必要があります。",
+              diff: "元本と日次下落は別指標",
               diffColor: "text-violet-400",
             },
             {
               event: "インフレ・利上げショック（2022年）",
-              body: `2022年の円ベース・分配金再投資込みの暦年リターンは、NASDAQ100が${formatAnnualReturn("nasdaq100", 2022)}、S&P500が${formatAnnualReturn("sp500", 2022)}でした。これは年中の最大下落率ではありません。金利上昇局面ではグロース株中心のNASDAQ100が大きな影響を受けました。`,
-              diff: "NASDAQ100が大きく劣後",
+              body: "金利の変化は株式の評価に影響し得ますが、集中度の違いだけで値下がり幅や回復速度を断定できません。必要額と期限を先に決め、両商品に共通する企業への持分を合算します。",
+              diff: "集中度と必要時期を確認",
               diffColor: "text-orange-600",
             },
             {
               event: "2023年のテック株回復局面",
-              body: `AI関連銘柄の上昇を背景に、2023年の円ベース・分配金再投資込みの暦年リターンはNASDAQ100が${formatAnnualReturn("nasdaq100", 2023)}でした。S&P500も上昇しましたが、暦年リターンには差がありました。`,
-              diff: "2023年の暦年リターンはNASDAQ100が上回る",
+              body: "話題の企業を別の投信でも保有している場合は、商品の本数ではなく企業ごとの保有比率で集中を確認します。各運用会社の同じ基準日の保有明細を使い、古い比率で固定しません。",
+              diff: "企業ごとの重複を合算",
               diffColor: "text-emerald-700",
             },
           ].map((item, i) => (
@@ -353,11 +314,9 @@ export default function ArticleContent({ meta }: { meta: ArticleMeta }) {
 
       {/* 9. CTA */}
       <section id="section-9" className="space-y-4">
-        <SectionHeading index={9} title="積立タイムマシンで実際に確かめよう" />
+        <SectionHeading index={9} title="商品と家計の条件を自分で確認" />
         <p className="text-sm text-slate-700 leading-relaxed">
-          「もし○○年から積み立てていたら？」を、S&P500・NASDAQ100それぞれで実際に確かめてみましょう。
-          開始年と毎月の積立額を変え、同じ条件で期末評価額と元本を再計算できます。
-          <Link href="/tools/product-check" className="ml-1 underline">指数と投信の対象・通貨・費用を確認</Link>してから、過去の比較条件を揃えてください。
+          <Link href="/tools/product-check" className="underline">指数と投信の対象・通貨・費用</Link>を公式資料と照合し、上位企業が二本に重なる割合を本人の保有額で計算してください。使用期限と家計の現金を先に分け、将来の収益を過去の順位から推測しません。
         </p>
         <Link
           href="/compare/sp500-vs-nasdaq100"
@@ -368,9 +327,9 @@ export default function ArticleContent({ meta }: { meta: ArticleMeta }) {
           <p className="text-lg font-black text-[#263A53] leading-tight">
             S&P500とNASDAQ100を<br />実際に比較してみませんか？
           </p>
-          <p className="text-xs text-[#263A53]/70">開始年・積立額を自分で設定 ・ 差額をリアルタイム計算</p>
+          <p className="text-xs text-[#263A53]/70">対象業種・上位企業の重複・費用・家計の使用期限を比較</p>
           <div className="flex items-center gap-1.5 mt-3">
-            <span className="text-sm font-black text-white">比較シミュレーションを開く</span>
+            <span className="text-sm font-black text-white">商品と家計の条件を確認</span>
             <ArrowRight className="h-4 w-4 text-[#263A53]" />
           </div>
         </Link>

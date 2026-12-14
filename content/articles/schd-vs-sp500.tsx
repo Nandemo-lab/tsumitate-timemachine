@@ -2,29 +2,28 @@ import Link from "next/link";
 import {
   CheckCircle2,
   AlertTriangle,
-  TrendingUp,
   Coins,
   Flag,
   ArrowRight,
 } from "lucide-react";
-import { simulate, formatCurrency, CURRENT_YEAR, CURRENT_MONTH } from "@/lib/simulation";
-import { FUNDS, formatAnnualReturn, formatExpenseRatio } from "@/lib/funds";
+import { FUNDS, formatExpenseRatio } from "@/lib/funds";
 import { NISA_SYSTEM_DISCLAIMER } from "@/lib/nisa";
 import GuideEeat from "@/components/guide/GuideEeat";
 import DisclaimerBar from "@/components/common/DisclaimerBar";
-import { SectionHeading, SpecCard, SimCard } from "@/components/articles/ArticleBlocks";
+import { SectionHeading, SpecCard } from "@/components/articles/ArticleBlocks";
 import ArticleToc from "@/components/articles/ArticleToc";
+import PrincipalDecision from "@/components/articles/PrincipalDecision";
 import type { ArticleMeta } from "@/lib/article-pages";
 
 // ─── メタデータ ────────────────────────────────────────────────────────────
 
 export const meta: ArticleMeta = {
   slug: "schd-vs-sp500",
-  h1: "SCHDとS&P500どっち？商品形態・分配方針・データ品質を比較",
-  metaTitle: "SCHDとS&P500どっち？商品形態・分配方針・データ品質を比較",
+  h1: "SCHDとS&P500の仕組み｜ETF・投信とデータ品質を分ける",
+  metaTitle: "SCHDとS&P500の仕組み｜ETFと投信の違い",
   metaDescription:
-    "米国ETF SCHDとeMAXIS Slim 米国株式（S&P500）の商品形態・分配方針・費用を比較。SCHDの実績値は原典検証中の参考データとして分離します。",
-  lastUpdated: "2026年7月",
+    "米国ETF SCHDと国内S&P500投信の構造、費用の定義、未検証系列を数値比較へ使えない理由を公式資料から整理します。",
+  lastUpdated: "2026年12月",
   publishedAt: "2026-07-06",
   category: "比較コラム",
   ogFundA: "schd",
@@ -41,19 +40,14 @@ export const meta: ArticleMeta = {
   ],
 };
 
-// ─── シミュレーションデータ ─────────────────────────────────────────────────
-
-const simSp500    = simulate({ fundId: "sp500", startYear: 2020, startMonth: 1, monthlyAmount: 30000 });
-const simSp500Long = simulate({ fundId: "sp500", startYear: 2018, startMonth: 8, monthlyAmount: 30000 });
-
 // ─── 目次 ────────────────────────────────────────────────────────────────────
 
 const TOC = [
   "結論：比較時の確認点",
   "SCHDとは？特徴と仕組み",
   "S&P500とは？特徴と仕組み",
-  "SCHDとS&P500の違いを比較",
-  "過去の積立シミュレーションで比較",
+  "商品を混同しない確認順序",
+  "数値比較を保留する理由",
   "下落局面の数値を読む際の注意",
   "配当金の違い",
   "新NISAで確認する点",
@@ -137,102 +131,45 @@ export default function ArticleContent({ meta }: { meta: ArticleMeta }) {
         </p>
       </section>
 
-      {/* 3. 比較表 */}
+      {/* 3. 商品の実体と費用の定義 */}
       <section id="section-3" className="space-y-4">
-        <SectionHeading index={3} title="SCHDとS&P500の違いを比較" />
-        <div className="rounded-xl overflow-hidden border border-[#D9E3E8]">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="bg-[#F4F7F8]">
-                <th className="text-left px-4 py-3 text-xs font-bold text-slate-600 w-1/3">項目</th>
-                <th className="text-left px-4 py-3 text-xs font-bold text-emerald-700">
-                  <Coins className="h-3 w-3 inline mr-1" />SCHD
-                </th>
-                <th className="text-left px-4 py-3 text-xs font-bold text-orange-600">
-                  <Flag className="h-3 w-3 inline mr-1" />S&P500
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-white/[0.05]">
-              {[
-                ["投資対象",     "米国高配当株（財務優良約100社）", "米国大型株500社（全業種）"],
-                ["銘柄数",       FUNDS.schd.shareCount,             FUNDS.sp500.shareCount],
-                ["分配・配当",   "四半期分配（利回りは変動）",     "ファンド内で再投資"],
-                ["商品形態",     "USD建て米国ETF",                  "円建て国内投資信託"],
-              ["信託報酬・経費率", formatExpenseRatio("schd"), formatExpenseRatio("sp500")],
-                ["NISA対応",     "○ 成長投資枠（投信もあり）",       "○ つみたて・成長両対応"],
-              ].map(([k, a, b]) => (
-                <tr key={k} className="hover:bg-white transition-colors">
-                  <td className="px-4 py-3 text-xs text-slate-600 font-medium">{k}</td>
-                  <td className="px-4 py-3 text-xs text-slate-700">{a}</td>
-                  <td className="px-4 py-3 text-xs text-slate-700">{b}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <p className="text-xs text-slate-500 leading-relaxed">
-            ※SCHDは米国ETFの経費率、S&amp;P500はeMAXIS Slim米国株式（S&amp;P500）の信託報酬です。楽天SCHDは別商品です。
-          円資金でSCHDを購入する場合の為替交換・売買費用・分配金の税金はETF経費率に含みません。S&amp;P500投信の信託報酬も売買や運用に伴うすべての費用ではありません。両商品は米国株の保有銘柄が重なり得るため、同じ基準日の組入明細と保有割合を照合します。
-        </p>
+        <SectionHeading index={3} title="商品を混同しない確認順序" />
+        <ol className="list-decimal space-y-3 pl-5 text-sm leading-7 text-slate-700">
+          <li>米国ETF SCHDと、SCHDを組み入れる国内投信を別商品として、購入する方の正式名称と目論見書を固定します。</li>
+          <li>比較対象の「S&amp;P500」は指数そのものではなく、eMAXIS Slim 米国株式（S&amp;P500）の分配金再投資基準価額です。指数の米ドル建てリターンと混ぜません。</li>
+          <li>米国ETFの経費率、円交換・売買費用、分配の税負担と、国内投信の信託報酬・その他費用を同じ範囲に整理します。表示された率だけを足し引きして手取差を推定しません。</li>
+        </ol>
         <p className="text-xs text-slate-600 leading-relaxed">
           対象指数と商品条件：<a href="https://www.schwabassetmanagement.com/products/schd" target="_blank" rel="noopener noreferrer" className="underline">Schwab SCHD商品資料</a>／<a href="https://www.am.mufg.jp/pdf/seimokuromi/253266/253266_20250725.pdf" target="_blank" rel="noopener noreferrer" className="underline">三菱UFJアセットマネジメントのS&amp;P500投信目論見書</a>。費用は改定され得るため、購入前に最新版を確認してください。
         </p>
       </section>
 
-      {/* 4. 過去シミュレーション */}
+      {/* 4. 実績比較の証拠の境界 */}
       <section id="section-4" className="space-y-4">
-        <SectionHeading index={4} title="過去の積立シミュレーションで比較" />
+        <SectionHeading index={4} title="数値比較を保留する理由" />
         <p className="text-sm text-slate-700 leading-relaxed">
-          数値はA品質のS&amp;P500だけを表示します。SCHDは原典未検証のG品質系列であるため、この記事では評価額・利益の数値比較に使用しません。
+          eMAXIS Slim 米国株式（S&amp;P500）は商品設定後の公式月次実績を検証できます。一方、SCHDの手元の過去系列は原典と商用利用条件を確認できておらず、同じ期間・通貨・分配再投資条件で両商品の評価額を比べる根拠には使いません。
         </p>
-        <div className="space-y-2">
-          <p className="text-xs font-bold text-slate-600">
-            【2020年1月〜{CURRENT_YEAR}年{CURRENT_MONTH}月】毎月{formatCurrency(30000)}積立
-          </p>
-          <div className="grid grid-cols-1 gap-3">
-            <SimCard name="S&P500" color="#f59e0b" sim={simSp500} />
-          </div>
-        </div>
-        <div className="space-y-2">
-          <p className="text-xs font-bold text-slate-600">
-              【2018年8月〜{CURRENT_YEAR}年{CURRENT_MONTH}月】毎月{formatCurrency(30000)}積立（S&amp;P500投信の検証済み実績期間）
-          </p>
-          <div className="grid grid-cols-1 gap-3">
-            <SimCard name="S&P500" color="#f59e0b" sim={simSp500Long} />
-          </div>
-        </div>
-        <div className="rounded-xl bg-white border border-[#E1E8EC] p-4 space-y-1.5">
-          <p className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-            <TrendingUp className="h-3.5 w-3.5 text-emerald-700" />
-            読み取れること
-          </p>
-          <ul className="space-y-1.5 pl-5">
-            {[
-              "S&P500は検証済み月次実績、SCHDは原典未検証の参考系列であり、同じ確度では比較できない",
-              "SCHDの参考値は、検証済み実績ランキングや優劣判断には使用しない",
-              "開始年・期間によって差は変動する（特定の期間が未来を保証しない）",
-            ].map((t, i) => (
-              <li key={i} className="text-xs text-slate-600 list-disc">{t}</li>
-            ))}
-          </ul>
-        </div>
-        <p className="text-xs text-slate-500 leading-relaxed">
-          ※SCHDは「G：参考データ・原典未検証」です。S&amp;P500の「A：公式月次データ」と同じ精度の実績としては扱えません。詳しくはデータ出典ページをご確認ください。
-        </p>
+        <p className="text-sm text-slate-700 leading-relaxed">比較ページの<Link href="/compare/schd-vs-sp500" className="underline">現金受取月の検算</Link>は、読者が入力する仮定の入金額と生活費だけを計算します。SCHDの実績値でも、S&amp;P500投信の売却手取でもありません。商品の月次優劣が必要なら、SCHD側の一次データと権利確認が終わるまで判定を保留します。</p>
+        <PrincipalDecision
+          products={["SCHD", "S&P500投信"]}
+          periods={[{ year: 2020, month: 1, monthlyYen: 30000 }, { year: 2022, month: 1, monthlyYen: 30000 }]}
+          decisions={["SCHDの分配予定日と家計の支払日を別に記録し、入金までの現金を確保する", "米ドル建てETFの為替交換・分配課税と、円建て投信の信託報酬を同じ費用範囲にそろえる", "未検証のSCHD系列から商品間の過去利益や優劣を算出しない"]}
+        />
+        <Link href="/about/data-sources" className="text-sm text-[#236B8E] underline underline-offset-2">検証済み系列と参考系列の区分を見る</Link>
       </section>
 
       {/* 5. 暴落時 */}
       <section id="section-5" className="space-y-4">
         <SectionHeading index={5} title="下落局面の数値を読む際の注意" />
         <p className="text-sm text-slate-700 leading-relaxed">
-          S&amp;P500の円ベース暦年リターンは確認できますが、SCHDはG品質の参考系列です。月次値から日中の最大下落率や正確な回復期間を算出せず、下落耐性の優劣は判定しません。
+          SCHDの手元系列は原典と権利を確認できていません。S&amp;P500の過去値だけを片側に提示して優劣を判定せず、日中の最大下落率や正確な回復期間もこのページでは算出しません。
         </p>
         <div className="space-y-3">
           {[
             {
               event: "インフレ・利上げショック（2022年）",
-              body: `eMAXIS Slim 米国株式（S&P500）の2022年の円ベース・分配金再投資込みの暦年リターンは${formatAnnualReturn("sp500", 2022)}でした。一方、当サイトのSCHD系列はG品質（参考データ・原典未検証）のため、同じ条件・確度の数値として直接比較できません。暦年リターンは年中の最大下落率でもありません。`,
+              body: "SCHDはG品質（参考データ・原典未検証）で、S&P500投信とは同じ条件・確度の過去評価額を比較できません。値下がり時に使う資金は、ETFの分配予定と円での受取日を別に確認します。",
               diff: "SCHDは検証済み数値との直接比較対象外",
               diffColor: "text-emerald-700",
             },

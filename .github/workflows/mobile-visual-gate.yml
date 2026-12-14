@@ -1,11 +1,41 @@
 name: Mobile visual gate
 on:
   pull_request:
-    branches: [main, 'codex/phase*-continuation-*', 'codex/phase*-integrated-*']
+    branches: [main, 'codex/phase*-continuation-*', 'codex/phase*-integrated-*', 'codex/newchat-tsumitate-integrated-wave58-20261203']
 permissions:
   contents: read
 jobs:
+  classify:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      mobile: ${{ steps.scope.outputs.mobile }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: node --test .github/scripts/mobile-gate-scope.test.mjs
+      - name: Run the full mobile gate unless changes are restricted to reviewed audits
+        id: scope
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const path = require('node:path');
+            const { pathToFileURL } = require('node:url');
+            const { shouldRunMobile } = await import(pathToFileURL(path.join(process.env.GITHUB_WORKSPACE, '.github/scripts/mobile-gate-scope.mjs')));
+            const files = await github.paginate(github.rest.pulls.listFiles, {
+              ...context.repo, pull_number: context.issue.number, per_page: 100,
+            });
+            if (files.length >= 3000) throw new Error('PR file list may be truncated');
+            const names = files.flatMap(file => [file.filename, file.previous_filename].filter(Boolean));
+            core.setOutput('mobile', String(shouldRunMobile(names)));
+            core.info(`Changed entries: ${names.length}; full mobile gate: ${shouldRunMobile(names)}`);
   mobile:
+    needs: classify
+    # A failed or incomplete classification runs the full gate and leaves CI red.
+    if: ${{ always() && (needs.classify.result != 'success' || needs.classify.outputs.mobile == 'true') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -16,6 +46,11 @@ jobs:
       - run: npm ci
       - run: npm install --no-save --package-lock=false playwright@1.64.1
       - run: npx playwright install --with-deps chromium
+      - run: node --test scripts/receipt-delay-stress.test.mjs scripts/mortgage-timed-cash.test.mjs scripts/phase-r-cash-bridge.test.mjs scripts/move-overlap-cash.test.mjs scripts/tuition-payment-choice.test.mjs scripts/mortgage-refinance-cash.test.mjs scripts/rent-buy-education-cash.test.mjs
+      - run: node --experimental-strip-types --test tests/education-cashflow.test.mjs
+      - run: node --experimental-strip-types --test tests/nisa-year-room.test.mjs
+      - run: node --experimental-strip-types --test tests/month-end-savings.test.mjs
+      - run: node --experimental-strip-types --test tests/mortgage-prepay-methods.test.mjs
       - run: npm run build
       - name: Keep AdSense resubmission behind production evidence and OWNER review
         run: |
@@ -25,11 +60,27 @@ jobs:
         run: |
           npx next start -p 3000 > /tmp/finance-preview.log 2>&1 &
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:3000/ >/dev/null && break; sleep 1; done
+      - run: node scripts/guide-month-end-browser.mjs
+      - run: node scripts/guide-nisa-age-scope-browser.mjs
+      - run: node scripts/guide-nisa-reuse-browser.mjs
+      - run: node scripts/guide-old-nisa-source-browser.mjs
+      - run: node scripts/guide-nisa-household-browser.mjs
+      - run: node scripts/guide-nisa-beginner-browser.mjs
+      - run: node scripts/mortgage-prepay-methods-browser.mjs
+      - run: node scripts/guide-nisa-two-frames-browser.mjs
       - run: node scripts/mobile-visual-gate.mjs
+      - run: node scripts/receipt-delay-stress-browser.mjs
+      - run: node scripts/parental-leave-cash-browser.mjs
+      - run: node scripts/move-overlap-cash-browser.mjs
+      - run: node scripts/big-payment-decisions-browser.mjs
       - run: npm run browser:ranking-adsense-phase-m
       - uses: actions/upload-artifact@v5
         if: always()
         with:
           name: mobile-evidence
-          path: mobile-evidence/
+          path: |
+            mobile-evidence/
+            parental-leave-cash-evidence/
+            move-overlap-cash-evidence/
+            big-payment-decisions-evidence/
           retention-days: 7

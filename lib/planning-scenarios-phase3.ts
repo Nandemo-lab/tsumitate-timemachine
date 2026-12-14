@@ -90,7 +90,7 @@ export const additionalPlanningScenarios: PlanningScenario[] = [
   },
   {
     slug: "early-retirement-handoff", title: "退職時期を早める前の積立額と取り崩し額", description: "退職までの積立期間を短くした条件を試し、期末資産を取り崩し開始額に引き継ぐ。",
-    lead: "短い積立期間では、同じ月額でも退職時の資産が変わります。15年後に受け取る額を同じ期日で比べ、次に支出月額を決めます。",
+    lead: "短い積立期間では、同じ月額でも退職時の資産が変わります。退職時まで15年間積み立てたときの仮定上の期末残高を比べ、次に支出月額を決めます。",
     assumptions: { ...base, years: 15, targetToday: 20_000_000 }, a: plan(70_000), b: plan(50_000), labelA: "15年間月7万円", labelB: "15年間月5万円",
     sections: [
       { title: "退職日と積立終了日", body: "二つの計画を同じ15年の期日で計算します。退職日が前後する場合、年数を変更し、同じ期日との比較ではなくなる点に注意します。" },

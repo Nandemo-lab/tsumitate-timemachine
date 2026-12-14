@@ -44,8 +44,11 @@ try {
     assert.match(threeFromPlan, /threeGoals=1/);
     assert.match(threeFromPlan, /monthlyBudgetYen=50000/);
     assert.match(threeFromPlan, /initialYen=100000/);
-    assert.equal(await page.locator("table tbody tr").count(), 3);
-    const handoff = await page.getByRole("link", { name: "期末残高を渡す" }).first().getAttribute("href");
+    const resultCards = page.locator("section[aria-labelledby^='compare-result-']");
+    assert.equal(await resultCards.count(), 3);
+    assert.match(await resultCards.first().innerText(), /目標までの不足額/);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth <= 1), `compare-plans overflow at ${width}px`);
+    const handoff = await resultCards.first().getByRole("link", { name: "期末残高を取り崩し計算機へ渡す" }).getAttribute("href");
     assert.match(handoff, /^\/tools\/withdrawal\?initialYen=\d+/);
     const ownDataHandoff = await page.getByRole("link", { name: "計画Aの月額で手元の過去データを検証" }).getAttribute("href");
     assert.match(ownDataHandoff, /monthlyAmount=50000/);
@@ -155,7 +158,7 @@ try {
     assert.equal(await shockTable.locator("tbody tr").count(), 2);
     assert.match(await shockTable.innerText(), /過去の指数や投資商品の実績ではなく/);
     await page.getByLabel("開始時の資産").fill("1200");
-    await page.getByLabel("最初の月の取崩額").fill("100");
+    await page.getByLabel("最初の月の定期支出（収入を引く前）").fill("100");
     await page.getByLabel("取り崩す期間").fill("3");
     await page.getByLabel("費用控除後の想定年率").fill("0");
     await page.getByLabel("取崩額に反映する物価上昇率").fill("0");
@@ -169,8 +172,21 @@ try {
     assert.match(temporaryIncomeResult, /資金不足：3年目の1か月目/);
     assert.match(temporaryIncomeResult, /通常の月額は3年目1か月目、別の一時支出は設定なし/);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth <= 1), `withdrawal income overflow ${width}px`);
+    await page.getByLabel("開始時の資産").fill("3000");
+    await page.getByLabel("取り崩す期間").fill("2");
+    await page.getByLabel("定額収入の終了年（0なら期間末まで）").fill("0");
+    await page.getByLabel("開始後の月額収入（将来の名目額）").fill("20");
+    await page.getByLabel("別の一時支出の年（0ならなし）").fill("2");
+    await page.getByLabel("別の一時支出額").fill("200");
+    await page.getByLabel("毎月の支出を変える年（0なら変更なし）").fill("2");
+    await page.getByLabel("変更後の支出（月額・開始時の価値）").fill("50");
+    await page.getByRole("button", { name: "取り崩しを試算する" }).click();
+    const phaseComparison = page.getByRole("heading", { name: "毎月の支出を変える案を比較" }).locator("..");
+    assert.match(await phaseComparison.locator("tbody tr").nth(0).innerText(), /640円[\s\S]*2,360円/);
+    assert.match(await phaseComparison.locator("tbody tr").nth(1).innerText(), /1,240円[\s\S]*1,760円/);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth <= 1), `withdrawal spending phase overflow ${width}px`);
     await page.getByLabel("開始時の資産").fill("300");
-    await page.getByLabel("最初の月の取崩額").fill("100");
+    await page.getByLabel("最初の月の定期支出（収入を引く前）").fill("100");
     await page.getByLabel("取り崩す期間").fill("1");
     await page.getByLabel("費用控除後の想定年率").fill("0");
     await page.getByLabel("取崩額に反映する物価上昇率").fill("0");
@@ -179,6 +195,8 @@ try {
     await page.getByLabel("定額収入の開始年（0ならなし）").fill("0");
     await page.getByLabel("定額収入の終了年（0なら期間末まで）").fill("0");
     await page.getByLabel("開始後の月額収入（将来の名目額）").fill("0");
+    await page.getByLabel("毎月の支出を変える年（0なら変更なし）").fill("0");
+    await page.getByLabel("変更後の支出（月額・開始時の価値）").fill("0");
     await page.getByRole("button", { name: "取り崩しを試算する" }).click();
     assert.match(await page.locator("main").innerText(), /通常の月額は1年目2か月目、別の一時支出は1年目1か月目/);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth <= 1), `withdrawal sequence overflow ${width}px`);
@@ -263,7 +281,15 @@ try {
     for (const route of ["scenario/equal-principal-timing", "scenario/expense-peak-pause", "scenario/negative-rate-stress", "scenario/two-education-deadlines"]) {
       await page.goto(`${origin}/tools/${route}/`, { waitUntil: "networkidle" });
       assert.ok((await page.locator("h1").innerText()).length > 15);
-      assert.equal(await page.locator("table tbody tr").count(), 2);
+      const comparisonTable = page.getByRole("table", { name: "このページの計算条件から算出した例。実績や将来予測ではありません" });
+      assert.equal(await comparisonTable.locator("tbody tr").count(), 2);
+      if (["scenario/expense-peak-pause", "scenario/two-education-deadlines"].includes(route)) {
+        const cashTable = page.getByRole("table", { name: "請求、収入減、月額変更・休止の節目（月末現金）" });
+        assert.ok(await cashTable.locator("tbody tr").count() >= 2, `${route}: cash checkpoints missing`);
+        assert.equal(await cashTable.getByRole("columnheader", { name: "Aの現金" }).count(), 1);
+        assert.equal(await cashTable.getByRole("columnheader", { name: "Bの現金" }).count(), 1);
+        assert.ok(await page.getByText(/途中の現金不足を後の手取りで遡って消しません/).count() > 0);
+      }
       assert.ok((await page.locator("a[href*='/tools/compare-plans']").count()) > 0);
       const horizontalOverflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
       assert.ok(horizontalOverflow <= 1, `${route} overflow ${horizontalOverflow}px at ${width}px`);

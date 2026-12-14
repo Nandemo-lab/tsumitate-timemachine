@@ -13,13 +13,18 @@ export type WithdrawalInputs = {
   /** Last year the fixed income is received. 0 means it continues through the selected horizon. */
   incomeEndYear?: number;
   monthlyIncomeYen?: number;
+  /** First year with a new gross monthly spending amount (2..years). 0 disables the change. */
+  spendingChangeYear?: number;
+  /** New monthly spending in the purchasing power of month one, before the same inflation assumption. */
+  monthlySpendingAfterYen?: number;
 };
 
 // Whole-yen shortages use this tolerance to discard only floating point noise.
 const YEN_ROUNDING_TOLERANCE = 1e-7;
 
 function validate({ initialYen, monthlyYen, years, annualReturnPercent, annualInflationPercent,
-  expenseYear = 0, expenseYen = 0, incomeStartYear = 0, incomeEndYear = 0, monthlyIncomeYen = 0 }: WithdrawalInputs) {
+  expenseYear = 0, expenseYen = 0, incomeStartYear = 0, incomeEndYear = 0, monthlyIncomeYen = 0,
+  spendingChangeYear = 0, monthlySpendingAfterYen = 0 }: WithdrawalInputs) {
   if (!Number.isSafeInteger(initialYen) || initialYen < 0 || initialYen > 1_000_000_000) throw new RangeError("開始時の資産は0〜10億円の整数で入力してください");
   if (!Number.isSafeInteger(monthlyYen) || monthlyYen < 0 || monthlyYen > 10_000_000) throw new RangeError("最初の月の取崩額は0〜1,000万円の整数で入力してください");
   if (!Number.isSafeInteger(years) || years < 1 || years > 50) throw new RangeError("期間は1〜50年の整数で入力してください");
@@ -37,6 +42,12 @@ function validate({ initialYen, monthlyYen, years, annualReturnPercent, annualIn
       (incomeStartYear === 0 && incomeEndYear !== 0) ||
       (incomeEndYear !== 0 && incomeEndYear < incomeStartYear)) {
     throw new RangeError("定額収入の開始年・終了年・月額を確認してください。終了年0は期間末まで、指定する場合は開始年以降です");
+  }
+  if (!Number.isSafeInteger(spendingChangeYear) || spendingChangeYear < 0 || spendingChangeYear > years ||
+      (spendingChangeYear !== 0 && spendingChangeYear < 2) ||
+      !Number.isSafeInteger(monthlySpendingAfterYen) || monthlySpendingAfterYen < 0 || monthlySpendingAfterYen > 10_000_000 ||
+      (spendingChangeYear === 0 && monthlySpendingAfterYen !== 0)) {
+    throw new RangeError("支出変更年は2年目以降・期間内、新しい月額は0〜1,000万円の整数で入力してください。変更しない場合は両方0にしてください");
   }
 }
 
@@ -56,6 +67,14 @@ function runWithdrawal(inputs: WithdrawalInputs, annualReturnForYear: (year: num
     regularUnfundedYen: number; expenseUnfundedYen: number }[] = [];
   for (let month = 1; month <= inputs.years * 12; month++) {
     const monthlyGrowth = Math.pow(1 + annualReturnForYear(Math.ceil(month / 12)) / 100, 1 / 12);
+    // The entered replacement is expressed in month-one yen, so apply the
+    // elapsed inflation exactly once when the new spending phase begins.
+    // Income still offsets gross spending separately below. Do not apply the
+    // monthly change to a one-off expense or add it to the old spending.
+    if ((inputs.spendingChangeYear ?? 0) > 0 &&
+        month === ((inputs.spendingChangeYear ?? 0) - 1) * 12 + 1) {
+      withdrawal = (inputs.monthlySpendingAfterYen ?? 0) * Math.pow(monthlyInflation, month - 1);
+    }
     // Each month begins with a withdrawal; the remainder earns the assumed return.
     // Outside income covers only that month's regular spending. It is not
     // deposited into the investment balance and does not fund a one-off bill.

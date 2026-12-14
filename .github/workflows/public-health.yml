@@ -1,16 +1,36 @@
 name: Tsumitate public health
 on:
   schedule:
-    - cron: '37 0 * * *'
+    - cron: '37 0 * * 0,2-6'
+    - cron: '17 0 * * 1'
   workflow_dispatch:
+  pull_request:
+    branches: [main, 'codex/phase*-integrated-*']
+    paths:
+      - '.github/workflows/public-health.yml'
+      - 'scripts/check-public-health.mjs'
+      - 'scripts/check-public-health.test.mjs'
 permissions:
   contents: read
-  issues: write
 concurrency:
   group: tsumitate-public-health
   cancel-in-progress: false
 jobs:
+  regression:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - run: node --test scripts/check-public-health.test.mjs
   check:
+    if: github.event_name != 'pull_request'
+    permissions:
+      contents: read
+      issues: write
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -21,6 +41,7 @@ jobs:
       - name: Read public HTML and sitemap without advertisements
         env:
           HEALTH_REPORT_PATH: ${{ runner.temp }}/tsumitate-health.json
+          HEALTH_FULL_AUDIT: ${{ github.event.schedule == '17 0 * * 1' }}
         run: node scripts/check-public-health.mjs
       - name: Report one incident while a route is broken
         if: failure()

@@ -1,4 +1,4 @@
-import { formatCurrency } from "@/lib/simulation";
+import { formatCurrency } from "@/lib/currency-format";
 
 /**
  * 比較コラム記事（content/articles/*.tsx）共通のUIパーツ。

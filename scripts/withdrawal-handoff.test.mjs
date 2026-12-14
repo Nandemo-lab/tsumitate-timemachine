@@ -96,6 +96,22 @@ test('a rounded plan valuation cannot increase the withdrawal starting assets', 
     'the handoff contains planning assumptions only, never local return data');
 });
 
+test('a malformed plan cannot create withdrawal assets at the handoff boundary', () => {
+  const assumptions = [4, 0.1, 2];
+  assert.equal(plannedWithdrawalHandoff({ nominalYen: 1_000_000, withdrawalStartYen: 1_000_001,
+    unfundedSpendingYen: 0 }, ...assumptions), null,
+  'an explicit withdrawal floor cannot exceed the source plan balance');
+  assert.equal(plannedWithdrawalHandoff({ nominalYen: Number.NaN, withdrawalStartYen: 500_000,
+    unfundedSpendingYen: 0 }, ...assumptions), null,
+  'an explicit withdrawal amount cannot bypass an invalid source valuation');
+  assert.equal(plannedWithdrawalHandoff({ nominalYen: 1_000_000, withdrawalStartYen: 999_999.5,
+    unfundedSpendingYen: 0 }, ...assumptions), null,
+  'only whole yen can cross from an accumulation plan into withdrawal');
+  assert.throws(() => plannedWithdrawalHandoff({ nominalYen: 1_000_000,
+    unfundedSpendingYen: 0.5 }, ...assumptions), /未払の一時支出額が不正/,
+  'a fractional unpaid bill is not silently rounded away');
+});
+
 test('valid plan can produce a withdrawal-ineligible net rate without silent clipping', () => {
   const mapped = withdrawalHandoff(1_000_000, -20, 5, 2);
   const params = new URL(mapped.href, 'https://example.test').searchParams;

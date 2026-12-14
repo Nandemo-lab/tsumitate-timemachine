@@ -2,18 +2,17 @@ import Link from "next/link";
 import {
   CheckCircle2,
   AlertTriangle,
-  TrendingUp,
   Coins,
   Layers,
   ArrowRight,
 } from "lucide-react";
-import { simulate, formatCurrency, CURRENT_YEAR, CURRENT_MONTH } from "@/lib/simulation";
 import { FUNDS, formatExpenseRatio } from "@/lib/funds";
 import { NISA_SYSTEM_DISCLAIMER } from "@/lib/nisa";
 import GuideEeat from "@/components/guide/GuideEeat";
 import DisclaimerBar from "@/components/common/DisclaimerBar";
-import { SectionHeading, SpecCard, SimCard } from "@/components/articles/ArticleBlocks";
+import { SectionHeading, SpecCard } from "@/components/articles/ArticleBlocks";
 import ArticleToc from "@/components/articles/ArticleToc";
+import PrincipalDecision from "@/components/articles/PrincipalDecision";
 import type { ArticleMeta } from "@/lib/article-pages";
 
 // ─── メタデータ ────────────────────────────────────────────────────────────
@@ -23,8 +22,8 @@ export const meta: ArticleMeta = {
   h1: "SCHDとVYMどっち？銘柄選定・分散範囲・商品設計を比較",
   metaTitle: "SCHDとVYMどっち？銘柄選定・分散範囲・商品設計を比較",
   metaDescription:
-    "米国ETF SCHDとVYMの配当方針・銘柄選定・コストを比較。SCHDの実績値は原典検証中の参考データとして分離して表示します。",
-  lastUpdated: "2026年7月",
+    "米国ETF SCHDとVYMの配当方針・銘柄選定・コストを比較。拠出元本と現金の受取日を分け、未検証の過去収益を表示しません。",
+  lastUpdated: "2026年12月",
   publishedAt: "2026-07-03",
   category: "比較コラム",
   ogFundA: "schd",
@@ -43,8 +42,6 @@ export const meta: ArticleMeta = {
 
 // ─── シミュレーションデータ ─────────────────────────────────────────────────
 
-const simVym      = simulate({ fundId: "vym",  startYear: 2020, startMonth: 1, monthlyAmount: 30000 });
-const simVymLong  = simulate({ fundId: "vym",  startYear: 2016, startMonth: 1, monthlyAmount: 30000 });
 
 // ─── 目次 ────────────────────────────────────────────────────────────────────
 
@@ -53,7 +50,7 @@ const TOC = [
   "SCHDとは？特徴と仕組み",
   "VYMとは？特徴と仕組み",
   "SCHDとVYMの違いを比較",
-  "過去の積立シミュレーションで比較",
+  "拠出元本と商品選択の判断条件",
   "分配方針と銘柄選定の違い",
   "新NISAで確認する点",
   "数値比較できない理由と商品属性",
@@ -171,46 +168,14 @@ export default function ArticleContent({ meta }: { meta: ArticleMeta }) {
         </p>
       </section>
 
-      {/* 4. 過去シミュレーション */}
+      {/* 4. 入金元本と判断条件（第三者の過去系列を使用しない） */}
       <section id="section-4" className="space-y-4">
-        <SectionHeading index={4} title="過去の積立シミュレーションで比較" />
-        <p className="text-sm text-slate-700 leading-relaxed">
-          数値はA品質のVYMだけを表示します。SCHDは原典未検証のG品質系列であるため、この記事では評価額・利益の数値比較に使用しません。
-        </p>
-        <div className="space-y-2">
-          <p className="text-xs font-bold text-slate-600">
-            【2020年1月〜{CURRENT_YEAR}年{CURRENT_MONTH}月】毎月{formatCurrency(30000)}積立
-          </p>
-          <div className="grid grid-cols-1 gap-3">
-            <SimCard name="VYM" color="#38bdf8" sim={simVym} />
-          </div>
-        </div>
-        <div className="space-y-2">
-          <p className="text-xs font-bold text-slate-600">
-            【2016年1月〜{CURRENT_YEAR}年{CURRENT_MONTH}月】毎月{formatCurrency(30000)}積立
-          </p>
-          <div className="grid grid-cols-1 gap-3">
-            <SimCard name="VYM" color="#38bdf8" sim={simVymLong} />
-          </div>
-        </div>
-        <div className="rounded-xl bg-white border border-[#E1E8EC] p-4 space-y-1.5">
-          <p className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-            <TrendingUp className="h-3.5 w-3.5 text-emerald-700" />
-            読み取れること
-          </p>
-          <ul className="space-y-1.5 pl-5">
-            {[
-              "VYMの数値は検証済み月次実績から再現でき、SCHDは商品属性だけを比較する",
-              "両者は銘柄選定方法と分散範囲が異なるが、その違いだけで値動きの大小は断定できない",
-              "開始年・期間によって参考結果は変わり、将来の成果を示すものではない",
-            ].map((t, i) => (
-              <li key={i} className="text-xs text-slate-600 list-disc">{t}</li>
-            ))}
-          </ul>
-        </div>
-        <p className="text-xs text-slate-500 leading-relaxed">
-          ※SCHDは「G：参考データ・原典未検証」です。VYMの「A：公式月次データ」と同じ精度の実績としては扱えません。詳しくはデータ出典ページをご確認ください。
-        </p>
+        <SectionHeading index={4} title="拠出元本と商品選択の判断条件" />
+        <PrincipalDecision
+          products={["SCHD", "VYM"]}
+          periods={[{ year: 2020, month: 1, monthlyYen: 30000 }, { year: 2016, month: 1, monthlyYen: 30000 }]}
+          decisions={["SCHDとVYMの指数の銘柄選定基準、組入の重複、経費率を公式資料で比べる", "四半期の分配予定と毎月の支出日を別に置き、入金前の現金を確保する", "手元のSCHD歴史系列は原典と利用権を検証できていないため、商品間の過去評価額は判定しない"]}
+        />
       </section>
 
       {/* 5. 配当・増配率 */}

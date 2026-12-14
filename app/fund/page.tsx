@@ -3,7 +3,7 @@ import { Metadata } from "next";
 import { ArrowRight, BookOpen } from "lucide-react";
 import { FUND_PAGES } from "@/lib/fund-seo-pages";
 import { FUNDS, FUND_CATEGORIES, formatExpenseRatio } from "@/lib/funds";
-import { getReturnSeriesDefinition } from "@/lib/return-series";
+import { getReturnSeriesDefinition } from "@/lib/return-series-metadata";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import SiteFooter from "@/components/layout/SiteFooter";
 import { PageVisualStory } from "@/components/visual/VisualStory";

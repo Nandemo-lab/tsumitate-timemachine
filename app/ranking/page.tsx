@@ -1,34 +1,13 @@
-import { Metadata } from "next";
-import { getRankingPage } from "@/lib/ranking-pages";
-import RankingView from "./_RankingView";
+import type { Metadata } from "next";
+import RankingHeldDecision from "./RankingHeldDecision";
 
-const BASE_URL = "https://tsumitate-timemachine.com";
-
-export const metadata: Metadata = (() => {
-  const page = getRankingPage("")!;
-  return {
-    title: page.metaTitle,
-    description: page.metaDescription,
-    alternates: { canonical: `${BASE_URL}/ranking` },
-    openGraph: {
-      title: page.metaTitle,
-      description: page.metaDescription,
-      url: `${BASE_URL}/ranking`,
-      type: "article",
-      siteName: "積立タイムマシン",
-      locale: "ja_JP",
-      images: [{ url: `${BASE_URL}/api/og?static=1`, width: 1200, height: 630, alt: page.metaTitle }],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: page.metaTitle,
-      description: page.metaDescription,
-      images: [`${BASE_URL}/api/og?static=1`],
-    },
-  };
-})();
+export const metadata: Metadata = {
+  title: "投資商品の実績順位は公開保留｜家計と商品資料の確認",
+  description: "第三者過去系列による順位は公開を保留。本人の現金、支払予定、生活予備費、積立可能額を入力し、候補商品の投資範囲を公式資料で確認します。",
+  robots: { index: false, follow: true }, alternates: { canonical: null },
+  openGraph: { title: "投資商品の実績順位は公開保留", description: "本人の資金条件と公式商品資料を確認", type: "article", locale: "ja_JP" },
+};
 
 export default function RankingIndexPage() {
-  const page = getRankingPage("")!;
-  return <RankingView page={page} />;
+  return <RankingHeldDecision />;
 }

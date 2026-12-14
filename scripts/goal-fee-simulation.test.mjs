@@ -19,6 +19,19 @@ for (const [rate, roundedYen] of [[0, 5_000_000], [2, 7_429_737], [3, 9_030_556]
   assert.equal(Math.round(example.nominalTarget), roundedYen, `inflation example ${rate}%`);
   assert.equal(Math.round(example.nominalTarget / Math.pow(1 + rate / 100, 20)), 5_000_000);
 }
+// Independent integer-ratio oracle: the 32-year target is just over half a yen.
+// Binary Math.pow formerly yielded ...858.4999995 and rounded one yen too low.
+const halfYenGoal = { ...base, targetToday: 95_053_570, years: 32,
+  inflationAnnualPercent: 9.7 };
+const targetNumerator = 95_053_570n * 10_970n ** 32n;
+const targetDenominator = 10_000n ** 32n;
+assert.ok(targetNumerator % targetDenominator * 2n > targetDenominator);
+assert.equal(targetNumerator / targetDenominator, 1_838_994_858n);
+assert.equal(projectGoal(halfYenGoal).nominalTarget, 1_838_994_859);
+const finerRate = { ...base, targetToday: 100_000, inflationAnnualPercent: 0.00001 };
+assert.equal(projectGoal(finerRate).nominalTarget,
+  Math.round(100_000 * (1 + 0.00001 / 100)),
+  'rates finer than 0.01% retain their entered precision');
 const delayed = compareStartDelay({ ...base, targetToday: 1_200_000, years: 10 });
 assert.equal(delayed.monthlyNow, 10_000);
 assert.equal(delayed.monthlyDelayed, 20_000);

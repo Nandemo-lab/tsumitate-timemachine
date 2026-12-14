@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { formatExpenseRatio, FUNDS } from "@/lib/funds";
-import { getReturnSeriesDefinition } from "@/lib/return-series";
+import { getReturnSeriesDefinition } from "@/lib/return-series-metadata";
 import { PRODUCT_CHOICES } from "@/lib/product-selection";
 
 export const metadata: Metadata = {

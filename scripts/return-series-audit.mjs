@@ -3,7 +3,9 @@ import path from "node:path";
 
 const root = process.cwd();
 const read = (file) => fs.readFileSync(path.join(root, file), "utf8");
-const registrySource = read("lib/return-series.ts");
+const registrySource = read("lib/return-series-metadata.ts");
+const runtimeSource = read("lib/return-series.ts");
+const standaloneMetadata = JSON.parse(read("data/verified/series-metadata.json"));
 const simulationSource = read("lib/simulation.ts");
 const fundsSource = read("lib/funds.ts");
 const manifest = JSON.parse(read("data/verified/manifest.json"));
@@ -13,11 +15,15 @@ const ok = (condition, message) => condition ? console.log(`OK  ${message}`) : e
 const allFunds = ["orcan", "vt", "sp500", "vti", "vym", "schd", "nasdaq100", "fangplus", "india", "emerging"];
 for (const fundId of allFunds) {
   const explicit = new RegExp(`\\b${fundId}:\\s*\\{`).test(registrySource);
-  const generated = registrySource.includes(`${fundId}: definitionFromLedger("${fundId}"`);
+  const generated = registrySource.includes(`${fundId}: definitionFromMetadata("${fundId}"`);
   ok(explicit || generated, `${fundId} registry entry`);
 }
-ok((registrySource.match(/definitionFromLedger\("/g) ?? []).length === 9, "A series count = 9");
+ok((registrySource.match(/definitionFromMetadata\("/g) ?? []).length === 9, "A metadata entry count = 9");
 ok(/schd:[\s\S]*?quality: "G"/.test(registrySource), "SCHD remains G");
+ok(/if \(!isVerifiedReturnSeries\(fundId\)\) throw new UnverifiedReturnSeriesError/.test(runtimeSource), "runtime rejects non-A returns");
+ok(!/monthly\.json|\.observations|\.monthlyReturn/.test(registrySource), "metadata module never imports historical points");
+const schdFundBlock = fundsSource.split(/^  schd: \{/m)[1]?.split(/^  \},/m)[0] ?? "";
+ok(/annualReturns:\s*\{\s*\}/.test(schdFundBlock), "SCHD G-quality annual returns are not published");
 ok(!/annualReturns\[year\]\s*\?\?/.test(simulationSource), "no annual fallback chain");
 ok(!/CURRENT_YEAR\]\s*\?\?\s*0\.10/.test(simulationSource), "no CURRENT_YEAR/10% fallback");
 ok(/filter\(\(fund\) => VERIFIED_FUND_IDS\.includes/.test(simulationSource), "performance ranking is A-only");
@@ -28,6 +34,10 @@ const expected = { vt: 141, vti: 141, vym: 141, eem: 141, inda: 141, orcan: 95, 
 for (const [key, count] of Object.entries(expected)) {
   const entry = manifest.series[key];
   const ledger = JSON.parse(read(`data/verified/${entry.file}`));
+  const separated = standaloneMetadata[key];
+  const excluded = new Set(["observations", "observationCount", "missingMonths", "notes", "schemaVersion"]);
+  ok(separated && !Object.keys(separated).some(field => excluded.has(field)), `${key} metadata contains no observations`);
+  ok(separated && Object.entries(separated).every(([field, value]) => ledger[field] === value), `${key} metadata matches source ledger attributes`);
   ok(ledger.observations.length === count, `${key} observation count = ${count}`);
   ok(new Set(ledger.observations.map((point) => point.month)).size === count, `${key} duplicate months = 0`);
   ok(ledger.observations.every((point) => Number.isFinite(point.monthlyReturn)), `${key} invalid returns = 0`);

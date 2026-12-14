@@ -61,6 +61,14 @@ export default function GuideIndexPage() {
             ))}
           </section>
 
+          <section className="border-y border-[#D9E3E8] py-6" aria-label="教育費の現金計画">
+            <p className="text-xs font-bold text-[#236B8E]">支払い時期から考える</p>
+            <div className="mt-2 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+              <p className="text-sm leading-6 text-slate-600">入学など複数回の支払いを入力し、その都度の現金残高と必要な月額を確かめられます。利回りは仮定しません。</p>
+              <Link href="/plan/education-cashflow" className="inline-flex min-h-11 flex-none items-center gap-2 text-sm font-bold text-[#236B8E]">教育費の現金積立を試す <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
+            </div>
+          </section>
+
           <GuideDiscovery items={items} categories={GUIDE_DISCOVERY_CATEGORIES} />
 
           <aside className="border-y border-[#D9E3E8] py-6" aria-label="比較コラムへの案内">

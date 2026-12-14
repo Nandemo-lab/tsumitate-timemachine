@@ -1,5 +1,5 @@
 import { FundId } from "@/types";
-import { FUNDS, formatAnnualReturn, formatExpenseRatio } from "@/lib/funds";
+import { FUNDS, formatExpenseRatio } from "@/lib/funds";
 
 export interface FundPageFaq {
   q: string;
@@ -28,7 +28,7 @@ export const FUND_PAGES: FundPage[] = [
   // ── オルカン ─────────────────────────────────────────────────────────
   {
     slug: "orukan",
-    contextualComparison: "世界分散型と米国高配当型の違いは、[オルカンと米国ETF SCHDの比較](/compare/orukan-vs-schd)で確認できます。SCHDの数値は原典未検証の参考データです。",
+    contextualComparison: "世界分散型と米国高配当型の違いは、[オルカンと米国ETF SCHDの比較](/compare/orukan-vs-schd)で確認できます。SCHDの過去月次系列は原典未検証のため、同ページは過去収益の勝敗を示しません。",
     fundId: "orcan",
     metaTitle: "オルカン（全世界株式）とは？投資対象・費用・積立実績",
     metaDescription:
@@ -91,7 +91,7 @@ export const FUND_PAGES: FundPage[] = [
       },
       {
         q: "S&P500の過去リターンはどのくらいですか？",
-        a: `このページでは、eMAXIS Slim 米国株式（S&P500）の設定後に取得できる公式な円建て・分配金再投資基準価額だけを使います。たとえば2022年の暦年リターンは${formatAnnualReturn("sp500", 2022)}です。指数の長期平均、年中の最大下落率、回復期間とは別の指標です。`,
+        a: "年次リターンの転載は行いません。eMAXIS Slim 米国株式（S&P500）の運用会社が公表する基準価額と交付目論見書で、対象期間・費用・分配方針を照合してください。指数の長期平均をこの実商品の収益と混ぜず、家計の目標期限から必要な現金を先に確保します。",
       },
       {
         q: "S&P500は新NISAで買えますか？",
@@ -103,7 +103,7 @@ export const FUND_PAGES: FundPage[] = [
       },
       {
         q: "S&P500で大きく下落した年はありますか？",
-        a: `eMAXIS Slim 米国株式（S&P500）の円ベース・分配金再投資込みの暦年リターンは、2022年が${formatAnnualReturn("sp500", 2022)}、2023年が${formatAnnualReturn("sp500", 2023)}でした。暦年リターンは年中の高値から安値までの最大下落率や、下落前の水準までの回復期間を示すものではありません。`,
+        a: "米国大型株でも下落する年があります。購入時期、為替、使う時期が異なれば家計の損益も異なります。運用会社の公式基準価額で指定日の変化を確認し、近く必要な資金は価格変動を受ける部分から分けてください。",
       },
     ],
   },
@@ -136,7 +136,7 @@ export const FUND_PAGES: FundPage[] = [
       },
       {
         q: "NASDAQ100のリスクはどのくらいですか？",
-        a: `テクノロジー関連企業への集中度が高く、値動きが大きくなる場合があります。iFreeNEXT NASDAQ100インデックスの2022年の円ベース・分配金再投資込みの暦年リターンは${formatAnnualReturn("nasdaq100", 2022)}でした。これは年中の最大下落率ではなく、将来の値動きを示すものでもありません。`,
+        a: "非金融大型株への集中により、特定の業種・企業の下落が大きく影響します。過去一年の騰落率だけでは年中の最大下落や回復期間は測れません。商品公式資料の構成と費用を確認し、支払期限のある資金を別に確保します。",
       },
       {
         q: "NASDAQ100は初心者向けですか？",
@@ -278,7 +278,7 @@ export const FUND_PAGES: FundPage[] = [
   // ── FANG+ ─────────────────────────────────────────────────────────────
   {
     slug: "fangplus",
-    contextualComparison: `ICEの[NYSE FANG+指数方法書](https://www.ice.com/publicdocs/data/NYSE_FANGplus_Index_Methodology.pdf)では10銘柄の等ウェイトと定期的な構成見直しを定めています。これをNASDAQ100商品へ追加する場合、同じ企業を二商品で何円ずつ保有するか、同日付の組入表で重複を確認します。指数の10%という初期ウェイトを、実際の保有商品の現在比率として固定しません。国内投信iFreeNEXT FANG+インデックスの費用は${formatExpenseRatio("fangplus")}で、指数自体の値動きとは別です。[大和アセットマネジメントの商品資料](https://www.daiwa-am.co.jp/funds/detail/3346/detail_top.html)で基準日、費用、分配を確認し、[NASDAQ100との比較](/compare/nasdaq100-vs-fangplus)では同じ暦月・円建て・入金額の条件を揃えます。過去の順位は将来の優位を示しません。`,
+    contextualComparison: `ICEの[NYSE FANG+指数方法書](https://www.ice.com/publicdocs/data/NYSE_FANGplus_Index_Methodology.pdf)では10銘柄の等ウェイトと定期的な構成見直しを定めています。これをNASDAQ100商品へ追加する場合、同じ企業を二商品で何円ずつ保有するか、同日付の組入表で重複を確認します。指数の10%という初期ウェイトを、実際の保有商品の現在比率として固定しません。国内投信iFreeNEXT FANG+インデックスの費用は${formatExpenseRatio("fangplus")}で、指数自体の値動きとは別です。[大和アセットマネジメントの商品資料](https://www.daiwa-am.co.jp/funds/detail/3346/detail_top.html)で基準日、費用、分配を確認し、[NASDAQ100との比較](/compare/nasdaq100-vs-fangplus)では指数の対象・企業重複・費用と家計期限を確認できます。過去実績の優劣は示しません。`,
     fundId: "fangplus",
     metaTitle: "FANG+とは？NASDAQ100との違い・リスク・積立実績を解説",
     metaDescription:
@@ -296,7 +296,7 @@ export const FUND_PAGES: FundPage[] = [
       },
       {
         q: "FANG+のリスクはどのくらいですか？",
-        a: `10銘柄への集中投資のため、構成銘柄の値動きが基準価額へ大きく影響します。iFreeNEXT FANG+インデックスの2022年の円ベース・分配金再投資込みの暦年リターンは${formatAnnualReturn("fangplus", 2022)}でした。これは年中の最大下落率ではなく、将来の損失幅を示すものでもありません。`,
+        a: "10銘柄を均等加重する指数への連動を目指すため、1社の価格変動が投資額へ大きく影響します。商品公式資料で銘柄入替、費用、運用開始日を確認し、他の保有商品との同一企業への重複額を合算してください。",
       },
       {
         q: "FANG+とNASDAQ100の違いは何ですか？",

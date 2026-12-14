@@ -1,7 +1,7 @@
 name: Planning candidate browser
 on:
   pull_request:
-    branches: [codex/large-batch-20261130, codex/planning-phase2-20261130, codex/finance-phase3-20261130, codex/finance-phase4-20261130, codex/finance-phase5-20261130, codex/finance-phase6-operations-20261130, codex/finance-phase6-own-data-20261130, codex/finance-phase7-20261130, codex/finance-phase8-20261130, codex/finance-phase8-equal-principal-20261130, codex/finance-phase8-ex-japan-20261130, codex/finance-phase9-historical-risk-20261201, 'codex/phase*-integrated-*', 'codex/phase*-continuation-*']
+    branches: [codex/large-batch-20261130, codex/planning-phase2-20261130, codex/finance-phase3-20261130, codex/finance-phase4-20261130, codex/finance-phase5-20261130, codex/finance-phase6-operations-20261130, codex/finance-phase6-own-data-20261130, codex/finance-phase7-20261130, codex/finance-phase8-20261130, codex/finance-phase8-equal-principal-20261130, codex/finance-phase8-ex-japan-20261130, codex/finance-phase9-historical-risk-20261201, 'codex/phase*-integrated-*', 'codex/phase*-continuation-*', 'codex/newchat-tsumitate-integrated-wave58-20261203']
     paths:
       - '.github/workflows/planning-browser-candidate.yml'
       - 'app/tools/**'

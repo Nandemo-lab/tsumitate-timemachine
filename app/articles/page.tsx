@@ -82,7 +82,8 @@ export default function ArticlesIndexPage() {
               >
                 <p className="text-xs font-bold text-[#236B8E] mb-1.5">{article.category}</p>
                 <p className="text-base font-bold text-[#263A53] leading-snug mb-1.5">{article.h1}</p>
-                <p className="text-xs text-slate-500">{article.lastUpdated}更新</p>
+                <p className="text-sm leading-6 text-slate-600">{article.metaDescription}</p>
+                <p className="mt-2 text-xs text-slate-500">{article.lastUpdated}更新</p>
                 <div className="flex items-center gap-1 mt-2 text-xs text-slate-600 group-hover:text-slate-700 transition-colors">
                   続きを読む <ArrowRight className="h-3 w-3" />
                 </div>

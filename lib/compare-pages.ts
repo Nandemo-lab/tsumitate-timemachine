@@ -1,5 +1,5 @@
 import { FundId } from "@/types";
-import { FUNDS, formatAnnualReturn, formatExpenseRatio } from "@/lib/funds";
+import { FUNDS, formatExpenseRatio } from "@/lib/funds";
 import { verifiedCagrSpec } from "@/lib/compare-return-metrics";
 
 export interface CompareFaq {
@@ -102,11 +102,11 @@ export const COMPARE_PAGES: ComparePage[] = [
     slug: "sp500-vs-nasdaq100",
     fundAId: "sp500",
     fundBId: "nasdaq100",
-    metaTitle: "S&P500 vs NASDAQ100 どっちがいい？リスク・リターン・積立実績を比較",
+    metaTitle: "S&P500とNASDAQ100の違い｜投資対象・費用・積立実績を比較",
     metaDescription:
       "eMAXIS Slim米国株式（S&P500）とiFreeNEXT NASDAQ100を同じ開始月・月額で比較。2022年の暦年リターンと積立途中の元本割れを、公式月次データの範囲で確認します。",
-    relatedDescription: "安定の500社 vs ハイテク100社",
-    h1: "S&P500とNASDAQ100、リスクとリターンどっちを選ぶ？",
+    relatedDescription: "米国の複数業種 vs 非金融大型株への集中",
+    h1: "S&P500とNASDAQ100の違い｜投資対象・費用・積立実績を比べる",
     intro:
       "比較対象は指数そのものではなく、eMAXIS Slim米国株式（S&P500）とiFreeNEXT NASDAQ100の国内投信です。商品設定後の共通期間について、同じ月額の積立経路と銘柄構成を分けて比べます。",
     searchIntentAnswer:
@@ -122,7 +122,7 @@ export const COMPARE_PAGES: ComparePage[] = [
       { label: "銘柄数",        a: FUNDS.sp500.shareCount,          b: FUNDS.nasdaq100.shareCount },
       { label: "集中の特徴",    a: "米国大型株500社・複数業種",     b: "非金融の大型株100社" },
       verifiedCagrSpec("sp500", "nasdaq100"),
-      { label: "2022年の暦年リターン", a: formatAnnualReturn("sp500", 2022), b: formatAnnualReturn("nasdaq100", 2022), note: "円ベース・分配金再投資込みの暦年リターンです。年中の高値から安値までの最大下落率ではありません。" },
+      { label: "対象銘柄", a: FUNDS.sp500.shareCount, b: FUNDS.nasdaq100.shareCount, note: "運用会社の最新の組入表で共通企業と同日付の構成比を確認してください。" },
       { label: "信託報酬",      a: formatExpenseRatio("sp500"),     b: formatExpenseRatio("nasdaq100") },
       { label: "NISA対応",      a: "○ つみたて・成長両対応",        b: "○ つみたて・成長両対応" },
     ],
@@ -141,7 +141,7 @@ export const COMPARE_PAGES: ComparePage[] = [
       },
       {
         q: "リスクが高いのはS&P500とNASDAQ100のどちらですか？",
-        a: `2022年の円ベース・分配金再投資込みの暦年リターンは、S&P500が${formatAnnualReturn("sp500", 2022)}、NASDAQ100が${formatAnnualReturn("nasdaq100", 2022)}でした。これは年中の高値から安値までの最大下落率ではありません。NASDAQ100はIT・ハイテク銘柄への集中度が高く、値動きが大きくなる場合があります。`,
+        a: "NASDAQ100は非金融の大型株に集中し、S&P500とは銘柄選定と業種構成が異なります。同じ企業を両方で保有する場合は同日付の組入比率から重複額を足します。過去の一年の騰落率では年中の最大下落や将来の損失幅を判断できません。",
       },
       {
         q: "暴落時に強いのはS&P500とNASDAQ100のどちらですか？",
@@ -159,27 +159,27 @@ export const COMPARE_PAGES: ComparePage[] = [
     slug: "orukan-vs-nasdaq100",
     fundAId: "orcan",
     fundBId: "nasdaq100",
-    metaTitle: "オルカン vs NASDAQ100 どっちがいい？分散と集中、積立実績を徹底比較",
+    metaTitle: "オルカンとNASDAQ100を比較｜積立結果と組み合わせ",
     metaDescription:
-      "オルカンとNASDAQ100の国内投信を共通期間・月3万円で比較。期間末評価額だけでなく、月末の元本割れ月数、投資範囲、費用と公式月次データの出典を確認できます。",
-    relatedDescription: "世界分散 vs テック集中",
-    h1: "オルカンとNASDAQ100、世界分散とテック集中どっちを選ぶ？",
+      "オルカンとNASDAQ100の国内投信を公式月次データの共通期間・同額積立で比較。投資範囲、費用、月末の元本割れと50:50・70:30の組み合わせ試算を確認できます。",
+    relatedDescription: "全世界株式 vs Nasdaq上場大型株",
+    h1: "オルカンとNASDAQ100を比較｜違いと組み合わせ",
     intro:
-      "オルカンは全世界株式、iFreeNEXT NASDAQ100は米国のNASDAQ上場非金融大型株を対象とする国内投信です。公式月次系列がそろう2020年以降、月3万円を同額で積み立てた結果と、対象・費用の違いを分けて確認します。過去の月末結果は将来の値動きを保証しません。",
+      "オルカンは全世界株式、iFreeNEXT NASDAQ100はNasdaq上場の国内外の大型非金融企業を対象とする国内投信です。公式月次系列がそろう2020年以降、月3万円を同額で積み立てた結果と、対象・費用の違いを分けて確認します。過去の月末結果は将来の値動きを保証しません。",
     searchIntentAnswer:
-      "違いは投資範囲です。オルカンは先進国・新興国を含む全世界株式、NASDAQ100はNASDAQ上場の非金融大型株100社を対象とします。このページでは、同じ開始月・終了月・月額で期間末評価額だけでなく、月末時点の元本割れ月数と最大評価損も比較できます。",
+      "違いは投資範囲です。オルカンは先進国・新興国を含む全世界株式、NASDAQ100はNASDAQ上場の非金融大型株100社を対象とします。両方を買う場合はオルカン側にも含まれる企業が重複するため、下で50:50・70:30の例を確認できます。同じ開始月・終了月・月額で期間末評価額だけでなく、月末時点の元本割れ月数と最大評価損も比較できます。",
     conclusionA: "地域分散を確認 → オルカン",
-    conclusionB: "米国大型グロース株を重視 → NASDAQ100",
+    conclusionB: "Nasdaq上場の大型非金融株を重視 → NASDAQ100",
     simYear: 2020,
     simMonth: 1,
     simAmount: 30000,
     specs: [
       { label: "投資対象",      a: "全世界株式（先進国＋新興国）", b: "ナスダック上場の非金融100社" },
-      { label: "国数",          a: "約50ヵ国",                     b: "米国のみ（1ヵ国）" },
+      { label: "構成企業の国・地域", a: "約50ヵ国", b: "米国外企業も含む（組入時点で変動）" },
       { label: "銘柄数",        a: FUNDS.orcan.shareCount,          b: FUNDS.nasdaq100.shareCount },
       { label: "業種分散",      a: "全世界の複数業種",             b: "非金融大型株に集中。業種比率は変動" },
       { label: "集中の特徴",    a: "全世界へ地域分散",             b: "非金融の大型株100社" },
-      { label: "2022年の暦年リターン", a: formatAnnualReturn("orcan", 2022), b: formatAnnualReturn("nasdaq100", 2022), note: "円ベース・分配金再投資込みの暦年リターンです。年中の高値から安値までの最大下落率ではありません。" },
+      { label: "対象地域", a: "全世界の株式", b: "Nasdaq上場の大型非金融株", note: "米国企業は両方に含まれるため、同日付の組入表で重複額を確認します。" },
       { label: "信託報酬",      a: formatExpenseRatio("orcan"),    b: formatExpenseRatio("nasdaq100") },
       { label: "NISA対応",      a: "○ つみたて・成長両対応",       b: "○ つみたて・成長両対応" },
     ],
@@ -198,15 +198,15 @@ export const COMPARE_PAGES: ComparePage[] = [
     faqs: [
       {
         q: "オルカンとNASDAQ100はどう選び分けますか？",
-        a: `全世界への分散を重視する場合は${FUNDS.orcan.shortName}、米国の非金融大型株への集中を許容する場合は${FUNDS.nasdaq100.shortName}が比較対象になります。銘柄数はオルカンが${FUNDS.orcan.shareCount}、NASDAQ100が${FUNDS.nasdaq100.shareCount}で、分散範囲と値動きの大きさが主な判断軸です。`,
+        a: `全世界への分散を重視する場合は${FUNDS.orcan.shortName}、Nasdaq上場の国内外の大型非金融企業への集中を許容する場合は${FUNDS.nasdaq100.shortName}が比較対象になります。銘柄数はオルカンが${FUNDS.orcan.shareCount}、NASDAQ100が${FUNDS.nasdaq100.shareCount}で、分散範囲と値動きの大きさが主な判断軸です。`,
       },
       {
         q: "オルカンとNASDAQ100、過去のリターンはどちらが高いですか？",
-        a: `過去実績ではNASDAQ100が上回った期間があります。たとえば2020年はオルカン${formatAnnualReturn("orcan", 2020)}、NASDAQ100${formatAnnualReturn("nasdaq100", 2020)}でした。一方、下落局面ではNASDAQ100の振れ幅が大きくなる場合があります。`,
+        a: "オルカンは世界の株式を対象とし、NASDAQ100はNasdaq上場の大型非金融株に集中します。過去の順位だけで配分を決めず、運用会社の同日付の組入表から米国企業への合計額を計算し、使用時期に応じて現金を分けます。",
       },
       {
         q: "暴落時に強いのはオルカンとNASDAQ100のどちらですか？",
-        a: `2022年の円建て暦年リターンはオルカン${formatAnnualReturn("orcan", 2022)}、iFreeNEXT NASDAQ100${formatAnnualReturn("nasdaq100", 2022)}でした。これはその年の始点と終点の比較で、日中の最大下落率や将来の暴落耐性は判断できません。下の積立途中の元本割れも月末時点に限定します。`,
+        a: "全世界株もNASDAQ100商品も価格下落と為替の影響を受けます。NASDAQ100の対象銘柄数が少ないことは特定企業への集中を示しますが、将来の下落幅を確定しません。支払期限のある資金は手元現金で別に確認します。",
       },
       {
         q: "初心者にはオルカンとNASDAQ100のどちらが向いていますか？",
@@ -214,7 +214,7 @@ export const COMPARE_PAGES: ComparePage[] = [
       },
       {
         q: "オルカンとNASDAQ100を両方積み立てるのはありですか？",
-        a: "両方を保有すると、オルカンに含まれる米国大型株とNASDAQ100の構成銘柄が重複します。配分を決める前に、全世界株式へ分散する部分と、米国の非金融大型株へ追加配分する部分を分けて確認します。",
+        a: "両方を保有すると、オルカンに含まれる米国大型株とNASDAQ100の構成銘柄が重複します。配分を決める前に、全世界株式へ分散する部分と、Nasdaq上場の大型非金融企業へ追加配分する部分を分けて確認します。",
       },
       {
         q: "新NISAでオルカンとNASDAQ100を比べるときの確認点は？",
@@ -358,7 +358,7 @@ export const COMPARE_PAGES: ComparePage[] = [
       { label: "主要銘柄",      a: "Apple・MS・NVIDIA・Amazonなど", b: "META・Apple・NVIDIA・Googleなど" },
       { label: "銘柄集中",      a: "非金融の大型株100社",           b: "10銘柄を均等加重" },
       verifiedCagrSpec("nasdaq100", "fangplus"),
-      { label: "2022年の暦年リターン", a: formatAnnualReturn("nasdaq100", 2022), b: formatAnnualReturn("fangplus", 2022), note: "円ベース・分配金再投資込みの暦年リターンです。年中の高値から安値までの最大下落率ではありません。" },
+      { label: "対象銘柄", a: FUNDS.nasdaq100.shareCount, b: FUNDS.fangplus.shareCount, note: "銘柄数は指数の設計を示す目安です。同日付の実商品組入表で重複額を照合します。" },
       { label: "信託報酬",      a: formatExpenseRatio("nasdaq100"), b: formatExpenseRatio("fangplus") },
       { label: "NISA対応",      a: "○ つみたて・成長両対応",        b: "○ つみたて・成長両対応" },
     ],
@@ -369,11 +369,11 @@ export const COMPARE_PAGES: ComparePage[] = [
       },
       {
         q: "リターンが高いのはNASDAQ100とFANG+のどちらですか？",
-        a: `過去の実績ではFANG+がNASDAQ100を上回った期間があります。ただし2022年の円ベース・分配金再投資込みの暦年リターンはFANG+が${formatAnnualReturn("fangplus", 2022)}で、値動きが大きい商品です。暦年リターンは年中の最大下落率とは異なり、将来の成果を示すものでもありません。`,
+        a: "FANG+は10銘柄を均等加重する指数、NASDAQ100はNasdaq上場の大型非金融株を対象とします。対象企業が重なる場合、二商品へ投じた円額に同日付の実商品組入比率を掛け、家計全体の集中額を確かめます。過去の優劣から将来の成果は決まりません。",
       },
       {
         q: "リスクが高いのはNASDAQ100とFANG+のどちらですか？",
-        a: `FANG+は10銘柄への均等加重投資のため、1銘柄の業績悪化や規制リスクがポートフォリオ全体に大きく影響します。2022年の円ベース・分配金再投資込みの暦年リターンは、FANG+が${formatAnnualReturn("fangplus", 2022)}、NASDAQ100が${formatAnnualReturn("nasdaq100", 2022)}でした。これは最大下落率ではありません。`,
+        a: "FANG+は10銘柄で一社の影響が大きく、NASDAQ100も大型非金融株への集中があります。どちらも下落し得るため、運用会社の費用と組入表で一社当たりの家計保有額を確認し、必要時期の近い資金と切り分けます。",
       },
       {
         q: "新NISAではNASDAQ100とFANG+の何を確認しますか？",
@@ -381,7 +381,7 @@ export const COMPARE_PAGES: ComparePage[] = [
       },
       {
         q: "暴落時に強いのはNASDAQ100とFANG+のどちらですか？",
-        a: `NASDAQ100はFANG+より銘柄数が多く、特定企業の値動きによる影響が相対的に分散されます。2022年の円ベース・分配金再投資込みの暦年リターンは、NASDAQ100が${formatAnnualReturn("nasdaq100", 2022)}、FANG+が${formatAnnualReturn("fangplus", 2022)}でした。ただし、単年の暦年リターンだけで将来の下落耐性は判断できません。`,
+        a: "NASDAQ100はFANG+より対象銘柄数が多い一方、共通企業の値動きの影響も受けます。対象指数と実商品の費用、同日付の上位組入比率を照合してください。銘柄数だけで将来の暴落耐性は判断できません。",
       },
       {
         q: "長期投資向きなのはNASDAQ100とFANG+のどちらですか？",
@@ -456,14 +456,14 @@ export const COMPARE_PAGES: ComparePage[] = [
     metaTitle: "VTIとS&P500の違い｜米国全体と大型株・積立実績を比較",
     metaDescription:
       "VTIと国内S&P500投信は何が違う？中小型株を含む範囲、ETFと投信の買い方、NISA枠、公式月次データの共通期間で月3万円の過去実績を比較します。",
-    relatedDescription: "米国全体 vs 大型株500社",
+    relatedDescription: "米国市場全体 vs 米国大型株",
     h1: "VTIとS&P500、どっちを選ぶ？実質的な違いとは",
     intro:
-      `VTIは米国株${FUNDS.vti.shareCount}を対象とするETF、S&P500は米国大型株500社を対象とする投資信託です。「中小型株を含むか」と「ETFか投信か」が主な違いです。`,
+      `VTIは米国株${FUNDS.vti.shareCount}を対象とするETF、比較対象は米国大型株${FUNDS.sp500.shareCount}を対象とする国内投資信託です。「中小型株を含むか」と「ETFか投信か」が主な違いです。`,
     searchIntentAnswer:
       "VTIは中小型株も含む米国市場全体のETF、比較対象のS&P500は米国大型株を対象とする国内投信です。投資範囲に加え、口数・円での積立設定、分配金、利用できるNISA枠が異なります。過去の積立差は同じ開始月・月額・共通終端で確認でき、購入時の税務・為替手数料を完全に再現した結果ではありません。",
     conclusionA: "中小型株込み・ETF保有 → VTI",
-    conclusionB: "大型株500社・投信積立 → S&P500",
+    conclusionB: "米国大型株・投信積立 → S&P500連動の国内投信",
     simYear: 2020,
     simMonth: 1,
     simAmount: 30000,
@@ -471,7 +471,7 @@ export const COMPARE_PAGES: ComparePage[] = [
       { label: "投資対象",      a: `米国株式全体（${FUNDS.vti.shareCount}）`,      b: `米国大型株（${FUNDS.sp500.shareCount}）` },
       { label: "形式",          a: "ETF（株式市場でリアルタイム売買）", b: "投資信託（毎日基準価格）" },
       { label: "中小型株",      a: "○ 含む",                           b: "× 大型株のみ" },
-      { label: "経費率",        a: `${formatExpenseRatio("vti")}（世界最低水準）`,           b: formatExpenseRatio("sp500") },
+      { label: "経費率・信託報酬", a: formatExpenseRatio("vti"), b: formatExpenseRatio("sp500"), note: "ETF経費率と国内投信の信託報酬です。売買手数料、為替交換、分配への課税などは含みません。" },
       { label: "値動きの比較", a: "大型株の影響を受けるが中小型株も含む", b: "米国大型株が対象。期間により実績差が変わる" },
       { label: "NISA対応",      a: "○ 成長投資枠（ETF）",              b: "○ つみたて・成長両対応" },
       { label: "最低購入額",    a: "数万円〜（口数単位）",              b: "100円〜（積立設定可）" },
@@ -488,7 +488,7 @@ export const COMPARE_PAGES: ComparePage[] = [
       },
       {
         q: "新NISAでVTIとS&P500はどちらが使いやすいですか？",
-        a: "新NISAのつみたて投資枠で月々コツコツ積み立てるならS&P500が使いやすいです。VTI ETFは成長投資枠での購入になります。楽天・全米株式インデックス・ファンド（楽天VTI）のような連動投資信託なら、つみたて投資枠でVTI連動の積立も可能です。",
+        a: "この比較のVTIは米国上場ETF、S&P500連動商品は国内投信です。買付可能なNISA枠、注文単位、積立設定、通貨と分配金の扱いを利用する金融機関で確認してください。VTI連動の国内投信はVTI ETFそのものとは別の商品です。",
       },
       {
         q: "VTIとS&P500、長期ではどちらが有利ですか？",
@@ -510,13 +510,14 @@ export const COMPARE_PAGES: ComparePage[] = [
     slug: "schd-vs-sp500",
     fundAId: "schd",
     fundBId: "sp500",
-    metaTitle: "SCHD vs S&P500 どっちがいい？高配当 vs 成長インデックスを比較",
+    metaTitle: "SCHDとS&P500比較｜分配月の現金不足を計算",
     metaDescription:
-      "米国ETF SCHDとeMAXIS Slim 米国株式（S&P500）の商品形態・分配方針・費用・データ品質を比較します。",
+      "SCHDの分配予定を確定現金にせず、入金月と毎月の請求から不足額を検算。S&P500投信との商品形態とデータ品質も区別します。",
     relatedDescription: "高配当 vs 成長インデックス",
-    h1: "SCHDとS&P500、配当 vs 成長インデックスどっちがいい？",
+    h1: "SCHDとS&P500｜分配月の現金不足を比べる",
     intro:
-      "四半期分配を行うUSD建て米国ETF SCHDと、円建て国内投信のeMAXIS Slim 米国株式（S&P500）について、商品形態・分配方針・費用を整理します。SCHDのリターン系列はG品質です。",
+      "四半期分配を行うUSD建て米国ETF SCHDと、ファンド内で再投資する円建てS&P500投信の現金受取の違いを確認します。SCHDのリターン系列はG品質のため、両商品を同条件の収益グラフで比較しません。",
+    searchIntentAnswer: "分配が必要なら、入金がない月の支払用現金を先に確認します。下の計算欄は仮定の受取額・月を自分で置いた現金不足だけを検算し、SCHDの分配額やS&P500投信の売却手取を予測しません。",
     conclusionA: "四半期分配を行うUSD建てETF → SCHD",
     conclusionB: "分配金再投資基準価額で検証する円建て投信 → S&P500",
     simYear: 2020,
@@ -549,7 +550,7 @@ export const COMPARE_PAGES: ComparePage[] = [
       },
       {
         q: "暴落時に強いのはSCHDとS&P500どちらですか？",
-        a: `eMAXIS Slim 米国株式（S&P500）の2022年の円ベース・分配金再投資込みの暦年リターンは${formatAnnualReturn("sp500", 2022)}でした。一方、当サイトのSCHD系列はG品質（参考データ・原典未検証）のため、同じ確度で数値を直接比較できません。高配当株中心の構成でも、将来の下落耐性が保証されるわけではありません。`,
+        a: "当サイトのSCHD系列はG品質（参考データ・原典未検証）のため、S&P500商品との数値実績の順位を示しません。SCHDは配当を重視する指数、S&P500は米国大型株を対象とします。高配当の設計は下落耐性の保証ではありません。",
       },
       {
         q: "SCHDとS&P500を両方持つのはありですか？",
@@ -639,7 +640,7 @@ export const COMPARE_PAGES: ComparePage[] = [
       { label: "分散性",      a: "◎ 世界全体に分散",            b: "× 10銘柄に集中" },
       { label: "銘柄集中",    a: "全世界株式へ地域分散",          b: "10銘柄を均等加重" },
       verifiedCagrSpec("orcan", "fangplus"),
-      { label: "2022年の暦年リターン", a: formatAnnualReturn("orcan", 2022), b: formatAnnualReturn("fangplus", 2022), note: "円ベース・分配金再投資込みの暦年リターンです。年中の高値から安値までの最大下落率ではありません。" },
+      { label: "対象銘柄", a: FUNDS.orcan.shareCount, b: FUNDS.fangplus.shareCount, note: "全世界株と10銘柄集中の違いです。実商品の同日付組入比率で重複額を計算します。" },
       { label: "信託報酬",    a: formatExpenseRatio("orcan"),    b: formatExpenseRatio("fangplus") },
       { label: "NISA対応",    a: "○ つみたて・成長両対応",       b: "○ つみたて・成長両対応" },
     ],
@@ -666,7 +667,7 @@ export const COMPARE_PAGES: ComparePage[] = [
       },
       {
         q: "FANG+の大きな下落から回復するまでどのくらいかかりますか？",
-        a: `iFreeNEXT FANG+インデックスの円ベース・分配金再投資込みの暦年リターンは、2022年が${formatAnnualReturn("fangplus", 2022)}、2023年が${formatAnnualReturn("fangplus", 2023)}です。暦年の騰落率だけでは、購入時点の価格や年中の高値までの回復期間は分かりません。回復にかかる期間は起点によって異なり、将来の回復を保証するものではありません。`,
+        a: "回復までの期間は購入時点と観測期間に依存します。FANG+の指数は10銘柄に集中するため、一社の下落が商品に強く影響します。過去一年の騰落率から回復月を推測せず、支払期限の近い資金を分けます。",
       },
     ],
   },
@@ -713,7 +714,7 @@ export const COMPARE_PAGES: ComparePage[] = [
       },
       {
         q: "暴落時に強いのはどちらですか？",
-        a: `2022年の円ベース・分配金再投資込みの暦年リターンは、米国ETF VTが${formatAnnualReturn("vt", 2022)}、eMAXIS Slim 米国株式（S&P500）が${formatAnnualReturn("sp500", 2022)}でした。VTはUSD建てNAV Total Returnを日銀USD/JPYで円換算しています。これは暦年リターンであり、年中の最大下落率や、あらゆる暴落での強さを示すものではありません。`,
+        a: "VTは全世界株の米国ETF、eMAXIS Slim 米国株式（S&P500）は米国大型株の国内投信です。両方とも株式市場の下落と為替変動を受けます。外貨注文、分配、費用、税務と投資地域をそろえて比較し、単年の順位を将来の耐性と扱いません。",
       },
       {
         q: "VTはNISAのどちらの枠で買えますか？",
@@ -804,7 +805,7 @@ export const COMPARE_PAGES: ComparePage[] = [
       { label: "分散性",      a: "◎ 米国市場全体に分散",         b: "△ テック業種に集中" },
       { label: "集中の特徴",  a: "米国株式市場全体",            b: "非金融の大型株100社" },
       verifiedCagrSpec("vti", "nasdaq100"),
-      { label: "2022年の暦年リターン", a: formatAnnualReturn("vti", 2022), b: formatAnnualReturn("nasdaq100", 2022), note: "円ベース・分配金再投資込みの暦年リターンです。年中の高値から安値までの最大下落率ではありません。" },
+      { label: "対象銘柄", a: FUNDS.vti.shareCount, b: FUNDS.nasdaq100.shareCount, note: "VTIは米国の大型株から小型株まで、NASDAQ100はNasdaq上場の大型非金融株を対象とします。" },
       { label: "信託報酬",    a: formatExpenseRatio("vti"),      b: formatExpenseRatio("nasdaq100") },
       { label: "NISA対応",    a: "○ 成長投資枠（ETF）",          b: "○ つみたて・成長両対応" },
     ],
@@ -819,7 +820,7 @@ export const COMPARE_PAGES: ComparePage[] = [
       },
       {
         q: "暴落時に強いのはどちらですか？",
-        a: `2022年の円ベース・分配金再投資込みの暦年リターンは、VTIが${formatAnnualReturn("vti", 2022)}、NASDAQ100が${formatAnnualReturn("nasdaq100", 2022)}でした。これは年中の高値から安値までの最大下落率ではありません。NASDAQ100はテック業種への集中度が高いため、値動きが大きくなる場合があります。`,
+        a: "VTIは米国の大型株から小型株まで、NASDAQ100はNasdaq上場の大型非金融株を対象とします。両商品を併用する際は同じ企業への保有額を合算し、費用と外貨取引の条件を確認してください。単年の結果は将来の下落幅を示しません。",
       },
       {
         q: "VTIとNASDAQ100を両方持つのはありですか？",

@@ -1,0 +1,65 @@
+name: Fixed 98 internal recovery diagnostic
+on:
+  pull_request:
+    branches: ['codex/phase*-integrated-*']
+    paths:
+      - '.github/workflows/fixed98-local-recovery.yml'
+      - 'scripts/audit-fixed98-local-recovery.mjs'
+      - 'scripts/audit-fixed98-local-browser.mjs'
+      - 'docs/operations/phase-q-fixed98-local-recovery-2026-12-14.md'
+permissions:
+  contents: read
+jobs:
+  isolated-rebuild:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          path: audit
+          persist-credentials: false
+      - uses: actions/checkout@v6
+        with:
+          ref: e3567040cb15c096d869f5c69c1fdfda5ef954b5
+          path: legacy
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: legacy/package-lock.json
+      - name: Build exact production source in private runner
+        working-directory: legacy
+        env:
+          NEXT_TELEMETRY_DISABLED: '1'
+        run: |
+          npm ci
+          npm run build
+      - name: Start localhost-only legacy server
+        working-directory: legacy
+        run: |
+          npm run start -- -H 127.0.0.1 -p 3000 > /tmp/fixed98-local-recovery.log 2>&1 &
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:3000/ > /dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/fixed98-local-recovery.log
+          exit 1
+      - name: Compare 98 HTML, RSC, assets and OG without preserving bodies
+        run: node audit/scripts/audit-fixed98-local-recovery.mjs
+      - name: Compare representative browser calculations on localhost and live
+        working-directory: legacy
+        run: |
+          npm install --no-save --package-lock=false playwright@1.64.1
+          npx playwright install --with-deps chromium
+          cp ../audit/scripts/audit-fixed98-local-browser.mjs ./audit-fixed98-local-browser.mjs
+          node audit-fixed98-local-browser.mjs
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: fixed98-local-recovery-${{ github.run_id }}
+          path: |
+            rollback-evidence/fixed98-local-recovery.json
+            legacy/rollback-evidence/fixed98-browser-calculation.json
+          if-no-files-found: warn
+          retention-days: 7

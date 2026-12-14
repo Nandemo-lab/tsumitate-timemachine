@@ -2,17 +2,15 @@ import Link from "next/link";
 import {
   CheckCircle2,
   AlertTriangle,
-  TrendingUp,
   Globe,
   Cpu,
   ArrowRight,
 } from "lucide-react";
-import { simulate, formatCurrency, CURRENT_YEAR, CURRENT_MONTH } from "@/lib/simulation";
-import { FUNDS, formatAnnualReturn, formatExpenseRatio } from "@/lib/funds";
+import { FUNDS, formatExpenseRatio } from "@/lib/funds";
 import { NISA_LIMITS, formatManEn, NISA_SYSTEM_DISCLAIMER } from "@/lib/nisa";
 import GuideEeat from "@/components/guide/GuideEeat";
 import DisclaimerBar from "@/components/common/DisclaimerBar";
-import { SectionHeading, SpecCard, SimCard } from "@/components/articles/ArticleBlocks";
+import { SectionHeading, SpecCard } from "@/components/articles/ArticleBlocks";
 import ArticleToc from "@/components/articles/ArticleToc";
 import type { ArticleMeta } from "@/lib/article-pages";
 
@@ -20,10 +18,10 @@ import type { ArticleMeta } from "@/lib/article-pages";
 
 export const meta: ArticleMeta = {
   slug: "orukan-vs-nasdaq100",
-  h1: "オルカンとNASDAQ100どっち？違い・過去実績・判断材料を比較",
-  metaTitle: "オルカンとNASDAQ100どっち？違い・過去実績・確認点を比較",
+  h1: "オルカンとNASDAQ100を併用する前に｜投資範囲と重複の読み方",
+  metaTitle: "オルカンとNASDAQ100の構造・銘柄重複の読み方",
   metaDescription:
-    "オルカン（全世界株）とNASDAQ100の投資範囲・銘柄集中・費用・新NISAでの取扱いを整理。過去シミュレーションの条件と結果の読み方を確認できます。",
+    "全世界株とNASDAQ100の対象範囲・上位企業の重なりを構造から確認。共通期間の過去積立計算は比較ページで再計算します。",
   lastUpdated: "2026年12月",
   publishedAt: "2026-07-03",
   category: "比較コラム",
@@ -43,13 +41,6 @@ export const meta: ArticleMeta = {
   ],
 };
 
-// ─── シミュレーションデータ ─────────────────────────────────────────────────
-
-const simOrcan      = simulate({ fundId: "orcan",     startYear: 2020, startMonth: 1, monthlyAmount: 30000 });
-const simNasdaq     = simulate({ fundId: "nasdaq100", startYear: 2020, startMonth: 1, monthlyAmount: 30000 });
-const simOrcanLong  = simulate({ fundId: "orcan",     startYear: 2018, startMonth: 11, monthlyAmount: 30000 });
-const simNasdaqLong = simulate({ fundId: "nasdaq100", startYear: 2018, startMonth: 11, monthlyAmount: 30000 });
-
 // ─── 目次 ────────────────────────────────────────────────────────────────────
 
 const TOC = [
@@ -57,8 +48,8 @@ const TOC = [
   "オルカンとは？特徴と仕組み",
   "NASDAQ100とは？特徴と仕組み",
   "オルカンとNASDAQ100の違いを比較",
-  "過去の積立シミュレーションで比較",
-  "暴落時の動き方の違い",
+  "数値結果を読むときの条件",
+  "集中と年次結果の違い",
   "新NISAで確認する条件",
   "購入前に2商品を並べて確認",
   "NASDAQ100側の条件",
@@ -131,7 +122,7 @@ export default function ArticleContent({ meta }: { meta: ArticleMeta }) {
           ["新NISA対応", "つみたて投資枠・成長投資枠ともに対象"],
         ]} />
         <p className="text-sm text-slate-600 leading-relaxed">
-          2020年は{formatAnnualReturn("nasdaq100", 2020)}、2023年は{formatAnnualReturn("nasdaq100", 2023)}と高い暦年リターンを記録した一方、2022年は{formatAnnualReturn("nasdaq100", 2022)}でした。いずれも円ベース・分配金再投資込みの暦年リターンであり、年中の最大下落率ではありません。
+          指数の採用企業、業種、上位銘柄の比率は見直されます。過去の一時期の評価額から投資範囲の違いを逆算せず、両投信の同じ基準日の運用資料を見てください。
           <a href="https://indexes.nasdaq.com/Index/Overview/NDX" className="ml-1 underline">Nasdaq公式の指数対象</a>と<a href="https://www.daiwa-am.co.jp/funds/detail/3373/detail_top.html" className="ml-1 underline">大和アセットマネジメントの商品資料</a>で、指数と投信の条件を分けて確認できます。
         </p>
       </section>
@@ -157,9 +148,7 @@ export default function ArticleContent({ meta }: { meta: ArticleMeta }) {
                 ["対象範囲",   "先進国・新興国の大型・中型株", "ナスダック上場の国内外の非金融大型企業"],
                 ["銘柄数",     FUNDS.orcan.shareCount,    FUNDS.nasdaq100.shareCount],
                 ["分散範囲",   "複数国・業種にまたがる", "金融を除き、上位銘柄の比率が高い"],
-                ["実績の確認", "共通条件で再計算",       "共通条件で再計算"],
                 ["信託報酬",   formatExpenseRatio("orcan"), formatExpenseRatio("nasdaq100")],
-                ["2022年の暦年リターン", formatAnnualReturn("orcan", 2022), formatAnnualReturn("nasdaq100", 2022)],
                 ["保有時の確認", "米国を含む全世界分散",  "非金融大型株への集中"],
               ].map(([k, o, s]) => (
                 <tr key={k} className="hover:bg-white transition-colors">
@@ -172,53 +161,18 @@ export default function ArticleContent({ meta }: { meta: ArticleMeta }) {
           </table>
         </div>
         <p className="text-xs text-slate-500 leading-relaxed">
-          ※暦年リターンは円ベース・分配金再投資込みで、年中の高値から安値までの最大下落率ではありません。信託報酬はサイト共通の商品定義を参照し、最新値は各運用会社の交付目論見書でも確認してください。
+          信託報酬はサイト共通の商品定義を参照し、最新値は各運用会社の交付目論見書でも確認してください。
           両方とも円建て国内投信として表示していますが、外国株式と為替換算の影響を受けます。信託報酬は両投信の費用で、組入株式の売買等に伴うすべての費用を含むものではありません。
         </p>
       </section>
 
-      {/* 4. 過去シミュレーション */}
+      {/* 4. 計算結果の読み方 */}
       <section id="section-4" className="space-y-4">
-        <SectionHeading index={4} title="過去の積立シミュレーションで比較" />
+        <SectionHeading index={4} title="数値結果を読むときの条件" />
         <p className="text-sm text-slate-700 leading-relaxed">
-          両商品の公式な分配金再投資基準価額から検証した、商品設定後の月次実績を使った計算結果です。
+          両投信の過去積立結果を比べるには、同じ開始月・終了月・毎月額、同じ円ベース・分配金再投資の定義が必要です。商品設定前へ月次実績を延ばさず、元本、評価額、途中の元本割れを分けて読みます。
         </p>
-        <div className="space-y-2">
-          <p className="text-xs font-bold text-slate-600">
-            【2020年1月〜{CURRENT_YEAR}年{CURRENT_MONTH}月】毎月{formatCurrency(30000)}積立
-          </p>
-          <div className="grid grid-cols-2 gap-3">
-            <SimCard name="オルカン" color="#6366f1" sim={simOrcan} />
-            <SimCard name="NASDAQ100" color="#8b5cf6" sim={simNasdaq} />
-          </div>
-        </div>
-        <div className="space-y-2">
-          <p className="text-xs font-bold text-slate-600">
-              【2018年11月〜{CURRENT_YEAR}年{CURRENT_MONTH}月】毎月{formatCurrency(30000)}積立（両商品の検証済み実績が揃う期間）
-          </p>
-          <div className="grid grid-cols-2 gap-3">
-            <SimCard name="オルカン" color="#6366f1" sim={simOrcanLong} />
-            <SimCard name="NASDAQ100" color="#8b5cf6" sim={simNasdaqLong} />
-          </div>
-        </div>
-        <div className="rounded-xl bg-white border border-[#E1E8EC] p-4 space-y-1.5">
-          <p className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-            <TrendingUp className="h-3.5 w-3.5 text-emerald-700" />
-            読み取れること
-          </p>
-          <ul className="space-y-1.5 pl-5">
-            {[
-              "この表の2期間ではNASDAQ100の期末評価額がオルカンを上回った",
-              "この結果だけから、別の開始月や将来の順位は判断できない",
-              "開始年・期間によって差は大きく変動する（特定の期間が未来を保証しない）",
-            ].map((t, i) => (
-              <li key={i} className="text-xs text-slate-600 list-disc">{t}</li>
-            ))}
-          </ul>
-        </div>
-        <p className="text-xs text-slate-500 leading-relaxed">
-          ※両系列とも「A：公式月次データ」です。商品設定後の実績を使用しており、将来の成果を示すものではありません。
-        </p>
+        <p className="text-sm text-slate-700 leading-relaxed">固定した2期間の結果をここへ再掲せず、<Link href="/compare/orukan-vs-nasdaq100" className="underline">比較ページの共通期間・同額の計算と推移</Link>で確認します。併用の50:50・70:30は二つの異なる商品を持つだけで、同じ米国大型企業への持分が二重に存在し得ます。過去の評価額差を業種・地域差だけに帰属させないでください。</p>
       </section>
 
       <p className="text-sm text-slate-700 leading-relaxed">
@@ -228,28 +182,28 @@ export default function ArticleContent({ meta }: { meta: ArticleMeta }) {
 
       {/* 5. 暴落時 */}
       <section id="section-5" className="space-y-4">
-        <SectionHeading index={5} title="暴落時の動き方の違い" />
+        <SectionHeading index={5} title="集中と年次結果の違い" />
         <p className="text-sm text-slate-700 leading-relaxed">
-          下落局面での値動きの差は、この2商品を比較するうえで最も重要なポイントです。
+          投資先の構造が異なることと、ある年のリターン差は別の情報です。年ごとの数値を読むときも、米国大型企業の重複、円換算、商品ごとの運用開始日を確認します。
         </p>
         <div className="space-y-3">
           {[
             {
               event: "コロナショック（2020年2〜3月）",
-              body: `2020年の円ベース・分配金再投資込みの暦年リターンは、オルカンが${formatAnnualReturn("orcan", 2020)}、NASDAQ100が${formatAnnualReturn("nasdaq100", 2020)}でした。暦年リターンだけでは、年中の最大下落率や回復までの期間は判断できません。`,
-              diff: "年中の下落・回復期間とは別の指標",
+              body: "年の途中で買い続けた人の元本と、年初に一度買った人の元本は同じ経路ではありません。暦年リターンを積立の損益や日中の最大下落率へそのまま置き換えないでください。",
+              diff: "買付時点と指標を分ける",
               diffColor: "text-violet-400",
             },
             {
               event: "インフレ・利上げショック（2022年）",
-              body: `2022年の円ベース・分配金再投資込みの暦年リターンは、オルカンが${formatAnnualReturn("orcan", 2022)}、NASDAQ100が${formatAnnualReturn("nasdaq100", 2022)}でした。これは年中の最大下落率ではありません。`,
-              diff: "NASDAQ100が大きく劣後",
+              body: "比較ページでは両投信の円建て・分配金再投資の条件をそろえて年次結果を表示します。米ドル建て指数の結果や、異なる通貨換算日を混ぜれば差の理由が変わります。",
+              diff: "同じ商品・通貨・期間で確認",
               diffColor: "text-orange-600",
             },
             {
               event: "2023年のテック株回復局面",
-              body: `2023年の円ベース・分配金再投資込みの暦年リターンは、オルカンが${formatAnnualReturn("orcan", 2023)}、NASDAQ100が${formatAnnualReturn("nasdaq100", 2023)}でした。単年の暦年リターンは、下落前の水準までの回復期間を示すものではありません。`,
-              diff: "NASDAQ100の暦年リターンが上回った年",
+              body: "上昇した年だけを選んで併用比率を決めると、選ばなかった下落期間や集中リスクが見えなくなります。同じ企業を二投信で保有する比率を同じ基準日で合算してください。",
+              diff: "事後の上昇年だけで配分しない",
               diffColor: "text-emerald-700",
             },
           ].map((item, i) => (

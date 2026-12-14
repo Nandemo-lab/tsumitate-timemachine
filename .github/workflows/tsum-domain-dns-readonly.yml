@@ -1,0 +1,25 @@
+name: Tsum same-domain DNS preflight (read only)
+
+on:
+  pull_request:
+    paths:
+      - scripts/tsum-domain-dns-readonly.mjs
+      - .github/workflows/tsum-domain-dns-readonly.yml
+      - docs/operations/phase-r-dns-evidence-20261208.md
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dns-preflight:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assert syntax and no TXT exposure in snapshot
+        run: |
+          node --check scripts/tsum-domain-dns-readonly.mjs
+          node scripts/tsum-domain-dns-readonly.mjs --selftest
+      - name: Compare authoritative and public DNS with OWNER snapshot
+        run: node scripts/tsum-domain-dns-readonly.mjs --live

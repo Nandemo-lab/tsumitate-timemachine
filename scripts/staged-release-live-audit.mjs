@@ -13,16 +13,22 @@ export async function auditStagedRelease(evidence, fetchImpl = fetch) {
   const origin = evidence.candidate.origin;
   if (!origin?.startsWith("https://") || new URL(origin).origin !== origin) throw new Error("invalid staged origin");
   const routes = evidence.candidate.routes;
+  if (!Array.isArray(routes) || routes.length === 0 ||
+      new Set(routes).size !== routes.length ||
+      routes.some(path => !/^\/tools\/[a-z0-9/-]+\/$/.test(path) || path.includes("//") || path.includes(".."))) {
+    throw new Error("invalid or duplicate staged routes");
+  }
   const results = [];
   const get = async path => {
-    const response = await fetchImpl(origin + path, { redirect: "follow" });
+    // Following a redirect could turn an absent release route into a home-page 200.
+    const response = await fetchImpl(origin + path, { redirect: "manual" });
     const body = await response.text();
     return { response, body };
   };
   const robots = await get("/robots.txt");
-  if (!robots.response.ok || !/^User-agent: \*\s+Allow: \/\s*$/m.test(robots.body)) throw new Error("staged robots does not allow crawling");
+  if (robots.response.status !== 200 || !/^User-agent: \*\s+Allow: \/\s*$/m.test(robots.body)) throw new Error("staged robots does not allow crawling");
   const sitemap = await get("/sitemap.xml");
-  if (!sitemap.response.ok) throw new Error("staged sitemap unavailable");
+  if (sitemap.response.status !== 200) throw new Error("staged sitemap unavailable");
   const sitemapUrls = [...sitemap.body.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
   if (JSON.stringify(sitemapUrls) !== JSON.stringify(routes.map(path => origin + path))) throw new Error("staged sitemap route mismatch");
   const routeSet = new Set(routes);
@@ -32,7 +38,7 @@ export async function auditStagedRelease(evidence, fetchImpl = fetch) {
     const xRobots = response.headers.get("x-robots-tag") ?? "";
     const links = [...body.matchAll(/href="(\/tools\/[^"?#]+)[^"\s]*"/g)].map(match => `${match[1].replace(/\/$/, "")}/`);
     const errors = [];
-    if (!response.ok) errors.push(`HTTP ${response.status}`);
+    if (response.status !== 200) errors.push(`HTTP ${response.status}`);
     if (!body.includes(`rel="canonical" href="${canonical}"`) && !body.includes(`href="${canonical}" rel="canonical"`)) errors.push("bad canonical");
     if (!/<meta\s+name="robots"\s+content="index,follow"\s*\/?\s*>/i.test(body) || /noindex/i.test(xRobots)) errors.push("not indexable");
     if (forbidden.test(body)) errors.push("historical data or advertising marker");
