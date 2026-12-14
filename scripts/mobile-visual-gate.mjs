@@ -181,10 +181,11 @@ try {
           throw new Error(`${path} at ${width}px: changing a sale did not recalculate next-year room`)
         }
         await sale.fill('12000000')
-        await page.getByRole('alert').waitFor({ state: 'visible' })
+        const nisaSaleError = page.locator('section[aria-labelledby="reuse-input-heading"] p[role="alert"]')
+        await nisaSaleError.waitFor({ state: 'visible' })
         if (await summary.count()) throw new Error(`${path} at ${width}px: invalid sale retained results`)
         await sale.fill('300000')
-        await page.getByRole('alert').waitFor({ state: 'hidden' })
+        await nisaSaleError.waitFor({ state: 'hidden' })
       }
       if (path === '/tools/goal-cash-allocation') {
         if (!await page.getByText('3か月目から発生').count() || !await page.getByText('初月に別途必要な現金 0万円').count()) {
