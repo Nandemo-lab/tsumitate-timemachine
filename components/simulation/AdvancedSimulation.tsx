@@ -152,36 +152,39 @@ function EventRow({
 
           {/* Bonus */}
           {event.type === "bonus" && (
-            <div className="flex gap-2">
-              <select
-                aria-label="ボーナス投資額"
-                value={event.bonusAmount ?? 50000}
-                onChange={(e) => onChange({ ...event, bonusAmount: Number(e.target.value) })}
-                className="flex-1 bg-[#EFF5F7] border border-[#C7D6DE] rounded-lg px-2 py-1.5 text-xs text-slate-700 appearance-none"
-              >
-                {[30000, 50000, 100000, 200000, 300000].map((a) => (
-                  <option key={a} value={a} className="bg-white">{a.toLocaleString()}円/回</option>
-                ))}
-              </select>
-              <div className="flex gap-1">
-                {[6, 12].map((m) => (
-                  <button
-                    key={m}
-                    aria-pressed={(event.bonusMonths ?? []).includes(m)}
-                    onClick={() => {
-                      const months = event.bonusMonths ?? [];
-                      const next = months.includes(m) ? months.filter((x) => x !== m) : [...months, m];
-                      onChange({ ...event, bonusMonths: next });
-                    }}
-                    className={`px-2 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                      (event.bonusMonths ?? []).includes(m)
-                        ? "bg-indigo-500 text-[#263A53]"
-                        : "bg-[#EFF5F7] text-slate-600"
-                    }`}
-                  >
-                    {m}月
-                  </button>
-                ))}
+            <div className="space-y-1">
+              <p className="text-xs text-slate-600">開始月以降、選択した月に毎年加算します。</p>
+              <div className="flex gap-2">
+                <select
+                  aria-label="ボーナス投資額"
+                  value={event.bonusAmount ?? 50000}
+                  onChange={(e) => onChange({ ...event, bonusAmount: Number(e.target.value) })}
+                  className="flex-1 bg-[#EFF5F7] border border-[#C7D6DE] rounded-lg px-2 py-1.5 text-xs text-slate-700 appearance-none"
+                >
+                  {[30000, 50000, 100000, 200000, 300000].map((a) => (
+                    <option key={a} value={a} className="bg-white">{a.toLocaleString()}円/回</option>
+                  ))}
+                </select>
+                <div className="flex gap-1">
+                  {[6, 12].map((m) => (
+                    <button
+                      key={m}
+                      aria-pressed={(event.bonusMonths ?? []).includes(m)}
+                      onClick={() => {
+                        const months = event.bonusMonths ?? [];
+                        const next = months.includes(m) ? months.filter((x) => x !== m) : [...months, m];
+                        onChange({ ...event, bonusMonths: next });
+                      }}
+                      className={`px-2 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                        (event.bonusMonths ?? []).includes(m)
+                          ? "bg-indigo-500 text-[#263A53]"
+                          : "bg-[#EFF5F7] text-slate-600"
+                      }`}
+                    >
+                      {m}月
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
           )}
@@ -210,8 +213,10 @@ export default function AdvancedSimulation() {
 
   const addEvent = () => {
     const last = events[events.length - 1];
-    const year = last?.year ?? 2020;
-    const month = (last?.month ?? 12) + 1 > 12 ? 1 : (last?.month ?? 12) + 1;
+    const previousYear = last?.year ?? 2020;
+    const previousMonth = last?.month ?? 12;
+    const year = previousYear + (previousMonth === 12 ? 1 : 0);
+    const month = previousMonth === 12 ? 1 : previousMonth + 1;
     setEvents((ev) => [...ev, newEvent("change_amount", year, month)]);
   };
 

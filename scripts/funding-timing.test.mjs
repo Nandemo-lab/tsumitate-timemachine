@@ -1,0 +1,26 @@
+import assert from 'node:assert/strict';
+import { transform } from 'esbuild';
+import { readFile } from 'node:fs/promises';
+import vm from 'node:vm';
+
+const source = await readFile(new URL('../lib/funding-timing.ts', import.meta.url), 'utf8');
+const { code } = await transform(source, { loader: 'ts', format: 'cjs' });
+const context = { exports: {}, module: { exports: {} }, Math, Number, RangeError };
+vm.runInNewContext(code, context);
+const { compareFundingTiming } = context.module.exports;
+const zero = compareFundingTiming(1_200_000, 1, 0, 0);
+assert.equal(zero.lumpSumValue, 1_200_000);
+assert.equal(zero.monthlyValue, 1_200_000);
+assert.equal(zero.differenceYen, 0);
+assert.equal(zero.monthlyBaseYen, 100_000);
+const positive = compareFundingTiming(1_200_000, 1, 5, 0.1);
+const negative = compareFundingTiming(1_200_000, 1, -10, 0.1);
+assert.ok(positive.differenceYen > 0);
+assert.ok(negative.differenceYen < 0);
+const uneven = compareFundingTiming(1_200_001, 1, 0, 0);
+assert.equal(uneven.extraYenMonths, 1);
+assert.equal(uneven.monthlyValue, 1_200_001);
+const withFee = compareFundingTiming(1_200_000, 1, 5, 1);
+assert.ok(withFee.lumpSumValue < compareFundingTiming(1_200_000, 1, 5, 0).lumpSumValue);
+for (const args of [[-1,1,4,0],[100_000,1,4,0],[1_200_000,0,4,0],[1_200_000,1,NaN,0],[1_200_000,1,4,-1]]) assert.throws(() => compareFundingTiming(...args));
+console.log('same-principal timing, fee, rounding and input validation pass');
