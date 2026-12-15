@@ -186,6 +186,13 @@ export default async function FundLandingPage({ params }: Props) {
             counterpartLabel={fundDetailSlug ? `${fund.shortName}の正式商品・費用・データ品質を見る` : undefined}
           />
 
+          {page.planningPrompt && <aside className="mb-10 border-l-2 border-[#236B8E] bg-white px-4 py-4 text-sm leading-7 sm:px-6" aria-label="目標額から積立額を考える">
+            <h2 className="font-bold text-[#263A53]">過去実績と分けて、必要額を考える</h2>
+            <p className="mt-2 text-slate-700">{page.planningPrompt}</p>
+            <Link href="/tools/goal-cost" className="mt-3 inline-flex min-h-11 items-center font-bold text-[#236B8E] underline underline-offset-4">目標額から毎月の必要額を計算 →</Link>
+            <p className="text-xs text-slate-600">この計算機は実在商品の過去実績を読み込まず、入力した仮定だけを使います。</p>
+          </aside>}
+
           <section className="mb-12 border-y border-[#D2DEE4] py-5" aria-labelledby="landing-source-title">
             <h2 id="landing-source-title" className="text-base font-bold text-[#263A53]">この試算の原典と収録範囲</h2>
             <dl className="mt-3 grid gap-2 text-sm leading-6 sm:grid-cols-2">
