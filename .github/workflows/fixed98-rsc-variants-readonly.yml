@@ -1,0 +1,64 @@
+name: Fixed 98 RSC variants read-only audit
+
+on:
+  pull_request:
+    branches: ['codex/phase*-integrated-*']
+    paths:
+      - '.github/workflows/fixed98-rsc-variants-readonly.yml'
+      - 'scripts/audit-fixed98-rsc-variants.mjs'
+      - 'scripts/audit-fixed98-rsc-variants.test.mjs'
+      - 'docs/operations/phase-v-fixed98-rsc-variants-2026-12-14.md'
+
+permissions:
+  contents: read
+
+jobs:
+  compare-pinned-source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out audit code and later live RSC digest ledger
+        uses: actions/checkout@v6
+        with:
+          path: audit
+      - name: Check out observed production source, never candidate source
+        uses: actions/checkout@v6
+        with:
+          ref: e3567040cb15c096d869f5c69c1fdfda5ef954b5
+          path: legacy
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: legacy/package-lock.json
+      - name: Verify response and redirect safety rules
+        run: node --test audit/scripts/audit-fixed98-rsc-variants.test.mjs
+      - name: Build exact observed production source once
+        working-directory: legacy
+        env:
+          NEXT_TELEMETRY_DISABLED: '1'
+        run: |
+          npm ci
+          npm run build
+      - name: Start isolated Next server
+        working-directory: legacy
+        run: |
+          npm run start -- -p 3000 > /tmp/fixed98-rsc.log 2>&1 &
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:3000/ > /dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/fixed98-rsc.log
+          exit 1
+      - name: Compare all 98 live and isolated RSC responses
+        working-directory: audit
+        run: node scripts/audit-fixed98-rsc-variants.mjs
+      - name: Preserve metadata and digests only, even on expected mismatch
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: fixed98-rsc-variants-${{ github.run_id }}
+          path: audit/rollback-evidence/fixed98-rsc-variants.json
+          if-no-files-found: warn
+          retention-days: 7
