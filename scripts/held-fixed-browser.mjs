@@ -29,7 +29,7 @@ try {
   }
   for(const [path] of inventory.assets) {
     if(!path.startsWith('_next/static/') && !['apple-icon.png','favicon.ico','icon.png','manifest.webmanifest','icon-192.png','icon-512.png','images/illustrations/family-education-planning.png','og-neutral.png'].includes(path)) continue;
-    const response=await fetch(origin+(path==='og-neutral.png'?'/api/og?static=1':'/'+path));
+    const response=await fetch(origin+(path==='og-neutral.png'?'/api/og?static=1':'/'+path.split('/').map(encodeURIComponent).join('/')));
     if(check(response.status===200 && (await response.arrayBuffer()).byteLength>0,`asset ${path}: ${response.status}`)) report.staticAssets++;
   }
   for(const path of ['/admin','/share','/tools/payment-calendar','/index.rsc','/held-inventory.json','/sitemap.xml','/ads.txt']) {

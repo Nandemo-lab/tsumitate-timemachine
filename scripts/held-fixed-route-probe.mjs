@@ -7,9 +7,9 @@ import { historicalDerivedClaim } from './static-137-release-audit.mjs';
 const origin = 'https://tsumitate-timemachine.com';
 export const normalize = path => path === '/' ? '/' : path.replace(/\/+$/, '');
 const routePattern = /^\/(?:[a-z0-9-]+\/?)*$/;
-const staticPattern = /(?:\/_next\/)?(static\/[\w./-]+\.(?:js|css|woff2?|png|svg|webp|ico|jpe?g))/g;
+const staticPattern = /(?:\/_next\/)?(static\/(?:[\w./\[\]-]|%5[bBdD])+\.(?:js|css|woff2?|png|svg|webp|ico|jpe?g))/g;
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
-const rawMarker = bytes => bytes.includes('observationCount') && bytes.includes('monthlyReturn');
+const rawMarker = bytes => (bytes.includes('observationCount') && bytes.includes('monthlyReturn')) || /monthlyPrices|monthlyReturns|(?:data\/)?verified\/[\w.-]+\.json|2018-01.{0,120}2018-02.{0,120}2018-03/i.test(bytes.toString('utf8'));
 
 export function fixedHeldScope(manifest, legacy, snapshot) {
   const old = manifest.existingPaths.map(normalize), added = manifest.newPaths.map(normalize);
@@ -42,7 +42,7 @@ export function inspectHeldBuild({ scope, nextRoot = '.next', publicRoot = 'publ
     if (inspectText) {
       const claim = historicalDerivedClaim(text);
       if (claim) failures.push(`Historical derivative stop signal: ${key} (${claim})`);
-      for (const match of text.matchAll(staticPattern)) references.add(match[1]);
+      for (const match of text.matchAll(staticPattern)) references.add(decodeURIComponent(match[1]));
     }
     files.set(key, bytes);
     return bytes;
@@ -83,7 +83,7 @@ export function inspectHeldBuild({ scope, nextRoot = '.next', publicRoot = 'publ
   // Only assets actually referenced in the selected HTML/RSC/segments and
   // their text dependencies are copied. This is not a whole .next export.
   for (const path of references) {
-    if (!/^static\/[\w./-]+$/.test(path) || path.split('/').includes('..')) { failures.push(`Unsafe asset reference: ${path}`); continue; }
+    if (!/^static\/[\w./\[\]-]+$/.test(path) || path.split('/').includes('..')) { failures.push(`Unsafe asset reference: ${path}`); continue; }
     try { add(`_next/${path}`, join(root, path), /\.(?:js|css)$/.test(path)); }
     catch (err) { failures.push(`Missing referenced static asset: ${path}`); }
   }

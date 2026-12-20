@@ -48,3 +48,5 @@ rights-safe-public-candidate/
 
 # Private held release probe (never deploy or commit generated candidates).
 .held-fixed-preview/
+
+.held-fixed-preview-*/

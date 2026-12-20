@@ -7,6 +7,8 @@ const domain = 'tsumitate-timemachine.com';
 const expectedNs = ['01.dnsv.jp', '02.dnsv.jp', '03.dnsv.jp', '04.dnsv.jp'];
 const queryTypes = ['NS', 'SOA', 'A', 'AAAA', 'CNAME', 'MX', 'TXT', 'CAA'];
 
+const stagedCfNs = ['amanda.ns.cloudflare.com', 'mario.ns.cloudflare.com'];
+
 export function parseAnswer(raw, type) {
   const status = raw.match(/status:\s*([A-Z]+)/)?.[1];
   if (status !== 'NOERROR') throw new Error(`${type} DNS status ${status ?? 'unknown'}`);
@@ -103,8 +105,19 @@ function live() {
     assertSameAnswers(ask(server, domain, 'DS'), records.parent.DS, 'DS', server);
   }
   checkScreenshot(snapshot);
+  // 2026-12-20: only the exact staged zone of this project is inspected.
+  // No registrar or Cloudflare mutation, no TXT value output.
+  assert.equal(snapshot.parentDsCount, 0, 'Parent DS must be absent before NS delegation');
+  assert.equal(snapshot.apexTxtCount, 1, 'Unexpected ownership TXT records');
+  assert.equal(snapshot.apexCaaCount, 0, 'Additional CAA record requires review');
+  for (const server of stagedCfNs) {
+    for (const type of ['A', 'AAAA', 'MX', 'TXT', 'CAA']) {
+      assertSameAnswers(ask(server, domain, type), records.apex[type], type, server);
+    }
+    assertSameAnswers(ask(server, `www.${domain}`, 'CNAME'), records.www.CNAME, 'CNAME', server);
+  }
   console.log(JSON.stringify({ checkedAt: new Date().toISOString(), ...snapshot,
-    authoritativeServersChecked: expectedNs.length, recursiveResolversChecked: 2 }, null, 2));
+    authoritativeServersChecked: expectedNs.length, recursiveResolversChecked: 2, stagedCloudflareServersChecked: stagedCfNs.length }, null, 2));
   console.log('PASS: four authoritative servers and two public resolvers agree with the OWNER screenshot; no DNS changes were made.');
 }
 

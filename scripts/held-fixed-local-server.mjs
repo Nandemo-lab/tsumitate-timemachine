@@ -16,7 +16,7 @@ export function readHeldInventory(directory) {
       inventory.routes?.length !== 176 || new Set(inventory.routes).size !== 176 || inventory.routes.some(p => !routePattern.test(p) || p.includes('//'))) throw new Error('Untrusted held inventory');
   const assets = new Map();
   for (const row of inventory.files) {
-    if (!/^[\w./$@()-]+$/.test(row.name) || row.name.startsWith('/') || row.name.split('/').some(part => !part || part === '.' || part === '..') || assets.has(row.name)) throw new Error('Unsafe inventory asset');
+    if (!/^[\w./$@()\[\]-]+$/.test(row.name) || row.name.startsWith('/') || row.name.split('/').some(part => !part || part === '.' || part === '..') || assets.has(row.name)) throw new Error('Unsafe inventory asset');
     const path = join(root, row.name), stat = lstatSync(path);
     if (!stat.isFile() || stat.isSymbolicLink()) throw new Error('Nonregular inventory asset');
     const bytes = readFileSync(path);
@@ -30,7 +30,10 @@ export function routeHeldRequest(request, {routes, assets}) {
   const response = (status, body, headers = {}) => ({ status, body, headers:{ ...security, ...headers } });
   const notFound = () => response(404, 'Not in held release route map', {'Content-Type':'text/plain; charset=utf-8'});
   if (!['GET','HEAD'].includes(request.method)) return response(405, 'Method not allowed', {Allow:'GET, HEAD'});
-  if (!request.url?.startsWith('/') || request.url.startsWith('//') || /%|\\|\.{2}/.test(request.url.split('?')[0])) return notFound();
+  if (!request.url?.startsWith('/') || request.url.startsWith('//') || /\\|\.{2}/.test(request.url.split('?')[0])) return notFound();
+  // Next's dynamic route chunk names use percent-encoded brackets. No other
+  // encoded path separators, traversal, or percent escapes are accepted.
+  if (/%/.test(request.url.split('?')[0].replace(/%5[bBdD]/g, '')) || (/%/.test(request.url.split('?')[0]) && !request.url.startsWith('/_next/static/'))) return notFound();
   const url = new URL(request.url, 'http://127.0.0.1');
   const path = url.pathname === '/' ? '/' : url.pathname.replace(/\/+$/, '');
   if (path === '/robots.txt') return response(200, 'User-agent: *\nDisallow: /\n', {'Content-Type':'text/plain; charset=utf-8'});
@@ -58,7 +61,7 @@ export function routeHeldRequest(request, {routes, assets}) {
   }
   if (isRsc) return notFound();
   if (path === '/api/og') return sendAsset('og-neutral.png', 'image/png');
-  const key = path.slice(1);
+  const key = decodeURIComponent(path.slice(1));
   if (key.startsWith('_next/static/') || ['apple-icon.png','favicon.ico','icon.png','manifest.webmanifest','icon-192.png','icon-512.png','images/illustrations/family-education-planning.png'].includes(key)) return sendAsset(key);
   // No sitemap on the held preview, no ads.txt, no direct .rsc/HTML, and no
   // access to the inventory or excluded Next/admin/server files.

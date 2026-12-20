@@ -5,8 +5,9 @@ import legacyLinked from "@/config/held-legacy-linked-routes.json";
 // Do not enable this flag in a production build or treat it as release approval.
 export const heldRoutePreview = process.env.NEXT_PUBLIC_FIXED_HELD_PREVIEW === "1";
 const normalize = (path: string) => path === "/" ? path : path.replace(/\/+$/, "");
-const candidatePaths = new Set([...manifest.existingPaths, ...manifest.newPaths, ...legacyLinked].map(normalize));
+const candidatePaths = process.env.NEXT_PUBLIC_FIXED_HELD_PREVIEW === "1"
+  ? new Set([...manifest.existingPaths, ...manifest.newPaths, ...legacyLinked].map(normalize)) : null;
 export function inHeldRouteScope(path: string) {
-  if (!heldRoutePreview) return true;
+  if (!candidatePaths) return true;
   return candidatePaths.has(normalize(path.split(/[?#]/, 1)[0]));
 }
