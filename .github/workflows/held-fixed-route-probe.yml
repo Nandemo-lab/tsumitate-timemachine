@@ -8,6 +8,8 @@ on:
       - 'config/held-legacy-linked-routes.json'
       - 'lib/held-route-scope.ts'
       - 'components/layout/HeldScopeLink.tsx'
+      - 'worker.held-fixed-preview.mjs'
+      - 'wrangler.held-fixed-local.jsonc'
 permissions:
   contents: read
 jobs:
@@ -51,6 +53,18 @@ jobs:
           "$RUNNER_TEMP/held-fixed-playwright/node_modules/.bin/playwright" install chromium
       - name: Real browser calculation and navigation
         run: node scripts/held-fixed-browser.mjs .held-fixed-preview held-fixed-browser-report.json
+      - name: Real local workerd binding verification (no deployment)
+        run: |
+          set -e
+          npx --no-install wrangler dev --local --config wrangler.held-fixed-local.jsonc --port 4176 --ip 127.0.0.1 --log-level error > "$RUNNER_TEMP/held-workerd.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 45); do
+            if curl -fsS http://127.0.0.1:4176/from/2019 -o /dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:4176/from/2019 -o /dev/null || { cat "$RUNNER_TEMP/held-workerd.log"; exit 1; }
+          HELD_TEST_ORIGIN=http://127.0.0.1:4176 node scripts/held-fixed-browser.mjs .held-fixed-preview held-fixed-workerd-report.json
       - uses: actions/upload-artifact@v5
         if: always()
         with:
@@ -59,5 +73,6 @@ jobs:
             held-fixed-probe-report.json
             held-fixed-http-report.json
             held-fixed-browser-report.json
+            held-fixed-workerd-report.json
           if-no-files-found: warn
           retention-days: 7

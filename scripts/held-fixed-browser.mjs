@@ -6,8 +6,10 @@ const require = createRequire(import.meta.url);
 const directory = process.argv[2] ?? '.held-fixed-preview';
 const reportPath = process.argv[3] ?? 'held-local-browser-report.json';
 const inventory = readHeldInventory(directory);
-const server = await startHeldServer(directory);
-const origin = `http://127.0.0.1:${server.address().port}`;
+const providedOrigin=process.env.HELD_TEST_ORIGIN;
+if (providedOrigin && !/^http:\/\/127\.0\.0\.1:\d+$/.test(providedOrigin)) throw new Error('Only local Worker origin allowed');
+const server = providedOrigin ? null : await startHeldServer(directory);
+const origin = providedOrigin ?? `http://127.0.0.1:${server.address().port}`;
 const report = {releaseAllowed:false, localOnly:true, html:0, rsc:0, staticAssets:0, segmentPayloads:0, probe404:0, browser:[], failures:[]};
 const check = (condition, reason) => { if (!condition) report.failures.push(reason); return condition; };
 let browser;
@@ -73,7 +75,7 @@ try {
   for(const row of report.browser) if(!row.initial||!row.calc||!row.legacy||!row.retainedClientState||!row.rscObserved||row.errors.length) report.failures.push(`Browser ${row.width}: ${JSON.stringify(row)}`);
   }
 } catch(error) { report.failures.push(`Execution: ${error.message}`); }
-finally { await browser?.close(); server.close(); }
+finally { await browser?.close(); server?.close(); }
 writeFileSync(reportPath,JSON.stringify(report,null,2)+'\n');
 console.log(JSON.stringify(report));
 if(report.failures.length) process.exitCode=1;
