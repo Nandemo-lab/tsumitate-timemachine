@@ -16,6 +16,9 @@ test('fixed scope preserves 98 sitemap + 39 candidate + 39 older linked URLs wit
   assert.equal(scope.all.length,176);
   assert.ok(scope.support.includes('/guide/tax'));
   assert.ok(scope.support.includes('/simulate/vti/2020'));
+  const calculatorLinks = json('config/held-client-calculator-links.json');
+  assert.ok(calculatorLinks.every(path => scope.all.includes(path)));
+  assert.equal(new Set(calculatorLinks).size, calculatorLinks.length);
   assert.throws(() => fixedHeldScope(manifest, legacy.slice(1), snapshot));
   assert.throws(() => fixedHeldScope({...manifest, releaseAllowed:true}, legacy, snapshot));
   assert.throws(() => fixedHeldScope(manifest, [...legacy.slice(1), '/unreviewed'], snapshot));

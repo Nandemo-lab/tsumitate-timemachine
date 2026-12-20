@@ -8,6 +8,8 @@ on:
       - 'config/held-legacy-linked-routes.json'
       - 'lib/held-route-scope.ts'
       - 'components/layout/HeldScopeLink.tsx'
+      - 'components/layout/HeldCalculatorLink.tsx'
+      - 'config/held-client-calculator-links.json'
       - 'worker.held-fixed-preview.mjs'
       - 'wrangler.held-fixed-local.jsonc'
 permissions:
