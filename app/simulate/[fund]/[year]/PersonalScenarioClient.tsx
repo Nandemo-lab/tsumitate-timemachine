@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/layout/HeldScopeLink";
 import { parseStrictInteger, personalCashDecision } from "@/lib/simulate-personal-boundary";
 
 const yen = (value: number) => `${new Intl.NumberFormat("ja-JP").format(value)}円`;

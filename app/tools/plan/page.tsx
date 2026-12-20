@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/layout/HeldScopeLink";
+import { inHeldRouteScope } from "@/lib/held-route-scope";
 import { KODOMO_NISA_LIMITS, NISA_LIMITS, NISA_SYSTEM_DISCLAIMER, formatManEn } from "@/lib/nisa";
 
 export const metadata: Metadata = {
@@ -85,7 +86,7 @@ export default function PlanPage() {
         </div>)}
         {process.env.RIGHTS_SAFE_CANDIDATE !== "1" && <div className="mt-6">
           <h3 className="font-medium">入出金の順番まで確認する</h3>
-          <ul className="mt-3 grid gap-3 sm:grid-cols-2">{extendedCashLinks.map(item => <li key={item.href}>
+          <ul className="mt-3 grid gap-3 sm:grid-cols-2">{extendedCashLinks.filter(item => inHeldRouteScope(item.href)).map(item => <li key={item.href}>
             <Link prefetch={heldPlanPrefetch} href={item.href} className="flex min-h-20 flex-col justify-center rounded-md border border-slate-300 bg-white p-4 hover:border-slate-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#263A53]">
               <span className="text-sm font-medium underline underline-offset-4">{item.label} →</span>
               <span className="mt-1 text-xs leading-5 text-slate-600">{item.detail}</span>

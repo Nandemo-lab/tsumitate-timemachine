@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { inHeldRouteScope } from "@/lib/held-route-scope";
 import { Metadata } from "next";
 import { ArrowRight, BookOpen } from "lucide-react";
 import { ARTICLE_PAGES } from "@/lib/article-pages";
@@ -10,11 +11,11 @@ const BASE_URL = SITE_URL;
 
 export const metadata: Metadata = {
   title: "コラム一覧",
-  description: "オルカン・S&P500・NASDAQ100・SCHDなど主要銘柄の比較コラムを過去データとともに解説します。",
+  description: "オルカン・S&P500・NASDAQ100・SCHDなど主要銘柄の比較コラムを商品構造と比較条件から解説します。",
   alternates: { canonical: `${BASE_URL}/articles` },
   openGraph: {
     title: `コラム一覧 | ${SITE_NAME}`,
-    description: "主要銘柄の比較コラムを過去データとともに解説します。",
+    description: "主要銘柄の比較コラムを商品構造と比較条件から解説します。",
     url: `${BASE_URL}/articles`,
     type: "website",
     siteName: SITE_NAME,
@@ -24,7 +25,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: `コラム一覧 | ${SITE_NAME}`,
-    description: "主要銘柄の比較コラムを過去データとともに解説します。",
+    description: "主要銘柄の比較コラムを商品構造と比較条件から解説します。",
     images: [`${BASE_URL}/api/og?static=1`],
   },
 };
@@ -59,14 +60,14 @@ export default function ArticlesIndexPage() {
               コラム一覧
             </h1>
             <p className="text-sm text-slate-600 leading-relaxed">
-              主要銘柄の違いを、過去データをもとに整理した比較コラムです。
+              主要銘柄の違いを、投資対象・費用・比較条件から整理したコラムです。
             </p>
           </header>
 
           <section className="rounded-xl border border-[#B9DCEB] bg-indigo-400/[0.05] p-4 space-y-2">
             <h2 className="text-xs font-bold text-[#236B8E]">コラムで確認すること</h2>
             <p className="text-xs leading-relaxed text-slate-600">
-              商品形態、投資対象、費用、分配方針、重複する投資先など、数値差が生じる背景を整理します。同条件の評価額・元本・グラフは対応する比較ページで再計算できます。
+              商品形態、投資対象、費用、分配方針、重複する投資先など、数値差が生じる背景を整理します。仮定条件の評価額や元本は、対応する比較ページで試算できます。
             </p>
             <Link href="/compare" className="inline-flex items-center gap-1 text-xs font-bold text-[#236B8E]">
               数値を同条件で比較する<ArrowRight className="h-3 w-3" />
@@ -74,7 +75,7 @@ export default function ArticlesIndexPage() {
           </section>
 
           <div className="space-y-3">
-            {ARTICLE_PAGES.map((article) => (
+            {ARTICLE_PAGES.filter(({ slug }) => inHeldRouteScope(`/articles/${slug}`)).map((article) => (
               <Link
                 key={article.slug}
                 href={`/articles/${article.slug}`}

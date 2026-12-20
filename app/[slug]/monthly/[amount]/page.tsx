@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
-import Link from "next/link";
+import Link from "@/components/layout/HeldScopeLink";
+import { inHeldRouteScope } from "@/lib/held-route-scope";
 import type { Metadata } from "next";
 import { ChevronRight } from "lucide-react";
 import { getMonthlyPage, MONTHLY_PAGES } from "@/lib/monthly-pages";
@@ -87,7 +88,7 @@ export default async function MonthlyAmountPage({ params }: Props) {
         </section>
         <section className="space-y-3">
           <h2 className="text-lg font-bold">他の月額と比べる</h2>
-          <div className="grid gap-2 sm:grid-cols-3">{page.otherAmounts.map(other => <Link key={other} href={`/${slug}/monthly/${other}`} className="flex min-h-11 items-center rounded-xl border border-slate-300 bg-white px-4 text-sm font-medium">{label(other)}の家計判断 →</Link>)}</div>
+          <div className="grid gap-2 sm:grid-cols-3">{page.otherAmounts.filter(other => inHeldRouteScope(`/${slug}/monthly/${other}`)).map(other => <Link key={other} href={`/${slug}/monthly/${other}`} className="flex min-h-11 items-center rounded-xl border border-slate-300 bg-white px-4 text-sm font-medium">{label(other)}の家計判断 →</Link>)}</div>
           <p className="text-sm leading-7">同じ家計条件でも月額を変えると、残る現金と拠出元本が変わります。各ページの初期値は説明用です。</p>
         </section>
         <section className="space-y-3">

@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { heldRoutePreview } from "@/lib/held-route-scope";
 import { ProductionGoogleAnalytics } from "@/components/analytics/ProductionGoogleAnalytics";
 import "./globals.css";
 
@@ -123,7 +124,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {!rightsSafeCandidate && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteLd) }} />}
         {!rightsSafeCandidate && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(webappLd) }} />}
         {/* Google AdSense 審査用コード。広告ユニット・自動広告は未有効化。 */}
-        {!rightsSafeCandidate && <script
+        {!rightsSafeCandidate && !heldRoutePreview && <script
           async
           src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7907331904833321"
           crossOrigin="anonymous"
@@ -135,7 +136,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </a>
         <div id="main-content" tabIndex={-1}>{children}</div>
       </body>
-      <ProductionGoogleAnalytics gaId="G-0MWMWGWGBT" />
+      {!heldRoutePreview && <ProductionGoogleAnalytics gaId="G-0MWMWGWGBT" />}
     </html>
   );
 }

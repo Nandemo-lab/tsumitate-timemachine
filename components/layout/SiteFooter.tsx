@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { inHeldRouteScope } from "@/lib/held-route-scope";
 import { ARTICLE_FOOTER_LINKS } from "@/lib/article-footer-links";
 
 // A metadata-only list keeps the footer out of the article component tree.
@@ -85,7 +86,7 @@ export default function SiteFooter() {
                 {section.title}
               </summary>
               <ul className="mt-3 space-y-2">
-                {section.links.map(({ href, label }) => (
+                {section.links.filter(({ href }) => inHeldRouteScope(href)).map(({ href, label }) => (
                   <li key={href}>
                     <Link
                       href={href}

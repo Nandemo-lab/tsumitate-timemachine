@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/layout/HeldScopeLink";
 import { Metadata } from "next";
 import { ArrowRight, BookOpen } from "lucide-react";
 import { FUND_PAGES } from "@/lib/fund-seo-pages";

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/layout/HeldScopeLink";
 import BudgetClient from "./BudgetClient";
 
 export const metadata: Metadata = {

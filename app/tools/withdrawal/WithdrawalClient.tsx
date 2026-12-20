@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/layout/HeldScopeLink";
 import PlannerSteps from "../PlannerSteps";
 import { compareWithdrawalShockTiming, projectWithdrawal, requiredStartingAssets, requiredStartingAssetsUnderShock, sustainableMonthlyWithdrawal, sustainableMonthlyWithdrawalUnderShock, type WithdrawalInputs } from "@/lib/withdrawal-simulation";
 import { localHistoryWithdrawalFields } from "@/lib/withdrawal-handoff";

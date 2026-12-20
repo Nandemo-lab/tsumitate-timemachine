@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/layout/HeldScopeLink";
 
 export const metadata: Metadata = {
   title: "老後資金を積立と取り崩しで考える｜物価と不足時期を確認",
