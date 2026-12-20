@@ -26,6 +26,22 @@ function roundedNominalTargetYen(targetToday: number, years: number, inflationPe
   return Number((numerator + denominator / BigInt(2)) / denominator);
 }
 
+/** Use an exact decimal ratio for the no-return/no-fee case. A principal
+ * target that is exactly divisible by the remaining months must not round
+ * up because binary Math.pow placed it infinitesimally above an integer.
+ * Only rates actually entered at basis-point precision qualify; preserve
+ * finer inputs (including sub-basis-point positive inflation) unchanged. */
+function monthlyRequiredYen(inputs: GoalInputs, months: number, feePercent: number, factor: number): number {
+  const bp = Math.round(inputs.inflationAnnualPercent * 100);
+  if (inputs.grossAnnualPercent === 0 && feePercent === 0 &&
+      inputs.inflationAnnualPercent === bp / 100) {
+    const numerator = BigInt(inputs.targetToday) * BigInt(10_000 + bp) ** BigInt(inputs.years);
+    const denominator = BigInt(months) * BigInt(10_000) ** BigInt(inputs.years);
+    return Number((numerator + denominator - BigInt(1)) / denominator);
+  }
+  return Math.ceil(inputs.targetToday * Math.pow(1 + inputs.inflationAnnualPercent / 100, inputs.years) / factor);
+}
+
 export function projectGoal(inputs: GoalInputs) {
   const { targetToday, years, grossAnnualPercent, inflationAnnualPercent, annualFeeLowPercent, annualFeeHighPercent } = inputs;
   if (!integer(targetToday) || targetToday < 100_000 || targetToday > 100_000_000) throw new RangeError("目標額は10万円〜1億円の整数で入力してください");
@@ -39,26 +55,25 @@ export function projectGoal(inputs: GoalInputs) {
     if (!Number.isFinite(value) || value < low || value > high) throw new RangeError(`${label}は${low}〜${high}%で入力してください`);
   }
   const months = years * 12;
-  const nominalTarget = targetToday * Math.pow(1 + inflationAnnualPercent / 100, years);
   const monthlyMultiplier = (feePercent: number) => Math.pow((1 + grossAnnualPercent / 100) * (1 - feePercent / 100), 1 / 12);
   const factor = (multiplier: number) => {
     let value = 0;
     for (let month = 0; month < months; month++) value = (value + 1) * multiplier;
     return value;
   };
-  const requiredA = nominalTarget / factor(monthlyMultiplier(annualFeeLowPercent));
-  const requiredB = nominalTarget / factor(monthlyMultiplier(annualFeeHighPercent));
+  const requiredA = monthlyRequiredYen(inputs, months, annualFeeLowPercent, factor(monthlyMultiplier(annualFeeLowPercent)));
+  const requiredB = monthlyRequiredYen(inputs, months, annualFeeHighPercent, factor(monthlyMultiplier(annualFeeHighPercent)));
   if (!Number.isFinite(requiredA) || !Number.isFinite(requiredB) || Math.max(requiredA, requiredB) > 10_000_000) {
     throw new RangeError("この条件では月額1,000万円を超えます。目標額や年数を見直してください");
   }
   return {
     nominalTarget: roundedNominalTargetYen(targetToday, years, inflationAnnualPercent),
-    monthlyA: Math.ceil(requiredA),
-    monthlyB: Math.ceil(requiredB),
-    monthlyDifference: Math.ceil(requiredB) - Math.ceil(requiredA),
+    monthlyA: requiredA,
+    monthlyB: requiredB,
+    monthlyDifference: requiredB - requiredA,
     months,
-    contributionA: Math.ceil(requiredA) * months,
-    contributionB: Math.ceil(requiredB) * months,
+    contributionA: requiredA * months,
+    contributionB: requiredB * months,
   };
 }
 
@@ -74,8 +89,7 @@ export function compareStartDelay(inputs: GoalInputs, delayYears = 5) {
   for (let month = 0; month < remainingMonths; month++) factor = (factor + 1) * monthMultiplier;
   // The displayed nominal target is rounded to yen. Keep the unrounded target
   // used by projectGoal when solving the delayed monthly contribution as well.
-  const preciseNominalTarget = inputs.targetToday * Math.pow(1 + inputs.inflationAnnualPercent / 100, inputs.years);
-  const monthlyDelayed = Math.ceil(preciseNominalTarget / factor);
+  const monthlyDelayed = monthlyRequiredYen(inputs, remainingMonths, inputs.annualFeeLowPercent, factor);
   if (!Number.isFinite(monthlyDelayed) || monthlyDelayed > 10_000_000) return null;
   return {
     delayYears,

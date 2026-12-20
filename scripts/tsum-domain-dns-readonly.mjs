@@ -1,150 +1,127 @@
 #!/usr/bin/env node
-// Pre-cutover DNS snapshot. Never print TXT data or Cloudflare credentials.
+// Read-only post-migration DNS audit. Never log ownership TXT or credentials.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
+import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const domain = 'tsumitate-timemachine.com';
-const expectedNs = ['01.dnsv.jp', '02.dnsv.jp', '03.dnsv.jp', '04.dnsv.jp'];
-const queryTypes = ['NS', 'SOA', 'A', 'AAAA', 'CNAME', 'MX', 'TXT', 'CAA'];
+export const DOMAIN = 'tsumitate-timemachine.com';
+export const OLD_NS = Object.freeze(['01.dnsv.jp', '02.dnsv.jp', '03.dnsv.jp', '04.dnsv.jp']);
+export const CURRENT_NS = Object.freeze(['amanda.ns.cloudflare.com', 'mario.ns.cloudflare.com']);
+export const RECURSORS = Object.freeze(['1.1.1.1', '8.8.8.8']);
+const APEX_TYPES = ['A', 'AAAA', 'MX', 'TXT', 'CAA'];
+const normalName = value => value.replace(/\.$/, '').toLowerCase();
+const names = records => records.map(({ value }) => normalName(value)).sort();
+const same = (left, right) => JSON.stringify(left) === JSON.stringify(right);
 
-const stagedCfNs = ['amanda.ns.cloudflare.com', 'mario.ns.cloudflare.com'];
-
-export function parseAnswer(raw, type) {
+export function parseAnswer(raw, type, host) {
   const status = raw.match(/status:\s*([A-Z]+)/)?.[1];
   if (status !== 'NOERROR') throw new Error(`${type} DNS status ${status ?? 'unknown'}`);
-  return raw.split('\n').filter((line) => line && !line.startsWith(';'))
-    .map((line) => line.trim().match(/^(\S+)\s+(\d+)\s+IN\s+(\S+)\s+(.+)$/))
-    .filter((match) => match?.[3] === type)
-    .map((match) => ({ name: match[1].toLowerCase(), ttl: Number(match[2]), value: match[4] }));
+  return raw.split('\n').filter(line => line && !line.startsWith(';'))
+    .map(line => line.trim().match(/^(\S+)\s+(\d+)\s+IN\s+(\S+)\s+(.+)$/))
+    .filter(match => match?.[3] === type && (!host || normalName(match[1]) === normalName(host)))
+    .map(match => ({ name: match[1].toLowerCase(), ttl: Number(match[2]), value: match[4] }));
 }
 
-function ask(server, host, type) {
-  const args = [`@${server}`, '+time=4', '+tries=2', '+noall', '+answer', '+comments', host, type];
-  let raw;
+export function ask(server, host, type, authoritative = false) {
+  const args = [`@${server}`, '+time=4', '+tries=2', '+noall', '+answer', '+comments',
+    ...(authoritative ? ['+norecurse'] : []), host, type];
   try {
-    raw = execFileSync('dig', args, { encoding: 'utf8', timeout: 12000, stdio: ['ignore', 'pipe', 'pipe'] });
+    const raw = execFileSync('dig', args, { encoding: 'utf8', timeout: 12000, stdio: ['ignore', 'pipe', 'pipe'] });
+    if (authoritative && !/flags:[^;\n]*\baa\b/.test(raw)) throw new Error('Missing AA flag');
+    return parseAnswer(raw, type, host);
   } catch {
-    // dig stdout/stderr can contain DNS records; deliberately omit both.
-    throw new Error(`DNS query failed: ${server} ${host} ${type}`);
+    // dig stdout/stderr and DNS payloads may contain TXT ownership values.
+    throw new Error(`DNS query failed or invalid answer: ${server} ${host} ${type}`);
   }
-  return parseAnswer(raw, type);
 }
 
-function names(records) {
-  return records.map(({ value }) => value.replace(/\.$/, '').toLowerCase()).sort();
-}
-
-// Compare DNS answers without ever putting ownership TXT values in assertion output.
 export function assertSameAnswers(actual, baseline, type, label) {
-  const normalize = (records) => records.map(({ value }) =>
-    type === 'NS' || type === 'CNAME' ? value.replace(/\.$/, '').toLowerCase() : value).sort();
-  assert.equal(JSON.stringify(normalize(actual)) === JSON.stringify(normalize(baseline)), true,
-    `${label} ${type} differs from the first authoritative nameserver`);
+  const normalize = records => records.map(({ value }) =>
+    type === 'NS' || type === 'CNAME' ? normalName(value) : value).sort();
+  assert.ok(same(normalize(actual), normalize(baseline)), `${label} ${type} record mismatch`);
 }
 
-export function summarized(records) {
-  const apex = records.apex;
-  const www = records.www;
-  const ns = names(apex.NS);
-  const a = apex.A.map(({ value }) => value).sort();
-  const cname = names(www.CNAME);
-  const googleVerificationCount = apex.TXT.filter(({ value }) => /(?:^|\s)"?google-site-verification=/.test(value)).length;
+export function classifyNs(records) {
+  const actual = names(records);
+  if (same(actual, CURRENT_NS)) return 'current';
+  if (same(actual, OLD_NS)) return 'cached-old';
+  throw new Error('Unexpected NS delegation set; requires OWNER review');
+}
+
+function readOrigin(query, server, authoritative) {
+  const apex = Object.fromEntries(APEX_TYPES.map(type => [type, query(server, DOMAIN, type, authoritative)]));
+  const www = query(server, 'www.' + DOMAIN, 'CNAME', authoritative);
+  return { apex, www };
+}
+
+function verifyOrigin({ apex, www }) {
+  assert.deepEqual(names(apex.A), ['216.198.79.1'], 'Approved apex address changed');
+  assert.deepEqual(names(www), ['cname.vercel-dns.com'], 'Approved www target changed');
+  for (const type of ['AAAA', 'MX', 'CAA']) assert.equal(apex[type].length, 0, `Unexpected apex ${type}`);
+  assert.equal(apex.TXT.length, 1, 'Unexpected apex TXT count');
+  assert.equal(apex.TXT.filter(({ value }) => /^"?google-site-verification=/.test(value)).length, 1,
+    'Missing expected ownership TXT marker');
+}
+
+function compareOrigin(actual, reference, label) {
+  for (const type of APEX_TYPES) assertSameAnswers(actual.apex[type], reference.apex[type], type, label);
+  assertSameAnswers(actual.www, reference.www, 'CNAME', label);
+}
+
+// Auth servers must BOTH be current. Old exact recursive NS sets are a
+// propagation observation only, never release evidence. Unexpected subsets,
+// foreign/mixed delegation, missing records, DS or TXT differences fail closed.
+export function auditDns({ query = ask, requireCurrent = false, checkedAt = new Date().toISOString() } = {}) {
+  let reference;
+  for (const server of CURRENT_NS) {
+    assert.equal(classifyNs(query(server, DOMAIN, 'NS', true)), 'current', 'Cloudflare authority NS not current');
+    assert.equal(query(server, DOMAIN, 'SOA', true).length, 1, 'Missing Cloudflare authoritative SOA');
+    const observed = readOrigin(query, server, true);
+    verifyOrigin(observed);
+    for (const rows of [observed.apex.A, observed.www, observed.apex.TXT]) {
+      assert.ok(rows.every(({ ttl }) => ttl === 3600), 'Approved authoritative TTL changed');
+    }
+    if (reference) compareOrigin(observed, reference, server);
+    else reference = observed;
+  }
+
+  const observedNs = RECURSORS.map(resolver => {
+    const rows = query(resolver, DOMAIN, 'NS', false);
+    const state = classifyNs(rows);
+    const ds = query(resolver, DOMAIN, 'DS', false);
+    assert.equal(ds.length, 0, 'Unexpected DS record; OWNER review required');
+    compareOrigin(readOrigin(query, resolver, false), reference, resolver);
+    return { resolver, names: names(rows), state, dsCount: ds.length };
+  });
+  const fullyPropagatedObserved = observedNs.every(row => row.state === 'current');
+  if (requireCurrent && !fullyPropagatedObserved) throw new Error('DNS propagation pending; strict release-readiness gate held');
   return {
-    domain, authoritativeNs: ns,
-    apexA: a, wwwCname: cname,
-    apexSoaPresent: apex.SOA.length === 1,
-    apexAaaaCount: apex.AAAA.length,
-    apexMxCount: apex.MX.length,
-    apexCaaCount: apex.CAA.length,
-    apexTxtCount: apex.TXT.length,
-    googleVerificationCount,
-    ttl3600: {
-      apexA: apex.A.every(({ ttl }) => ttl === 3600),
-      wwwCname: www.CNAME.every(({ ttl }) => ttl === 3600),
-      apexTxt: apex.TXT.every(({ ttl }) => ttl === 3600),
-    },
-    // A parent-side DS result cannot be inferred from the registrar's record list.
-    parentDsCount: records.parent.DS.length,
+    checkedAt, domain: DOMAIN, authority: CURRENT_NS, authoritativeServersChecked: CURRENT_NS.length,
+    recursiveResolversChecked: RECURSORS.length, observedNs,
+    propagationStatus: fullyPropagatedObserved ? 'current-on-both-resolvers' : 'cached-old-observed',
+    fullyPropagatedObserved, apexA: names(reference.apex.A), wwwCname: names(reference.www),
+    apexSoaPresent: true, apexTxtCount: reference.apex.TXT.length, googleVerificationCount: 1,
+    apexAaaaCount: reference.apex.AAAA.length, apexMxCount: reference.apex.MX.length,
+    apexCaaCount: reference.apex.CAA.length, authoritativeTtlSeconds: 3600,
+    originRecordsMatch: true, parentDsCount: 0, releaseAllowed: false,
   };
-}
-
-function checkScreenshot(snapshot) {
-  assert.deepEqual(snapshot.authoritativeNs, expectedNs);
-  assert.deepEqual(snapshot.apexA, ['216.198.79.1']);
-  assert.deepEqual(snapshot.wwwCname, ['cname.vercel-dns.com']);
-  assert.equal(snapshot.googleVerificationCount > 0, true);
-  assert.equal(snapshot.apexSoaPresent, true);
-  assert.equal(snapshot.ttl3600.apexA, true);
-  assert.equal(snapshot.ttl3600.wwwCname, true);
-  assert.equal(snapshot.ttl3600.apexTxt, true);
-  assert.equal(snapshot.apexMxCount, 0);
-  assert.equal(snapshot.apexAaaaCount, 0);
-}
-
-function live() {
-  // A single working nameserver does not prove that a delegated zone is consistent.
-  const authoritative = expectedNs[0];
-  const records = {
-    apex: Object.fromEntries(queryTypes.filter((t) => t !== 'CNAME')
-      .map((t) => [t, ask(authoritative, domain, t)])),
-    www: { CNAME: ask(authoritative, `www.${domain}`, 'CNAME') },
-    parent: { DS: ask('1.1.1.1', domain, 'DS') },
-  };
-  const snapshot = summarized(records);
-  for (const server of expectedNs.slice(1)) {
-    for (const type of queryTypes.filter((t) => t !== 'CNAME')) {
-      assertSameAnswers(ask(server, domain, type), records.apex[type], type, server);
-    }
-    assertSameAnswers(ask(server, `www.${domain}`, 'CNAME'), records.www.CNAME, 'CNAME', server);
-  }
-  for (const server of ['1.1.1.1', '8.8.8.8']) {
-    for (const type of ['NS', 'A', 'AAAA', 'MX', 'TXT', 'CAA']) {
-      assertSameAnswers(ask(server, domain, type), records.apex[type], type, server);
-    }
-    assertSameAnswers(ask(server, `www.${domain}`, 'CNAME'), records.www.CNAME, 'CNAME', server);
-    assertSameAnswers(ask(server, domain, 'DS'), records.parent.DS, 'DS', server);
-  }
-  checkScreenshot(snapshot);
-  // 2026-12-20: only the exact staged zone of this project is inspected.
-  // No registrar or Cloudflare mutation, no TXT value output.
-  assert.equal(snapshot.parentDsCount, 0, 'Parent DS must be absent before NS delegation');
-  assert.equal(snapshot.apexTxtCount, 1, 'Unexpected ownership TXT records');
-  assert.equal(snapshot.apexCaaCount, 0, 'Additional CAA record requires review');
-  for (const server of stagedCfNs) {
-    for (const type of ['A', 'AAAA', 'MX', 'TXT', 'CAA']) {
-      assertSameAnswers(ask(server, domain, type), records.apex[type], type, server);
-    }
-    assertSameAnswers(ask(server, `www.${domain}`, 'CNAME'), records.www.CNAME, 'CNAME', server);
-  }
-  console.log(JSON.stringify({ checkedAt: new Date().toISOString(), ...snapshot,
-    authoritativeServersChecked: expectedNs.length, recursiveResolversChecked: 2, stagedCloudflareServersChecked: stagedCfNs.length }, null, 2));
-  console.log('PASS: four authoritative servers and two public resolvers agree with the OWNER screenshot; no DNS changes were made.');
 }
 
 function selftest() {
-  const fixture = ';; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 1\n'
-    + `${domain}. 3600 IN TXT "google-site-verification=DO_NOT_PRINT"\n`;
-  const txt = parseAnswer(fixture, 'TXT');
-  assert.equal(txt.length, 1);
-  const empty = parseAnswer(';; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 2\n', 'MX');
-  assert.deepEqual(empty, []);
-  const fake = {
-    apex: { NS: expectedNs.map((n) => ({ value: `${n}.` })), SOA: [{ value: 'redacted' }],
-      A: [{ ttl: 3600, value: '216.198.79.1' }], AAAA: [], MX: [], TXT: txt, CAA: [] },
-    www: { CNAME: [{ ttl: 3600, value: 'cname.vercel-dns.com.' }] },
-    parent: { DS: [] },
-  };
-  const summary = summarized(fake);
-  checkScreenshot(summary);
-  assert.equal(JSON.stringify(summary).includes('DO_NOT_PRINT'), false);
-  assertSameAnswers(txt, [...txt], 'TXT', 'selftest');
-  assert.throws(() => assertSameAnswers(txt, [{ value: 'different private value' }], 'TXT', 'selftest'),
-    (error) => !error.message.includes('DO_NOT_PRINT') && !error.message.includes('different private value'));
-  console.log('PASS: DNS answer parsing, screenshot assertions and TXT redaction.');
+  const raw = ';; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 1\n' +
+    DOMAIN + '. 3600 IN TXT "google-site-verification=DO_NOT_PRINT"\n';
+  const rows = parseAnswer(raw, 'TXT', DOMAIN);
+  assert.equal(rows.length, 1);
+  assert.throws(() => assertSameAnswers(rows, [{ value: 'different private value' }], 'TXT', 'selftest'),
+    error => !error.message.includes('DO_NOT_PRINT') && !error.message.includes('different private value'));
+  console.log('PASS: DNS parsing and TXT redaction');
 }
 
-if (process.argv[1]?.endsWith('tsum-domain-dns-readonly.mjs')) {
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   if (process.argv[2] === '--selftest') selftest();
-  else if (process.argv[2] === '--live') live();
-  else throw new Error('Use --selftest or --live');
+  else if (process.argv[2] === '--live') console.log(JSON.stringify(auditDns({
+    requireCurrent: process.argv.includes('--require-current'),
+  }), null, 2));
+  else throw new Error('Use --selftest or --live [--require-current]');
 }

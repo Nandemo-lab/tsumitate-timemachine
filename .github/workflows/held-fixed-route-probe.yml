@@ -5,6 +5,11 @@ on:
     paths:
       - '.github/workflows/held-fixed-route-probe.yml'
       - 'scripts/held-fixed-*.mjs'
+      - 'scripts/held-seo-exposure*.mjs'
+      - 'scripts/goal-fee-simulation.test.mjs'
+      - 'scripts/nisa-year-room.test.mjs'
+      - 'lib/goal-fee-simulation.ts'
+      - 'lib/nisa-year-room.ts'
       - 'config/held-legacy-linked-routes.json'
       - 'lib/held-route-scope.ts'
       - 'components/layout/HeldScopeLink.tsx'
@@ -28,7 +33,7 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci
-      - run: node --test scripts/held-fixed-route-probe.test.mjs scripts/static-137-release-audit.test.mjs scripts/return-publication-rights.test.mjs scripts/ci-permission-boundary.test.mjs
+      - run: node --test scripts/held-fixed-route-probe.test.mjs scripts/held-fixed-seo-audit.test.mjs scripts/held-seo-exposure.test.mjs scripts/goal-fee-simulation.test.mjs scripts/nisa-year-room.test.mjs scripts/static-137-release-audit.test.mjs scripts/return-publication-rights.test.mjs scripts/ci-permission-boundary.test.mjs
       - name: Build privately scoped candidate, not a production release
         env:
           NEXT_PUBLIC_FIXED_HELD_PREVIEW: '1'
@@ -46,6 +51,10 @@ jobs:
             sleep 1
           done
           node scripts/held-fixed-route-probe.mjs --report held-fixed-probe-report.json --package .held-fixed-preview --og "$RUNNER_TEMP/held-og.png"
+      - name: Verify held SEO metadata and local rollback isolation
+        run: |
+          node scripts/held-fixed-seo-audit.mjs held-fixed-probe-report.json
+          node scripts/held-fixed-recovery-rehearsal.mjs .held-fixed-preview held-fixed-recovery-report.json
       - name: HTTP proof for every route, Flight response, segment and referenced asset
         run: node scripts/held-fixed-browser.mjs .held-fixed-preview held-fixed-http-report.json --http-only
       - name: Install isolated Chromium without apt changes
@@ -67,6 +76,7 @@ jobs:
           done
           curl -fsS http://127.0.0.1:4176/from/2019 -o /dev/null || { cat "$RUNNER_TEMP/held-workerd.log"; exit 1; }
           HELD_TEST_ORIGIN=http://127.0.0.1:4176 node scripts/held-fixed-browser.mjs .held-fixed-preview held-fixed-workerd-report.json
+          HELD_TEST_ORIGIN=http://127.0.0.1:4176 node scripts/held-fixed-full-browser.mjs .held-fixed-preview held-fixed-full-browser-report.json
       - uses: actions/upload-artifact@v5
         if: always()
         with:
@@ -76,5 +86,7 @@ jobs:
             held-fixed-http-report.json
             held-fixed-browser-report.json
             held-fixed-workerd-report.json
+            held-fixed-recovery-report.json
+            held-fixed-full-browser-report.json
           if-no-files-found: warn
           retention-days: 7
