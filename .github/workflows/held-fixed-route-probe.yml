@@ -6,6 +6,7 @@ on:
       - '.github/workflows/held-fixed-route-probe.yml'
       - 'scripts/held-fixed-*.mjs'
       - 'scripts/held-seo-exposure*.mjs'
+      - 'scripts/qa-public-asset*.mjs'
       - 'scripts/goal-fee-simulation.test.mjs'
       - 'scripts/nisa-year-room.test.mjs'
       - 'lib/goal-fee-simulation.ts'
@@ -33,7 +34,7 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci
-      - run: node --test scripts/held-fixed-route-probe.test.mjs scripts/held-fixed-seo-audit.test.mjs scripts/held-seo-exposure.test.mjs scripts/goal-fee-simulation.test.mjs scripts/nisa-year-room.test.mjs scripts/static-137-release-audit.test.mjs scripts/return-publication-rights.test.mjs scripts/ci-permission-boundary.test.mjs
+      - run: node --test scripts/held-fixed-route-probe.test.mjs scripts/held-fixed-seo-audit.test.mjs scripts/held-fixed-landmark-audit.test.mjs scripts/qa-public-asset.test.mjs scripts/held-seo-exposure.test.mjs scripts/goal-fee-simulation.test.mjs scripts/nisa-year-room.test.mjs scripts/static-137-release-audit.test.mjs scripts/return-publication-rights.test.mjs scripts/ci-permission-boundary.test.mjs
       - name: Build privately scoped candidate, not a production release
         env:
           NEXT_PUBLIC_FIXED_HELD_PREVIEW: '1'
@@ -54,6 +55,7 @@ jobs:
       - name: Verify held SEO metadata and local rollback isolation
         run: |
           node scripts/held-fixed-seo-audit.mjs held-fixed-probe-report.json
+          node scripts/held-fixed-landmark-audit.mjs .held-fixed-preview > held-fixed-landmark-report.json
           node scripts/held-fixed-recovery-rehearsal.mjs .held-fixed-preview held-fixed-recovery-report.json
       - name: HTTP proof for every route, Flight response, segment and referenced asset
         run: node scripts/held-fixed-browser.mjs .held-fixed-preview held-fixed-http-report.json --http-only
@@ -88,5 +90,6 @@ jobs:
             held-fixed-workerd-report.json
             held-fixed-recovery-report.json
             held-fixed-full-browser-report.json
+            held-fixed-landmark-report.json
           if-no-files-found: warn
           retention-days: 7

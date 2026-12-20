@@ -102,7 +102,7 @@ export default function TaxGuideIndexPage() {
           </div>
         </nav>
 
-        <div className="max-w-2xl mx-auto px-4 py-10 pb-20 space-y-10">
+        <main className="max-w-2xl mx-auto px-4 py-10 pb-20 space-y-10">
           <header className="space-y-2">
             <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 px-3 py-1">
               <Landmark className="h-3 w-3 text-emerald-700" />
@@ -184,7 +184,7 @@ export default function TaxGuideIndexPage() {
               ))}
             </div>
           </section>
-        </div>
+        </main>
 
         <SiteFooter />
       </div>

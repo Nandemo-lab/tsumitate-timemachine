@@ -47,7 +47,7 @@ export default function ArticlesIndexPage() {
       <div className="min-h-dvh bg-[#FAFAF7] text-[#263A53]">
         <div className="mx-auto max-w-2xl px-4 pt-5"><Breadcrumbs items={[{ label: "コラム" }]} /></div>
 
-        <div className="max-w-2xl mx-auto px-4 py-10 pb-20 space-y-8">
+        <main className="max-w-2xl mx-auto px-4 py-10 pb-20 space-y-8">
           <header className="space-y-2">
             <div className="inline-flex items-center gap-1.5 rounded-full bg-indigo-500/10 border border-indigo-500/20 px-3 py-1">
               <BookOpen className="h-3 w-3 text-[#236B8E]" />
@@ -91,7 +91,7 @@ export default function ArticlesIndexPage() {
               </Link>
             ))}
           </div>
-        </div>
+        </main>
 
         <SiteFooter />
       </div>

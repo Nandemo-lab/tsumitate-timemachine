@@ -62,7 +62,7 @@ export default function AdPolicyPage() {
         </div>
       </nav>
 
-      <div className="relative max-w-2xl mx-auto px-4 py-10 pb-20">
+      <main className="relative max-w-2xl mx-auto px-4 py-10 pb-20">
         <div className="flex items-center gap-3 mb-8">
           <div
             className="flex items-center justify-center h-10 w-10 rounded-xl"
@@ -110,7 +110,7 @@ export default function AdPolicyPage() {
             ← トップページへ戻る
           </Link>
         </div>
-      </div>
+      </main>
 
       <SiteFooter />
     </div>

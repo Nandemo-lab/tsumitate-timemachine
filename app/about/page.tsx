@@ -46,7 +46,7 @@ export default function AboutPage() {
         </div>
       </nav>
 
-      <div className="max-w-2xl mx-auto px-4 py-10 pb-20 space-y-10">
+      <main className="max-w-2xl mx-auto px-4 py-10 pb-20 space-y-10">
 
         {/* ヘッダー */}
         <header className="space-y-3">
@@ -322,7 +322,7 @@ export default function AboutPage() {
             ← トップページへ戻る
           </Link>
         </div>
-      </div>
+      </main>
 
       <SiteFooter />
     </div>
