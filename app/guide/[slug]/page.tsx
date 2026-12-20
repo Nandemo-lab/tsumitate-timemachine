@@ -198,7 +198,7 @@ export default async function GuidePage({ params }: Props) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }} />
 
       <div className="min-h-dvh bg-[#FAFAF7] text-[#263A53]">
-        <div className="tm-editorial-page mx-auto max-w-3xl px-4 pb-16 pt-5 md:pt-8">
+        <main className="tm-editorial-page mx-auto max-w-3xl px-4 pb-16 pt-5 md:pt-8">
 
           <Breadcrumbs items={[{ label: "投資ガイド", href: "/guide" }, { label: GUIDE_LABELS[slug] ?? page.h1 }]} />
 
@@ -721,7 +721,7 @@ export default async function GuidePage({ params }: Props) {
           </section>
 
           <DisclaimerBar />
-        </div>
+        </main>
         <SiteFooter />
       </div>
     </>

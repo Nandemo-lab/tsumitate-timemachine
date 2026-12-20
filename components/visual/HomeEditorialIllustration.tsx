@@ -11,6 +11,8 @@ export default function HomeEditorialIllustration() {
         width={2048}
         height={1152}
         priority
+        // The held static package contains the original asset, not the Next image API.
+        unoptimized={process.env.NEXT_PUBLIC_FIXED_HELD_PREVIEW === "1"}
         sizes="(max-width: 767px) 92vw, 560px"
         className="h-auto w-full"
       />

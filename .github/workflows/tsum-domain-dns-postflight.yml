@@ -1,0 +1,25 @@
+name: Tsum DNS postflight (read only)
+on:
+  pull_request:
+    branches: ['codex/phase-n-cont-integrated-20261204']
+    paths:
+      - scripts/tsum-domain-dns-postflight.mjs
+      - scripts/tsum-domain-dns-readonly.mjs
+      - scripts/tsum-domain-dns-audit.test.mjs
+      - .github/workflows/tsum-domain-dns-postflight.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - run: node --test scripts/tsum-domain-dns-audit.test.mjs
+      - run: node scripts/tsum-domain-dns-postflight.mjs

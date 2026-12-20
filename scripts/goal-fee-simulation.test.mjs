@@ -163,3 +163,33 @@ for (const bad of [{ ...base, years: 0 }, { ...base, grossAnnualPercent: Number.
   assert.throws(() => projectGoal(bad));
 }
 console.log("assumption-only goal calculator cases pass");
+
+// An exact monthly amount must not be rounded 1 yen up by binary inflation.
+// The budget solver already found no shortage at 10,075; keep the two tools consistent.
+const exactInflation = { ...base, inflationAnnualPercent: 0.75 };
+assert.equal(projectGoal(exactInflation).monthlyA, 10_075);
+assert.equal(projectGoal(exactInflation).monthlyB, 10_075);
+assert.equal(evaluateMonthlyBudget(exactInflation, 10_075).shortfallA, 0);
+assert.equal(evaluateMonthlyBudget(exactInflation, 10_074).shortfallA, 12);
+const fineExactMonth = { ...base, inflationAnnualPercent: 0.00001 };
+assert.equal(projectGoal(fineExactMonth).monthlyA, 10_001, 'retain real sub-basis-point inflation');
+
+// Exact positive/negative rates, many lengths and principals, including
+// start-delay. Independent BigInt oracle for zero-return, zero-fee rows.
+let exactRatioCases=0;
+for(let years=1;years<=40;years++) for(let bp=-200;bp<=1000;bp+=25) for(let amount=120_000;amount<2_000_000;amount+=120_000){
+  const numerator=BigInt(amount)*BigInt(10_000+bp)**BigInt(years);
+  const denominator=10_000n**BigInt(years)*BigInt(years*12);
+  const expected=Number((numerator+denominator-1n)/denominator);
+  const input={...base,targetToday:amount,years,inflationAnnualPercent:bp/100};
+  const result=projectGoal(input);
+  assert.equal(result.monthlyA,expected);
+  assert.equal(result.monthlyB,expected);
+  if(years>5){
+    const delayedDenominator=10_000n**BigInt(years)*BigInt((years-5)*12);
+    const delayedExpected=Number((numerator+delayedDenominator-1n)/delayedDenominator);
+    assert.equal(compareStartDelay(input,5)?.monthlyDelayed,delayedExpected);
+  }
+  exactRatioCases++;
+}
+console.log(`Exact no-return inflation oracle: ${exactRatioCases} combinations (monthly A/B and start delay)`);

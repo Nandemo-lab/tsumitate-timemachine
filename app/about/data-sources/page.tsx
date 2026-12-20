@@ -53,7 +53,7 @@ export default function DataSourcesPage() {
         </div>
       </nav>
 
-      <div className="max-w-2xl mx-auto px-4 py-10 pb-20 space-y-10">
+      <main className="max-w-2xl mx-auto px-4 py-10 pb-20 space-y-10">
 
         {/* ヘッダー */}
         <header className="space-y-3">
@@ -349,7 +349,7 @@ export default function DataSourcesPage() {
           <Link href="/about" className="hover:text-slate-600 transition-colors">← サービスについて</Link>
           <Link href="/contact" className="hover:text-slate-600 transition-colors">お問い合わせ →</Link>
         </div>
-      </div>
+      </main>
 
       <SiteFooter />
     </div>

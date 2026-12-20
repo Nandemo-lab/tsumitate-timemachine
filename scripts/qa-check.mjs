@@ -30,6 +30,7 @@ import fs from "fs";
 import path from "path";
 import { execSync } from "child_process";
 import { requiresStructuredData } from "./qa-structured-data-policy.mjs";
+import { verifiedPublicImage } from "./qa-public-asset.mjs";
 
 const BASE_URL = "https://tsumitate-timemachine.com";
 
@@ -379,7 +380,7 @@ async function main() {
       if (href === "/fang") {
         report("ERROR", url, "統合済みの旧FANG+ URLへの内部リンクが残っています");
       }
-      if (!isKnownRoute(href, known)) brokenLinks.add(href);
+      if (!isKnownRoute(href, known) && !verifiedPublicImage(href)) brokenLinks.add(href);
     }
     for (const bl of brokenLinks) {
       report("ERROR", url, `内部リンク404疑い: href="${bl}" に対応するページが見つかりません`);

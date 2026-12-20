@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/layout/HeldScopeLink";
 import { Metadata } from "next";
 import { ArrowRight, BookOpen } from "lucide-react";
 import { FUND_PAGES } from "@/lib/fund-seo-pages";
@@ -54,7 +54,7 @@ export default function FundIndexPage() {
       <div className="min-h-dvh bg-[#FAFAF7] text-[#263A53]">
         <div className="mx-auto max-w-2xl px-4 pt-5"><Breadcrumbs items={[{ label: "銘柄解説" }]} /></div>
 
-        <div className="max-w-2xl mx-auto px-4 py-10 pb-20 space-y-8">
+        <main className="max-w-2xl mx-auto px-4 py-10 pb-20 space-y-8">
           <header className="space-y-2">
             <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 px-3 py-1">
               <BookOpen className="h-3 w-3 text-emerald-700" />
@@ -119,7 +119,7 @@ export default function FundIndexPage() {
               正式商品名、投資対象、費用、NISA区分、設定日、検証可能な実績期間、一次情報を確認できます。利益額は条件をそろえた比較ページで確認します。
             </p>
           </section>
-        </div>
+        </main>
 
         <SiteFooter />
       </div>

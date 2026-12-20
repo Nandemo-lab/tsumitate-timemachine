@@ -121,7 +121,7 @@ export function buildGuideDiscoveryItems(guides: GuidePage[], articles: ArticleM
     href: `/articles/${article.slug}`,
     title: article.h1,
     description: article.metaDescription,
-    reason: "商品構造と同条件の過去実績を分けて確認できます。",
+    reason: "商品構造・投資対象と仮定条件での計算を分けて確認できます。",
     categoryId: "compare",
     contentType: "article" as const,
     searchText: [article.h1, article.metaTitle, article.metaDescription, article.category, "比較 どっち 違い"].join(" "),

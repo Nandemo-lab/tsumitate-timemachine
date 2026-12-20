@@ -74,7 +74,7 @@ export default function PrivacyPage() {
         </div>
       </nav>
 
-      <div className="relative max-w-2xl mx-auto px-4 py-10 pb-20">
+      <main className="relative max-w-2xl mx-auto px-4 py-10 pb-20">
         {/* Header */}
         <div className="flex items-center gap-3 mb-8">
           <div
@@ -135,7 +135,7 @@ export default function PrivacyPage() {
             ← トップページへ戻る
           </Link>
         </div>
-      </div>
+      </main>
 
       <SiteFooter />
     </div>

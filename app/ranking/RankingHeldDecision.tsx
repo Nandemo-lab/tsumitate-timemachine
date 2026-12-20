@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/layout/HeldScopeLink";
 import Breadcrumbs from "@/components/layout/Breadcrumbs";
 import SiteFooter from "@/components/layout/SiteFooter";
 import RankingCashCalculator from "./RankingCashCalculator";

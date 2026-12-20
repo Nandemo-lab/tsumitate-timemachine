@@ -104,7 +104,7 @@ export default async function ArticlePage({ params }: Props) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }} />
 
       <div className="min-h-dvh bg-[#FAFAF7] text-[#263A53]">
-        <div className="tm-editorial-page mx-auto max-w-3xl px-4 pb-16 pt-5 md:pt-8">
+        <main className="tm-editorial-page mx-auto max-w-3xl px-4 pb-16 pt-5 md:pt-8">
 
           <Breadcrumbs items={[{ label: "コラム", href: "/articles" }, { label: meta.h1 }]} />
 
@@ -135,7 +135,7 @@ export default async function ArticlePage({ params }: Props) {
             sourceId={slug}
           />
 
-        </div>
+        </main>
         <SiteFooter />
       </div>
     </>
