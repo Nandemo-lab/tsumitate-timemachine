@@ -1,0 +1,118 @@
+name: Tsumitate held 176 fixed authorization and recovery proof (local only)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  local-only:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/codex/tsum-private-176-proof-20261221'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+          fetch-depth: 3
+      - name: Verify immutable source and only proof harness differences
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "0db0df715d8cefb6ca088b587b56b71a7d857147"
+          test "$(git rev-parse HEAD^^)" = "08a710cae8ad7d0e8bd9829a1ae3ca85fa0d964b"
+          expected="$(printf '%s\n' .github/workflows/cloudflare-account-readonly.yml docs/operations/held-transfer-recipient.pem scripts/held-private-auth-local-proof.mjs)"
+          test "$(git diff --name-only HEAD^ HEAD)" = "$expected"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: node --test scripts/held-fixed-route-probe.test.mjs scripts/held-fixed-seo-audit.test.mjs scripts/held-fixed-landmark-audit.test.mjs scripts/qa-public-asset.test.mjs scripts/held-seo-exposure.test.mjs scripts/goal-fee-simulation.test.mjs scripts/nisa-year-room.test.mjs scripts/static-137-release-audit.test.mjs scripts/return-publication-rights.test.mjs scripts/ci-permission-boundary.test.mjs
+      - name: Verify authorization and portable recovery local unit tests
+        run: node --test scripts/held-private-preview.test.mjs scripts/held-recovery-stage.test.mjs
+      - name: Build privately scoped candidate, not a production release
+        env:
+          NEXT_PUBLIC_FIXED_HELD_PREVIEW: '1'
+          NEXT_TELEMETRY_DISABLED: '1'
+        run: npm run build:cloudflare
+      - run: npm run qa
+      - name: Package exact local route and asset inventory; generate neutral OG locally
+        run: |
+          set -e
+          npm run start -- --hostname 127.0.0.1 --port 3116 > "$RUNNER_TEMP/held-next.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do
+            if curl -fsS 'http://127.0.0.1:3116/api/og?static=1' -o "$RUNNER_TEMP/held-og.png"; then break; fi
+            sleep 1
+          done
+          node scripts/held-fixed-route-probe.mjs --report held-fixed-probe-report.json --package .held-fixed-preview --og "$RUNNER_TEMP/held-og.png"
+      - name: Verify exact package integrity
+        run: node scripts/verify-private-held-bundle.mjs .held-fixed-preview > held-bundle-identity.json
+      - name: Verify held SEO metadata and local rollback isolation
+        run: |
+          node scripts/held-fixed-seo-audit.mjs held-fixed-probe-report.json
+          node scripts/held-fixed-landmark-audit.mjs .held-fixed-preview > held-fixed-landmark-report.json
+          node scripts/held-fixed-recovery-rehearsal.mjs .held-fixed-preview held-fixed-recovery-report.json
+      - name: HTTP proof for every route, Flight response, segment and referenced asset
+        run: node scripts/held-fixed-browser.mjs .held-fixed-preview held-fixed-http-report.json --http-only
+      - name: Install isolated Chromium without apt changes
+        run: |
+          npm install --prefix "$RUNNER_TEMP/held-fixed-playwright" --no-save --package-lock=false playwright@1.64.1
+          ln -s "$RUNNER_TEMP/held-fixed-playwright/node_modules/playwright" node_modules/playwright
+          "$RUNNER_TEMP/held-fixed-playwright/node_modules/.bin/playwright" install chromium
+      - name: Real browser calculation and navigation
+        run: node scripts/held-fixed-browser.mjs .held-fixed-preview held-fixed-browser-report.json
+      - name: Real local workerd binding verification (no deployment)
+        run: |
+          set -e
+          npx --no-install wrangler dev --local --config wrangler.held-fixed-local.jsonc --port 4176 --ip 127.0.0.1 --log-level error > "$RUNNER_TEMP/held-workerd.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 45); do
+            if curl -fsS http://127.0.0.1:4176/from/2019 -o /dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:4176/from/2019 -o /dev/null || { cat "$RUNNER_TEMP/held-workerd.log"; exit 1; }
+          HELD_TEST_ORIGIN=http://127.0.0.1:4176 node scripts/held-fixed-browser.mjs .held-fixed-preview held-fixed-workerd-report.json
+          HELD_TEST_ORIGIN=http://127.0.0.1:4176 node scripts/held-fixed-full-browser.mjs .held-fixed-preview held-fixed-full-browser-report.json
+      - name: Protected workerd and real browser verification (local only)
+        run: node scripts/held-private-auth-local-proof.mjs
+      - name: Encrypt exact scoped bundle for private transfer only
+        run: |
+          set -euo pipefail
+          node scripts/verify-private-held-bundle.mjs .held-fixed-preview > held-bundle-identity-final.json
+          cmp held-bundle-identity.json held-bundle-identity-final.json
+          tar -czf "$RUNNER_TEMP/held-private.tar.gz" .held-fixed-preview
+          sha256sum "$RUNNER_TEMP/held-private.tar.gz" | cut -d ' ' -f1 > held-private-plaintext.sha256
+          openssl cms -encrypt -aes-256-gcm -binary -in "$RUNNER_TEMP/held-private.tar.gz" -outform DER -out held-private.cms docs/operations/held-transfer-recipient.pem
+          sha256sum held-private.cms > held-private-ciphertext.sha256
+          rm -f "$RUNNER_TEMP/held-private.tar.gz"
+      - uses: actions/upload-artifact@v5
+        if: success()
+        with:
+          name: tsumitate-held-176-encrypted
+          path: |
+            held-private.cms
+            held-private-plaintext.sha256
+            held-private-ciphertext.sha256
+            held-bundle-identity-final.json
+          if-no-files-found: error
+          retention-days: 2
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: tsumitate-held-176-proof-reports-only
+          path: |
+            held-fixed-probe-report.json
+            held-fixed-http-report.json
+            held-fixed-browser-report.json
+            held-fixed-workerd-report.json
+            held-fixed-recovery-report.json
+            held-fixed-full-browser-report.json
+            held-fixed-landmark-report.json
+            held-bundle-identity.json
+            held-private-auth-proof.json
+            held-private-workerd-browser.json
+            held-private-full-browser.json
+          if-no-files-found: warn
+          retention-days: 7
