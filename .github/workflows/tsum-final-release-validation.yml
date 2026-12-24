@@ -1,0 +1,87 @@
+name: Tsumitate final release validation (no deployment)
+on:
+  push:
+    branches: ['codex/final-release-validation-20261224']
+permissions:
+  contents: read
+concurrency:
+  group: tsumitate-final-release-validation-20261224
+  cancel-in-progress: false
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+      NEXT_PUBLIC_FIXED_HELD_PREVIEW: '1'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Install pinned dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Existing regression and audit permissions
+        run: |
+          set -e
+          node --test scripts/held-fixed-route-probe.test.mjs scripts/held-fixed-seo-audit.test.mjs scripts/held-fixed-landmark-audit.test.mjs scripts/qa-public-asset.test.mjs scripts/held-seo-exposure.test.mjs scripts/goal-fee-simulation.test.mjs scripts/nisa-year-room.test.mjs scripts/static-137-release-audit.test.mjs scripts/return-publication-rights.test.mjs scripts/ci-permission-boundary.test.mjs > "$RUNNER_TEMP/regression.log" 2>&1 || { echo "Regression failed; private build output not published"; exit 1; }
+          grep -E '^# (tests|pass|fail) [0-9]+$' "$RUNNER_TEMP/regression.log"
+          node scripts/ci-permission-boundary.mjs
+      - name: Fresh build and QA (no content in logs)
+        run: |
+          npm run build:cloudflare > "$RUNNER_TEMP/build.log" 2>&1 || { echo "Build failed; private build output not published"; exit 1; }
+          echo "Next build: passed"
+          npm run qa > "$RUNNER_TEMP/qa.log" 2>&1 || { echo "QA failed; private report not published"; exit 1; }
+          echo "QA: passed"
+      - name: Scoped 176 route inventory; rights and SEO gates
+        run: |
+          set -e
+          npm run start -- --hostname 127.0.0.1 --port 3116 > "$RUNNER_TEMP/held-next.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do
+            if curl -fsS 'http://127.0.0.1:3116/api/og?static=1' -o "$RUNNER_TEMP/held-og.png" 2>/dev/null; then break; fi
+            sleep 1
+          done
+          node scripts/held-fixed-route-probe.mjs --report held-fixed-probe-report.json --package .held-fixed-preview --og "$RUNNER_TEMP/held-og.png" > "$RUNNER_TEMP/scope.log" 2>&1 || { echo "Scoped build blocked"; exit 1; }
+          node scripts/held-fixed-seo-audit.mjs held-fixed-probe-report.json
+          node scripts/held-fixed-landmark-audit.mjs .held-fixed-preview > "$RUNNER_TEMP/landmark.log" 2>&1 || { echo "Landmark gate blocked"; exit 1; }
+          node scripts/final-release/build-review.mjs .held-fixed-preview held-fixed-probe-report.json > "$RUNNER_TEMP/final-build.log" 2>&1 || { echo "Final content or inventory gate blocked"; exit 1; }
+          cat scripts/final-release/evidence/build-receipt.json
+      - name: Closed manifest and full SHA256 transport roundtrip
+        env:
+          HELD_ROOT: .held-fixed-preview
+        run: |
+          node --test scripts/final-release/tests/router.test.mjs > "$RUNNER_TEMP/router.log" 2>&1 || { echo "Router gate blocked"; exit 1; }
+          grep -E '^# (tests|pass|fail) [0-9]+$' "$RUNNER_TEMP/router.log"
+      - name: Install pinned Chromium
+        run: |
+          npm install --prefix "$RUNNER_TEMP/held-fixed-playwright" --no-save --package-lock=false --no-audit --no-fund playwright@1.64.1
+          ln -s "$RUNNER_TEMP/held-fixed-playwright/node_modules/playwright" node_modules/playwright
+          "$RUNNER_TEMP/held-fixed-playwright/node_modules/.bin/playwright" install chromium
+      - name: New router browser 254 conditions and 117 mobile conditions
+        env:
+          HELD_ROOT: .held-fixed-preview
+        run: |
+          node scripts/final-release/tests/browser.mjs
+      - name: Existing real local workerd HTTP and navigation gate
+        run: |
+          set -e
+          npx --no-install wrangler dev --local --config wrangler.held-fixed-local.jsonc --port 4176 --ip 127.0.0.1 --log-level error > "$RUNNER_TEMP/held-workerd.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 45); do
+            if curl -fsS http://127.0.0.1:4176/from/2019 -o /dev/null 2>/dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:4176/from/2019 -o /dev/null
+          HELD_TEST_ORIGIN=http://127.0.0.1:4176 node scripts/held-fixed-browser.mjs .held-fixed-preview held-fixed-workerd-report.json > "$RUNNER_TEMP/held-workerd-test.log" 2>&1 || { echo "workerd transport gate blocked"; exit 1; }
+          echo "workerd transport and navigation: passed"
+      - name: Record non-content evidence only
+        run: |
+          echo 'Release still HOLD; no deployment, no external upload, no secrets, no public content artifact.' >> "$GITHUB_STEP_SUMMARY"
+          cat scripts/final-release/evidence/build-receipt.json >> "$GITHUB_STEP_SUMMARY"
+          cat scripts/final-release/evidence/browser.json >> "$GITHUB_STEP_SUMMARY"

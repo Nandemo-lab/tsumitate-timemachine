@@ -23,7 +23,7 @@ export default function GuideEeat({ lastUpdated }: Props) {
       <div className="flex items-start gap-1.5">
         <Database className="h-3 w-3 text-slate-500 flex-shrink-0 mt-0.5" />
         <p className="text-xs text-slate-500 leading-relaxed">
-          各節の一次情報と検証済み月次データを照合し、制度記事は公式情報の確認日も記録しています。値の出所と更新方法は
+          各節の一次情報を照合し、制度記事は公式情報の確認日も記録しています。本人条件の計算と情報の更新方法は
           <Link href="/about" className="mx-1 font-semibold text-[#236B8E] underline underline-offset-2">
             編集・検証方針
           </Link>

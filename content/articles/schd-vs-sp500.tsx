@@ -190,7 +190,7 @@ export default function ArticleContent({ meta }: { meta: ArticleMeta }) {
         <div className="rounded-xl bg-amber-500/8 border border-amber-500/20 p-4 flex items-start gap-3">
           <AlertTriangle className="h-4 w-4 text-orange-600 flex-shrink-0 mt-0.5" />
           <p className="text-xs text-slate-700 leading-relaxed">
-            高配当株中心という商品特性だけで、将来の下落耐性や回復速度が保証されるわけではありません。SCHDの検証済み月次実績が揃うまでは、S&amp;P500との数値比較を参考情報としても優劣判断に使用しません。
+            高配当株中心という商品特性だけで、将来の下落耐性や回復速度が保証されるわけではありません。第三者の過去実績による数値比較は表示しません。
           </p>
         </div>
       </section>
@@ -300,7 +300,7 @@ export default function ArticleContent({ meta }: { meta: ArticleMeta }) {
           {[
             {
               q: "SCHDとS&P500はトータルリターンでどちらが高いですか？",
-              a: "当サイトでは、S&P500はA品質の検証済み月次実績、SCHDはG品質の原典未検証データです。このため、両者のトータルリターンの優劣を同じ確度で判定していません。配当を受け取るか再投資するかでも結果は変わります。",
+              a: "当サイトは両者の過去のトータルリターンを掲載しません。商品構造を比較し、実績の比較は商品・通貨・費用・分配金再投資の定義をそろえた原資料で確認してください。" ,
             },
             {
               q: "配当投資とインデックス投資はどちらが得ですか？",
@@ -341,7 +341,7 @@ export default function ArticleContent({ meta }: { meta: ArticleMeta }) {
       <section id="section-11" className="space-y-4">
         <SectionHeading index={11} title="積立タイムマシンで実際に確かめよう" />
         <p className="text-sm text-slate-700 leading-relaxed">
-          比較ページでは、投資対象や費用、データ品質の違いを確認できます。SCHDの検証済み実績が揃うまでは、積立結果の数値比較は表示しません。
+          比較ページでは投資対象や費用、商品構造の違いを確認できます。第三者の過去の実績比較は表示しません。
           表示できる項目と、未検証のため表示しない項目を区別しています。
           <Link href="/tools/fee-impact" className="ml-1 underline">費用差の仮定計算</Link>を使う場合も、SCHDの未検証実績を将来利回りに転用しません。
         </p>

@@ -315,7 +315,7 @@ export default function ArticleContent({ meta }: { meta: ArticleMeta }) {
       <section id="section-9" className="space-y-4">
         <SectionHeading index={9} title="積立タイムマシンで実際に確かめよう" />
         <p className="text-sm text-slate-700 leading-relaxed">
-          比較ページでは、投資対象や費用、データ品質の違いを確認できます。SCHDの検証済み実績が揃うまでは、積立結果の数値比較は表示しません。
+          比較ページでは、投資対象や費用、商品構造の違いを確認できます。第三者の過去実績の数値比較は表示しません。
           表示できる項目と、未検証のため表示しない項目を区別しています。
           <Link href="/tools/product-check" className="ml-1 underline">商品・指数・通貨と費用を分ける確認表</Link>も併用してください。VYMだけの過去実績をSCHDとの優劣に読み替えません。
         </p>
