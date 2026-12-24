@@ -27,11 +27,18 @@ jobs:
         with:
           node-version: '20'
           cache: npm
-      - run: npm ci
-      - run: npm run build
+      - run: |
+          source "$GITHUB_WORKSPACE/scripts/final-release/private-ci-log.sh"
+          npm ci
+      - run: |
+          source "$GITHUB_WORKSPACE/scripts/final-release/private-ci-log.sh"
+          npm run build
       - name: Check 12 held monthly routes and referenced JS
-        run: node scripts/monthly-held-rights-audit.mjs
+        run: |
+          source "$GITHUB_WORKSPACE/scripts/final-release/private-ci-log.sh"
+          node scripts/monthly-held-rights-audit.mjs
       - name: Check QA and content value boundaries
         run: |
+          source "$GITHUB_WORKSPACE/scripts/final-release/private-ci-log.sh"
           npm run qa
           node scripts/compare-return-audit.mjs

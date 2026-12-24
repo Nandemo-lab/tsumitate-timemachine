@@ -36,62 +36,100 @@ jobs:
           node-version: '20'
           cache: npm
       - name: Install pinned dependencies
-        run: npm ci
+        run: |
+          source "$GITHUB_WORKSPACE/scripts/final-release/private-ci-log.sh"
+          npm ci
       - name: Keep guide principal cards free of historical-result promises
-        run: node --test scripts/guide-principal-rights.test.mjs
+        run: |
+          source "$GITHUB_WORKSPACE/scripts/final-release/private-ci-log.sh"
+          node --test scripts/guide-principal-rights.test.mjs
       - name: Build actual source in isolated mode
         env:
           RIGHTS_SAFE_CANDIDATE: '1'
           NEXT_PUBLIC_RIGHTS_SAFE_CANDIDATE: '1'
-        run: npm run build
+        run: |
+          source "$GITHUB_WORKSPACE/scripts/final-release/private-ci-log.sh"
+          npm run build
       - name: Audit the full static output before extracting the rights-safe subset
         env:
           RIGHTS_SAFE_CANDIDATE: '1'
-        run: npm run qa
+        run: |
+          source "$GITHUB_WORKSPACE/scripts/final-release/private-ci-log.sh"
+          npm run qa
       - name: Verify structured-data warning scope
-        run: node --test scripts/qa-structured-data-policy.test.mjs
+        run: |
+          source "$GITHUB_WORKSPACE/scripts/final-release/private-ci-log.sh"
+          node --test scripts/qa-structured-data-policy.test.mjs
       - name: Verify advanced simulation event rollover
-        run: node scripts/advanced-simulation-audit.mjs
+        run: |
+          source "$GITHUB_WORKSPACE/scripts/final-release/private-ci-log.sh"
+          node scripts/advanced-simulation-audit.mjs
       - name: Verify funding timing assumptions
-        run: node scripts/funding-timing.test.mjs
+        run: |
+          source "$GITHUB_WORKSPACE/scripts/final-release/private-ci-log.sh"
+          node scripts/funding-timing.test.mjs
       - name: Verify goal and contribution schedule arithmetic
-        run: node scripts/goal-fee-simulation.test.mjs
+        run: |
+          source "$GITHUB_WORKSPACE/scripts/final-release/private-ci-log.sh"
+          node scripts/goal-fee-simulation.test.mjs
       - name: Verify two-plan timeline arithmetic
-        run: node scripts/plan-comparison.test.mjs
+        run: |
+          source "$GITHUB_WORKSPACE/scripts/final-release/private-ci-log.sh"
+          node scripts/plan-comparison.test.mjs
       - name: Verify numeric handoff without historical rows in URLs
-        run: node --test scripts/plan-handoff.test.mjs scripts/own-return-simulation.test.mjs scripts/own-portfolio-simulation.test.mjs
+        run: |
+          source "$GITHUB_WORKSPACE/scripts/final-release/private-ci-log.sh"
+          node --test scripts/plan-handoff.test.mjs scripts/own-return-simulation.test.mjs scripts/own-portfolio-simulation.test.mjs
       - name: Verify two-deadline budget arithmetic
-        run: node scripts/dual-goal-budget.test.mjs
+        run: |
+          source "$GITHUB_WORKSPACE/scripts/final-release/private-ci-log.sh"
+          node scripts/dual-goal-budget.test.mjs
       - name: Verify earmarked education and housing cash deadlines
-        run: node --test scripts/goal-cash-allocation.test.mjs
+        run: |
+          source "$GITHUB_WORKSPACE/scripts/final-release/private-ci-log.sh"
+          node --test scripts/goal-cash-allocation.test.mjs
       - name: Verify withdrawal sequence assumptions and funding bounds
-        run: node scripts/withdrawal-simulation.test.mjs
+        run: |
+          source "$GITHUB_WORKSPACE/scripts/final-release/private-ci-log.sh"
+          node scripts/withdrawal-simulation.test.mjs
       - name: Verify official product scope metadata without performance series
-        run: node scripts/product-selection.test.mjs
+        run: |
+          source "$GITHUB_WORKSPACE/scripts/final-release/private-ci-log.sh"
+          node scripts/product-selection.test.mjs
       - name: Extract assumption-only calculators and guides
-        run: node scripts/package-rights-safe-candidate.mjs
+        run: |
+          source "$GITHUB_WORKSPACE/scripts/final-release/private-ci-log.sh"
+          node scripts/package-rights-safe-candidate.mjs
       - name: Prepare unpublished candidate
         env:
           RIGHTS_SAFE_PUBLIC_ORIGIN: https://plan.tsumitate-timemachine.com
           RIGHTS_SAFE_SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
-        run: node scripts/prepare-rights-safe-public.mjs
+        run: |
+          source "$GITHUB_WORKSPACE/scripts/final-release/private-ci-log.sh"
+          node scripts/prepare-rights-safe-public.mjs
       - name: Audit routes, assets and historical data markers
         run: |
+          source "$GITHUB_WORKSPACE/scripts/final-release/private-ci-log.sh"
           node --test scripts/candidate-links.test.mjs
           node scripts/audit-rights-safe-public.mjs
       - name: Prepare exact-head OWNER approval evidence without publishing
         run: |
+          source "$GITHUB_WORKSPACE/scripts/final-release/private-ci-log.sh"
           curl --fail --location --retry 2 --max-time 20 https://tsumitate-timemachine.com/sitemap.xml -o /tmp/tsumitate-live-sitemap.xml
           node scripts/write-release-approval.mjs rights-safe-public-candidate/manifest.json /tmp/tsumitate-live-sitemap.xml "${{ github.event.pull_request.head.sha || github.sha }}" release-evidence docs/production-baseline-2026-12-04.json
       - name: Verify the read-only post-release audit contract
-        run: node --test scripts/staged-release-live-audit.test.mjs
+        run: |
+          source "$GITHUB_WORKSPACE/scripts/final-release/private-ci-log.sh"
+          node --test scripts/staged-release-live-audit.test.mjs
       - name: Record reproducible artifact manifest
         run: |
+          source "$GITHUB_WORKSPACE/scripts/final-release/private-ci-log.sh"
           find rights-safe-public-candidate -type f -print0 | sort -z | xargs -0 sha256sum > rights-safe-public-candidate.sha256
           wc -l rights-safe-public-candidate.sha256
           du -sh rights-safe-public-candidate
       - name: Save reviewed candidate for the PR
         uses: actions/upload-artifact@v4
+        if: ${{ success() && (!(github.event_name == 'pull_request' && github.base_ref == 'main' && github.head_ref == 'codex/final-main-integration-20261224')) }}
         with:
           name: independent-calculators-${{ github.sha }}
           path: |
@@ -100,3 +138,14 @@ jobs:
             release-evidence/
           retention-days: 7
           if-no-files-found: error
+      - name: Seal main-integration evidence without changing test results
+        id: seal_integration
+        if: ${{ success() && (github.event_name == 'pull_request' && github.base_ref == 'main' && github.head_ref == 'codex/final-main-integration-20261224') }}
+        run: bash scripts/final-release/seal-pr-evidence.sh --require-files "$RUNNER_TEMP/tsum-pr-evidence.cms" rights-safe-public-candidate/ rights-safe-public-candidate.sha256 release-evidence/
+      - uses: actions/upload-artifact@v4
+        if: ${{ success() && (github.event_name == 'pull_request' && github.base_ref == 'main' && github.head_ref == 'codex/final-main-integration-20261224' && steps.seal_integration.outcome == 'success') }}
+        with:
+          name: independent-calculators-${{ github.sha }}-sealed
+          path: ${{ runner.temp }}/tsum-pr-evidence.cms
+          if-no-files-found: error
+          retention-days: 1

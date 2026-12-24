@@ -31,12 +31,19 @@ jobs:
         with:
           node-version: '20'
           cache: npm
-      - run: npm ci
-      - run: npm run build
+      - run: |
+          source "$GITHUB_WORKSPACE/scripts/final-release/private-ci-log.sh"
+          npm ci
+      - run: |
+          source "$GITHUB_WORKSPACE/scripts/final-release/private-ci-log.sh"
+          npm run build
       - name: Check two held rankings, personal arithmetic and bundled assets
-        run: node scripts/ranking-held-rights-audit.mjs
+        run: |
+          source "$GITHUB_WORKSPACE/scripts/final-release/private-ci-log.sh"
+          node scripts/ranking-held-rights-audit.mjs
       - name: Start local full candidate
         run: |
+          source "$GITHUB_WORKSPACE/scripts/final-release/private-ci-log.sh"
           ./node_modules/.bin/next start -p 4177 -H 127.0.0.1 > /tmp/current-rights-http.log 2>&1 &
           for i in $(seq 1 30); do
             if curl -fsS http://127.0.0.1:4177/sitemap.xml >/dev/null; then exit 0; fi
@@ -45,6 +52,10 @@ jobs:
           cat /tmp/current-rights-http.log
           exit 1
       - name: Check all sitemap URLs and current rights-safe product decisions
-        run: node scripts/compare-return-audit.mjs --server http://127.0.0.1:4177
+        run: |
+          source "$GITHUB_WORKSPACE/scripts/final-release/private-ci-log.sh"
+          node scripts/compare-return-audit.mjs --server http://127.0.0.1:4177
       - name: Check NISA eligibility sources and visible FAQ over HTTP
-        run: node scripts/nisa-ranking-eligibility-http.mjs http://127.0.0.1:4177
+        run: |
+          source "$GITHUB_WORKSPACE/scripts/final-release/private-ci-log.sh"
+          node scripts/nisa-ranking-eligibility-http.mjs http://127.0.0.1:4177

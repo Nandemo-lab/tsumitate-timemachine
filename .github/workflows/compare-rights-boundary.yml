@@ -21,8 +21,18 @@ jobs:
         with:
           node-version: '22'
           cache: npm
-      - run: npm ci
-      - run: npm run build:cloudflare
-      - run: node scripts/compare-shared-series-boundary.mjs
-      - run: node scripts/content-trust-audit.mjs
-      - run: npm run qa
+      - run: |
+          source "$GITHUB_WORKSPACE/scripts/final-release/private-ci-log.sh"
+          npm ci
+      - run: |
+          source "$GITHUB_WORKSPACE/scripts/final-release/private-ci-log.sh"
+          npm run build:cloudflare
+      - run: |
+          source "$GITHUB_WORKSPACE/scripts/final-release/private-ci-log.sh"
+          node scripts/compare-shared-series-boundary.mjs
+      - run: |
+          source "$GITHUB_WORKSPACE/scripts/final-release/private-ci-log.sh"
+          node scripts/content-trust-audit.mjs
+      - run: |
+          source "$GITHUB_WORKSPACE/scripts/final-release/private-ci-log.sh"
+          npm run qa

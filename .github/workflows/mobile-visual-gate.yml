@@ -16,7 +16,9 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - run: node --test .github/scripts/mobile-gate-scope.test.mjs
+      - run: |
+          source "$GITHUB_WORKSPACE/scripts/final-release/private-ci-log.sh"
+          node --test .github/scripts/mobile-gate-scope.test.mjs
       - name: Run the full mobile gate unless changes are restricted to reviewed audits
         id: scope
         uses: actions/github-script@v7
@@ -43,39 +45,87 @@ jobs:
         with:
           node-version: '22'
           cache: npm
-      - run: npm ci
-      - run: npm install --no-save --package-lock=false playwright@1.64.1
-      - run: npx playwright install --with-deps chromium
-      - run: node --test scripts/receipt-delay-stress.test.mjs scripts/mortgage-timed-cash.test.mjs scripts/phase-r-cash-bridge.test.mjs scripts/move-overlap-cash.test.mjs scripts/tuition-payment-choice.test.mjs scripts/mortgage-refinance-cash.test.mjs scripts/rent-buy-education-cash.test.mjs
-      - run: node --experimental-strip-types --test tests/education-cashflow.test.mjs
-      - run: node --experimental-strip-types --test tests/nisa-year-room.test.mjs
-      - run: node --experimental-strip-types --test tests/month-end-savings.test.mjs
-      - run: node --experimental-strip-types --test tests/mortgage-prepay-methods.test.mjs
-      - run: npm run build
+      - run: |
+          source "$GITHUB_WORKSPACE/scripts/final-release/private-ci-log.sh"
+          npm ci
+      - run: |
+          source "$GITHUB_WORKSPACE/scripts/final-release/private-ci-log.sh"
+          npm install --no-save --package-lock=false playwright@1.64.1
+      - run: |
+          source "$GITHUB_WORKSPACE/scripts/final-release/private-ci-log.sh"
+          npx playwright install --with-deps chromium
+      - run: |
+          source "$GITHUB_WORKSPACE/scripts/final-release/private-ci-log.sh"
+          node --test scripts/receipt-delay-stress.test.mjs scripts/mortgage-timed-cash.test.mjs scripts/phase-r-cash-bridge.test.mjs scripts/move-overlap-cash.test.mjs scripts/tuition-payment-choice.test.mjs scripts/mortgage-refinance-cash.test.mjs scripts/rent-buy-education-cash.test.mjs
+      - run: |
+          source "$GITHUB_WORKSPACE/scripts/final-release/private-ci-log.sh"
+          node --experimental-strip-types --test tests/education-cashflow.test.mjs
+      - run: |
+          source "$GITHUB_WORKSPACE/scripts/final-release/private-ci-log.sh"
+          node --experimental-strip-types --test tests/nisa-year-room.test.mjs
+      - run: |
+          source "$GITHUB_WORKSPACE/scripts/final-release/private-ci-log.sh"
+          node --experimental-strip-types --test tests/month-end-savings.test.mjs
+      - run: |
+          source "$GITHUB_WORKSPACE/scripts/final-release/private-ci-log.sh"
+          node --experimental-strip-types --test tests/mortgage-prepay-methods.test.mjs
+      - run: |
+          source "$GITHUB_WORKSPACE/scripts/final-release/private-ci-log.sh"
+          npm run build
       - name: Keep AdSense resubmission behind production evidence and OWNER review
         run: |
+          source "$GITHUB_WORKSPACE/scripts/final-release/private-ci-log.sh"
           npm run adsense-resubmission-gate-test
           npm run adsense-resubmission-gate
       - name: Start isolated preview
         run: |
+          source "$GITHUB_WORKSPACE/scripts/final-release/private-ci-log.sh"
           npx next start -p 3000 > /tmp/finance-preview.log 2>&1 &
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:3000/ >/dev/null && break; sleep 1; done
-      - run: node scripts/guide-month-end-browser.mjs
-      - run: node scripts/guide-nisa-age-scope-browser.mjs
-      - run: node scripts/guide-nisa-reuse-browser.mjs
-      - run: node scripts/guide-old-nisa-source-browser.mjs
-      - run: node scripts/guide-nisa-household-browser.mjs
-      - run: node scripts/guide-nisa-beginner-browser.mjs
-      - run: node scripts/mortgage-prepay-methods-browser.mjs
-      - run: node scripts/guide-nisa-two-frames-browser.mjs
-      - run: node scripts/mobile-visual-gate.mjs
-      - run: node scripts/receipt-delay-stress-browser.mjs
-      - run: node scripts/parental-leave-cash-browser.mjs
-      - run: node scripts/move-overlap-cash-browser.mjs
-      - run: node scripts/big-payment-decisions-browser.mjs
-      - run: npm run browser:ranking-adsense-phase-m
+      - run: |
+          source "$GITHUB_WORKSPACE/scripts/final-release/private-ci-log.sh"
+          node scripts/guide-month-end-browser.mjs
+      - run: |
+          source "$GITHUB_WORKSPACE/scripts/final-release/private-ci-log.sh"
+          node scripts/guide-nisa-age-scope-browser.mjs
+      - run: |
+          source "$GITHUB_WORKSPACE/scripts/final-release/private-ci-log.sh"
+          node scripts/guide-nisa-reuse-browser.mjs
+      - run: |
+          source "$GITHUB_WORKSPACE/scripts/final-release/private-ci-log.sh"
+          node scripts/guide-old-nisa-source-browser.mjs
+      - run: |
+          source "$GITHUB_WORKSPACE/scripts/final-release/private-ci-log.sh"
+          node scripts/guide-nisa-household-browser.mjs
+      - run: |
+          source "$GITHUB_WORKSPACE/scripts/final-release/private-ci-log.sh"
+          node scripts/guide-nisa-beginner-browser.mjs
+      - run: |
+          source "$GITHUB_WORKSPACE/scripts/final-release/private-ci-log.sh"
+          node scripts/mortgage-prepay-methods-browser.mjs
+      - run: |
+          source "$GITHUB_WORKSPACE/scripts/final-release/private-ci-log.sh"
+          node scripts/guide-nisa-two-frames-browser.mjs
+      - run: |
+          source "$GITHUB_WORKSPACE/scripts/final-release/private-ci-log.sh"
+          node scripts/mobile-visual-gate.mjs
+      - run: |
+          source "$GITHUB_WORKSPACE/scripts/final-release/private-ci-log.sh"
+          node scripts/receipt-delay-stress-browser.mjs
+      - run: |
+          source "$GITHUB_WORKSPACE/scripts/final-release/private-ci-log.sh"
+          node scripts/parental-leave-cash-browser.mjs
+      - run: |
+          source "$GITHUB_WORKSPACE/scripts/final-release/private-ci-log.sh"
+          node scripts/move-overlap-cash-browser.mjs
+      - run: |
+          source "$GITHUB_WORKSPACE/scripts/final-release/private-ci-log.sh"
+          node scripts/big-payment-decisions-browser.mjs
+      - run: |
+          source "$GITHUB_WORKSPACE/scripts/final-release/private-ci-log.sh"
+          npm run browser:ranking-adsense-phase-m
       - uses: actions/upload-artifact@v5
-        if: always()
+        if: ${{ always() && (!(github.event_name == 'pull_request' && github.base_ref == 'main' && github.head_ref == 'codex/final-main-integration-20261224')) }}
         with:
           name: mobile-evidence
           path: |
@@ -84,3 +134,14 @@ jobs:
             move-overlap-cash-evidence/
             big-payment-decisions-evidence/
           retention-days: 7
+      - name: Seal main-integration evidence without changing test results
+        id: seal_integration
+        if: ${{ always() && (github.event_name == 'pull_request' && github.base_ref == 'main' && github.head_ref == 'codex/final-main-integration-20261224') }}
+        run: bash scripts/final-release/seal-pr-evidence.sh --allow-empty "$RUNNER_TEMP/tsum-pr-evidence.cms" mobile-evidence/ parental-leave-cash-evidence/ move-overlap-cash-evidence/ big-payment-decisions-evidence/
+      - uses: actions/upload-artifact@v5
+        if: ${{ always() && (github.event_name == 'pull_request' && github.base_ref == 'main' && github.head_ref == 'codex/final-main-integration-20261224' && steps.seal_integration.outcome == 'success') }}
+        with:
+          name: mobile-evidence-sealed
+          path: ${{ runner.temp }}/tsum-pr-evidence.cms
+          if-no-files-found: error
+          retention-days: 1

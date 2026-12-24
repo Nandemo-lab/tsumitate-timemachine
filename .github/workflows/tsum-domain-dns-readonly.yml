@@ -25,8 +25,11 @@ jobs:
           node-version: '24'
       - name: Assert syntax and no TXT exposure in snapshot
         run: |
+          source "$GITHUB_WORKSPACE/scripts/final-release/private-ci-log.sh"
           node --check scripts/tsum-domain-dns-readonly.mjs
           node scripts/tsum-domain-dns-readonly.mjs --selftest
           node --test scripts/tsum-domain-dns-audit.test.mjs
       - name: Compare both current authorities and recursive resolvers with approved DNS snapshot
-        run: node scripts/tsum-domain-dns-readonly.mjs --live
+        run: |
+          source "$GITHUB_WORKSPACE/scripts/final-release/private-ci-log.sh"
+          node scripts/tsum-domain-dns-readonly.mjs --live

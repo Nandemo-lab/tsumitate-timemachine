@@ -15,5 +15,9 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - run: node --test scripts/ci-permission-boundary.test.mjs
-      - run: node scripts/ci-permission-boundary.mjs
+      - run: |
+          source "$GITHUB_WORKSPACE/scripts/final-release/private-ci-log.sh"
+          node --test scripts/ci-permission-boundary.test.mjs
+      - run: |
+          source "$GITHUB_WORKSPACE/scripts/final-release/private-ci-log.sh"
+          node scripts/ci-permission-boundary.mjs

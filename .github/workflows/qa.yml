@@ -25,16 +25,23 @@ jobs:
           cache: "npm"
 
       - name: Install dependencies
-        run: npm ci
+        run: |
+          source "$GITHUB_WORKSPACE/scripts/final-release/private-ci-log.sh"
+          npm ci
 
       - name: Lint
-        run: npm run lint
+        run: |
+          source "$GITHUB_WORKSPACE/scripts/final-release/private-ci-log.sh"
+          npm run lint
 
       - name: Build
-        run: npm run build
+        run: |
+          source "$GITHUB_WORKSPACE/scripts/final-release/private-ci-log.sh"
+          npm run build
 
       - name: Start production server
         run: |
+          source "$GITHUB_WORKSPACE/scripts/final-release/private-ci-log.sh"
           npx next start -p 3000 &
           for i in $(seq 1 30); do
             if curl -sf http://localhost:3000 > /dev/null; then
@@ -46,10 +53,14 @@ jobs:
           done
 
       - name: Run QA check
-        run: npm run qa:live
+        run: |
+          source "$GITHUB_WORKSPACE/scripts/final-release/private-ci-log.sh"
+          npm run qa:live
 
       - name: Verify historical content evidence against current pages
-        run: npm run content-value-audit http://localhost:3000
+        run: |
+          source "$GITHUB_WORKSPACE/scripts/final-release/private-ci-log.sh"
+          npm run content-value-audit http://localhost:3000
 
       - name: Setup Node.js for calculation regression tests
         uses: actions/setup-node@v7
@@ -57,11 +68,17 @@ jobs:
           node-version: "24"
 
       - name: Check education cashflow calculations
-        run: node --experimental-strip-types --test tests/education-cashflow.test.mjs
+        run: |
+          source "$GITHUB_WORKSPACE/scripts/final-release/private-ci-log.sh"
+          node --experimental-strip-types --test tests/education-cashflow.test.mjs
 
       - name: Check adult NISA year-room calculations
-        run: node --experimental-strip-types --test tests/nisa-year-room.test.mjs
+        run: |
+          source "$GITHUB_WORKSPACE/scripts/final-release/private-ci-log.sh"
+          node --experimental-strip-types --test tests/nisa-year-room.test.mjs
 
       - name: Stop server
         if: always()
-        run: pkill -f "next start" || true
+        run: |
+          source "$GITHUB_WORKSPACE/scripts/final-release/private-ci-log.sh"
+          pkill -f "next start" || true
