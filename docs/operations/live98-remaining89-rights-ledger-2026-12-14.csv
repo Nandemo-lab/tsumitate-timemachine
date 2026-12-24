@@ -1,0 +1,90 @@
+path,route_family,pinned_main_e356_source_signal,live_content_observation,rights_release_status
+/,home,source: historical calculator component; HTML exposure unconfirmed,not individually fetched in this audit,permission not confirmed; route review required
+/about,static or index,source: no route-level historical calculation identified; body not fully cleared,not individually fetched in this audit,permission not confirmed; route review required
+/about/data-sources,data explanation,source: historical NAV observation example,web-open NAV example,permission not confirmed; route review required
+/terms,static or index,source: no route-level historical calculation identified; body not fully cleared,not individually fetched in this audit,permission not confirmed; route review required
+/privacy,static or index,source: no route-level historical calculation identified; body not fully cleared,not individually fetched in this audit,permission not confirmed; route review required
+/disclaimer,static or index,source: no route-level historical calculation identified; body not fully cleared,not individually fetched in this audit,permission not confirmed; route review required
+/ad-policy,static or index,source: no route-level historical calculation identified; body not fully cleared,not individually fetched in this audit,permission not confirmed; route review required
+/contact,static or index,source: no route-level historical calculation identified; body not fully cleared,not individually fetched in this audit,permission not confirmed; route review required
+/orukan,product landing,source: historical product calculation,not individually fetched in this audit,permission not confirmed; route review required
+/sp500,product landing,source: historical product calculation,not individually fetched in this audit,permission not confirmed; route review required
+/nasdaq100,product landing,source: historical product calculation,not individually fetched in this audit,permission not confirmed; route review required
+/vti,product landing,source: historical product calculation,not individually fetched in this audit,permission not confirmed; route review required
+/vt,product landing,source: historical product calculation,not individually fetched in this audit,permission not confirmed; route review required
+/fund/orukan,product profile,source: historical product calculation,not individually fetched in this audit,permission not confirmed; route review required
+/fund/sp500,product profile,source: historical product calculation,not individually fetched in this audit,permission not confirmed; route review required
+/fund/nasdaq100,product profile,source: historical product calculation,not individually fetched in this audit,permission not confirmed; route review required
+/fund/schd,product profile,source: G-series branch; body not fully cleared,not individually fetched in this audit,permission not confirmed; route review required
+/fund/vym,product profile,source: historical product calculation,web-open historical balance,permission not confirmed; route review required
+/fund/vti,product profile,source: historical product calculation,not individually fetched in this audit,permission not confirmed; route review required
+/fund/fangplus,product profile,source: historical product calculation,not individually fetched in this audit,permission not confirmed; route review required
+/compare/orukan-vs-sp500,comparison,source: historical two-product calculation,web-open historical balance and CAGR,permission not confirmed; route review required
+/compare/sp500-vs-nasdaq100,comparison,source: historical two-product calculation,not individually fetched in this audit,permission not confirmed; route review required
+/compare/orukan-vs-nasdaq100,comparison,source: historical two-product calculation,not individually fetched in this audit,permission not confirmed; route review required
+/compare/vti-vs-orukan,comparison,source: historical two-product calculation,not individually fetched in this audit,permission not confirmed; route review required
+/compare/schd-vs-vym,comparison,source: G-series branch; body not fully cleared,not individually fetched in this audit,permission not confirmed; route review required
+/compare/nasdaq100-vs-fangplus,comparison,source: historical two-product calculation,not individually fetched in this audit,permission not confirmed; route review required
+/compare/vt-vs-orukan,comparison,source: historical two-product calculation,not individually fetched in this audit,permission not confirmed; route review required
+/compare/vti-vs-sp500,comparison,source: historical two-product calculation,not individually fetched in this audit,permission not confirmed; route review required
+/compare/schd-vs-sp500,comparison,source: G-series branch; body not fully cleared,not individually fetched in this audit,permission not confirmed; route review required
+/compare/orukan-vs-schd,comparison,source: G-series branch; body not fully cleared,not individually fetched in this audit,permission not confirmed; route review required
+/compare/orukan-vs-fangplus,comparison,source: historical two-product calculation,not individually fetched in this audit,permission not confirmed; route review required
+/compare/vt-vs-sp500,comparison,source: historical two-product calculation,not individually fetched in this audit,permission not confirmed; route review required
+/compare/orukan-vs-vym,comparison,source: historical two-product calculation,not individually fetched in this audit,permission not confirmed; route review required
+/compare/vti-vs-nasdaq100,comparison,source: historical two-product calculation,not individually fetched in this audit,permission not confirmed; route review required
+/compare/india-vs-emerging,comparison,source: historical two-product calculation,not individually fetched in this audit,permission not confirmed; route review required
+/guide/nisa-beginner,guide,source: simRows -> historical calculation,not individually fetched in this audit,permission not confirmed; route review required
+/guide/index-investing,guide,source: simRows -> historical calculation,not individually fetched in this audit,permission not confirmed; route review required
+/guide/how-to-start,guide,source: simRows -> historical calculation,not individually fetched in this audit,permission not confirmed; route review required
+/guide/dollar-cost-averaging,guide,source: simRows -> historical calculation,not individually fetched in this audit,permission not confirmed; route review required
+/guide/retirement-investing,guide,source: simRows -> historical calculation,web-open historical balance,permission not confirmed; route review required
+/guide/orukan-yameta-houga-ii,guide,source: simRows -> historical calculation,not individually fetched in this audit,permission not confirmed; route review required
+/guide/sp500-booraku-taisho,guide,source: simRows -> historical calculation,not individually fetched in this audit,permission not confirmed; route review required
+/guide/orukan-ippon-de-ii,guide,source: simRows -> historical calculation,not individually fetched in this audit,permission not confirmed; route review required
+/guide/nisa-tsumitate-ikura,guide,source: simRows -> historical calculation,not individually fetched in this audit,permission not confirmed; route review required
+/guide/nisa-wariate-osusume,guide,source: simRows -> historical calculation,not individually fetched in this audit,permission not confirmed; route review required
+/guide/tsumitate-nansnen-keizoku,guide,source: simRows -> historical calculation,not individually fetched in this audit,permission not confirmed; route review required
+/guide/index-shippai-pattern,guide,source: simRows -> historical calculation,not individually fetched in this audit,permission not confirmed; route review required
+/guide/tsumitate-vs-ikkatu,guide,source: simRows -> historical calculation,not individually fetched in this audit,permission not confirmed; route review required
+/guide/tsumitate-torikuzushi,guide,source: simRows -> historical calculation,not individually fetched in this audit,permission not confirmed; route review required
+/guide/nisa-tsumitate-vs-seicho,guide,source: simRows -> historical calculation,not individually fetched in this audit,permission not confirmed; route review required
+/guide/nisa-vs-tokutei-tax,guide,source: simRows -> historical calculation,not individually fetched in this audit,permission not confirmed; route review required
+/guide/nisa-waku-tsukaikitta-ato,guide,source: simRows -> historical calculation,not individually fetched in this audit,permission not confirmed; route review required
+/guide/bunpaikin-to-zeikin,guide,source: simRows -> historical calculation,not individually fetched in this audit,permission not confirmed; route review required
+/guide/songai-tsuusan-kurikoshi-koujo,guide,source: simRows -> historical calculation,not individually fetched in this audit,permission not confirmed; route review required
+/guide/gaikoku-zeigaku-koujo,guide,source: simRows -> historical calculation,not individually fetched in this audit,permission not confirmed; route review required
+/guide/tokutei-ippan-nisa-kouza-chigai,guide,source: simRows -> historical calculation,not individually fetched in this audit,permission not confirmed; route review required
+/guide/haitoukin-uketori-houhou,guide,source: simRows -> historical calculation,not individually fetched in this audit,permission not confirmed; route review required
+/guide/toushi-kakuteishinkoku-necessary-cases,guide,source: simRows -> historical calculation,not individually fetched in this audit,permission not confirmed; route review required
+/guide/kyuu-nisa-kara-ikou,guide,source: simRows -> historical calculation,not individually fetched in this audit,permission not confirmed; route review required
+/guide/junior-nisa-shuuryou-go,guide,source: simRows -> historical calculation,not individually fetched in this audit,permission not confirmed; route review required
+/guide/nisa-kinyuukikan-henkou,guide,source: simRows -> historical calculation,not individually fetched in this audit,permission not confirmed; route review required
+/guide/booraku-tsumitate-yameru,guide,source: simRows -> historical calculation,not individually fetched in this audit,permission not confirmed; route review required
+/guide/shinnisa-booraku-dousuru,guide,source: simRows -> historical calculation,not individually fetched in this audit,permission not confirmed; route review required
+/guide/lehman-kyuu-tsumitate-kensho,guide,source: simRows -> historical calculation,not individually fetched in this audit,permission not confirmed; route review required
+/guide/shinnisa-schd-kaeru,guide,source: simRows -> historical calculation,not individually fetched in this audit,permission not confirmed; route review required
+/guide/ikkatsu-vs-tsumitate-booraku,guide,source: simRows -> historical calculation,not individually fetched in this audit,permission not confirmed; route review required
+/guide/kodomo-nisa,guide,source: no simRows; body not fully cleared,not individually fetched in this audit,permission not confirmed; route review required
+/guide/kodomo-nisa-tsumitate-ikura,guide,source: simRows -> historical calculation,not individually fetched in this audit,permission not confirmed; route review required
+/guide/kodomo-nisa-orukan-vs-sp500,guide,source: simRows -> historical calculation,not individually fetched in this audit,permission not confirmed; route review required
+/guide/kodomo-nisa-vs-gakushi-hoken,guide,source: simRows -> historical calculation,not individually fetched in this audit,permission not confirmed; route review required
+/guide/kodomo-nisa-hikidashi,guide,source: no simRows; body not fully cleared,not individually fetched in this audit,permission not confirmed; route review required
+/guide/kodomo-nisa-daigaku-shikin-deguchi,guide,source: simRows -> historical calculation,not individually fetched in this audit,permission not confirmed; route review required
+/guide/kodomo-nisa-nansai-kara,guide,source: no simRows; body not fully cleared,not individually fetched in this audit,permission not confirmed; route review required
+/guide/kodomo-nisa-oya-nisa-tsukaiwake,guide,source: no simRows; body not fully cleared,not individually fetched in this audit,permission not confirmed; route review required
+/guide/saving-vs-investing,guide,source: simRows -> historical calculation,not individually fetched in this audit,permission not confirmed; route review required
+/guide/stock-fund-etf-difference,guide,source: no simRows; body not fully cleared,not individually fetched in this audit,permission not confirmed; route review required
+/guide/money-not-to-invest,guide,source: simRows -> historical calculation,not individually fetched in this audit,permission not confirmed; route review required
+/guide,static or index,source: no route-level historical calculation identified; body not fully cleared,not individually fetched in this audit,permission not confirmed; route review required
+/compare,static or index,source: no route-level historical calculation identified; body not fully cleared,not individually fetched in this audit,permission not confirmed; route review required
+/fund,static or index,source: no route-level historical calculation identified; body not fully cleared,not individually fetched in this audit,permission not confirmed; route review required
+/articles,static or index,source: no route-level historical calculation identified; body not fully cleared,not individually fetched in this audit,permission not confirmed; route review required
+/articles/orukan-vs-sp500,article,source: historical SimCard calculation,web-open historical balance,permission not confirmed; route review required
+/articles/orukan-vs-nasdaq100,article,source: historical SimCard calculation,not individually fetched in this audit,permission not confirmed; route review required
+/articles/sp500-vs-nasdaq100,article,source: historical SimCard calculation,not individually fetched in this audit,permission not confirmed; route review required
+/articles/schd-vs-vym,article,source: historical SimCard calculation,not individually fetched in this audit,permission not confirmed; route review required
+/articles/schd-vs-sp500,article,source: historical SimCard calculation,not individually fetched in this audit,permission not confirmed; route review required
+/articles/vti-vs-orukan,article,source: historical SimCard calculation,not individually fetched in this audit,permission not confirmed; route review required
+/ranking/nisa,ranking,source: historical ranking calculation; G-series branch needs review,not individually fetched in this audit,permission not confirmed; route review required
+/ranking/high-dividend,ranking,source: historical ranking calculation; G-series branch needs review,not individually fetched in this audit,permission not confirmed; route review required

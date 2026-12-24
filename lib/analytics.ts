@@ -18,6 +18,12 @@ interface CompareClickParams {
   fund_id: string;
 }
 
+interface PartnerOutboundParams {
+  partner_id: string;
+  surface: "ranking" | "guide" | "calculator_result";
+  placement: "after_decision_support" | "after_result";
+}
+
 export type EditorialContentType = "article" | "guide";
 
 interface EditorialEventParams {
@@ -149,4 +155,10 @@ export function trackDiscoveryClick(params: { contentType: DiscoveryContentType;
     content_type: params.contentType,
     category_id: params.categoryId,
   });
+}
+
+/** 承認済み紹介リンクの実クリックだけを計測する。URL、入力条件、計算結果は送らない。 */
+export function trackPartnerOutbound(params: PartnerOutboundParams) {
+  if (!/^[a-z0-9-]+$/.test(params.partner_id)) return;
+  track("partner_outbound_click", params);
 }

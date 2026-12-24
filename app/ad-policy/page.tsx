@@ -32,6 +32,16 @@ const SECTIONS = [
     title: "広告内容についての責任範囲",
     body: "第三者配信事業者による広告の内容・リンク先の安全性・正確性については、運営者は保証・責任を負いません。広告経由でアクセスしたサイトのご利用は、利用者ご自身の判断でお願いします。",
   },
+  {
+    icon: "🧾",
+    title: "紹介リンクを有効にする条件",
+    body: "紹介先、媒体条件、表示文言、計測項目を確認し、運営者が掲載を承認した導線だけを有効にします。条件や正式なリンクを確認できない案件は表示せず、報酬額だけを理由に特定の商品・口座・サービスを上位表示しません。",
+  },
+  {
+    icon: "📊",
+    title: "クリック計測の範囲",
+    body: "紹介リンクを掲載する場合は、案件・ページ種別・掲載位置のクリック数を改善判断に利用することがあります。積立額、資産額、検索語、計算結果などの入力内容を紹介先のクリック計測へ含めません。",
+  },
 ];
 
 export default function AdPolicyPage() {
@@ -52,7 +62,7 @@ export default function AdPolicyPage() {
         </div>
       </nav>
 
-      <div className="relative max-w-2xl mx-auto px-4 py-10 pb-20">
+      <main className="relative max-w-2xl mx-auto px-4 py-10 pb-20">
         <div className="flex items-center gap-3 mb-8">
           <div
             className="flex items-center justify-center h-10 w-10 rounded-xl"
@@ -100,7 +110,7 @@ export default function AdPolicyPage() {
             ← トップページへ戻る
           </Link>
         </div>
-      </div>
+      </main>
 
       <SiteFooter />
     </div>

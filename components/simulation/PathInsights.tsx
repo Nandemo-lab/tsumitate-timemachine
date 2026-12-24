@@ -40,10 +40,12 @@ export default function PathInsights({ result, title = "途中経過も確認す
             {hasShortfall ? formatCurrency(insights.worstShortfall) : "0円"}
           </p>
           <p className="mt-1 text-xs text-slate-500">
-            {insights.worstShortfallMonth ? `${insights.worstShortfallMonth}（${insights.worstShortfallRate.toFixed(1)}%）` : "該当なし"}
+            {insights.worstShortfallMonth ? `${insights.worstShortfallMonth}（同月の元本比${insights.rateAtWorstShortfall.toFixed(1)}%）` : "該当なし"}
           </p>
         </div>
       </div>
+
+      {insights.worstShortfallRateMonth && <p className="mt-3 text-xs leading-relaxed text-slate-600">元本に対する月末評価損率が最大だったのは{insights.worstShortfallRateMonth}の{insights.worstShortfallRate.toFixed(1)}%。円額が最大の月とは異なる場合があります。</p>}
 
       <div className="mt-4 flex items-start gap-2 rounded-xl bg-amber-400/[0.06] px-3 py-2.5 text-xs leading-relaxed text-amber-900">
         <TriangleAlert className="mt-0.5 h-3.5 w-3.5 flex-shrink-0" />

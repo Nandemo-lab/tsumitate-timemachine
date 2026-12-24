@@ -1,0 +1,32 @@
+name: Home rendered rights boundary
+on:
+  pull_request:
+    branches: ['codex/phase*-integrated-*']
+    paths:
+      - 'app/page.tsx'
+      - 'components/views/HomeView.tsx'
+      - 'components/layout/SiteFooter.tsx'
+      - 'components/visual/HomeEditorialIllustration.tsx'
+      - 'lib/article-footer-links.ts'
+      - 'scripts/compare-shared-series-boundary.mjs'
+      - 'scripts/content-trust-audit.mjs'
+      - '.github/workflows/home-rights-boundary.yml'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run build:cloudflare
+      - run: node scripts/compare-shared-series-boundary.mjs --require-home-safe
+      - run: node scripts/content-trust-audit.mjs
+      - run: npm run qa

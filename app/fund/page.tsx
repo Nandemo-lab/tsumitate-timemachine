@@ -1,9 +1,9 @@
-import Link from "next/link";
+import Link from "@/components/layout/HeldScopeLink";
 import { Metadata } from "next";
 import { ArrowRight, BookOpen } from "lucide-react";
 import { FUND_PAGES } from "@/lib/fund-seo-pages";
 import { FUNDS, FUND_CATEGORIES, formatExpenseRatio } from "@/lib/funds";
-import { getReturnSeriesDefinition } from "@/lib/return-series";
+import { getReturnSeriesDefinition } from "@/lib/return-series-metadata";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import SiteFooter from "@/components/layout/SiteFooter";
 import { PageVisualStory } from "@/components/visual/VisualStory";
@@ -54,7 +54,7 @@ export default function FundIndexPage() {
       <div className="min-h-dvh bg-[#FAFAF7] text-[#263A53]">
         <div className="mx-auto max-w-2xl px-4 pt-5"><Breadcrumbs items={[{ label: "銘柄解説" }]} /></div>
 
-        <div className="max-w-2xl mx-auto px-4 py-10 pb-20 space-y-8">
+        <main className="max-w-2xl mx-auto px-4 py-10 pb-20 space-y-8">
           <header className="space-y-2">
             <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 px-3 py-1">
               <BookOpen className="h-3 w-3 text-emerald-700" />
@@ -67,6 +67,12 @@ export default function FundIndexPage() {
               詳細解説のある7商品を、投資対象・費用・データ品質から比べられます。試算画面では全10系列を確認できます。
             </p>
           </header>
+
+          <section className="space-y-2 border-y border-[#D9E3E8] py-4 text-sm leading-7 text-slate-700">
+            <h2 className="text-base font-bold text-[#263A53]">指数と商品を分けて候補を絞る</h2>
+            <p>全世界株式に米国株式を足すと、同じ大型株を重ねる場合があります。VTIは現在Morningstar US Total Market Indexを参照する米国ETFで、かつてのCRSP指数名の資料も残っています。商品名や指数名が変わっても、対象と費用は運用会社の現行資料で確認してください。</p>
+            <p><Link href="/tools/product-check" className="underline underline-offset-4">全世界・米国・日本株・金の投資対象を並べる</Link>と、指数ルール、参考商品の費用、通貨、検証済みデータ期間を別々に確認できます。金や日本株はこの一覧に特定商品がないため、費用を他の投信から流用しません。</p>
+          </section>
 
           <section aria-labelledby="fund-list-title">
             <div className="mb-3 flex items-end justify-between gap-3">
@@ -113,7 +119,7 @@ export default function FundIndexPage() {
               正式商品名、投資対象、費用、NISA区分、設定日、検証可能な実績期間、一次情報を確認できます。利益額は条件をそろえた比較ページで確認します。
             </p>
           </section>
-        </div>
+        </main>
 
         <SiteFooter />
       </div>

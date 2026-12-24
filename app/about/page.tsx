@@ -46,7 +46,7 @@ export default function AboutPage() {
         </div>
       </nav>
 
-      <div className="max-w-2xl mx-auto px-4 py-10 pb-20 space-y-10">
+      <main className="max-w-2xl mx-auto px-4 py-10 pb-20 space-y-10">
 
         {/* ヘッダー */}
         <header className="space-y-3">
@@ -57,9 +57,33 @@ export default function AboutPage() {
             積立タイムマシンについて
           </h1>
           <p className="text-sm text-slate-600 leading-relaxed">
-            「もし2020年から毎月3万円だけ積み立てていたら、今いくらになっていたんだろう」——そんな問いへの答えを、実際の過去データで確かめられるツールです。
+            積立額や期間を変えたら何が変わるかを考えるためのサービスです。過去の数値を使う画面と、自分で利率や支払条件を入力する仮定計算を区別しています。過去データの出典と商用再利用条件は別々に確認しています。
+          </p>
+          <p className="text-sm text-slate-600 leading-relaxed">
+            過去の結果は、選んだ期間に何が起きたかを示すもので、これから同じ結果になるという予測ではありません。比較する際は積立額と期間を揃え、商品の設定前の期間や費用・税金の扱いも確認してください。
           </p>
         </header>
+
+        <section className="space-y-3" aria-labelledby="how-to-read-results">
+          <h2 id="how-to-read-results" className="text-base font-bold text-[#263A53]">結果を読むときの3つの確認</h2>
+          <ol className="grid gap-3 sm:grid-cols-3">
+            <li className="rounded-xl border border-[#E1E8EC] bg-white p-4 text-sm leading-relaxed text-slate-600">
+              <p className="font-bold text-[#263A53]">1. 比較期間を揃える</p>
+              <p className="mt-2">開始月や商品設定月が違うと、同じ積立額でも結果を単純には比べられません。</p>
+            </li>
+            <li className="rounded-xl border border-[#E1E8EC] bg-white p-4 text-sm leading-relaxed text-slate-600">
+              <p className="font-bold text-[#263A53]">2. 元本と増減を分ける</p>
+              <p className="mt-2">評価額だけで判断せず、積み立てた元本とその差額を見てください。</p>
+            </li>
+            <li className="rounded-xl border border-[#E1E8EC] bg-white p-4 text-sm leading-relaxed text-slate-600">
+              <p className="font-bold text-[#263A53]">3. 手取りとは区別する</p>
+              <p className="mt-2">売却時の税、売買費用、為替コストは結果に個別反映されていません。</p>
+            </li>
+          </ol>
+          <p className="text-xs leading-relaxed text-slate-600">
+            <Link href="/about/data-sources" className="text-[#236B8E] underline underline-offset-2">データと計算条件</Link>では、対象期間、配当・費用、月初積立の扱いと、照合済みデータの再利用条件を分けて説明しています。
+          </p>
+        </section>
 
         {/* なぜ作ったか */}
         <section className="space-y-3">
@@ -137,7 +161,7 @@ export default function AboutPage() {
             <div className="space-y-1.5">
               <p className="text-xs font-bold text-slate-700">投資助言ではありません</p>
               <p className="text-sm text-slate-500 leading-relaxed">
-                本サービスは教育・情報提供を目的としており、金融商品取引法に定める投資助言・代理業には該当しません。個別の投資判断はご自身の責任でお願いします。
+                本サービスは一般向けの情報と計算結果を示します。特定の銘柄の購入・売却や取引時期を個別に勧めるものではありません。計算結果は将来の成果を保証しないため、商品や契約条件は公式資料を確認したうえで判断してください。
               </p>
             </div>
             <div className="space-y-1.5">
@@ -176,6 +200,12 @@ export default function AboutPage() {
                 年間リターン・信託報酬などの数値は記事ごとに個別管理せず、サイト内の共通データを全ページで参照する仕組みにしています。これにより、データ更新時に記事間で数値がずれることを防いでいます。
               </p>
             </div>
+            <div className="space-y-1.5">
+              <p className="text-xs font-bold text-slate-700">誤りの連絡と訂正</p>
+              <p className="text-sm text-slate-500 leading-relaxed">
+                表示数値や計算条件に疑問がある場合は、該当ページのURL、入力した条件、気になった結果を<Link href="/contact" className="mx-1 text-[#236B8E] underline underline-offset-2">お問い合わせ</Link>からお知らせください。原資料と共通計算を照合し、誤りを確認した箇所を訂正します。制度変更は確認日と出典も見直します。
+              </p>
+            </div>
           </div>
         </section>
 
@@ -209,7 +239,7 @@ export default function AboutPage() {
             データの考え方
           </h2>
           <p className="text-sm text-slate-600 leading-relaxed">
-            各ファンドの年間リターンは、公開された指数データおよび運用会社の開示資料をもとに構成しています。計算方法・出典の詳細は
+            過去の積立結果は商品設定後の月次データを使い、指数の動きや別商品の実績を設定前の期間に継ぎ足しません。一次資料との数値照合と商用再利用の許諾は別の確認事項です。計算方法・出典と確認中の条件は
             <Link
               href="/about/data-sources"
               className="mx-1 text-[#236B8E] hover:text-[#236B8E] underline underline-offset-2 transition-colors"
@@ -292,7 +322,7 @@ export default function AboutPage() {
             ← トップページへ戻る
           </Link>
         </div>
-      </div>
+      </main>
 
       <SiteFooter />
     </div>

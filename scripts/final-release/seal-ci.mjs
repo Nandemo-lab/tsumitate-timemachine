@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {join} from 'node:path';
+import {execFileSync} from 'node:child_process';
+import {sealedExport,PIN} from './sealed-export.mjs';
+const here=import.meta.dirname,root=process.argv[2],out=process.argv[3];
+const read=n=>JSON.parse(readFileSync(join(here,'evidence',n)));
+const build=read('build-receipt.json'),browser=read('browser.json');
+const sha=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
+assert.equal(process.env.GITHUB_SHA,sha);assert.equal(process.env.GITHUB_REF,'refs/heads/codex/final-release-validation-20261224');
+assert.equal(build.sourceCandidate,sha);assert.match(build.inventorySha256,/^[a-f0-9]{64}$/);assert.match(build.fingerprint,/^[a-f0-9]{64}$/);
+assert.equal(build.files,946);assert.equal(build.routes,176);assert.equal(build.existing,98);assert.equal(build.indexable,92);assert.equal(build.noindex,84);assert.equal(build.knownMarkerScanPassed,true);assert.equal(build.releaseAllowed,false);
+for(const [name,n] of Object.entries({conditions:254,mobile:117,routes:176,calculation:4,externalRequests:0,httpErrors:0,pageErrors:0,cspViolations:0}))assert.equal(browser[name],n);
+assert.equal(browser.success,true);assert.deepEqual(browser.failures,[]);
+const pin={...PIN,sha,inventory:build.inventorySha256,fingerprint:build.fingerprint};
+console.log(JSON.stringify(sealedExport(root,join(here,'src'),join(here,'transfer-recipient.pem'),out,pin),null,2));

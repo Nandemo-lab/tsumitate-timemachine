@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { inHeldRouteScope } from "@/lib/held-route-scope";
 import { Metadata } from "next";
 import { ArrowRight, BookOpen } from "lucide-react";
 import { GUIDE_PAGES } from "@/lib/guide-pages";
@@ -23,7 +24,10 @@ export const metadata: Metadata = {
 };
 
 export default function GuideIndexPage() {
-  const items = buildGuideDiscoveryItems(GUIDE_PAGES, ARTICLE_PAGES);
+  const items = buildGuideDiscoveryItems(
+    GUIDE_PAGES.filter(({ slug }) => inHeldRouteScope(`/guide/${slug}`)),
+    ARTICLE_PAGES.filter(({ slug }) => inHeldRouteScope(`/articles/${slug}`)),
+  );
   const breadcrumbJsonLd = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -43,7 +47,7 @@ export default function GuideIndexPage() {
             <div>
               <div className="inline-flex items-center gap-2 text-sm font-bold text-[#236B8E]"><BookOpen className="h-4 w-4" aria-hidden="true" />投資ガイド</div>
               <h1 className="mt-3 text-3xl font-black leading-tight text-[#263A53] md:text-4xl">知りたいことから、<br className="hidden sm:block" />数字で確かめるまで。</h1>
-              <p className="mt-4 max-w-xl text-base leading-7 text-slate-600">難しい言葉を順番に覚える必要はありません。今の疑問から記事を選び、必要なら公式月次データの試算で確かめられます。</p>
+              <p className="mt-4 max-w-xl text-base leading-7 text-slate-600">難しい言葉を順番に覚える必要はありません。今の疑問から記事を選び、必要なら自分で設定した金額や条件で試算できます。</p>
             </div>
             <Link href="/" className="group flex min-h-12 items-center justify-between border-y border-[#B9CBD4] py-3 text-sm font-bold text-[#236B8E]">先に積立結果を試す<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" /></Link>
           </header>
@@ -52,7 +56,7 @@ export default function GuideIndexPage() {
             {[
               ["初めて投資を知る", "貯金との違いから確認", "#guide-discovery-title"],
               ["子どものお金を考える", "制度・年齢・使う時期を確認", "/guide/kodomo-nisa"],
-              ["商品を同条件で比べる", "投資先と過去の積立経路を確認", "/compare"],
+              ["商品を同条件で比べる", "投資先と仮定条件での積立を確認", "/compare"],
             ].map(([title, body, href]) => (
               <Link key={title} href={href} className="group min-h-24 border-l-2 border-[#B9DCEB] pl-4">
                 <strong className="block text-base leading-6 text-[#263A53] group-hover:text-[#236B8E]">{title}</strong>
@@ -60,6 +64,14 @@ export default function GuideIndexPage() {
               </Link>
             ))}
           </section>
+
+          {inHeldRouteScope("/plan/education-cashflow") && <section className="border-y border-[#D9E3E8] py-6" aria-label="教育費の現金計画">
+            <p className="text-xs font-bold text-[#236B8E]">支払い時期から考える</p>
+            <div className="mt-2 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+              <p className="text-sm leading-6 text-slate-600">入学など複数回の支払いを入力し、その都度の現金残高と必要な月額を確かめられます。利回りは仮定しません。</p>
+              <Link href="/plan/education-cashflow" className="inline-flex min-h-11 flex-none items-center gap-2 text-sm font-bold text-[#236B8E]">教育費の現金積立を試す <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
+            </div>
+          </section>}
 
           <GuideDiscovery items={items} categories={GUIDE_DISCOVERY_CATEGORIES} />
 

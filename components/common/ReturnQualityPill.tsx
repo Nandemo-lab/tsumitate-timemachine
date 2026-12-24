@@ -1,5 +1,5 @@
 import type { FundId } from "@/types";
-import { getReturnSeriesDefinition } from "@/lib/return-series";
+import { getReturnSeriesDefinition } from "@/lib/return-series-metadata";
 
 export default function ReturnQualityPill({ fundId }: { fundId: FundId }) {
   const definition = getReturnSeriesDefinition(fundId);

@@ -1,0 +1,23 @@
+name: Audit CI permission boundary
+on:
+  pull_request:
+    branches: [main, 'codex/phase*-integrated-*']
+    paths:
+      - '.github/workflows/**'
+      - 'scripts/ci-permission-boundary*'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: |
+          source "$GITHUB_WORKSPACE/scripts/final-release/private-ci-log.sh"
+          node --test scripts/ci-permission-boundary.test.mjs
+      - run: |
+          source "$GITHUB_WORKSPACE/scripts/final-release/private-ci-log.sh"
+          node scripts/ci-permission-boundary.mjs

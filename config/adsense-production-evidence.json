@@ -1,0 +1,22 @@
+{
+  "releaseSha": null,
+  "observedAt": null,
+  "stagedRouteCount": 0,
+  "checks": {
+    "stagedRoutesReachable": false,
+    "uniqueExamplesVisible": false,
+    "rightsSafeRoutesOnly": false,
+    "officialSourcesReachable": false,
+    "calculationAssumptionsVisible": false,
+    "historicalAndFutureSeparated": false,
+    "canonicalSitemapRobotsVerified": false,
+    "mobileWidthsVerified": false,
+    "noActionableThinContent": false,
+    "operatorPagesReachable": false,
+    "disabledOffersRemainHidden": false
+  },
+  "thirdPartySeriesCommercialRightsDecision": "unverified",
+  "adsenseConsoleReasonRecheckedAt": null,
+  "ownerApprovedResubmissionAt": null,
+  "resubmissionPerformed": false
+}

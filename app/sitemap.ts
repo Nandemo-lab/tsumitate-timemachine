@@ -1,6 +1,6 @@
 import { MetadataRoute } from "next";
 import { FUND_SEO_PAGES } from "@/lib/fund-seo";
-import { COMPARE_PAGES } from "@/lib/compare-pages";
+import { rightsSafeComparisonInfo } from "@/lib/rights-safe-comparison-info";
 import { FUND_PAGES } from "@/lib/fund-seo-pages";
 import { MONTHLY_PAGES } from "@/lib/monthly-pages";
 import { GUIDE_PAGES } from "@/lib/guide-pages";
@@ -30,8 +30,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
   }));
 
   // 比較ページ
-  const comparePages: MetadataRoute.Sitemap = COMPARE_PAGES.map((p) => ({
-    url: `${BASE_URL}/compare/${p.slug}`,
+  const comparePages: MetadataRoute.Sitemap = Object.keys(rightsSafeComparisonInfo).map((slug) => ({
+    url: `${BASE_URL}/compare/${slug}`,
     changeFrequency: "monthly" as const,
     priority: 0.9,
   }));
@@ -43,14 +43,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.9,
   }));
 
-  // 年別総合ランキングページ（/from/[year]）
-  const fromYearPages: MetadataRoute.Sitemap = [2019, 2020, 2021, 2022, 2023, 2024].map((y) => ({
-    url: `${BASE_URL}/from/${y}`,
-    changeFrequency: "monthly" as const,
-    priority: 0.85,
-  }));
+  // /from/{year} は本人記録の noindex 保留経路。索引対象のサイトマップへ含めない。
 
-  // 月額別シミュレーションページ（/[slug]/monthly/[amount]）
+  // 月額12経路は本人入力型へ切り替え、権利確認と独自性再監査まで noindex 保留。
   const monthlyAmountPages: MetadataRoute.Sitemap = MONTHLY_PAGES
     .filter((p) => isProgrammaticIndexException(`/${p.fundSlug}/monthly/${p.amount}`))
     .map((p) => ({
@@ -59,10 +54,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.85,
     }));
 
-  // ランキングページ（/ranking, /ranking/[category]）
+  // 旧実績順位の /ranking と /ranking/high-return は noindex 公開保留。
+  // 制度・分配の公式資料を中心とする2経路だけを索引候補に保つ。
   const rankingPages: MetadataRoute.Sitemap = [
-    { url: `${BASE_URL}/ranking`, changeFrequency: "monthly" as const, priority: 0.9 },
-    ...RANKING_CATEGORY_SLUGS.map((s) => ({
+    ...RANKING_CATEGORY_SLUGS.filter((s) => s !== "high-return").map((s) => ({
       url: `${BASE_URL}/ranking/${s}`,
       changeFrequency: "monthly" as const,
       priority: 0.9,
@@ -108,7 +103,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...fundLandingPages,
     ...fundArticlePages,
     ...comparePages,
-    ...fromYearPages,
     ...monthlyAmountPages,
     ...guideArticlePages,
     ...guideIndexPage,

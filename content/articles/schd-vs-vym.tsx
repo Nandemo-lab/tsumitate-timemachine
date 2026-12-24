@@ -1,19 +1,18 @@
-import Link from "next/link";
+import Link from "@/components/layout/HeldScopeLink";
 import {
   CheckCircle2,
   AlertTriangle,
-  TrendingUp,
   Coins,
   Layers,
   ArrowRight,
 } from "lucide-react";
-import { simulate, formatCurrency, CURRENT_YEAR, CURRENT_MONTH } from "@/lib/simulation";
 import { FUNDS, formatExpenseRatio } from "@/lib/funds";
 import { NISA_SYSTEM_DISCLAIMER } from "@/lib/nisa";
 import GuideEeat from "@/components/guide/GuideEeat";
 import DisclaimerBar from "@/components/common/DisclaimerBar";
-import { SectionHeading, SpecCard, SimCard } from "@/components/articles/ArticleBlocks";
+import { SectionHeading, SpecCard } from "@/components/articles/ArticleBlocks";
 import ArticleToc from "@/components/articles/ArticleToc";
+import PrincipalDecision from "@/components/articles/PrincipalDecision";
 import type { ArticleMeta } from "@/lib/article-pages";
 
 // ─── メタデータ ────────────────────────────────────────────────────────────
@@ -23,8 +22,8 @@ export const meta: ArticleMeta = {
   h1: "SCHDとVYMどっち？銘柄選定・分散範囲・商品設計を比較",
   metaTitle: "SCHDとVYMどっち？銘柄選定・分散範囲・商品設計を比較",
   metaDescription:
-    "米国ETF SCHDとVYMの配当方針・銘柄選定・コストを比較。SCHDの実績値は原典検証中の参考データとして分離して表示します。",
-  lastUpdated: "2026年7月",
+    "米国ETF SCHDとVYMの配当方針・銘柄選定・コストを比較。拠出元本と現金の受取日を分け、未検証の過去収益を表示しません。",
+  lastUpdated: "2026年12月",
   publishedAt: "2026-07-03",
   category: "比較コラム",
   ogFundA: "schd",
@@ -43,8 +42,6 @@ export const meta: ArticleMeta = {
 
 // ─── シミュレーションデータ ─────────────────────────────────────────────────
 
-const simVym      = simulate({ fundId: "vym",  startYear: 2020, startMonth: 1, monthlyAmount: 30000 });
-const simVymLong  = simulate({ fundId: "vym",  startYear: 2016, startMonth: 1, monthlyAmount: 30000 });
 
 // ─── 目次 ────────────────────────────────────────────────────────────────────
 
@@ -53,7 +50,7 @@ const TOC = [
   "SCHDとは？特徴と仕組み",
   "VYMとは？特徴と仕組み",
   "SCHDとVYMの違いを比較",
-  "過去の積立シミュレーションで比較",
+  "拠出元本と商品選択の判断条件",
   "分配方針と銘柄選定の違い",
   "新NISAで確認する点",
   "数値比較できない理由と商品属性",
@@ -108,7 +105,8 @@ export default function ArticleContent({ meta }: { meta: ArticleMeta }) {
           ["経費率", formatExpenseRatio("schd")],
         ]} />
         <p className="text-sm text-slate-600 leading-relaxed">
-          銘柄数を絞ることで「配当を増やし続けられる質の高い企業」に的を絞っているのが特徴です。その分、個別銘柄への集中度はVYMよりやや高くなります。
+          SCHDはDow Jones U.S. Dividend 100 Indexへの連動を目指します。財務比率などの選定条件は銘柄を絞るためのルールであり、将来の増配や値下がりしにくさを保証しません。
+          <a href="https://www.schwabassetmanagement.com/products/schd" target="_blank" rel="noopener noreferrer" className="ml-1 underline">Schwabの商品資料で対象指数・費用・組入銘柄を確認</a>
         </p>
       </section>
 
@@ -116,7 +114,7 @@ export default function ArticleContent({ meta }: { meta: ArticleMeta }) {
       <section id="section-2" className="space-y-4">
         <SectionHeading index={2} title="VYMとは？特徴と仕組み" />
         <p className="text-sm text-slate-700 leading-relaxed">
-          VYM（Vanguard High Dividend Yield ETF）は、バンガードが運用する米国高配当ETFです。配当利回りが平均以上の米国株、{FUNDS.vym.shareCount}に幅広く分散投資します。SCHDより銘柄数が多く、1社あたりの影響を受けにくい構造です。
+          VYM（Vanguard High Dividend Yield ETF）は、バンガードが運用するUSD建てETFです。FTSE High Dividend Yield Indexへの連動を目指し、配当利回りで選定した米国株を対象とします。保有銘柄数がSCHDより多くても、各銘柄の組入比率を見ずに1社の影響や値動きの安定性は比較できません。
         </p>
         <SpecCard rows={[
           ["対象", `米国高配当株（${FUNDS.vym.shareCount}）`],
@@ -126,6 +124,7 @@ export default function ArticleContent({ meta }: { meta: ArticleMeta }) {
         ]} />
         <p className="text-sm text-slate-600 leading-relaxed">
           VYMはSCHDより多い銘柄へ分散します。ただし、銘柄数の違いだけで値動きの安定性や将来の成果は決まりません。
+          <a href="https://advisors.vanguard.com/investments/products/vym/vanguard-high-dividend-yield-etf" target="_blank" rel="noopener noreferrer" className="ml-1 underline">Vanguardの商品資料で対象指数・費用・組入銘柄を確認</a>
         </p>
       </section>
 
@@ -164,50 +163,19 @@ export default function ArticleContent({ meta }: { meta: ArticleMeta }) {
           </table>
         </div>
         <p className="text-xs text-slate-500 leading-relaxed">
-          ※分配利回りは市場価格と分配実績により変動します。購入時点の各運用会社公式ページで同じ基準日の値をご確認ください。経費率はSSOTの登録値です。
+          ※分配利回りは市場価格と分配実績により変動します。購入時点の各運用会社公式ページで同じ基準日の値をご確認ください。経費率はサイト共通の商品データを参照しています。
+          いずれもUSD建てETFの経費率で、円資金で購入する場合の為替交換、売買手数料、分配金に関する税金は含みません。併用時は米国高配当株の重複銘柄と組入比率を公式の保有明細で照合してください。
         </p>
       </section>
 
-      {/* 4. 過去シミュレーション */}
+      {/* 4. 入金元本と判断条件（第三者の過去系列を使用しない） */}
       <section id="section-4" className="space-y-4">
-        <SectionHeading index={4} title="過去の積立シミュレーションで比較" />
-        <p className="text-sm text-slate-700 leading-relaxed">
-          数値はA品質のVYMだけを表示します。SCHDは原典未検証のG品質系列であるため、この記事では評価額・利益の数値比較に使用しません。
-        </p>
-        <div className="space-y-2">
-          <p className="text-xs font-bold text-slate-600">
-            【2020年1月〜{CURRENT_YEAR}年{CURRENT_MONTH}月】毎月{formatCurrency(30000)}積立
-          </p>
-          <div className="grid grid-cols-1 gap-3">
-            <SimCard name="VYM" color="#38bdf8" sim={simVym} />
-          </div>
-        </div>
-        <div className="space-y-2">
-          <p className="text-xs font-bold text-slate-600">
-            【2016年1月〜{CURRENT_YEAR}年{CURRENT_MONTH}月】毎月{formatCurrency(30000)}積立
-          </p>
-          <div className="grid grid-cols-1 gap-3">
-            <SimCard name="VYM" color="#38bdf8" sim={simVymLong} />
-          </div>
-        </div>
-        <div className="rounded-xl bg-white border border-[#E1E8EC] p-4 space-y-1.5">
-          <p className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-            <TrendingUp className="h-3.5 w-3.5 text-emerald-700" />
-            読み取れること
-          </p>
-          <ul className="space-y-1.5 pl-5">
-            {[
-              "VYMの数値は検証済み月次実績から再現でき、SCHDは商品属性だけを比較する",
-              "両者は銘柄選定方法と分散範囲が異なるが、その違いだけで値動きの大小は断定できない",
-              "開始年・期間によって参考結果は変わり、将来の成果を示すものではない",
-            ].map((t, i) => (
-              <li key={i} className="text-xs text-slate-600 list-disc">{t}</li>
-            ))}
-          </ul>
-        </div>
-        <p className="text-xs text-slate-500 leading-relaxed">
-          ※SCHDは「G：参考データ・原典未検証」です。VYMの「A：公式月次データ」と同じ精度の実績としては扱えません。詳しくはデータ出典ページをご確認ください。
-        </p>
+        <SectionHeading index={4} title="拠出元本と商品選択の判断条件" />
+        <PrincipalDecision
+          products={["SCHD", "VYM"]}
+          periods={[{ year: 2020, month: 1, monthlyYen: 30000 }, { year: 2016, month: 1, monthlyYen: 30000 }]}
+          decisions={["SCHDとVYMの指数の銘柄選定基準、組入の重複、経費率を公式資料で比べる", "四半期の分配予定と毎月の支出日を別に置き、入金前の現金を確保する", "手元のSCHD歴史系列は原典と利用権を検証できていないため、商品間の過去評価額は判定しない"]}
+        />
       </section>
 
       {/* 5. 配当・増配率 */}
@@ -215,6 +183,9 @@ export default function ArticleContent({ meta }: { meta: ArticleMeta }) {
         <SectionHeading index={5} title="分配方針と銘柄選定の違い" />
         <p className="text-sm text-slate-700 leading-relaxed">
           分配実績を比べる場合は、対象期間・基準日・集計方法をそろえる必要があります。このページでは同一条件の一次資料による増配率を確認していないため、商品設計の違いに限定して整理します。
+        </p>
+        <p className="text-sm text-slate-700 leading-relaxed">
+          家計に毎月4,000円の支出がある架空例では、四半期に1万2,000円の分配金を受け取れても、入金前の2か月に各4,000円を払う現金が別に必要です。分配予定日、実際の円での受取日、税や為替交換後の手取を分けて記録します。この金額はSCHD・VYMの分配実績や予測ではありません。分配を受け取った後もETFの評価額を分配前のまま足し戻して家計資産を二重計上しません。
         </p>
         <div className="space-y-3">
           {[
@@ -261,11 +232,14 @@ export default function ArticleContent({ meta }: { meta: ArticleMeta }) {
         <p className="text-sm text-slate-700 leading-relaxed">
           NISA口座で米国ETFを保有する場合も、米国側の外国源泉税や取扱証券会社の分配金処理を確認する必要があります。分配金を受け取るか再投資するかも含めて商品性を確認してください。
         </p>
+        <p className="text-sm text-slate-700 leading-relaxed">
+          二本を併用するときは、各ETFへ投じた金額に、その企業の各ETF内の保有比率を掛けて合算します。例えば架空にSCHDへ60万円、VYMへ40万円を持ち、同じ企業の構成比率が各2%と1%なら、その企業への概算投資額は1万2,000円＋4,000円＝1万6,000円です。実際の組入れと比率は日々変わるため、同じ基準日の両社の保有明細で確認します。ETFを二本にしただけで投資先企業がすべて別になるわけではありません。
+        </p>
         <div className="rounded-xl bg-white border border-[#DDE6EA] p-4 space-y-3">
           <p className="text-xs font-bold text-slate-700">新NISAで選ぶ際のポイント</p>
           <ul className="space-y-2">
             {[
-              "どちらも成長投資枠（ETF）またはそれに連動する投資信託で購入可能",
+              "米国ETF本体の取扱いと成長投資枠の対象可否は証券会社で確認し、連動する国内投信は別の商品として費用と対象枠を調べる",
               "SCHDとVYMでは指数の銘柄選定方法と分散範囲が異なる",
               "両方を保有する場合は、重複銘柄と全体の組入比率を確認する",
               "商品を比較する際は、分配方針だけでなくトータルリターンの定義とデータ品質も確認する",
@@ -341,8 +315,9 @@ export default function ArticleContent({ meta }: { meta: ArticleMeta }) {
       <section id="section-9" className="space-y-4">
         <SectionHeading index={9} title="積立タイムマシンで実際に確かめよう" />
         <p className="text-sm text-slate-700 leading-relaxed">
-          比較ページでは、投資対象や費用、データ品質の違いを確認できます。SCHDの検証済み実績が揃うまでは、積立結果の数値比較は表示しません。
+          比較ページでは、投資対象や費用、商品構造の違いを確認できます。第三者の過去実績の数値比較は表示しません。
           表示できる項目と、未検証のため表示しない項目を区別しています。
+          <Link href="/tools/product-check" className="ml-1 underline">商品・指数・通貨と費用を分ける確認表</Link>も併用してください。VYMだけの過去実績をSCHDとの優劣に読み替えません。
         </p>
         <Link
           href="/compare/schd-vs-vym"

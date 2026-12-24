@@ -63,7 +63,7 @@ const lastUpdated = `${today.getFullYear()}年${today.getMonth() + 1}月`;
 const template = `import Link from "next/link";
 import { CheckCircle2, AlertTriangle, TrendingUp, BookOpen, ArrowRight } from "lucide-react";
 import { simulate, formatCurrency } from "@/lib/simulation";
-import { FUNDS, formatAnnualReturn, formatExpenseRatio } from "@/lib/funds";
+import { FUNDS, formatExpenseRatio } from "@/lib/funds";
 import GuideEeat from "@/components/guide/GuideEeat";
 import DisclaimerBar from "@/components/common/DisclaimerBar";
 import { SectionHeading, SpecCard, SimCard } from "@/components/articles/ArticleBlocks";
@@ -207,7 +207,7 @@ console.log(`
    "${slug}": { meta: ${slug.replace(/-/g, "")}Meta, Content: ${componentName} },
 
 2. 本文・比較表・FAQをlib/funds.tsの実データのみを参照して肉付けする
-   （formatAnnualReturn / formatExpenseRatio / FUNDS[id].shareCount を使用）
+   （formatExpenseRatio / FUNDS[id].shareCount を使用。第三者過去系列や年次リターンは使わない）
 3. npm run build
 4. node scripts/qa-check.mjs   （エラー0件を確認）
 5. PC確認・スマホ確認（ブラウザで実際に開く）

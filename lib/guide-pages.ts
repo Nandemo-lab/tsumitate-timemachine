@@ -1,14 +1,120 @@
+import { PHASE8_PLANNING_GUIDES } from "./planning-guides-phase8";
+import { PHASE9_PLANNING_GUIDES } from "./planning-guides-phase9";
+import { PHASE10_PLANNING_GUIDES } from "./planning-guides-phase10";
+import { PHASE11_PLANNING_GUIDES } from "./planning-guides-phase11";
+import { PHASE12_PLANNING_GUIDES } from "./planning-guides-phase12";
+import { PHASE12_HISTORY_GUIDES } from "./planning-guides-phase12-history";
+import { PHASE12_INDEX_MORE_GUIDES } from "./planning-guides-phase12-index-more";
+import { PHASE13_HISTORY_GUIDES } from "./planning-guides-phase13-history";
+import { PHASE13_PRODUCT_GUIDES } from "./planning-guides-phase13-products";
+import { PHASE13_HOUSEHOLD_GUIDES } from "./planning-guides-phase13-household";
+import { PHASE14_CONTENT_GUIDES, deepenPhase14Guide } from "./planning-guides-phase14-content";
+import { PHASE19_PRODUCT_GUIDES } from "./planning-guides-phase19-products";
+import { PHASE19_NEW_PRODUCT_A_GUIDES } from "./planning-guides-phase19-new-products-a";
+import { PHASE19_NEW_HISTORY_A_GUIDES } from "./planning-guides-phase19-new-history-a";
+import { PHASE19_NEW_HOUSEHOLD_A_GUIDES } from "./planning-guides-phase19-new-household-a";
+import { PHASE19_NEW_WITHDRAWAL_A_GUIDES } from "./planning-guides-phase19-new-withdrawal-a";
+import { PHASE19_NEW_PRODUCT_B_GUIDES } from "./planning-guides-phase19-new-products-b";
+import { PHASE19_NEW_HISTORY_B_GUIDES } from "./planning-guides-phase19-new-history-b";
+import { PHASE19_NEW_HOUSEHOLD_B_GUIDES } from "./planning-guides-phase19-new-household-b";
+import { PHASE19_NEW_WITHDRAWAL_B_GUIDES } from "./planning-guides-phase19-new-withdrawal-b";
+import { PHASE25_CONTENT_GUIDES } from "./planning-guides-phase25-content";
+import { PHASE26_CONTENT_GUIDES } from "./planning-guides-phase26-content";
+import { enrichPhase26Content } from "./planning-guides-phase26-enrich";
+import { PHASE27_CONTENT_GUIDES } from "./planning-guides-phase27-content";
+import { enrichPhase27Content } from "./planning-guides-phase27-enrich";
+import { PHASE29_CONTENT_GUIDES } from "./planning-guides-phase29-content";
+import { enrichPhase29Content } from "./planning-guides-phase29-enrich";
+import { PHASE30_CONTENT_GUIDES } from "./planning-guides-phase30-content";
+import { enrichPhase30Content } from "./planning-guides-phase30-enrich";
+import { PHASE31_CONTENT_GUIDES } from "./planning-guides-phase31-content";
+import { enrichPhase31Content } from "./planning-guides-phase31-enrich";
+import { PHASE32_CONTENT_GUIDES } from "./planning-guides-phase32-content";
+import { PHASE36_CONTENT_GUIDES } from "./planning-guides-phase36-content";
+import { PHASE37_FAMILY_GUIDES } from "./planning-guides-phase37-family";
+import { PHASE38_FAMILY_GUIDES } from "./planning-guides-phase38-family";
+import { PHASE39_FAMILY_A_GUIDES } from "./planning-guides-phase39-family-a";
+import { PHASE39_FAMILY_B_GUIDES } from "./planning-guides-phase39-family-b";
+import { PHASE40_HOUSING_GUIDES } from "./planning-guides-phase40-housing";
+import { PHASE40_FUND_GUIDES } from "./planning-guides-phase40-funds";
+import { PHASE41_FUND_GUIDES } from "./planning-guides-phase41-funds";
+import { PHASE42_JAPAN_GUIDES } from "./planning-guides-phase42-japan";
+import { PHASE44_PRODUCT_GUIDES } from "./planning-guides-phase44-products";
+import { PHASE45_PRODUCT_GUIDES } from "./planning-guides-phase45-products";
+import { PHASE46_JAPAN_GUIDES } from "./planning-guides-phase46-japan";
+import { PHASE47_JAPAN_GUIDES } from "./planning-guides-phase47-japan";
+import { PHASE48_JAPAN_PRODUCT_GUIDES } from "./planning-guides-phase48-japan-products";
+import { PHASE49_MARKET_DETAIL_GUIDES } from "./planning-guides-phase49-market-details";
+import { PHASE50_COST_TIMING_GUIDES } from "./planning-guides-phase50-costs-timing";
+import { PHASE51_ETF_HOUSING_GUIDES } from "./planning-guides-phase51-etf-housing";
+import { PHASE52_CASH_DECISION_GUIDES } from "./planning-guides-phase52-cash-decisions";
+import { PHASE53_CASH_INSTRUMENT_GUIDES } from "./planning-guides-phase53-cash-instruments";
+import { PHASE54_RETIREMENT_HOUSING_GUIDES } from "./planning-guides-phase54-retirement-housing";
+import { PHASE55_IDECO_LIFE_EVENT_GUIDES } from "./planning-guides-phase55-ideco-life-events";
+import { PHASE56_FUND_MECHANICS_GUIDES } from "./planning-guides-phase56-fund-mechanics";
+import { PHASE59_GOAL_PAYMENT_GUIDES } from "./planning-guides-phase59-goal-payment-timing";
+import { PHASE60_GOAL_CASH_INPUT_GUIDES } from "./planning-guides-phase60-goal-cash-inputs";
+import { PHASE61_LIFE_TRANSITION_CASH_GUIDES } from "./planning-guides-phase61-life-transition-cash";
+import { PHASE62_VERIFIED_PAYMENT_CHANGE_GUIDES } from "./planning-guides-phase62-verified-payment-changes";
+import { PHASE63_INVOICE_VS_BENEFIT_GUIDES } from "./planning-guides-phase63-invoice-vs-benefit";
+import { PHASE64_NONTUITION_LOAN_CARE_GUIDES } from "./planning-guides-phase64-nontuition-loan-care";
+import { PHASE65_ADJUDICATED_AMOUNTS_GUIDES } from "./planning-guides-phase65-adjudicated-amounts";
+import { PHASE66_CONTINGENT_CASH_GUIDES } from "./planning-guides-phase66-contingent-cash";
+import { PHASE67_APPROVED_CHANGES_GUIDES } from "./planning-guides-phase67-approved-changes";
+import { PHASE68_FUNDING_BRIDGES_GUIDES } from "./planning-guides-phase68-funding-bridges";
+import { PHASE69_ELIGIBILITY_BEFORE_CASH_GUIDES } from "./planning-guides-phase69-eligibility-before-cash";
+import { PHASE70_CARE_LEAVE_BRIDGE_GUIDES } from "./planning-guides-phase70-care-leave-bridge";
+import { PHASE71_REPAYMENT_ONSET_GUIDES } from "./planning-guides-phase71-repayment-onset";
+import { PHASE72_SWITCHING_GUIDES } from "./planning-guides-phase72-switching";
+import { PHASE77_FIXED_INCOME_GUIDES } from "./planning-guides-phase77-fixed-income";
+import { enrichPhase77ExistingGuide } from "./planning-guides-phase77-enrich";
+import { PHASE78_PRODUCT_DECISION_GUIDES, enrichPhase78ProductDecision } from "./planning-guides-phase78-product-decisions";
+import { PHASE79_RETURN_DECISION_GUIDES, enrichPhase79ReturnDecision } from "./planning-guides-phase79-return-decisions";
+import { enrichPhase80CalculationTransparency } from "./planning-guides-phase80-enrich";
+import { enrichPhase81GoalBoundaries } from "./planning-guides-phase81-goal-boundaries";
+import { enrichPhaseOPaymentCalendar } from "./planning-guides-phase-o-payment-calendar";
+import { enrichPhaseOGoalCalendars } from "./planning-guides-phase-o-goal-calendars";
+import { enrichPhasePLiveQuality } from "./planning-guides-phase-p-live-quality";
+import { enrichPhasePDecisions } from "./planning-guides-phase-p-decisions";
+import { enrichPhasePAllocation } from "./planning-guides-phase-p-allocation";
+import { enrichPhasePFamilyDecision } from "./planning-guides-phase-p-family-decisions";
+import { enrichPhasePDeadlineDecision } from "./planning-guides-phase-p-deadline-decisions";
+import { enrichPhasePObligationLedgers } from "./planning-guides-phase-p-obligation-ledgers";
+import { enrichPhasePVerifiedBridges } from "./planning-guides-phase-p-verified-bridges";
+import { enrichPhaseULiveGuideDecisions } from "./guide-decisions-phase-u";
+import { enrichPhase40 } from "./planning-guides-phase40-enrich";
+import { enrichPhase43 } from "./planning-guides-phase43-enrich";
+import { enrichPhase37 } from "./planning-guides-phase37-enrich";
+import { enrichPhase36Content } from "./planning-guides-phase36-enrich";
+import { enrichPhase32Content } from "./planning-guides-phase32-enrich";
+import { enrichPhase19Guide } from "./planning-guides-phase19-enrich";
+import { enrichPhase19PlanGuide } from "./planning-guides-phase19-plan-examples";
+import { enrichPhase19HistoryGuide } from "./planning-guides-phase19-history-examples";
+import { enrichPhase23Content } from "./planning-guides-phase23-enrich";
+import { enrichPhase24Content } from "./planning-guides-phase24-enrich";
+import { enrichPhase13Guide } from "./planning-guides-phase13-enrich";
+import { enrichPhase12Guide } from "./planning-guides-phase12-enrich";
+import { PHASE6_PLANNING_GUIDES } from "./planning-guides-phase6";
+import { PHASE5_PLANNING_GUIDES } from "./planning-guides-phase5";
+import { PHASE4_PLANNING_GUIDES } from "./planning-guides-phase4";
 import { KODOMO_NISA_LIMITS, NISA_LIMITS, formatManEn, NISA_SYSTEM_DISCLAIMER, TAX_RATES, formatTaxRate } from "@/lib/nisa";
-import { FUNDS, formatAnnualReturn, formatExpenseRatio } from "@/lib/funds";
-import { simulate, formatCurrencyFull, CURRENT_YEAR, CURRENT_MONTH } from "@/lib/simulation";
-import { getAvailableStartMonth } from "@/lib/return-series";
+import { FUNDS, formatExpenseRatio } from "@/lib/funds";
+import { projectMonthlyEndSavings } from "@/lib/month-end-savings";
 
-const continuationOrcanExample = simulate({ fundId: "orcan", startYear: 2020, startMonth: 1, monthlyAmount: 30000 });
+const KODOMO_NISA_EXAMPLE_MONTHS = 18 * 12;
+const kodomoNisaPrincipal = (monthlyYen: number) => formatManEn(projectMonthlyEndSavings(monthlyYen, KODOMO_NISA_EXAMPLE_MONTHS, 0).principalYen);
+const kodomoNisaHypothesis = (monthlyYen: number, annualRatePercent: number) => formatManEn(projectMonthlyEndSavings(monthlyYen, KODOMO_NISA_EXAMPLE_MONTHS, annualRatePercent).projectedYen);
+
+// ガイドの参考期間は入金元本の算術だけに使用。第三者系列のリターンは読み込まない。
+export const GUIDE_REFERENCE_YEAR = 2026;
+export const GUIDE_REFERENCE_MONTH = 9;
+const CURRENT_YEAR = GUIDE_REFERENCE_YEAR;
+const CURRENT_MONTH = GUIDE_REFERENCE_MONTH;
 const continuationOrcanPeriod = `2020年1月〜${CURRENT_YEAR}年${CURRENT_MONTH}月`;
-const continuationOrcanStart = getAvailableStartMonth("orcan");
-const continuationOrcanStartLabel = `${continuationOrcanStart.slice(0, 4)}年${Number(continuationOrcanStart.slice(5))}月`;
-const nisaMonthly10kExample = simulate({ fundId: "orcan", startYear: 2020, startMonth: 1, monthlyAmount: 10000 });
-const nisaMonthly10kPeriod = `2020年1月〜${CURRENT_YEAR}年${CURRENT_MONTH}月`;
+const nisaMonthly10kPeriod = continuationOrcanPeriod;
+const guideMonths = (year: number, month: number) =>
+  Math.max(0, (CURRENT_YEAR - year) * 12 + CURRENT_MONTH - month + 1);
+const formatCurrencyFull = (yen: number) => `${yen.toLocaleString("ja-JP")}円`;
 const KODOMO_MONTHLY_EXAMPLE = 10_000;
 
 function kodomoMonthsUntilAdult(startAge: number): number {
@@ -24,7 +130,7 @@ const SP500_DRAWDOWN_SOURCE = {
   href: "https://www.spglobal.com/spdji/en/documents/research/research-natural-selection-tactics-and-strategy-with-equity-sectors.pdf",
 };
 const SP500_DRAWDOWN_SUMMARY =
-  "S&P Dow Jones Indicesの調査が示すS&P 500 Total Returnの各イベント期間の累積下落率は、ITバブル-47.4%、世界金融危機-55.3%、コロナショック-33.8%、2022年弱気相場-23.4%です。\n\n米ドル建て・配当込みの指数値であり、円建て投資信託の実績、暦年リターン、日中の最大下落率ではありません。";
+  "S&P Dow Jones Indicesは過去の市場下落をイベント期間ごとに分析しています。本サイトはここで下落率の数値を転載せず、原資料へのリンクを案内します。米ドル建て指数の値と円建て商品の評価額は別の指標です。";
 
 export interface GuidePoint {
   title: string;
@@ -116,33 +222,108 @@ export interface GuidePage {
 }
 
 export const GUIDE_PAGES: GuidePage[] = [
+  ...PHASE79_RETURN_DECISION_GUIDES,
+  ...PHASE78_PRODUCT_DECISION_GUIDES,
+  ...PHASE77_FIXED_INCOME_GUIDES,
+  ...PHASE65_ADJUDICATED_AMOUNTS_GUIDES,
+  ...PHASE66_CONTINGENT_CASH_GUIDES,
+  ...PHASE67_APPROVED_CHANGES_GUIDES,
+  ...PHASE68_FUNDING_BRIDGES_GUIDES,
+  ...PHASE69_ELIGIBILITY_BEFORE_CASH_GUIDES,
+  ...PHASE70_CARE_LEAVE_BRIDGE_GUIDES,
+  ...PHASE71_REPAYMENT_ONSET_GUIDES,
+  ...PHASE72_SWITCHING_GUIDES,
+  ...PHASE64_NONTUITION_LOAN_CARE_GUIDES,
+  ...PHASE63_INVOICE_VS_BENEFIT_GUIDES,
+  ...PHASE62_VERIFIED_PAYMENT_CHANGE_GUIDES,
+  ...PHASE61_LIFE_TRANSITION_CASH_GUIDES,
+  ...PHASE60_GOAL_CASH_INPUT_GUIDES,
+  ...PHASE59_GOAL_PAYMENT_GUIDES,
+  ...PHASE56_FUND_MECHANICS_GUIDES,
+  ...PHASE55_IDECO_LIFE_EVENT_GUIDES,
+  ...PHASE54_RETIREMENT_HOUSING_GUIDES,
+  ...PHASE53_CASH_INSTRUMENT_GUIDES,
+  ...PHASE52_CASH_DECISION_GUIDES,
+  ...PHASE51_ETF_HOUSING_GUIDES,
+  ...PHASE50_COST_TIMING_GUIDES,
+  ...PHASE49_MARKET_DETAIL_GUIDES,
+  ...PHASE48_JAPAN_PRODUCT_GUIDES,
+  ...PHASE47_JAPAN_GUIDES,
+  ...PHASE46_JAPAN_GUIDES,
+  ...PHASE45_PRODUCT_GUIDES,
+  ...PHASE44_PRODUCT_GUIDES,
+  ...PHASE42_JAPAN_GUIDES,
+  ...PHASE41_FUND_GUIDES,
+  ...PHASE40_HOUSING_GUIDES,
+  ...PHASE40_FUND_GUIDES,
+  ...PHASE39_FAMILY_A_GUIDES,
+  ...PHASE39_FAMILY_B_GUIDES,
+  ...PHASE38_FAMILY_GUIDES,
+  ...PHASE37_FAMILY_GUIDES,
+  ...PHASE36_CONTENT_GUIDES,
+  ...PHASE32_CONTENT_GUIDES,
+  ...PHASE31_CONTENT_GUIDES,
+  ...PHASE30_CONTENT_GUIDES,
+  ...PHASE29_CONTENT_GUIDES,
+  ...PHASE27_CONTENT_GUIDES,
+  ...PHASE26_CONTENT_GUIDES,
+  ...PHASE25_CONTENT_GUIDES,
+  ...PHASE19_NEW_PRODUCT_A_GUIDES,
+  ...PHASE19_NEW_HISTORY_A_GUIDES,
+  ...PHASE19_NEW_HOUSEHOLD_A_GUIDES,
+  ...PHASE19_NEW_WITHDRAWAL_A_GUIDES,
+  ...PHASE19_NEW_PRODUCT_B_GUIDES,
+  ...PHASE19_NEW_HISTORY_B_GUIDES,
+  ...PHASE19_NEW_HOUSEHOLD_B_GUIDES,
+  ...PHASE19_NEW_WITHDRAWAL_B_GUIDES,
+  ...PHASE19_PRODUCT_GUIDES,
+  ...PHASE14_CONTENT_GUIDES,
+  ...PHASE13_HOUSEHOLD_GUIDES.map(deepenPhase14Guide).map(enrichPhase19Guide),
+  ...PHASE13_PRODUCT_GUIDES.map(deepenPhase14Guide),
+  ...PHASE13_HISTORY_GUIDES.map(deepenPhase14Guide),
+  ...PHASE12_PLANNING_GUIDES,
+  ...PHASE12_HISTORY_GUIDES.map(deepenPhase14Guide),
+  ...PHASE12_INDEX_MORE_GUIDES,
+  ...PHASE11_PLANNING_GUIDES.map(enrichPhase12Guide).map(enrichPhase13Guide).map(enrichPhase19Guide),
+  ...PHASE10_PLANNING_GUIDES.map(enrichPhase12Guide).map(enrichPhase13Guide),
+  ...PHASE9_PLANNING_GUIDES.map(enrichPhase13Guide),
+  ...PHASE8_PLANNING_GUIDES.map(deepenPhase14Guide),
+  ...PHASE6_PLANNING_GUIDES.map(enrichPhase19HistoryGuide),
+  ...PHASE5_PLANNING_GUIDES.map(enrichPhase19PlanGuide),
+  ...PHASE4_PLANNING_GUIDES,
   // ─── 新NISAの商品比較 ────────────────────────────────────────────────────
   {
     slug: "nisa-beginner",
     metaTitle: "新NISAの積立候補3銘柄を比較｜初心者向けに特徴を整理",
     metaDescription:
-      "新NISAの積立候補として挙がるオルカン・S&P500・NASDAQ100を、投資対象・費用・設定日・検証済み実績の条件に分けて比較します。",
+      `成人向けNISAの積立候補として挙がるオルカン・S&P500・NASDAQ100を投資対象・費用・商品適格性で比較。${KODOMO_NISA_LIMITS.startYear}年からの未成年者向け枠とは制度上限が異なります。`,
     h1: "新NISAの商品選択で確認すること｜オルカン・S&P500・NASDAQ100を比較",
     intro:
-      `新NISAの商品を比較するときは、過去リターンの順位だけでなく、投資対象、費用、設定日、NISA対象区分、資金を使う時期を分けて確認します。つみたて投資枠（年${formatManEn(NISA_LIMITS.tsumitateAnnual)}）で購入できる3商品の違いを、同じ条件の検証済み実績と商品属性から整理します。${NISA_SYSTEM_DISCLAIMER}`,
+      `商品を比較するときは、過去リターンの順位だけでなく、投資対象、費用、設定日、NISA対象区分、資金を使う時期を分けて確認します。本文の年${formatManEn(NISA_LIMITS.tsumitateAnnual)}・総額${formatManEn(NISA_LIMITS.lifetimeTotal)}は利用年1月1日時点で${KODOMO_NISA_LIMITS.adultTransitionAge}歳以上の成人向け枠です。${KODOMO_NISA_LIMITS.startYear}年開始の未成年者（${KODOMO_NISA_LIMITS.minAge}〜${KODOMO_NISA_LIMITS.maxAge}歳）向け枠は年${formatManEn(KODOMO_NISA_LIMITS.annual)}・総額${formatManEn(KODOMO_NISA_LIMITS.lifetimeTotal)}で成長投資枠は使えません。3商品の投資対象と費用を比較し、個別の商品適格性と金融機関の取扱いを最新の公式一覧で確認してください。${NISA_SYSTEM_DISCLAIMER}`,
     conclusion: [
       "新NISAは利益が非課税になる制度で、元本や利益を保証する制度ではありません。",
       "商品は投資対象・費用・設定日・値動きの違いを同じ条件で比較します。",
       "近く使う資金と分け、元本割れを許容できる範囲を先に確認します。",
     ],
-    lastUpdated: "2026年8月",
+    lastUpdated: "2026年12月",
     systemCheck: [
       {
-        topic: "つみたて投資枠・成長投資枠・非課税保有限度額と対象商品",
-        lastConfirmed: "2026-08-14",
-        source: "金融庁 NISA特設ウェブサイト",
-        sourceUrl: "https://www.fsa.go.jp/policy/nisa2/index.html",
+        topic: "成人・2027年未成年者向け枠",
+        lastConfirmed: "2026-12-14",
+        source: "金融庁 NISAを知る",
+        sourceUrl: "https://www.fsa.go.jp/policy/nisa2/know/index.html",
+      },
+      {
+        topic: "つみたて投資枠対象商品届出一覧のオルカン・S&P500・iFreeNEXT NASDAQ100",
+        lastConfirmed: "2026-12-14",
+        source: "金融庁 つみたて投資枠対象商品届出一覧（2026-11-30版）",
+        sourceUrl: "https://www.fsa.go.jp/policy/nisa2/products/",
       },
     ],
     points: [
       {
         title: "新NISAは「非課税で長期積立」が最大の強み",
-        body: `通常、投資の利益には約20%の税金がかかります。新NISAの非課税保有限度額は生涯${formatManEn(NISA_LIMITS.lifetimeTotal)}です。運用成果は相場によって変動しますが、課税口座との税負担の違いが生じます。`,
+        body: `通常、投資の利益には約20%の税金がかかります。成人向け新NISAの非課税保有限度額は生涯${formatManEn(NISA_LIMITS.lifetimeTotal)}です。${KODOMO_NISA_LIMITS.startYear}年からの未成年者向け枠は総額${formatManEn(KODOMO_NISA_LIMITS.lifetimeTotal)}で別に扱います。運用成果は相場によって変動し、元本は保証されません。`,
       },
       {
         title: "投資対象・費用・値動きの違いを先に確認する",
@@ -150,7 +331,7 @@ export const GUIDE_PAGES: GuidePage[] = [
       },
       {
         title: "元本割れがあるため、積立額と資金を使う時期を分ける",
-        body: "積立期間が異なれば、積立回数と元本も異なるため、期間末評価額だけでは条件を比較できません。毎月の積立額、資金を使う時期、値動きを許容できる範囲を先に確認します。積立設定の変更条件は利用する金融機関の公式情報で確認してください。",
+        body: "積立期間が異なれば、積立回数と元本も異なります。このページの元本例だけで運用後の評価額を比較することはできません。毎月の積立額、資金を使う時期、値動きを許容できる範囲を確認します。積立設定の変更条件は利用する金融機関の公式情報で確認してください。",
       },
     ],
     fundCards: [
@@ -164,10 +345,10 @@ export const GUIDE_PAGES: GuidePage[] = [
       { label: "2020年から月3万円 NASDAQ100", fundSlug: "nasdaq100", year: 2020, month: 1, amount: 30000 },
     ],
     faqs: [
-      { q: "新NISAのつみたて投資枠と成長投資枠の違いは？", a: `つみたて投資枠（年${formatManEn(NISA_LIMITS.tsumitateAnnual)}）は長期・積立・分散投資に適した一定の投資信託、成長投資枠（年${formatManEn(NISA_LIMITS.growthAnnual)}）は一定の除外要件を除く上場株式・投資信託等が対象です。` },
+      { q: "新NISAのつみたて投資枠と成長投資枠の違いは？", a: `成人向けNISAではつみたて投資枠（年${formatManEn(NISA_LIMITS.tsumitateAnnual)}）は金融庁の基準を満たす投資信託・ETF、成長投資枠（年${formatManEn(NISA_LIMITS.growthAnnual)}）は一定の除外要件を除く上場株式・投資信託等が対象です。${KODOMO_NISA_LIMITS.startYear}年開始の未成年者向け枠は年${formatManEn(KODOMO_NISA_LIMITS.annual)}のつみたて投資枠のみで、成長投資枠はありません。つみたて投資枠の商品は金融庁の対象商品届出一覧、成長投資枠の国内籍投資信託・ETF等は資産運用業協会の対象商品一覧で確認し、実際の取扱いは利用する金融機関に確認してください。` },
       { q: "新NISAはどの証券会社で始めればいいですか？", a: "証券会社ごとに取扱商品、積立方法、手数料、ポイント条件、アプリ機能が異なります。条件は変更されるため、利用前に各社の公式情報で比較してください。" },
       { q: "新NISAで損が出た場合はどうなりますか？", a: "NISA口座の損失は、課税口座の利益との損益通算や繰越控除ができません。保有期間だけで損失を避けられるとは限らないため、資金を使う時期と許容できる値動きを確認します。" },
-      { q: `新NISAの${formatManEn(NISA_LIMITS.lifetimeTotal)}の非課税枠はどう使えばいいですか？`, a: `つみたて投資枠の年間上限は${formatManEn(NISA_LIMITS.tsumitateAnnual)}、成長投資枠は${formatManEn(NISA_LIMITS.growthAnnual)}です。利用額は家計・投資目的・リスク許容度に応じて判断する必要があります。` },
+      { q: `成人向け新NISAの${formatManEn(NISA_LIMITS.lifetimeTotal)}の非課税枠はどう使えばいいですか？`, a: `成人向けのつみたて投資枠は年${formatManEn(NISA_LIMITS.tsumitateAnnual)}、成長投資枠は年${formatManEn(NISA_LIMITS.growthAnnual)}です。${KODOMO_NISA_LIMITS.startYear}年開始の未成年者向け枠は総額${formatManEn(KODOMO_NISA_LIMITS.lifetimeTotal)}で成長投資枠はありません。利用額は家計・投資目的・リスク許容度から検討します。` },
       { q: "オルカン・S&P500・NASDAQ100は何を比べますか？", a: "投資対象の地域・業種・銘柄数、費用、商品設定日、NISA対象区分を確認します。過去リターンの順位から値動きの大きさや将来の適性は判断できません。" },
     ],
     relatedGuides: ["index-investing", "how-to-start", "dollar-cost-averaging", "orukan-yameta-houga-ii", "nisa-tsumitate-ikura"],
@@ -182,13 +363,16 @@ export const GUIDE_PAGES: GuidePage[] = [
           },
         ],
         sourceLinks: [
-          { label: "金融庁 NISA対象商品一覧", href: "https://www.fsa.go.jp/policy/nisa2/about/tsumitate/index.html" },
+          { label: "金融庁 つみたて投資枠対象商品届出一覧", href: "https://www.fsa.go.jp/policy/nisa2/products/" },
+          { label: "資産運用業協会 成長投資枠の対象商品（国内籍投資信託・ETF等）", href: "https://www.imaj.or.jp/find/nisa_growth_productslist/" },
+          { label: "金融庁 NISAを知る（成人と未成年の制度区分）", href: "https://www.fsa.go.jp/policy/nisa2/know/index.html" },
         ],
       },
       {
-        h2: `オルカン・S&P500・NASDAQ100の実績比較（2020年〜${CURRENT_YEAR}年${CURRENT_MONTH}月）`,
-        body: `積立タイムマシンのシミュレーションで2020年1月から月3万円を積み立てた場合の利益額を比較すると、NASDAQ100 > S&P500 > オルカンの順です。一方、2022年の円ベース・分配金再投資込みの暦年リターンはNASDAQ100が${formatAnnualReturn("nasdaq100", 2022)}でした。これは年中の最大下落率ではありません。値動きの大きさも確認した上で商品を比較する必要があります。[3銘柄の直接比較はこちら](/compare/orukan-vs-sp500)。`,
+        h2: "オルカン・S&P500・NASDAQ100の投資先と家計負担を比較",
+        body: `同じ月3万円の積立でも、投資先の地域と集中度は異なります。オルカンは全世界株式、S&P500は米国大型株、NASDAQ100はNasdaq市場に上場する非金融の大型企業を対象とし、米国外企業も含みます。入金元本は共通なので、費用・為替・値下がり時の家計への影響を別々に確認します。過去の利益額や順位をこのページでは表示しません。[投資先の違いを比較](/compare/orukan-vs-sp500)。`,
         simCallout: 0,
+        sourceLinks: [{ label: "Nasdaq公式 NASDAQ100指数概要", href: "https://indexes.nasdaq.com/Index/Overview/NDX" }],
       },
       {
         h2: "SBI証券と楽天証券の違いを確認する",
@@ -200,7 +384,7 @@ export const GUIDE_PAGES: GuidePage[] = [
       "信託報酬・設定日・銘柄数を同じ基準で比較する",
       "過去実績と将来の適性を区別する",
       "積立額を決める前に資金を使う時期を確認する",
-      `年間${formatManEn(NISA_LIMITS.tsumitateAnnual)}のつみたて投資枠を公式情報と照合する`,
+      `成人向けの年${formatManEn(NISA_LIMITS.tsumitateAnnual)}と未成年者向けの年${formatManEn(KODOMO_NISA_LIMITS.annual)}を区別し、公式情報と照合する`,
     ],
     recommendHeading: "このページで確認すること",
     commonMistakes: [
@@ -218,10 +402,10 @@ export const GUIDE_PAGES: GuidePage[] = [
   // ─── インデックス投資とは ──────────────────────────────────────────────
   {
     slug: "index-investing",
-    metaTitle: "インデックス投資とは？初心者にわかりやすく解説【メリット・実績】",
+    metaTitle: "インデックス投資とは？初心者向けに仕組み・費用・リスクを解説",
     metaDescription:
-      "インデックス投資の仕組み・メリット・デメリットを初心者向けに解説。オルカン・S&P500の実際のシミュレーション結果も紹介します。",
-    h1: "インデックス投資とは？仕組み・メリット・実績を初心者向けに解説",
+      "インデックス投資の仕組み、費用、分散、元本割れのリスクを初心者向けに解説。本人条件の積立元本と必要額を確認できます。",
+    h1: "インデックス投資とは？仕組み・メリット・リスクを初心者向けに解説",
     intro:
       "インデックス投資とは、日経平均・S&P500などの指数（インデックス）への連動を目指す商品へ投資する手法です。投資対象、連動方法、費用、設定日、許容できる値動きを商品ごとに確認する必要があります。",
     conclusion: [
@@ -255,11 +439,11 @@ export const GUIDE_PAGES: GuidePage[] = [
       { label: "2022年から月3万円 S&P500",   fundSlug: "sp500",     year: 2022, month: 1, amount: 30000 },
     ],
     faqs: [
-      { q: "インデックス投資のリターンはどのように確認できますか？", a: "対象商品・通貨・分配金・費用・期間をそろえて確認します。当サイトでは、国内投信は商品設定後の公式な円建て・分配金再投資基準価額から作成した検証済み月次データだけを使用しています。" },
+      { q: "インデックス投資のリターンはどのように確認できますか？", a: "対象商品・通貨・分配金・費用・期間をそろえ、運用会社の公式資料で確認します。本サイトの計算機は本人が入力した条件を使い、過去の実績値は表示しません。" },
       { q: "インデックス投資のデメリットはありますか？", a: "元本保証はなく、連動対象の市場が下落すれば評価額も下がります。保有期間が長くても損失を避けられるとは限らず、費用、資金を使う時期、許容できる値動きを確認する必要があります。" },
       { q: "アクティブファンドとインデックスファンドの違いは？", a: "アクティブファンドはファンドマネージャーが銘柄を厳選し市場平均超のリターンを目指します。信託報酬が高い（年1〜2%）のが特徴。インデックスファンドは指数に機械的に連動し、コストが低い（年0.05〜0.2%）です。長期では多くのアクティブファンドがインデックスに負けています。" },
       { q: "インデックス投資を始める前に何を確認しますか？", a: "生活費・緊急資金と分けた資金か、いつ使う予定か、どの程度の損失を許容できるかを確認します。相場の底は事前に確定できず、定額積立も利益や損失回避を保証しません。" },
-      { q: "インデックスファンドは何を基準に比較しますか？", a: "投資対象、連動指数、信託報酬、純資産総額、設定日、NISA対象区分を公式資料で確認します。当サイトではオルカンとS&P500連動投信について、商品設定後の検証済み月次実績も同条件で比較できます。" },
+      { q: "インデックスファンドは何を基準に比較しますか？", a: "投資対象、連動指数、信託報酬、純資産総額、設定日、NISA対象区分を公式資料で確認します。本サイトでは商品構造と本人が入力した積立条件を比較できます。" },
     ],
     relatedGuides: ["nisa-beginner", "how-to-start", "dollar-cost-averaging", "index-shippai-pattern"],
     sections: [
@@ -313,7 +497,7 @@ export const GUIDE_PAGES: GuidePage[] = [
       "積立投資を始める手順をステップ別に解説。証券口座の選び方・銘柄・金額の決め方まで初心者が迷わずスタートできるガイドです。",
     h1: "積立投資の始め方【初心者向け】新NISAを始める前の3ステップ",
     intro:
-      "「積立投資を始めたいけど何から手をつければいいか分からない」という方のために、証券口座の選び方から銘柄・金額の決め方まで、迷わずスタートできる手順をまとめました。実際のシミュレーション結果も参考にしてください。",
+      "積立投資を始める前に確認する証券口座、商品、金額、生活資金の整理をまとめました。本人条件の資金計画も確認できます。",
     conclusion: [
       "生活費や緊急時の現金と、長く使わない資金を先に分けます。",
       "金融機関・商品・月額を順に確認し、元本保証がないことを理解して設定します。",
@@ -411,8 +595,8 @@ export const GUIDE_PAGES: GuidePage[] = [
     slug: "dollar-cost-averaging",
     metaTitle: "ドルコスト平均法とは？仕組みとメリットをシミュレーションで解説",
     metaDescription:
-      "ドルコスト平均法の仕組み・メリット・デメリットを初心者向けに解説。実際のオルカン・S&P500積立シミュレーションで効果を確認できます。",
-    h1: "ドルコスト平均法とは？毎月定額積立の効果を実データで解説",
+      "ドルコスト平均法の仕組み、メリット、デメリットを解説。本人が入力した金額と期間から拠出元本を確認できます。過去の実績比較ではありません。",
+    h1: "ドルコスト平均法とは？毎月定額積立の仕組みと注意点",
     intro:
       "ドルコスト平均法とは、価格にかかわらず一定額を定期的に投資する手法です。価格が高い月は少ない口数、安い月は多い口数を購入します。購入時期は分散されますが、平均購入単価の低下や利益を保証する手法ではありません。",
     lastUpdated: "2026年10月",
@@ -421,7 +605,7 @@ export const GUIDE_PAGES: GuidePage[] = [
     points: [
       {
         title: "購入時期を一度に決めない仕組みを確認",
-        body: "毎月同じ日に同じ金額を積み立てるだけ。市場が上昇していても下落していても、ルール通りに買い続けることで心理的なストレスなく投資を継続できます。プロの投資家でも相場の底・天井を正確に当てることはできません。",
+        body: "毎月同じ日に同じ金額を買うと、購入時点を一度に決めずに済みます。ただし、定期買付でも価格変動の不安や家計の負担は残ります。買付額と資金の使用時期を自分の条件で確かめます。",
       },
       {
         title: "価格が下がった月は、同じ金額で購入口数が増える",
@@ -453,18 +637,18 @@ export const GUIDE_PAGES: GuidePage[] = [
     sections: [
       {
         h2: "ドルコスト平均法が暴落リスクを和らげる仕組み",
-        body: "例えば2022年1月からS&P500へ月3万円を積み立てた場合、価格が下落した月には同じ3万円でより多くの口数を取得します。その後の値動きも含めた積立タイムマシンの検証済み商品実績では、2022年スタートの期間末損益を2026年9月時点まで確認できます。[一括投資との比較はこちら](/guide/tsumitate-vs-ikkatu)。",
+        body: "例えば月3万円を定額購入する場合、価格が下がった月は同じ3万円でより多くの口数を取得します。ここでは過去の価格や損益を再現せず、本人が決めた期間と月額から元本を計算します。[一括投資との比較はこちら](/guide/tsumitate-vs-ikkatu)。",
         simCallout: 1,
         subsections: [
           {
             h3: "一括投資との比較でそろえる条件",
-            body: "元本、開始日、終了日、買付時点、手数料・税金をそろえない比較は結論が変わります。積立タイムマシンの表示は月次の商品実績を使う積立結果であり、同額を初日に一括投資した結果とは別の計算です。",
+            body: "元本、開始日、終了日、買付時点、手数料・税金をそろえない比較は結論が変わります。本サイトの入金額の計算は商品実績や一括投資結果ではありません。",
           },
         ],
       },
       {
         h2: "同じ積立でも結果が変わる3つの条件",
-        body: "①開始月と終了月、②毎月の買付時点、③月額変更の有無で結果は変わります。積立額を変えること自体が不利なのではなく、比較時に条件を明示することが重要です。当サイトの試算は月初買付・税金と売買手数料を含まない条件です。",
+        body: "開始月と終了月、買付時点、月額変更の有無によって結果は変わります。本人条件の元本計算は入金額のみを示すものであり、運用益や税金を反映しません。",
       },
     ],
     recommendFor: [
@@ -481,7 +665,7 @@ export const GUIDE_PAGES: GuidePage[] = [
       },
       {
         label: "毎日残高を確認して一喜一憂する",
-        body: "日々の残高変動に一喜一憂すると、下落時に感情的な売却判断をしやすくなります。積立投資は「月1回の確認」程度で十分です。毎日残高を見る習慣は精神衛生上も長続きしない運用につながります。",
+        body: "残高の確認頻度だけで成果は決まりません。家計の変化、資金を使う時期、商品や制度の変更を確認できる頻度を決め、値動きだけを理由に売買する前に当初の条件を見直します。",
       },
     ],
   },
@@ -491,21 +675,21 @@ export const GUIDE_PAGES: GuidePage[] = [
     slug: "retirement-investing",
     metaTitle: "老後資金の積立シミュレーション【30代・40代向け】新NISAで準備",
     metaDescription:
-      "老後資金を考えるときの不足額・積立期間・制度上の違いを整理し、検証済み月次実績を使って条件を確認する方法を解説します。",
+      "老後資金に必要な不足額・積立期間・制度上の違いを整理し、本人条件で必要額を計算する方法を解説します。",
     h1: "老後資金を積立で準備するには？30代・40代の新NISA積立シミュレーション",
     intro:
-      "老後に必要な金額は、年金見込額、生活費、住居、医療・介護費、資金を使う時期によって異なります。このページでは、2019年の金融庁報告書のモデルケースと個人の必要額を区別し、検証済み月次実績で積立条件を確かめる手順を整理します。",
+      "老後に必要な金額は、年金見込額、生活費、住居、医療・介護費、資金を使う時期によって異なります。金融庁報告書のモデルケースと個人の必要額を区別し、本人条件で必要額を確認します。",
     conclusion: [
       "老後の必要額は一律ではなく、年金見込額・支出・現在資産から個別に確認します。",
       "積立では元本と期間を先に確認し、将来の評価額を確定値として扱いません。",
       "退職時期が近づくほど、価格変動と資金を使う時期を分けて考えます。",
     ],
-    lastUpdated: "2026年8月",
+    lastUpdated: "2026年12月",
     systemCheck: [
       {
-        topic: "iDeCoの加入区分別掛金上限と2026年12月施行予定の拠出限度額改正",
-        lastConfirmed: "2026-08-21",
-        source: "厚生労働省 確定拠出年金制度の拠出限度額・2025年制度改正",
+        topic: "2026年12月施行のiDeCo拠出限度額改正と加入区分別の条件",
+        lastConfirmed: "2026-12-07",
+        source: "厚生労働省 2025年の制度改正・iDeCo拠出限度額",
         sourceUrl: "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/nenkin/nenkin/kyoshutsu/2025kaisei.html",
       },
     ],
@@ -559,18 +743,19 @@ export const GUIDE_PAGES: GuidePage[] = [
       },
       {
         h2: "iDeCoと新NISAの使い分け——制度上の違いを確認",
-        body: "iDeCoの掛金は全額所得控除ですが、所得税・住民税の軽減額は所得や他の控除によって異なります。2026年8月時点の会社員の上限は、企業年金がない場合は月2.3万円、企業年金がある場合は原則月2万円以内かつ企業型DCの事業主掛金額・DB等の他制度掛金相当額に応じて変わります。2026年12月には拠出限度額の改正が予定されています。iDeCoは原則60歳まで引き出せないため、流動性のある新NISAとの優先順位は資金の使用時期で判断します。",
+        body: "iDeCoの掛金は全額所得控除ですが、所得税・住民税の軽減額は所得や他の控除によって異なります。厚生労働省による2026年12月1日施行の改正では、第2号加入者の企業年金との共通拠出限度額は月6.2万円、第1号加入者の国民年金基金等との共通限度額は月7.5万円です。企業年金加入者がiDeCoへ拠出できる額は企業型DCの事業主掛金やDB等の他制度掛金相当額を差し引くため、全員が上限額を使えるわけではありません。iDeCo公式は2026年12月分（2027年1月引落分）からの取扱いを案内しています。本人の加入区分と勤務先の情報を確認し、近い教育・住宅費に使う現金は別に確保します。",
+        sourceLinks: [{ label: "厚生労働省：2026年12月施行のiDeCo制度改正", href: "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/nenkin/nenkin/kyoshutsu/2025kaisei.html" }, { label: "iDeCo公式：掛金変更手続きと適用月", href: "https://www.ideco-koushiki.jp/news/procedure/" }],
       },
       {
         h2: "積立期間ごとの元本と確認手順",
-        body: "月3万円を30年積み立てる元本は1,080万円、月5万円を20年積み立てる元本は1,200万円、月10万円を10年積み立てる元本は1,200万円です。同じ元本でも拠出時期と価格経路が違えば期間末評価額は変わります。一定利回りの到達額を将来予測にせず、このページの検証済み実績への導線で開始月・月額を変え、元本と過去の評価額を分けて確認します。",
+        body: "月3万円を30年入金すると元本は1,080万円、月5万円を20年入金すると1,200万円、月10万円を10年入金すると1,200万円です。運用益を見込まず、本人条件の元本・不足額を計算します。",
       },
     ],
     recommendFor: [
       "年金見込額と生活費から自分の不足額を整理したい方",
       "積立額・期間・元本の関係を確認したい方",
       "iDeCoと新NISAの制度上の違いを確認したい方",
-      "一定利回りの将来予測ではなく、検証済み過去実績で条件を試したい方",
+      "一定利回りの将来予測より、使う時期と拠出元本を先に確認したい方",
       "資金の使用時期と価格変動を分けて検討したい方",
     ],
     commonMistakes: [
@@ -588,12 +773,12 @@ export const GUIDE_PAGES: GuidePage[] = [
   // ─── オルカンはやめたほうがいい？ ────────────────────────────────────────
   {
     slug: "orukan-yameta-houga-ii",
-    metaTitle: "オルカンはやめたほうがいい？6つの懸念点と積立5年の実績",
+    metaTitle: "オルカンはやめたほうがいい？6つの懸念と購入前の確認点",
     metaDescription:
-      "「オルカンはやめたほうがいい」と言われる6つの理由を実績データで検証。米国偏重・暴落リスク・為替など懸念点の実態と、2020年から月3万円積立のリターンをデータで解説します。",
-    h1: "オルカンはやめたほうがいい？6つの懸念点を実績データで検証",
+      "「オルカンはやめたほうがいい」と言われる6つの理由を、投資地域・費用・為替・使う時期に分けて整理。月額の拠出元本から家計負担も確認します。",
+    h1: "オルカンはやめたほうがいい？6つの懸念点を確認",
     intro:
-      "「米国偏重で大丈夫？」「暴落したら？」「為替リスクは？」と不安になった方へ。オルカンを一律に続ける・やめると決めず、否定論として挙げられる6つの懸念を実績データと商品設計に分けて検証します。",
+      "「米国偏重で大丈夫？」「暴落したら？」「為替リスクは？」と不安になった方へ。オルカンを一律に続ける・やめると決めず、6つの懸念を商品設計・費用・家計の使用時期に分けて検討します。",
     conclusion: [
       "オルカンを一律に続ける・やめると決めるのではなく、投資対象とリスクを確認します。",
       "全世界株式でも米国比率、株価下落、為替変動の影響を受け、元本保証はありません。",
@@ -607,7 +792,7 @@ export const GUIDE_PAGES: GuidePage[] = [
       },
       {
         title: "2022年はドル建て全世界株式が下落。円建て投信とは分けて確認",
-        body: `ドル建て指数と円建て投資信託では、為替と費用の影響により騰落率が異なります。当サイトのオルカン系列は、商品設定後の公式な円建て・分配金再投資基準価額から作成した検証済み月次データを使用しています。2022年の円ベース・分配金再投資込みの暦年リターンは${formatAnnualReturn("orcan", 2022)}でした。表示値が円建てでも、投資対象に外国株式を含むため為替変動の影響を受けます。`,
+        body: `ドル建て指数と円建て投資信託では、為替と費用の影響により騰落率が異なります。オルカンの投資対象には外国株式が含まれるため、円建て基準価額も為替変動の影響を受けます。購入を検討する際は運用会社の最新の月次レポートで基準価額と投資地域を確認し、ドル建て指数の下落率をそのまま円建て商品の損失として扱わないでください。`,
       },
       {
         title: "信託報酬とその他費用は最新資料で確認する",
@@ -625,14 +810,14 @@ export const GUIDE_PAGES: GuidePage[] = [
     faqs: [
       { q: "オルカンは今から買っても遅くないですか？", a: "将来の価格経路は分からないため、開始時点だけで結果を断定できません。積立を検討する場合は、資金を使う時期、価格変動を許容できる範囲、商品設定後の公式実績を分けて確認します。" },
       { q: "オルカンは暴落時にどのくらい下がりますか？", a: "下落率は、ドル建て指数・円換算指数・投資信託の基準価額のどれを見るかで異なります。2022年のドル建て全世界株式指数は約18%下落しましたが、円建てのオルカンは為替の影響を含むため同じ数値ではありません。過去の下落幅は将来の最大損失を示すものでもありません。" },
-      { q: "オルカンとS&P500はどう比較しますか？", a: "オルカンは全世界、S&P500連動投信は米国大型株へ投資します。地域配分、費用、設定日、同じ期間の検証済み実績を分けて確認します。過去の順位は将来の優劣を示しません。" },
+      { q: "オルカンとS&P500はどう比較しますか？", a: "オルカンは全世界株式、S&P500連動投信は米国大型株を主な対象とします。地域配分、費用、設定日などは公式資料で確認します。本サイトは過去の実績を表示しません。" },
       { q: "オルカンに為替リスクはありますか？", a: "あります。表示される基準価額は円建てですが、外国株式を含むため為替変動の影響を受けます。定額積立や保有期間の長さだけで為替による損失を避けられるとは限りません。" },
       { q: "オルカンを検討するときの確認点は？", a: "資金を使う時期、株式市場と為替の変動を許容できる範囲、地域配分、費用、他の保有商品との重複を確認します。このページは購入や継続を一律に勧めるものではありません。" },
     ],
     relatedGuides: ["nisa-beginner", "orukan-ippon-de-ii", "sp500-booraku-taisho", "tsumitate-nansnen-keizoku"],
     sections: [
       {
-        h2: "「オルカンはやめたほうがいい」6つの懸念を実データで検証",
+        h2: "「オルカンはやめたほうがいい」6つの懸念と確認事項",
         body: "オルカンの主な論点は、米国比率、為替変動、株式市場全体の下落、信託報酬、新興国比率、個別株との違いです。地域比率は定期的に変動し、下落率はドル建て指数と円建て基準価額で異なります。固定的な比率やドル建て指数の騰落率を、そのままオルカンの現在値・実績として扱わないことが重要です。",
         subsections: [
           {
@@ -645,8 +830,8 @@ export const GUIDE_PAGES: GuidePage[] = [
         ],
       },
       {
-        h2: `2020年〜${CURRENT_YEAR}年${CURRENT_MONTH}月のオルカン積立実績`,
-        body: "積立タイムマシンでは、2020年1月から月3万円を積み立てた参考シミュレーションを確認できます。計算には、eMAXIS Slim 全世界株式（オール・カントリー）の公式な分配金再投資基準価額から検証した月次実績を使用しています。[S&P500との差はこちらで比較](/compare/orukan-vs-sp500)。",
+        h2: `2020年〜${CURRENT_YEAR}年${CURRENT_MONTH}月に月3万円を拠出する元本`,
+        body: "月3万円を入金した回数と拠出元本を表示します。利益・損失・評価額は計算しません。家計で必要な生活費と、損失に耐えられる金額を先に分け、[投資先の違い](/compare/orukan-vs-sp500)を確認してください。",
         simCallout: 0,
       },
       {
@@ -677,12 +862,12 @@ export const GUIDE_PAGES: GuidePage[] = [
   // ─── S&P500が暴落したらどうなる？ ───────────────────────────────────────
   {
     slug: "sp500-booraku-taisho",
-    metaTitle: "S&P500が暴落したらどうなる？過去4回の実績と積立継続の効果",
+    metaTitle: "S&P500が暴落したらどうなる？下落時の積立と確認事項",
     metaDescription:
-      "S&P500の過去の主な暴落（コロナ・2022年・リーマン・ITバブル）のデータと、暴落期も積立継続した場合の実績をシミュレーションで解説します。",
-    h1: "S&P500が暴落したらどうなる？過去の暴落データと積立継続の実績",
+      "S&P500下落時に注意する点、積立と一括投資の違い、本人条件で資金計画を確認する方法を解説します。",
+    h1: "S&P500が暴落したらどうなる？下落リスクと積立の確認事項",
     intro:
-      "「S&P500は暴落したらどうなるの？」という不安を持つ投資家は多くいます。特に近年に投資を始めた方は本格的な長期下落を経験していないため、「暴落」への恐怖は自然です。この記事では過去のS&P500の主な暴落事例と、それでも積立を継続した場合に何が起きたかを実績データで解説します。",
+      "S&P500の下落に備えるため、指数の下落率と商品への積立結果の違い、家計の資金条件を整理します。過去の実績値は原資料で確認してください。",
     lastUpdated: "2026年9月",
     points: [
       {
@@ -690,8 +875,8 @@ export const GUIDE_PAGES: GuidePage[] = [
         body: SP500_DRAWDOWN_SUMMARY + " 同資料は統一した回復日の定義や回復所要期間を示していないため、本記事では『回復まで○年』という確定値は掲載しません。",
       },
       {
-        title: "2022年開始の積立結果を、商品実績で確認する",
-        body: "2022年1月からS&P500へ月3万円を積み立てた条件は、公式の円建て・分配金再投資基準価額を使った本サイトのシミュレーションで確認できます。現在の評価額が元本を上回っていても、指数が過去の高値へ戻った時期や、将来の回復期間を示すものではありません。",
+        title: "積立元本を本人の期間・月額で確認する",
+        body: "毎月3万円を積み立てる場合、期間と入金回数から拠出元本を計算できます。市場の値動きや実際の期間末評価額を再現するものではありません。",
       },
       {
         title: "売却・継続は、資金を使う時期と許容できる値動きで判断する",
@@ -710,7 +895,7 @@ export const GUIDE_PAGES: GuidePage[] = [
       { q: "S&P500の暴落はいつ来ますか？", a: "時期や下落幅を事前に確定することはできません。積立額は、価格が下落しても生活費や近く使う資金に影響しない範囲かを確認する必要があります。" },
       { q: "S&P500が暴落したとき、一時的に積立を止めるべきですか？", a: "一律には決められません。継続すると下落中にも口数を購入しますが、その後の値上がりや回復時期は保証されません。資金を使う時期、生活資金、許容できる値動きを確認して判断します。" },
       { q: "暴落が長引いた場合はどうなりますか？", a: "評価額が元本を下回る期間が続く可能性があります。過去の回復事例が将来の期間を保証するわけではないため、近く使う資金と長期運用する資金を分けることが判断材料になります。" },
-      { q: "S&P500とオルカンはどちらが暴落に強いですか？", a: "本サイトの月末月次データだけでは、日次の最大下落率や回復速度の優劣は判定していません。S&P500は米国株、オルカンは日本を含む全世界株が対象であり、地域構成の違いを確認してください。" },
+      { q: "S&P500とオルカンはどちらが暴落に強いですか？", a: "S&P500は米国株、オルカンは全世界株を主な対象とします。日次の最大下落率や回復速度の優劣には別途定義と原資料が必要です。" },
       { q: "S&P500は何年続けると暴落でも損しないですか？", a: "損失がなくなる年数は保証できません。運用期間が長くても、開始・終了時点や市場環境によって結果は変わります。資金を使う時期から逆算し、元本割れを許容できない資金を株式だけで運用しないことが判断材料になります。" },
     ],
     relatedGuides: ["orukan-yameta-houga-ii", "tsumitate-nansnen-keizoku", "dollar-cost-averaging", "index-shippai-pattern"],
@@ -722,7 +907,7 @@ export const GUIDE_PAGES: GuidePage[] = [
         subsections: [
           {
             h3: "積立投資家と一括投資家で暴落の影響がどう違うか",
-            body: "一括投資と積立投資では、投資した時期と市場に置かれている金額が異なります。積立は購入時期を分けますが、損失を防ぐ仕組みではありません。本サイトの公式商品データで確認できる期間・条件のシミュレーションと、歴史的な米ドル建て指数の下落率は分けて確認してください。",
+            body: "一括投資と積立投資では投資時点と市場に置く金額が異なります。積立は購入時期を分けますが損失を防ぐ仕組みではありません。本サイトでは本人の入金条件を整理します。",
           },
         ],
       },
@@ -731,8 +916,8 @@ export const GUIDE_PAGES: GuidePage[] = [
         body: "資金を使う時期、生活費・緊急資金、株式の保有比率、許容できる損失を確認します。近く使う資金が不足する場合と、相場への不安だけで判断する場合では条件が異なります。継続・減額・停止・売却のどれが常に有利かは事前に確定できません。",
       },
       {
-        h2: "S&P500の積立を継続した場合の実績——積立タイムマシンの実データ",
-        body: "2022年1月からS&P500へ月3万円を積み立てた場合の、公式な円建て・分配金再投資基準価額に基づく結果を確認できます。これは指定条件の積立評価額であり、指数の最大下落率や回復期間ではありません。[2022年開始の詳細シミュレーションはこちら](/sp500/2022)。",
+        h2: "積立を継続する場合の元本と資金計画",
+        body: "2022年1月開始・月3万円など本人が選ぶ条件で計算するのは入金額です。過去の評価額は表示しません。[目標額と月額を確認する](/tools/goal-cost)。",
         simCallout: 1,
       },
     ],
@@ -740,7 +925,7 @@ export const GUIDE_PAGES: GuidePage[] = [
       "「S&P500に投資したいが暴落が怖い」と感じている方",
       "新NISAでS&P500の積立を始めたばかりの方",
       "暴落時に売らずに継続できるか不安な方",
-      "S&P500の歴史的な実績を理解した上で投資判断をしたい方",
+      "指数の下落と自分の資金計画を分けて確認したい方",
       "「暴落=損確定」という誤解を解消したい方",
     ],
     commonMistakes: [
@@ -838,7 +1023,7 @@ export const GUIDE_PAGES: GuidePage[] = [
       },
       {
         label: "過去のリターンだけ見て「NASDAQ100一本にする」",
-        body: `NASDAQ100がオルカンを上回った期間はありますが、2022年の暦年リターンはNASDAQ100${formatAnnualReturn("nasdaq100", 2022)}、オルカン${formatAnnualReturn("orcan", 2022)}でした。過去のリターンと下落幅を同時に確認する必要があります。`,
+        body: `NASDAQ100は米国の非金融大手企業に集中し、オルカンは世界の株式を対象にしています。過去の一時期のリターンだけで選ばず、保有中の別商品と同じ米国株式を重複購入する割合、家計が許容できる損失額、資金を使う時期を確認してください。`,
       },
     ],
   },
@@ -848,22 +1033,22 @@ export const GUIDE_PAGES: GuidePage[] = [
     slug: "nisa-tsumitate-ikura",
     metaTitle: "新NISAは月いくら？家計から積立額を決める確認手順",
     metaDescription:
-      `新NISAの積立額を、家計・資金を使う時期・年間投資枠から確認する手順と、${nisaMonthly10kPeriod}の検証済み月次実績を使った条件別シミュレーションで整理します。`,
-    h1: "新NISAは月いくら？家計と実績シミュレーションで確認",
+      `家計から決めるNISA積立額と${nisaMonthly10kPeriod}の拠出元本を整理。成人向け年間投資枠と${KODOMO_NISA_LIMITS.startYear}年開始の未成年者向け枠を区別します。`,
+    h1: "新NISAは月いくら？家計と拠出元本から確認",
     intro:
-      `積立額に一律の正解はありません。生活費・緊急予備資金・資金を使う時期を先に確認したうえで、${nisaMonthly10kPeriod}の同一商品・同一期間の過去実績を月額別に比べます。これは将来予測ではなく、検証済み月次データによる過去の条件比較です。${NISA_SYSTEM_DISCLAIMER}`,
-    lastUpdated: "2026年10月",
-    systemCheck: [{ topic: "NISA年間投資枠・非課税保有限度額", lastConfirmed: "2026-10-28", source: "国税庁 No.1535・金融庁 NISA資料", sourceUrl: "https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1535.htm" }],
-    tldr: { readTime: "約7分", forWho: "新NISAの月額を、制度上限ではなく家計から決めたい方", bullets: ["生活費と近い支出を先に分ける", "月額別結果は同一期間の過去実績で比較", "年間枠は目標額ではなく上限"] },
-    conclusion: ["家計から継続できる月額を決める", "元本・積立回数・期間末評価額を分けて見る", "金融機関の最低額やポイント条件は公式情報で確認する"],
+      `積立額に一律の正解はありません。生活費・緊急予備資金・資金を使う時期を先に確認したうえで、${nisaMonthly10kPeriod}に毎月入金した場合の元本を月額別に比べます。値動きや将来の評価額は示しません。本文の年${formatManEn(NISA_LIMITS.tsumitateAnnual)}・総額${formatManEn(NISA_LIMITS.lifetimeTotal)}は、利用年1月1日時点で${KODOMO_NISA_LIMITS.adultTransitionAge}歳以上の成人向け枠です。${KODOMO_NISA_LIMITS.startYear}年開始の未成年者向け枠は年${formatManEn(KODOMO_NISA_LIMITS.annual)}・総額${formatManEn(KODOMO_NISA_LIMITS.lifetimeTotal)}です。${NISA_SYSTEM_DISCLAIMER}`,
+    lastUpdated: "2026年12月",
+    systemCheck: [{ topic: "成人NISAの年間投資枠と2027年からの未成年者向け枠", lastConfirmed: "2026-12-14", source: "金融庁 NISAを知る", sourceUrl: "https://www.fsa.go.jp/policy/nisa2/know/index.html" }],
+    tldr: { readTime: "約7分", forWho: "新NISAの月額を、制度上限ではなく家計から決めたい方", bullets: ["生活費と近い支出を先に分ける", "月額別に入金回数と元本を比較", "年間枠は目標額ではなく上限"] },
+    conclusion: ["家計から継続できる月額を決める", "元本・積立回数と運用後の評価額を区別する", "金融機関の最低額やポイント条件は公式情報で確認する"],
     points: [
       {
         title: "月額は、将来の評価額ではなく家計から先に決める",
-        body: "積立可能額は収入だけでなく、生活費、緊急予備資金、近い将来の支出によって変わります。このページの数値は将来の想定利回りを置いた予測ではなく、同じ過去期間で月額だけを変えた比較です。",
+        body: "積立可能額は収入だけでなく、生活費、緊急予備資金、近い将来の支出によって変わります。このページの数値は、同じ入金期間で月額だけを変えた元本の比較です。運用結果でも将来予測でもありません。",
       },
       {
-        title: `月1万円の過去実績を、元本と評価額に分けて確認`,
-        body: `${nisaMonthly10kPeriod}にオルカンへ月1万円を積み立てた条件では、${nisaMonthly10kExample.monthsElapsed}回の元本${formatCurrencyFull(nisaMonthly10kExample.totalPrincipal)}に対し、期間末評価額は${formatCurrencyFull(nisaMonthly10kExample.finalValue)}です。開始時期が異なる条件の優劣や、将来の評価額を示す数値ではありません。`,
+        title: `月1万円を拠出した場合の元本を確認`,
+        body: `${nisaMonthly10kPeriod}に月1万円を毎月入金する条件なら、入金回数は${guideMonths(2020, 1)}回で、拠出元本は${formatCurrencyFull(guideMonths(2020, 1) * 10000)}です。この金額には手数料・価格変動・利益や損失を含めません。まず家計から無理なく出せる月額を決め、将来の評価額とは区別してください。`,
       },
       {
         title: "積立額を見直すときの確認項目",
@@ -881,21 +1066,21 @@ export const GUIDE_PAGES: GuidePage[] = [
     ],
     faqs: [
       { q: "月いくらから新NISAで積み立てられますか？", a: "制度は最低積立額を一律に定めていません。最低買付額、積立頻度、決済方法は金融機関・商品で異なるため、利用先の最新の取引条件を確認してください。" },
-      { q: "毎月均等に積み立てる場合、つみたて投資枠の上限はいくらですか？", a: `つみたて投資枠の年間上限は${formatManEn(NISA_LIMITS.tsumitateAnnual)}です。12か月で均等なら月10万円に相当しますが、制度上限まで使う必要はありません。生涯の非課税保有限度額や売却後の再利用も含め、金融庁の最新案内を確認してください。` },
-      { q: "クレジットカード積立のポイントも月額に含めて考えますか？", a: "ポイント付与率や対象カード、年間利用額の条件は変更されるため、本ページの積立実績には含めていません。投資額は家計から拠出できる金額で決め、ポイントは利用する金融機関・カード会社の最新条件を別に確認します。" },
-      { q: "年収が上がったら積立額も増やすべきですか？", a: "増やせる余裕が出たタイミングで増額する人が多いです。新NISAは積立金額をいつでも変更・停止できます。昇給したタイミングで差額分を積立に回す「昇給分先取り貯蓄」は資産形成の定番手法として知られています。" },
-      { q: "積立金額は途中で変更できますか？", a: "できます。SBI証券・楽天証券ともに積立金額の変更・停止はいつでも無料でできます。翌月分から反映されるのが一般的です。増額・減額・一時停止を柔軟に利用している投資家も多いです。" },
+      { q: "毎月均等に積み立てる場合、つみたて投資枠の上限はいくらですか？", a: `利用年1月1日時点で${KODOMO_NISA_LIMITS.adultTransitionAge}歳以上の成人向け枠では、年${formatManEn(NISA_LIMITS.tsumitateAnnual)}で月均等なら${formatManEn(NISA_LIMITS.tsumitateAnnual / 12)}に相当します。${KODOMO_NISA_LIMITS.startYear}年からの未成年者（${KODOMO_NISA_LIMITS.minAge}〜${KODOMO_NISA_LIMITS.maxAge}歳）向け枠は年${formatManEn(KODOMO_NISA_LIMITS.annual)}で、月均等なら${formatManEn(KODOMO_NISA_LIMITS.annual / 12)}です。いずれも上限まで使う必要はありません。` },
+      { q: "クレジットカード積立のポイントも月額に含めて考えますか？", a: "ポイント付与率や対象カード、年間利用額の条件は変更されるため、本ページで示す拠出元本には含めていません。投資額は家計から拠出できる金額で決め、ポイントは利用する金融機関・カード会社の最新条件を別に確認します。" },
+      { q: "年収が上がったら積立額も増やすべきですか？", a: "一律に増額する必要はありません。生活費・緊急時の資金・近く使うお金を先に確認し、家計の余裕と投資に回せる期間を踏まえて積立額を見直します。変更・停止の条件は利用する金融機関の公式案内を確認してください。" },
+      { q: "積立金額は途中で変更できますか？", a: "変更や停止の手続き、締切日、反映時期、費用は利用する金融機関と商品で異なります。現在の積立設定の変更方法を金融機関の公式画面で確認してください。" },
     ],
     relatedGuides: ["nisa-beginner", "retirement-investing", "how-to-start", "orukan-ippon-de-ii"],
     sections: [
-      { h2: "制度の確認元", body: NISA_SYSTEM_DISCLAIMER, sourceLinks: [{ label: "国税庁 NISA制度（2026年10月28日確認）", href: "https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1535.htm" }, { label: "金融庁 NISAを利用する皆さまへ（2026年10月28日確認）", href: "https://www.fsa.go.jp/policy/nisa2/about/nisa2024/slide_202406.pdf" }] },
+      { h2: "制度の確認元", body: NISA_SYSTEM_DISCLAIMER, sourceLinks: [{ label: "金融庁 NISAを知る（成人・未成年の制度区分）", href: "https://www.fsa.go.jp/policy/nisa2/know/index.html" }] },
       {
-        h2: "月1万・3万・5万・10万円の積立シミュレーション比較",
-        body: `積立タイムマシンでは、${nisaMonthly10kPeriod}の検証済み月次実績を使い、月1万円・3万円・5万円の条件を比較します。積立タイミング、費用、分配金、端数処理は計算方法ページで確認できます。月額が異なるため元本も異なり、評価額の差だけで商品や月額の優劣は判断できません。`,
+        h2: "月1万・3万・5万円の拠出元本比較",
+        body: `${nisaMonthly10kPeriod}から月1万円・3万円・5万円を毎月拠出した場合の元本を、入金月数×月額で比較します。2020年開始の入金期間は2024年からのNISA制度での運用実績を意味せず、制度とは切り離した入金額の算術例です。このガイドの表示は拠出元本だけで、過去の価格変動、運用後の評価額、将来のリターンは計算しません。月額の適否は家計と使う時期から別に判断します。`,
         subsections: [
           {
-            h3: "新NISAの月10万円（年120万円）積立は年間最大ペース",
-            body: `つみたて投資枠の年間上限は${formatManEn(NISA_LIMITS.tsumitateAnnual)}で、毎月均等なら月10万円に相当します。生涯の非課税保有限度額は${formatManEn(NISA_LIMITS.lifetimeTotal)}ですが、上限まで使うことを推奨するものではありません。家計と資金を使う時期を確認して金額を決めます。`,
+            h3: `成人向けNISAの月${formatManEn(NISA_LIMITS.tsumitateAnnual / 12)}（年${formatManEn(NISA_LIMITS.tsumitateAnnual)}）は年間上限ペース`,
+            body: `成人向けのつみたて投資枠は年${formatManEn(NISA_LIMITS.tsumitateAnnual)}、月均等なら${formatManEn(NISA_LIMITS.tsumitateAnnual / 12)}に相当します。成人の生涯非課税保有限度額は${formatManEn(NISA_LIMITS.lifetimeTotal)}です。${KODOMO_NISA_LIMITS.startYear}年からの未成年者は年${formatManEn(KODOMO_NISA_LIMITS.annual)}・総額${formatManEn(KODOMO_NISA_LIMITS.lifetimeTotal)}の別枠です。制度の上限まで積み立てることを推奨するものではありません。家計と使用時期を確認します。`,
           },
         ],
       },
@@ -918,7 +1103,7 @@ export const GUIDE_PAGES: GuidePage[] = [
       },
       {
         label: "積立額を低く設定したまま昇給後も放置する",
-        body: "月1,000円など最低額で設定したまま、昇給後も変更しない方がいます。年に1回は収入と積立額を見直し、余裕ができたなら増額することで複利効果が大きく変わります。昇給月に積立額も同時に増やす仕組みを作ることが効果的です。",
+        body: "収支が変わったときは、生活費と近く使う資金を確保したうえで積立額を再確認できます。増額すると入金元本と価格変動を受ける金額の両方が増えるため、投資期間と許容できる損失を併せて検討します。",
       },
     ],
   },
@@ -928,17 +1113,17 @@ export const GUIDE_PAGES: GuidePage[] = [
     slug: "nisa-wariate-osusume",
     metaTitle: "新NISAのポートフォリオ割合・配分例｜組み方を解説",
     metaDescription:
-      "新NISAのポートフォリオはどう組む？オルカン100%、値動きを抑える配分、NASDAQ100を加える成長重視型など、割合の違いと判断基準を整理します。",
+      `成人向けNISAの配分例として全世界株式・債券・NASDAQ100の違いを整理。${KODOMO_NISA_LIMITS.startYear}年からの未成年者向け枠は成長投資枠を利用できない点も確認します。`,
     h1: "新NISAのポートフォリオ割合・配分例｜どう組むかを整理",
     intro:
-      `新NISAのポートフォリオに唯一の正解はありません。管理を簡単にするなら全世界株式1本、値動きを抑えたいなら株式以外の資産を組み合わせる方法があります。\n\n米国大型グロース株の比率を上げる例では、NASDAQ100などを一部加えます。割合は投資期間・目的・リスク許容度から決めます。\n\n「積立NISA ポートフォリオ」と検索している方も、2024年に始まった現行NISAの制度を基準に確認してください。${NISA_SYSTEM_DISCLAIMER}`,
-    lastUpdated: "2026年8月",
+      `新NISAのポートフォリオに唯一の正解はありません。管理を簡単にするなら全世界株式1本、値動きを抑えたいなら株式以外の資産を組み合わせる方法があります。\n\n米国大型グロース株の比率を上げる例では、NASDAQ100などを一部加えます。割合は投資期間・目的・リスク許容度から決めます。\n\n「積立NISA ポートフォリオ」と検索している方も、2024年に始まった現行NISAの制度を基準に確認してください。本文のつみたて年${formatManEn(NISA_LIMITS.tsumitateAnnual)}・成長年${formatManEn(NISA_LIMITS.growthAnnual)}は利用年1月1日時点で${KODOMO_NISA_LIMITS.adultTransitionAge}歳以上の成人向けです。${KODOMO_NISA_LIMITS.startYear}年からの未成年者向け枠はつみたて年${formatManEn(KODOMO_NISA_LIMITS.annual)}・総額${formatManEn(KODOMO_NISA_LIMITS.lifetimeTotal)}で、成長投資枠はありません。${NISA_SYSTEM_DISCLAIMER}`,
+    lastUpdated: "2026年12月",
     systemCheck: [
       {
-        topic: "つみたて投資枠・成長投資枠の対象商品と年間投資枠",
-        lastConfirmed: "2026-08-14",
-        source: "金融庁 NISA特設ウェブサイト",
-        sourceUrl: "https://www.fsa.go.jp/policy/nisa2/index.html",
+        topic: "成人向け枠・2027年未成年者向け枠と対象商品",
+        lastConfirmed: "2026-12-14",
+        source: "金融庁 NISAを知る",
+        sourceUrl: "https://www.fsa.go.jp/policy/nisa2/know/index.html",
       },
     ],
     points: [
@@ -967,21 +1152,21 @@ export const GUIDE_PAGES: GuidePage[] = [
     ],
     faqs: [
       { q: "オルカンとS&P500を両方買うのはありですか？", a: "両方を保有すると、オルカンに含まれる米国株へS&P500を上乗せするため、オルカン単独より米国比率が高まります。重複自体が誤りではありませんが、世界分散を広げる組み合わせではないため、意図した地域配分かを確認する必要があります。" },
-      { q: "NISAのつみたて投資枠と成長投資枠はどう違いますか？", a: `つみたて投資枠（年${formatManEn(NISA_LIMITS.tsumitateAnnual)}）は長期・積立・分散投資に適した一定の投資信託、成長投資枠（年${formatManEn(NISA_LIMITS.growthAnnual)}）は一定の除外要件を除く上場株式・投資信託等が対象です。どちらを使うかは購入商品と投資目的によって異なります。` },
-      { q: "年齢によってポートフォリオの割合は変えるべきですか？", a: "「若いうちは株式100%でリスクを取り、引退が近づくにつれ債券比率を上げる」という考え方（グライドパス）が一般的です。ただし現代の日本では平均寿命が延び老後が長いため、60代以降も一定の株式比率を維持する運用が増えています。" },
+      { q: "NISAのつみたて投資枠と成長投資枠はどう違いますか？", a: `成人向けNISAでは、つみたて投資枠（年${formatManEn(NISA_LIMITS.tsumitateAnnual)}）は基準を満たす投資信託・ETF、成長投資枠（年${formatManEn(NISA_LIMITS.growthAnnual)}）は一定の除外要件を除く上場株式・投資信託等が対象です。${KODOMO_NISA_LIMITS.startYear}年からの未成年者はつみたて投資枠（年${formatManEn(KODOMO_NISA_LIMITS.annual)}）のみで、成長投資枠はありません。商品と利用する金融機関の最新の対象一覧を確認してください。` },
+      { q: "年齢によってポートフォリオの割合は変えるべきですか？", a: "年齢だけで一律に決められません。近く使う資金と長期で使わない資金を分け、価格変動による損失を許容できる範囲と資金を使う時期から、株式・債券・現金の割合を検討します。" },
       { q: "国内株式（日経平均）の比率は入れるべきですか？", a: "オルカンには日本株も含まれています。国内株式を追加すると日本の構成比率が上がるため、運用会社の最新月次レポートで現在の国別比率を確認し、意図した配分かどうかを判断する必要があります。" },
-      { q: "ポートフォリオはどのくらいの頻度で見直すべきですか？", a: "年1〜2回、または大きな相場変動があった後に確認するのが一般的です。自動積立の場合は日常的な操作は不要で、年末に「配分が当初の意図から大きくズレていないか」確認する程度で十分です。" },
+      { q: "ポートフォリオはどのくらいの頻度で見直すべきですか？", a: "決まった頻度はありません。家計・資金を使う時期・当初の目標配分が変わったときに保有割合を確認します。定期的に確認する場合も、売買や配分変更の必要性は費用とリスクを踏まえて別に判断します。" },
     ],
     relatedGuides: ["nisa-beginner", "orukan-ippon-de-ii", "nisa-tsumitate-ikura", "index-investing"],
     sections: [
-      { h2: "既存の確認元", body: "条件は変更される場合があります。適用時は以下の公式案内を確認してください。", sourceLinks: [{"label":"金融庁 NISA特設ウェブサイト（既存確認日 2026-08-14）","href":"https://www.fsa.go.jp/policy/nisa2/index.html"}] },
+      { h2: "制度と商品の確認元", body: "成人・未成年の枠を区別し、対象商品の届出一覧と金融機関の正式な取扱いを購入前に確認してください。", sourceLinks: [{ label: "金融庁 NISAを知る", href: "https://www.fsa.go.jp/policy/nisa2/know/index.html" }, { label: "金融庁 つみたて投資枠対象商品", href: "https://www.fsa.go.jp/policy/nisa2/products/" }] },
       {
         h2: "新NISAのポートフォリオ3例｜シンプル・分散・成長重視",
         body: "【シンプル型】オルカン100%：世界株式へ1本で分散し、配分管理を減らす例です。【値動きを抑える型】株式70%＋債券・現金30%：家計全体で株式以外を持ち、価格変動を抑える例です。【成長重視型】オルカン70%＋NASDAQ100 30%：世界株式を中心に、米国大型グロース株の比率を上げる例です。どの割合も唯一の正解ではなく、使う時期、損失を許容できる範囲、管理の手間で選択が変わります。",
         subsections: [
           {
-            h3: "新NISAのつみたて枠と成長枠の使い分け",
-            body: `つみたて投資枠（年${formatManEn(NISA_LIMITS.tsumitateAnnual)}）は長期・積立・分散投資に適した一定の投資信託、成長投資枠（年${formatManEn(NISA_LIMITS.growthAnnual)}）は一定の除外要件を除く上場株式・投資信託等が対象です。購入したい商品がどの枠の対象か、金融機関の商品画面で確認する必要があります。`,
+            h3: "成人向けNISAのつみたて枠と成長枠の使い分け",
+            body: `成人向けのつみたて投資枠（年${formatManEn(NISA_LIMITS.tsumitateAnnual)}）は金融庁の基準を満たす投資信託・ETF、成長投資枠（年${formatManEn(NISA_LIMITS.growthAnnual)}）は一定の除外要件を除く上場株式・投資信託等が対象です。${KODOMO_NISA_LIMITS.startYear}年からの未成年者は成長投資枠を利用できず、つみたて投資枠も年${formatManEn(KODOMO_NISA_LIMITS.annual)}の別枠です。個別商品がその枠に対応するかは金融庁の最新の対象商品一覧と金融機関の正式な取扱いを確認してください。`,
           },
         ],
       },
@@ -1000,7 +1185,7 @@ export const GUIDE_PAGES: GuidePage[] = [
     commonMistakes: [
       {
         label: "ファンドを増やしすぎて管理が複雑になる",
-        body: "5本・10本とファンドを増やすほど、リバランスの手間・管理コスト・判断の複雑さが増します。「何本持っているか」より「それぞれの役割が明確か」が重要です。基本は2〜3本まで。それ以上は管理コストがメリットを上回る可能性があります。",
+        body: "5本・10本とファンドを増やすほど、リバランスの手間・管理コスト・判断の複雑さが増します。「何本持っているか」だけで決めず、各商品の役割と重複、費用、管理にかけられる時間を確認します。一律の適正本数はありません。",
       },
       {
         label: "「流行のファンド」を次々と追加して散漫になる",
@@ -1014,21 +1199,21 @@ export const GUIDE_PAGES: GuidePage[] = [
     slug: "tsumitate-nansnen-keizoku",
     metaTitle: "積立投資は何年続ければいい？期間と元本割れリスクを確認",
     metaDescription:
-      "積立投資は何年続ければ十分かを、元本割れリスク、商品設定後の公式実績例、資金を使う時期から解説。一定年数で元本割れがなくなるわけではない点も整理します。",
-    h1: "積立投資は何年続ければいい？期間・元本割れリスク・公式実績を確認",
+      "積立投資は何年続ければ十分かを、元本割れリスク、入金期間と拠出元本、資金を使う時期から解説。一定年数で元本割れがなくなるわけではありません。",
+    h1: "積立投資は何年続ければいい？期間・元本割れリスク・入金額を確認",
     intro:
       "「積立投資は何年続ければ十分なのか」という疑問は、多くの投資家が持ちます。長期・積立・分散は資産形成の基本的な考え方ですが、一定年数で元本割れがなくなるわけではありません。資金を使う時期と、商品設定後に確認できる実績を分けて考えます。",
     lastUpdated: "2026年10月",
     tldr: { readTime: "約7分", forWho: "積立年数を、使う時期と商品実績の範囲から決めたい方", bullets: ["元本割れをなくす固定年数はない", "商品設定前を実績として扱わない", "積立停止・保有継続・売却を分けて考える"] },
-    conclusion: ["必要時期から逆算して運用可能期間を確認", `オルカンの検証可能期間は${continuationOrcanStartLabel}以降`, "近く使う金額と長く運用できる金額を分ける"],
+    conclusion: ["必要時期から逆算して運用可能期間を確認", "商品設定前の指数を商品の実績として扱わない", "近く使う金額と長く運用できる金額を分ける"],
     points: [
       {
         title: "5年では暴落タイミングによって損失リスクがある——短期の資金には不向き",
-        body: `資金を使う直前に株価が下落すると、積立を続けていても元本割れになる可能性があります。オルカンの当サイトの公式月次実績は${continuationOrcanStartLabel}からで、2018年1月開始の計算はできません。短期で使う資金は、価格変動と換金までの期間を確認する必要があります。`,
+        body: `資金を使う直前に株価が下落すると、積立を続けていても元本割れになる可能性があります。商品設定前の投信の評価額は計算できません。短期で使う資金は、価格変動と換金までの期間を確認する必要があります。`,
       },
       {
         title: "長期の指数データと商品設定後の実績は分けて確認",
-        body: `オルカン（eMAXIS Slim 全世界株式）の公式月次実績は${continuationOrcanStartLabel}からです。設定前の指数や別商品のデータをつないで、オルカンの10年実績とは表示しません。本ページでは、${continuationOrcanPeriod}の月3万円積立を、公式実績が存在する期間内の例として確認できます。`,
+        body: `オルカン（eMAXIS Slim 全世界株式）の設定前の指数や別商品のデータをつないで、オルカンの10年実績とは表示しません。本ページでは、${continuationOrcanPeriod}に月3万円を拠出した場合の入金元本を算術で確認できます。`,
       },
       {
         title: "30年の一定利回り試算は、商品実績とは別のもの",
@@ -1044,7 +1229,7 @@ export const GUIDE_PAGES: GuidePage[] = [
       { label: "2020年から月3万円 S&P500（5年積立）",  fundSlug: "sp500",  year: 2020, month: 1, amount: 30000 },
     ],
     faqs: [
-      { q: "積立投資で元本割れしないためには何年必要ですか？", a: `元本割れを防げる固定の年数はありません。オルカンの当サイトの公式月次実績は${continuationOrcanStartLabel}からで、この商品について10〜15年以上の積立結果は検証できません。過去の指数データと商品実績は区別し、資金を使う時期と価格変動リスクを確認します。` },
+      { q: "積立投資で元本割れしないためには何年必要ですか？", a: `元本割れを防げる固定の年数はありません。商品の設定前の指数データと商品実績は区別し、資金を使う時期と価格変動リスクを確認します。このページの元本計算には値動きが含まれません。` },
       { q: "積立投資を途中でやめるとどうなりますか？", a: "積立を停止しても保有ファンドは売却されず、値動きや運用は続きます。追加の元本投入は止まりますが、保有資産の収益を再投資する複利効果そのものが止まるわけではありません。積立の停止と、保有資産の売却は別の判断です。" },
       { q: "何歳から始めると何年間積み立てられますか？", a: "60歳まで積み立てる場合、20歳開始なら40年、30歳開始なら30年、40歳開始なら20年です。同じ月額を継続して拠出する条件では、積立期間が長いほど拠出元本は多くなります。ただし、最終的な評価額は運用期間中の値動きや費用等にも左右され、早く始めれば必ず利益が増えるわけではありません。これは年齢と積立期間の説明であり、特定商品の実績や一定利回りを仮定した資産額の試算ではありません。" },
       { q: "60代になっても積立を続けるべきですか？", a: "年齢だけでは決まりません。生活費に使う時期、預貯金で確保済みの金額、価格下落時に売却を待てるかを確認します。積立停止、保有継続、部分売却はそれぞれ別の操作です。" },
@@ -1060,8 +1245,8 @@ export const GUIDE_PAGES: GuidePage[] = [
         ],
         subsections: [
           {
-            h3: "2020年1月からオルカンを積み立てた場合の公式実績例",
-            body: `${continuationOrcanPeriod}、月3万円を月初に積み立てた例では、${continuationOrcanExample.monthsElapsed}か月の元本は${formatCurrencyFull(continuationOrcanExample.totalPrincipal)}、評価額は${formatCurrencyFull(continuationOrcanExample.finalValue)}、利益は${formatCurrencyFull(continuationOrcanExample.profit)}です。下のシミュレーション表と同じ条件で、公式の円建て分配金再投資基準価額から検証した月次実績を使用しています。売買費用・税金は含まず、この期間の結果が将来も続くことを保証しません。`,
+            h3: "2020年1月から月3万円を入金した場合の元本例",
+            body: `${continuationOrcanPeriod}に月3万円を毎月入金する条件なら、${guideMonths(2020, 1)}回の拠出元本は${formatCurrencyFull(guideMonths(2020, 1) * 30000)}です。これは入金回数と金額だけを掛けた計算で、利益・損失・評価額を示しません。資金を使う時期が近い場合は、値下がりしても売却を待てる金額と預貯金で確保する金額を分けてください。`,
           },
         ],
       },
@@ -1127,7 +1312,7 @@ export const GUIDE_PAGES: GuidePage[] = [
       { label: "2022年から月3万円 S&P500（暴落期も継続）",  fundSlug: "sp500",  year: 2022, month: 1, amount: 30000 },
     ],
     faqs: [
-      { q: "長期なら損失を避けられますか？", a: "避けられるとは限りません。結果は対象商品、開始月、積立額、終了月、税金・費用で変わります。当サイトの検証済み商品実績は設定後の期間に限られ、15年以上の損失確率を示すものではありません。" },
+      { q: "長期なら損失を避けられますか？", a: "避けられるとは限りません。対象商品、開始・終了月、税金・費用で結果は変わります。本サイトは損失確率や商品実績を示しません。" },
       { q: "銀行で薦められた投資信託はどうすればいいですか？", a: "販売窓口だけでは費用や適性は判断できません。目論見書の費用、投資対象、運用方針を確認し、売却を検討する場合は税金や手数料も含めて比較します。" },
       { q: "複数のインデックスファンドを持つとどうなりますか？", a: "複数の商品でも構成銘柄が重なる場合があります。商品数だけで分散効果や将来の成果は決まらないため、国・業種・銘柄の重複と管理の手間を確認します。" },
       { q: "積立金額が多すぎて生活が苦しい場合はどうすればいいですか？", a: "生活費や必要な現金を優先して確認し、積立額の減額・停止も選択肢に入れます。少額でも続ければ必ず高額の短期積立より成果が大きくなるとは限りません。" },
@@ -1147,7 +1332,7 @@ export const GUIDE_PAGES: GuidePage[] = [
       },
       {
         h2: "高コストファンドが長期で生み出す損失——コスト計算",
-        body: "信託報酬は保有中に継続して発生する費用です。将来の運用成果を一定と仮定した金額を実績と混同しないようにします。対象商品と基準日をそろえ、信託報酬以外の費用も確認してください。[オルカンの費用と検証済み実績](/fund/orukan)で、商品情報と過去の結果を確認できます。",
+        body: "信託報酬は保有中に継続して発生する費用です。将来の仮定額を実績と混同しないようにします。[オルカンの商品情報](/fund/orukan)と最新の公式資料で条件を確認してください。",
         simCallout: 0,
         sourceLinks: [
           { label: "SPIVA Japan Scorecard（S&P Dow Jones）", href: "https://www.spglobal.com/spdji/en/research-insights/spiva/" },
@@ -1290,8 +1475,8 @@ export const GUIDE_PAGES: GuidePage[] = [
       { fundSlug: "sp500", monthlyAmount: 50000, compareSlug: "orukan-vs-sp500" },
     ],
     simRows: [
-      { label: "2020年から月3万円 オルカン（取り崩し前の積立実績確認）", fundSlug: "orukan", year: 2020, month: 1, amount: 30000 },
-      { label: "2020年から月5万円 S&P500（取り崩し前の積立実績確認）", fundSlug: "sp500", year: 2020, month: 1, amount: 50000 },
+      { label: "2020年から月3万円 オルカンの拠出元本例", fundSlug: "orukan", year: 2020, month: 1, amount: 30000 },
+      { label: "2020年から月5万円 S&P500の拠出元本例", fundSlug: "sp500", year: 2020, month: 1, amount: 50000 },
     ],
     faqs: [
       { q: "積立資産の取り崩し方にはどんな種類がありますか？", a: "代表的なものとして「定率取り崩し」（資産残高の一定割合を毎年取り崩す）、「定額取り崩し」（毎年決まった金額を取り崩す）、「バケット戦略」（生活費を現金・債券・株式など複数のバケツに分けて管理する）の3つが紹介されています。それぞれ資産の減り方・管理の手間・値動きへの耐性が異なります。" },
@@ -1340,26 +1525,26 @@ export const GUIDE_PAGES: GuidePage[] = [
     slug: "nisa-tsumitate-vs-seicho",
     metaTitle: "新NISAのつみたて投資枠と成長投資枠の違いとは？使い分け方を整理",
     metaDescription:
-      "新NISAの「つみたて投資枠」と「成長投資枠」の違いを、対象商品・非課税枠・使い方の観点で整理。2つの枠をどう組み合わせるかの考え方も解説します。",
+      `成人向け新NISAの「つみたて投資枠」と「成長投資枠」を、対象商品・非課税枠・使い方で比較。${KODOMO_NISA_LIMITS.startYear}年開始の未成年者向け枠との違いも整理します。`,
     h1: "新NISAのつみたて投資枠と成長投資枠の違いとは？",
     intro:
-      "新NISA（2024年〜）には「つみたて投資枠」と「成長投資枠」という2種類の非課税投資枠があります。名前が似ているため混同されやすいですが、対象商品や枠の大きさに違いがあります。この記事では2つの枠の違いと、組み合わせ方の考え方を整理します。",
-    lastUpdated: "2026年7月",
+      `この記事の年間${formatManEn(NISA_LIMITS.tsumitateAnnual)}・${formatManEn(NISA_LIMITS.growthAnnual)}の比較は、利用する年の1月1日時点で${KODOMO_NISA_LIMITS.adultTransitionAge}歳以上の成人向け新NISAが対象です。つみたて投資枠と成長投資枠は対象商品と枠の大きさが異なります。${KODOMO_NISA_LIMITS.startYear}年から利用できる${KODOMO_NISA_LIMITS.minAge}〜${KODOMO_NISA_LIMITS.maxAge}歳向けの枠は、つみたて投資枠のみで年${formatManEn(KODOMO_NISA_LIMITS.annual)}・非課税保有限度額${formatManEn(KODOMO_NISA_LIMITS.lifetimeTotal)}です。${NISA_SYSTEM_DISCLAIMER}`,
+    lastUpdated: "2026年12月",
     systemCheck: [
       {
-        topic: "つみたて投資枠・成長投資枠の年間投資枠と生涯非課税保有限度額",
-        lastConfirmed: "2026-07-06",
-        source: "金融庁 NISA特設ウェブサイト",
-        sourceUrl: "https://www.fsa.go.jp/policy/nisa2/index.html",
+        topic: "成人向けつみたて・成長投資枠と2027年からの未成年者向け枠",
+        lastConfirmed: "2026-12-14",
+        source: "金融庁 NISAを知る",
+        sourceUrl: "https://www.fsa.go.jp/policy/nisa2/know/index.html",
       },
     ],
     points: [
       {
-        title: `つみたて投資枠は年${formatManEn(NISA_LIMITS.tsumitateAnnual)}、成長投資枠は年${formatManEn(NISA_LIMITS.growthAnnual)}`,
-        body: `つみたて投資枠は年間${formatManEn(NISA_LIMITS.tsumitateAnnual)}、成長投資枠は年間${formatManEn(NISA_LIMITS.growthAnnual)}まで非課税で投資できます。両方を使うと年間${formatManEn(NISA_LIMITS.tsumitateAnnual + NISA_LIMITS.growthAnnual)}、生涯の非課税保有限度額は合計${formatManEn(NISA_LIMITS.lifetimeTotal)}（うち成長投資枠は${formatManEn(NISA_LIMITS.lifetimeGrowthOnly)}まで）です。${NISA_SYSTEM_DISCLAIMER}`,
+        title: `成人向け：つみたて投資枠は年${formatManEn(NISA_LIMITS.tsumitateAnnual)}、成長投資枠は年${formatManEn(NISA_LIMITS.growthAnnual)}`,
+        body: `利用する年の1月1日時点で${KODOMO_NISA_LIMITS.adultTransitionAge}歳以上の成人向け枠では、つみたて投資枠は年間${formatManEn(NISA_LIMITS.tsumitateAnnual)}、成長投資枠は年間${formatManEn(NISA_LIMITS.growthAnnual)}です。両方で年間${formatManEn(NISA_LIMITS.tsumitateAnnual + NISA_LIMITS.growthAnnual)}、生涯の非課税保有限度額は合計${formatManEn(NISA_LIMITS.lifetimeTotal)}（うち成長投資枠は${formatManEn(NISA_LIMITS.lifetimeGrowthOnly)}まで）。${KODOMO_NISA_LIMITS.startYear}年開始の未成年者向け枠は年${formatManEn(KODOMO_NISA_LIMITS.annual)}・総額${formatManEn(KODOMO_NISA_LIMITS.lifetimeTotal)}で、成長投資枠は使えません。${NISA_SYSTEM_DISCLAIMER}`,
       },
       {
-        title: "つみたて投資枠は金融庁が定めた基準を満たす投資信託のみ",
+        title: "つみたて投資枠は基準を満たす投資信託・ETFが対象",
         body: "つみたて投資枠で購入できるのは、金融庁が定めた「長期・積立・分散投資に適した」基準（信託報酬の上限・頻繁な分配金の禁止等）を満たす投資信託・ETFに限られます。オルカン・S&P500などのインデックスファンドの多くはこの基準を満たしています。",
       },
       {
@@ -1376,9 +1561,9 @@ export const GUIDE_PAGES: GuidePage[] = [
       { label: "2020年から月3万円 S&P500（つみたて投資枠の代表例）", fundSlug: "sp500", year: 2020, month: 1, amount: 30000 },
     ],
     faqs: [
-      { q: "つみたて投資枠と成長投資枠の違いは何ですか？", a: `つみたて投資枠（年${formatManEn(NISA_LIMITS.tsumitateAnnual)}）は金融庁の基準を満たした投資信託・ETFに限定されます。成長投資枠（年${formatManEn(NISA_LIMITS.growthAnnual)}）は個別株やより幅広いETF・投資信託も対象になります。対象商品の広さと非課税枠の大きさが主な違いです。${NISA_SYSTEM_DISCLAIMER}` },
-      { q: `つみたて投資枠だけで${formatManEn(NISA_LIMITS.lifetimeTotal)}の非課税枠を使い切れますか？`, a: `使い切ることは可能です。つみたて投資枠のみの利用の場合、年${formatManEn(NISA_LIMITS.tsumitateAnnual)}ずつ積み立てると${Math.round(NISA_LIMITS.lifetimeTotal / NISA_LIMITS.tsumitateAnnual)}年で${formatManEn(NISA_LIMITS.lifetimeTotal)}に到達します。成長投資枠の非課税保有限度額は${formatManEn(NISA_LIMITS.lifetimeGrowthOnly)}までのため、つみたて投資枠だけで生涯上限（${formatManEn(NISA_LIMITS.lifetimeTotal)}）を使い切ることもできます。` },
-      { q: "オルカンやS&P500はどちらの枠で買えますか？", a: "オルカン（eMAXIS Slim全世界株式）・S&P500（eMAXIS Slim米国株式）は金融庁の基準を満たしているため、つみたて投資枠・成長投資枠のどちらでも購入できます。" },
+      { q: "つみたて投資枠と成長投資枠の違いは何ですか？", a: `成人向けのつみたて投資枠（年${formatManEn(NISA_LIMITS.tsumitateAnnual)}）は金融庁の基準を満たした投資信託・ETFに限定され、成長投資枠（年${formatManEn(NISA_LIMITS.growthAnnual)}）は個別株やより幅広いETF・投資信託も対象です。${KODOMO_NISA_LIMITS.startYear}年からの未成年者向け枠はつみたて投資枠だけで、成長投資枠はありません。${NISA_SYSTEM_DISCLAIMER}` },
+      { q: `つみたて投資枠だけで${formatManEn(NISA_LIMITS.lifetimeTotal)}の非課税枠を使い切れますか？`, a: `成人向け枠では可能です。つみたて投資枠のみ年${formatManEn(NISA_LIMITS.tsumitateAnnual)}ずつ投資した場合、買付額ベースで${NISA_LIMITS.lifetimeTotal / NISA_LIMITS.tsumitateAnnual}年で${formatManEn(NISA_LIMITS.lifetimeTotal)}に到達します。成長投資枠で使えるのは総枠のうち${formatManEn(NISA_LIMITS.lifetimeGrowthOnly)}までです。未成年者向け枠の上限は別に${formatManEn(KODOMO_NISA_LIMITS.lifetimeTotal)}です。` },
+      { q: "オルカンやS&P500はどちらの枠で買えますか？", a: `挙げたeMAXIS Slimの2商品については成人向けのつみたて投資枠・成長投資枠で購入できます。${KODOMO_NISA_LIMITS.startYear}年からの未成年者は成長投資枠を使えません。つみたて投資枠は金融庁の届出一覧、成長投資枠の国内籍投信は資産運用業協会の対象商品一覧を別々に確認し、購入前に証券会社で両枠の取扱いを照合してください。` },
       { q: "SCHDやVYMなど高配当ETFはどちらの枠で買えますか？", a: "米国ETF SCHD・VYMと、それらを投資対象とする国内投信は別商品です。NISA区分や取扱いは商品ごとに異なるため、証券会社の商品ページで確認してください。" },
       { q: "2つの枠はどちらから使うのが一般的ですか？", a: "「まずつみたて投資枠で長期積立の土台を作り、余裕資金ができたら成長投資枠を追加する」という順序が紹介されることが多いです。ただしこれは一つの考え方であり、資産状況や投資目的によって異なります。" },
       { q: "成長投資枠だけで積立設定はできますか？", a: "証券会社によっては成長投資枠でも毎月の積立設定に対応しています。つみたて投資枠と異なり対象商品が広いため、高配当ETFなどをつみたて感覚で定期購入したい場合に成長投資枠の積立設定が使われることがあります。" },
@@ -1387,19 +1572,21 @@ export const GUIDE_PAGES: GuidePage[] = [
     sections: [
       {
         h2: "つみたて投資枠の対象商品の基準",
-        body: `つみたて投資枠の対象商品は、金融庁が定めた基準（販売手数料無料・信託報酬の上限設定・頻繁な分配金の禁止・信託契約期間が無期限または20年以上等）を満たす投資信託・ETFに限定されています（出典：金融庁「つみたて投資枠対象商品」）。2024年時点で対象となっている商品は金融庁のウェブサイトで一覧公開されています。オルカン・S&P500など主要なインデックスファンドの多くはこの基準を満たしています。${NISA_SYSTEM_DISCLAIMER}`,
+        body: `つみたて投資枠の対象商品は、金融庁が定めた基準（販売手数料無料・信託報酬の上限設定・頻繁な分配金の禁止・信託契約期間が無期限または20年以上等）を満たす投資信託・ETFに限定されています。対象商品の届出一覧は金融庁が更新しているため、購入前に最新の一覧と金融機関の取扱いを確認してください。ここに記した成人の年間枠と、${KODOMO_NISA_LIMITS.startYear}年からの未成年者向け枠は金額・対象年齢が異なります。${NISA_SYSTEM_DISCLAIMER}`,
         sourceLinks: [
-          { label: "金融庁 NISA特設ウェブサイト（つみたて投資枠対象商品）", href: "https://www.fsa.go.jp/policy/nisa2/index.html" },
+          { label: "金融庁 つみたて投資枠対象商品届出一覧", href: "https://www.fsa.go.jp/policy/nisa2/products/" },
+          { label: "金融庁 NISA制度と未成年者向け枠", href: "https://www.fsa.go.jp/policy/nisa2/know/index.html" },
         ],
       },
       {
         h2: "成長投資枠で購入できる商品の範囲",
-        body: "成長投資枠では、つみたて投資枠の対象商品に加えて、上場株式（個別株）・ETF・REIT・高配当ファンドなど、より幅広い商品が購入対象になります。ただし整理・監理銘柄に指定されている株式や、信託期間20年未満・毎月分配型・デリバティブ取引を用いた一定の投資信託などは対象から除外されています。",
+        body: `成人向けの成長投資枠では、つみたて投資枠の対象商品に加えて、上場株式（個別株）・ETF・REIT・高配当ファンドなど、より幅広い商品が購入対象になります。ただし整理・監理銘柄に指定されている株式や、信託期間20年未満・毎月分配型・デリバティブ取引を用いた一定の投資信託などは対象から除外されています。${KODOMO_NISA_LIMITS.startYear}年からの未成年者は成長投資枠を使えません。国内籍の投資信託・ETF等は資産運用業協会の対象一覧を確認し、米国上場ETFを含む個別商品の購入可否は利用する証券会社で確認します。`,
         simCallout: 0,
+        sourceLinks: [{ label: "資産運用業協会 成長投資枠の対象商品（国内籍投信・ETF等）", href: "https://www.imaj.or.jp/find/nisa_growth_productslist/" }],
       },
       {
         h2: "2つの枠を組み合わせる考え方",
-        body: "新NISAでは、つみたて投資枠と成長投資枠を同時に併用できます。「つみたて投資枠でオルカン・S&P500などのインデックスファンドを積み立て、成長投資枠で高配当ETFや個別株を追加する」という組み合わせが一つの例として紹介されています。どちらの枠をどの程度使うかは、非課税枠の使い方・投資目的・リスク許容度によって個人差があります。新NISA制度に関する他のテーマは[制度ガイド一覧](/guide/system)でまとめて確認できます。",
+        body: "成人向け新NISAでは、つみたて投資枠と成長投資枠を同時に併用できます。「つみたて投資枠でオルカン・S&P500などのインデックスファンドを積み立て、成長投資枠で高配当ETFや個別株を追加する」という組み合わせが一つの例として紹介されています。どちらの枠をどの程度使うかは、非課税枠の使い方・投資目的・リスク許容度によって個人差があります。新NISA制度に関する他のテーマは[制度ガイド一覧](/guide/system)でまとめて確認できます。",
       },
     ],
     recommendFor: [
@@ -1410,7 +1597,7 @@ export const GUIDE_PAGES: GuidePage[] = [
     commonMistakes: [
       {
         label: "つみたて投資枠と成長投資枠を別々の制度だと誤解する",
-        body: "つみたて投資枠と成長投資枠は、どちらも同じ新NISA制度内の非課税枠です。別々の口座や制度ではなく、1つのNISA口座の中に2種類の投資枠がある、という理解が正確です。",
+        body: "成人向けのつみたて投資枠と成長投資枠は、同じNISA口座の2種類の非課税枠です。未成年者向けの口座では成長投資枠は利用できません。",
       },
       {
         label: "欲しい商品がどちらの枠の対象か確認せずに注文する",
@@ -1512,17 +1699,23 @@ export const GUIDE_PAGES: GuidePage[] = [
     slug: "nisa-waku-tsukaikitta-ato",
     metaTitle: "新NISAの非課税枠を使い切ったらどうなる？課税口座との使い分け",
     metaDescription:
-      "新NISAの生涯非課税保有限度額に達した後、追加の投資はどうなるのか。課税口座への切り替えの考え方と、非課税枠が復活するケースを整理します。",
+      "成人向けNISAの総枠に達した後、追加投資と売却時の翌年以降の再利用を解説。総枠・成長投資枠の内数・年間枠を分けて整理します。",
     h1: "新NISAの非課税枠を使い切ったらどうなる？",
     intro:
-      "新NISAには生涯非課税保有限度額が設定されており、上限まで投資すると新たな非課税投資はできなくなります。この記事では、非課税枠を使い切った後の投資の考え方と、枠が復活する仕組みを整理します。",
-    lastUpdated: "2026年7月",
+      `この記事の${formatManEn(NISA_LIMITS.lifetimeTotal)}の総枠と成長投資枠の${formatManEn(NISA_LIMITS.lifetimeGrowthOnly)}の内数は、利用年の1月1日時点で${KODOMO_NISA_LIMITS.adultTransitionAge}歳以上の成人向け制度です。${KODOMO_NISA_LIMITS.startYear}年開始の未成年者向け枠は総額${formatManEn(KODOMO_NISA_LIMITS.lifetimeTotal)}、成長投資枠なしです。成人向け総枠を使い切った後の投資と、売却した場合の再利用条件を整理します。`,
+    lastUpdated: "2026年12月",
     systemCheck: [
       {
-        topic: "生涯非課税保有限度額と非課税枠の復活ルール",
-        lastConfirmed: "2026-07-12",
-        source: "金融庁 NISA特設ウェブサイト",
-        sourceUrl: "https://www.fsa.go.jp/policy/nisa2/index.html",
+        topic: "成人向け生涯非課税保有限度額・2027年未成年者向け上限・翌年以降の再利用",
+        lastConfirmed: "2026-12-14",
+        source: "金融庁 NISAを知る",
+        sourceUrl: "https://www.fsa.go.jp/policy/nisa2/know/index.html",
+      },
+      {
+        topic: "売却後の総枠と成長投資枠の内数、年間枠の関係",
+        lastConfirmed: "2026-12-14",
+        source: "日本証券業協会 NISAのよくある質問 Q8",
+        sourceUrl: "https://www.jsda.or.jp/nisa/faq/",
       },
       {
         topic: "課税口座（特定口座）にかかる税率の内訳",
@@ -1533,8 +1726,8 @@ export const GUIDE_PAGES: GuidePage[] = [
     ],
     points: [
       {
-        title: `生涯非課税保有限度額は${formatManEn(NISA_LIMITS.lifetimeTotal)}`,
-        body: `新NISAの生涯非課税保有限度額は${formatManEn(NISA_LIMITS.lifetimeTotal)}（うち成長投資枠は${formatManEn(NISA_LIMITS.lifetimeGrowthOnly)}まで）です。この金額に達すると、新たな非課税枠での買付はできなくなります。${NISA_SYSTEM_DISCLAIMER}`,
+        title: `成人向けの生涯非課税保有限度額は${formatManEn(NISA_LIMITS.lifetimeTotal)}`,
+        body: `成人向けの新NISAでは、生涯非課税保有限度額は${formatManEn(NISA_LIMITS.lifetimeTotal)}、うち成長投資枠は${formatManEn(NISA_LIMITS.lifetimeGrowthOnly)}までです。売却による簿価残高の減少は翌年以降の総枠再利用につながりますが、当年の年間枠を増やしません。${NISA_SYSTEM_DISCLAIMER}`,
       },
       {
         title: "枠を使い切った後の追加投資は課税口座になる",
@@ -1556,7 +1749,7 @@ export const GUIDE_PAGES: GuidePage[] = [
     faqs: [
       { q: `非課税保有限度額の${formatManEn(NISA_LIMITS.lifetimeTotal)}に達したら、それ以上NISA口座で投資できませんか？`, a: `${formatManEn(NISA_LIMITS.lifetimeTotal)}に達した時点で、新たな非課税枠での買付はできなくなります。追加の投資は課税口座（特定口座・一般口座）で行うことになります。${NISA_SYSTEM_DISCLAIMER}` },
       { q: "非課税枠を使い切った後、保有商品を売却すると枠は戻りますか？", a: "売却した商品の簿価分の非課税枠は、翌年以降に復活し再利用できます。ただし売却した年の当年中に、その分の枠を使って再度買い付けることはできません。" },
-      { q: "枠が復活した分は、つみたて投資枠・成長投資枠のどちらに戻りますか？", a: "売却した商品を購入した際に使った枠の区分（つみたて投資枠・成長投資枠）に応じて、それぞれの枠が復活します。売却前の保有区分がそのまま復活先になるという理解が基本です。" },
+      { q: "枠が復活した分は、つみたて投資枠・成長投資枠のどちらに戻りますか？", a: `成人向けNISAでは、売却商品の簿価分は翌年以降の総枠${formatManEn(NISA_LIMITS.lifetimeTotal)}に空きができます。成長投資枠で買った商品の売却なら、その内数上限${formatManEn(NISA_LIMITS.lifetimeGrowthOnly)}にも空きができ、つみたて投資枠での買付けにも総枠の空きを使えます。たとえば総枠のうち成長投資枠で${formatManEn(NISA_LIMITS.lifetimeGrowthOnly)}だけ保有し全て売却した場合、翌年は総枠${formatManEn(NISA_LIMITS.lifetimeTotal)}と成長投資枠の内数${formatManEn(NISA_LIMITS.lifetimeGrowthOnly)}に空きが生じます。売却年に利用済みの年間投資枠は当年中に戻らず、翌年以降も年${formatManEn(NISA_LIMITS.tsumitateAnnual)}・年${formatManEn(NISA_LIMITS.growthAnnual)}の各年間投資枠を超えて買付けることはできません。` },
       { q: "課税口座に切り替わった後の運用は非課税口座と何が違いますか？", a: "商品の運用方法自体は変わりませんが、課税口座では譲渡益・配当に合計20.315%の税金がかかる点が異なります。特定口座（源泉徴収あり）を選んでいれば、税金の計算・納付は証券会社が代行します。" },
       { q: "非課税枠を使い切る前に、何を優先して投資すればよいですか？", a: "非課税枠の使い切り方に決まった正解はありませんが、非課税枠を優先的に埋め、枠を使い切った後の投資を課税口座で行う、という順序が一つの考え方として紹介されています。" },
     ],
@@ -1579,7 +1772,8 @@ export const GUIDE_PAGES: GuidePage[] = [
       },
       {
         h2: "売却すると非課税枠が復活する仕組み",
-        body: "新NISAは、保有商品を売却すると、その売却した分の簿価（購入時の金額）に相当する非課税枠が翌年以降に復活する仕組みです。当年中の再利用はできず、復活のタイミングは翌年以降になる点に注意が必要です。税金に関する他のテーマは[税金ガイド一覧](/guide/tax)でまとめて確認できます。",
+        body: `売却した商品の簿価分だけ、翌年以降の非課税保有限度額（総枠）に空きが生じます。成長投資枠で買った商品の売却は成長投資枠の内数上限にも空きを生みますが、再投資先が売却前と同じ区分に固定されるわけではありません。使える額は総枠・成長投資枠の内数上限・その年の年間投資枠を同時に確認します。売却した年の年間投資枠は復活せず、翌年の年間枠にも上乗せされません。税金に関する他のテーマは[税金ガイド一覧](/guide/tax)で確認できます。${NISA_SYSTEM_DISCLAIMER}`,
+        sourceLinks: [{ label: "日本証券業協会 NISAのよくある質問 Q8", href: "https://www.jsda.or.jp/nisa/faq/" }],
       },
     ],
     recommendFor: [
@@ -2162,19 +2356,19 @@ export const GUIDE_PAGES: GuidePage[] = [
     h1: "旧NISAから新NISAへの移行はどうなる？",
     intro:
       "2024年に始まった新NISAと、2023年までの旧NISA（一般NISA・つみたてNISA）は、制度上別の非課税枠として管理されています。この記事では、旧NISAで保有していた商品が新NISAへ自動的に移行するのか、非課税期間が終了した後どうなるのかを整理します。",
-    lastUpdated: "2026年7月",
+    lastUpdated: "2026年12月",
     systemCheck: [
       {
-        topic: "旧NISA（一般NISA・つみたてNISA）と新NISAの制度上の関係",
-        lastConfirmed: "2026-07-28",
-        source: "金融庁 NISA特設ウェブサイト",
-        sourceUrl: "https://www.fsa.go.jp/policy/nisa2/index.html",
+        topic: "2023年までの旧NISAと2024年からのNISAの外枠・移管可否",
+        lastConfirmed: "2026-12-14",
+        source: "金融庁 2023年までのNISA",
+        sourceUrl: "https://www.fsa.go.jp/policy/nisa2/till2023/",
       },
       {
-        topic: "旧NISAの非課税期間終了後の取り扱い",
-        lastConfirmed: "2026-07-28",
-        source: "国税庁「NISA及びつみたてNISAの非課税措置」",
-        sourceUrl: "https://www.nta.go.jp/taxes/shiraberu/taxanswer/joto/1932.htm",
+        topic: "旧NISA非課税期間終了後の課税口座移管と取得価額",
+        lastConfirmed: "2026-12-14",
+        source: "日本証券業協会 NISAのよくある質問 Q14",
+        sourceUrl: "https://www.jsda.or.jp/nisa/faq/",
       },
     ],
     points: [
@@ -2184,7 +2378,7 @@ export const GUIDE_PAGES: GuidePage[] = [
       },
       {
         title: "新NISAへのロールオーバーはできない",
-        body: "旧制度では非課税期間満了時に翌年の非課税枠へ商品を移す「ロールオーバー」が可能でしたが、新NISAではこのロールオーバーの仕組みは設けられていません。旧NISAの商品を新NISAの非課税枠に移すには、一度売却して新NISA枠内で買い直す必要があります。",
+        body: "2023年までの一般NISA・つみたてNISAで買った商品は、2024年以降のNISAへそのまま移管（ロールオーバー）できません。旧制度の非課税期間中は保有を続けられ、満了前に売却するか、満了後に課税口座へ払い出すかを確認します。新NISAで同じ商品を保有するには、旧制度の商品を売却し、新たな年間投資枠内で買い直す必要があります。",
       },
       {
         title: "旧NISAの非課税期間が終了すると、課税口座へ移管される",
@@ -2202,7 +2396,7 @@ export const GUIDE_PAGES: GuidePage[] = [
     faqs: [
       { q: "旧NISAで保有している商品は自動的に新NISA口座に移りますか？", a: "移りません。旧NISA（一般NISA・つみたてNISA）と新NISAは別枠で管理されており、自動的な移行は行われません。新NISA枠で保有したい場合は、旧NISA内の商品を売却し、新NISA枠で改めて買い付ける必要があります。" },
       { q: "旧NISAの非課税期間が終了したらどうなりますか？", a: "非課税期間（一般NISAは5年、つみたてNISAは20年）が終了すると、保有商品は自動的に特定口座・一般口座（課税口座）に移管されます。移管時点の時価が新たな取得価額として引き継がれます。" },
-      { q: "旧NISAの非課税期間中に売却した場合、新NISAの非課税枠は増えますか？", a: "増えません。旧NISA口座と新NISA口座は別の非課税枠として管理されているため、旧NISA内での売却は新NISAの生涯非課税保有限度額（1,800万円）に影響しません。" },
+      { q: "旧NISAの非課税期間中に売却した場合、新NISAの非課税枠は増えますか？", a: `増えません。旧NISA口座と新NISA口座は別の非課税枠として管理されているため、旧NISA内での売却は成人向け新NISAの生涯非課税保有限度額（${formatManEn(NISA_LIMITS.lifetimeTotal)}）に影響しません。` },
       { q: "つみたてNISAと一般NISAで非課税期間は違いますか？", a: "異なります。一般NISAの非課税期間は5年、つみたてNISAの非課税期間は20年です。それぞれの非課税期間が終了するタイミングで、保有商品は課税口座へ移管されます。" },
       { q: "旧NISA口座で保有中の商品も、新NISAの非課税枠を使い切ったら影響しますか？", a: "影響しません。新NISAの非課税枠（年間投資枠・生涯非課税保有限度額）の計算には、旧NISA口座で保有している商品は含まれません。" },
     ],
@@ -2212,19 +2406,22 @@ export const GUIDE_PAGES: GuidePage[] = [
         h2: "旧NISAと新NISAが別枠で管理される仕組み",
         body: "2024年に始まった新NISAは、2023年までの旧NISA（一般NISA・つみたてNISA）とは別の制度として設計されています。旧NISA口座で保有していた商品は新NISAの非課税枠には含まれず、旧NISA口座はそのまま非課税期間満了まで存続します（出典：金融庁 NISA特設ウェブサイト）。",
         sourceLinks: [
-          { label: "金融庁 NISA特設ウェブサイト", href: "https://www.fsa.go.jp/policy/nisa2/index.html" },
+          { label: "金融庁 2023年までのNISA", href: "https://www.fsa.go.jp/policy/nisa2/till2023/" },
         ],
         simCallout: 0,
       },
       {
-        h2: "新NISAにロールオーバーの仕組みがない理由",
-        body: "旧制度（一般NISA）では非課税期間満了時にロールオーバーという移行の仕組みがありましたが、新NISAの生涯非課税保有限度額は「簿価残高」で管理される方式に変わったため、ロールオーバーという仕組み自体が設けられていません。新NISA枠で保有し直したい場合は、旧NISA内の商品を売却し、新NISA枠で改めて買い付ける必要があります。",
+        h2: "旧NISAから新NISAへのロールオーバー可否",
+        body: "金融庁は、2023年までの一般NISA・つみたてNISAの商品を2024年以降のNISAへ移管（ロールオーバー）できないと案内しています。旧制度の非課税期間を使い続けるか、満了前に売却するか、満了後に課税口座へ払い出すかを確認します。新NISAで同じ商品を買い直す場合は、その年の新規買付けとして年間投資枠を使用します。",
+        sourceLinks: [{ label: "金融庁 2023年までのNISA", href: "https://www.fsa.go.jp/policy/nisa2/till2023/" }],
       },
       {
         h2: "非課税期間終了後の課税口座への移管",
-        body: `旧NISAの非課税期間（一般NISAは5年、つみたてNISAは20年）が終了すると、保有商品は自動的に特定口座・一般口座（課税口座）に移管されます。移管時点の時価が新たな取得価額として引き継がれ、以後の譲渡益・配当には課税口座の税率（合計${formatTaxRate(TAX_RATES.totalOnGainsAndDividends)}）が適用されます（出典：国税庁「NISA及びつみたてNISAの非課税措置」）。${NISA_SYSTEM_DISCLAIMER} 新NISA制度に関する他のテーマは[制度ガイド一覧](/guide/system)でまとめて確認できます。`,
+        body: `旧NISAの非課税期間（一般NISAは5年、つみたてNISAは20年）が終了すると、保有商品は特定口座または一般口座（課税口座）に移管されます。特定口座を開設済みなら原則として特定口座へ、未開設なら一般口座へ移され、特定口座から一般口座への変更希望には所定の手続きが必要です。移管時点の時価が課税口座での取得価額となり、以後の譲渡益・配当には原則として課税口座の税率（合計${formatTaxRate(TAX_RATES.totalOnGainsAndDividends)}）が適用されます。${NISA_SYSTEM_DISCLAIMER} 新NISA制度に関する他のテーマは[制度ガイド一覧](/guide/system)でまとめて確認できます。`,
         sourceLinks: [
-          { label: "国税庁「NISA及びつみたてNISAの非課税措置」", href: "https://www.nta.go.jp/taxes/shiraberu/taxanswer/joto/1932.htm" },
+          { label: "日本証券業協会 NISAのよくある質問 Q14", href: "https://www.jsda.or.jp/nisa/faq/" },
+          { label: "国税庁 株式等を譲渡したときの課税", href: "https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1463.htm" },
+          { label: "国税庁 上場株式等の配当等に係る申告分離課税", href: "https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1331.htm" },
         ],
       },
     ],
@@ -2479,7 +2676,7 @@ export const GUIDE_PAGES: GuidePage[] = [
       { q: "積立をやめて、相場が落ち着いてから再開すればいいのではないですか？", a: "再開時点を事前に正確に決めることはできません。停止中は購入がなく、再開後はその時点の価格で購入します。相場予想ではなく、家計と資金を使う時期から停止・減額・再開の条件を決めます。" },
       { q: "暴落時に積立をやめてもいいケースはありますか？", a: "近い将来（5年以内など）にその資金を使う予定がある場合や、生活防衛資金が不足しており緊急に資金が必要な場合は、積立の継続よりも資金確保を優先することが合理的な場合があります。" },
       { q: "NISA口座で暴落時に売却すると、非課税枠はどうなりますか？", a: "売却した分の非課税枠（簿価分）は翌年以降に復活しますが、当年中には再利用できません。慌てて売却すると、非課税枠の使い方の面でも不利になりやすい点に注意が必要です。" },
-      { q: "S&P500・オルカンなど、銘柄ごとに暴落への強さは違いますか？", a: "投資対象と通貨構成が異なるため値動きも異なります。ただし、月次の商品実績から日中最大下落率や正確な回復期間は判断できません。同じ期間・通貨・指標で比較します。" },
+      { q: "S&P500・オルカンなど、銘柄ごとに暴落への強さは違いますか？", a: "投資対象と通貨構成が異なるため値動きも異なります。正確な回復期間などを判断するには定義をそろえた原資料が必要です。" },
     ],
     relatedGuides: ["sp500-booraku-taisho", "nisa-waku-tsukaikitta-ato", "tsumitate-nansnen-keizoku", "dollar-cost-averaging"],
     sections: [
@@ -2617,10 +2814,10 @@ export const GUIDE_PAGES: GuidePage[] = [
     slug: "lehman-kyuu-tsumitate-kensho",
     metaTitle: "リーマンショック級の暴落が来たら、積立はどうなる？",
     metaDescription:
-      "2008年リーマンショックは歴史的な暴落でした。同規模の下落が今後起きた場合に積立投資がどうなるか、直近で実際に経験した2022年の下落局面の実績データをもとに検証します。",
+      "大規模な市場下落を考えるときの指標の違い、本人条件で積立元本を計算する方法、家計の確認事項を整理します。過去の数値を再現しません。",
     h1: "リーマンショック級の暴落が来たら、積立はどうなる？",
     intro:
-      "世界金融危機はS&P 500が大きく下落した局面です。この記事では、公式資料で確認できる指数の下落率と、本サイトで検証できる2022年開始の商品積立実績を区別して整理します。",
+      "世界金融危機は市場が大きく下落した局面です。この記事では指数の下落率と本人条件による積立元本の違いを整理し、原資料を案内します。",
     lastUpdated: "2026年9月",
     tldr: {
       readTime: "約3分",
@@ -2630,28 +2827,28 @@ export const GUIDE_PAGES: GuidePage[] = [
         "大きな暴落が来たときに積立がどうなるか具体的に知りたい",
       ],
       bullets: [
-        "S&P DJIの調査では、世界金融危機期間のS&P 500 Total Returnは-55.3%",
-        "積立タイムマシンの実データは2015年以降のみで、2008年当時は再現できない",
-        "2022年開始の結果は2026年9月までの検証済み実績として確認する",
+        "歴史的な指数の下落率は、通貨・配当・集計期間の定義を原資料で確認する",
+        "本サイトでは過去の商品価格経路や評価額を再現しない",
+        "本人の入金条件から積立元本を確認する",
       ],
     },
     conclusion: [
       "将来の下落幅や回復期間は事前には分かりません。歴史的指数の下落率と、商品積立の評価額は別の指標です。",
-      "2022年開始の積立結果は、2026年9月までの検証済み月次実績として確認できます。将来も同じ経路になるとは限りません。",
-      "過去に続けた場合の経路と、今後の家計・資金の使用時期を分けて判断します。",
+      "本人の入金条件から拠出元本を計算できます。過去の評価額や将来の回復を示すものではありません。",
+      "過去の市場事例と、今後の家計や資金の使用時期を分けて考えます。",
     ],
     points: [
       {
-        title: "世界金融危機期間のS&P 500 Total Returnは-55.3%",
+        title: "世界金融危機の指数下落率は原資料で確認する",
         body: SP500_DRAWDOWN_SUMMARY + " 一次資料で統一した回復日の定義を確認できないため、本記事では回復所要期間を確定値として掲載しません。",
       },
       {
-        title: "積立タイムマシンの実データでは2008年当時を再現できない",
-        body: "積立タイムマシンの実績データは2015年以降のみを対象としているため、2008年当時に積立をしていたら実際にどうなったかを本サイトの数値で再現することはできません。ここでは代わりに、実際にデータで検証できる直近の下落局面を使って同じ考え方を確認します。",
+        title: "本サイトでは2008年当時の評価額を再現しない",
+        body: "本サイトでは、第三者の過去価格系列を使った評価額の再現を行いません。本人の条件を入力する元本計算を提供します。",
       },
       {
-        title: "2022年開始の積立経路は、2026年9月までの実績で確認できる",
-        body: "2022年は年間を通じて主要指数が下落した局面でした。この時期から積立を始めた場合の評価額は、2026年9月までの検証済み月次実績で確認できます。世界金融危機と同じ下落幅ではなく、将来の回復を示す事例でもないため、別の局面として読みます。",
+        title: "本人条件から積立元本を確認する",
+        body: "期間と月額から拠出元本を計算できます。指数・商品価格の変動、運用損益、回復期間の実績は表示しません。",
       },
     ],
     fundCards: [
@@ -2663,32 +2860,32 @@ export const GUIDE_PAGES: GuidePage[] = [
       { label: "2022年から月3万円 S&P500（直近の下落局面からの継続投資）", fundSlug: "sp500", year: 2022, month: 1, amount: 30000 },
     ],
     faqs: [
-      { q: "積立タイムマシンでリーマンショック（2008年）当時のシミュレーションはできますか？", a: "できません。積立タイムマシンの実績データは2015年以降を対象としているため、2008年当時のシミュレーションは本サイトでは提供していません。" },
-      { q: "リーマンショックはどのくらいの暴落でしたか？", a: "S&P DJIの調査では、世界金融危機として区切った期間のS&P 500 Total Returnは-55.3%です。米ドル建て・配当込みの指数値であり、円建て商品の暦年リターンや日中の最大下落率ではありません。" },
+      { q: "積立タイムマシンでリーマンショック（2008年）当時のシミュレーションはできますか？", a: "できません。本サイトでは過去の市場価格を使った積立評価額ではなく、本人が決めた条件の入金額や仮定による計算を提供します。" },
+      { q: "リーマンショックはどのくらいの暴落でしたか？", a: "指数の通貨・配当・集計期間により下落率は異なります。具体的な数値は記事内の原資料で確認してください。" },
       { q: "今後リーマンショック級の暴落が来たらどうなりますか？", a: "下落幅や回復までの期間は事前には分かりません。過去の事例は将来の回復時期を保証しないため、近く使う資金と長期運用する資金を分けて考える必要があります。" },
-      { q: "2022年の下落局面はリーマンショックと同じくらいの規模ですか？", a: "S&P DJIの同じ定義では世界金融危機-55.3%、2022年弱気相場-23.4%です。一方、本サイトの2022年開始シミュレーションは円建て国内投信への毎月積立であり、この指数下落率とは直接比較できません。" },
+      { q: "2022年の下落局面はリーマンショックと同じくらいの規模ですか？", a: "同じ指数・通貨・集計期間の定義で原資料を確認してください。本サイトの元本計算は歴史的な下落率を比較するものではありません。" },
       { q: "暴落の規模に関わらず、積立を続けるべきですか？", a: "暴落の規模ではなく「その資金をいつ使う予定か」を軸に判断する考え方が一つの整理の仕方として紹介されています。詳しくは「暴落したら積立はやめるべき？」で解説しています。" },
     ],
     relatedGuides: ["sp500-booraku-taisho", "booraku-tsumitate-yameru", "shinnisa-booraku-dousuru", "dollar-cost-averaging"],
     sections: [
       {
         h2: "世界金融危機の下落率と指標の定義",
-        body: "S&P DJIの調査では、世界金融危機期間のS&P 500 Total Returnは-55.3%です。これは米ドル建て・配当込み指数のイベント期間リターンです。回復日は終値・配当再投資・過去高値の扱いで変わるため、同資料で確認できない回復所要期間は掲載していません。",
+        body: "世界金融危機の下落率を確認するときは米ドル建て指数と円建て商品を区別します。回復日は配当や過去高値の扱いで変わるため、具体的な数値は原資料を確認してください。",
         sourceLinks: [SP500_DRAWDOWN_SOURCE],
       },
       {
-        h2: "本サイトのデータで2008年当時を再現できない理由",
-        body: "積立タイムマシンの検証済み月次実績データは2015年以降を対象としており、2008年当時のシミュレーションは提供していません。データがない期間を指数や仮定値で補って商品実績として表示することはありません。",
+        h2: "本サイトで2008年当時の評価額を再現しない理由",
+        body: "第三者の過去月次系列や指数値は再配信せず、本人が入力する期間・月額によって入金額だけを計算します。",
         simCallout: 0,
       },
       {
-        h2: "直近の下落局面（2022年）を実データで確認する",
-        body: "2022年は主要指数が年間を通じて下落した局面でした。この時期から積立を開始し継続した場合の実績を、積立タイムマシンの実データで確認できます。リーマンショックのような大規模な暴落ではありませんが、「下落局面でも積立を続けた場合にどうなるか」という考え方を、実際のデータで確認できる直近の事例です。",
+        h2: "下落局面を想定するときの本人条件を確認する",
+        body: "下落時に積立を続けるときは、資金を使う時期、入金額、生活資金を確認します。積立元本の計算は価格の下落や回復を再現するものではありません。",
       },
     ],
     recommendFor: [
       "リーマンショック級の暴落が来たらと考えて不安になっている方",
-      "大きな暴落が来たときに積立がどうなるか、実データで確認したい方",
+      "大きく値下がりした場合に家計と積立条件を整理したい方",
       "過去の暴落と直近の下落局面の違いを整理したい方",
     ],
     commonMistakes: [
@@ -2838,7 +3035,7 @@ export const GUIDE_PAGES: GuidePage[] = [
       },
       {
         title: "2022年開始の積立実績で確認できること",
-        body: "下の試算は2022年1月から毎月3万円を買い付けた積立結果です。同額を初日に一括投資した結果は表示していないため、この数値だけで一括投資との優劣は判定できません。確認できるのは月ごとの拠出元本と期間末評価額です。",
+        body: "下の試算は2022年1月から毎月3万円を買い付けた積立結果です。同額を初日に一括投資した結果は表示していないため、この数値だけで一括投資との優劣は判定できません。権利を確認した月次系列が手元にある場合は[端末内の一括・積立比較](/tools/own-data)で同じ元本と期末を固定できます。一括案は全額を初月に用意する仮定であり、給与からの将来入金や待機資金の利息は含みません。",
       },
     ],
     fundCards: [
@@ -2972,54 +3169,54 @@ export const GUIDE_PAGES: GuidePage[] = [
     metaDescription: "こどもNISAで月1万円・3万円・5万円を18年間積み立てるといくらになるか、元本と年3%・5%・7%の仮定を分けて試算。制度上限と元本割れリスクも解説します。",
     h1: "こどもNISAは月いくら？月1万・3万・5万円を18年間積み立てた試算",
     intro: `こどもNISAは、子ども名義で一定の投資信託を非課税で積み立てる制度です。毎月の積立額は制度上限よりも家計から継続できる金額を先に考え、月1万円からでも元本（自分で積み立てた合計額）を確認できます。以下の金額は将来予測ではなく、一定の利回りを仮定した計算例です。`,
-    lastUpdated: "2026年10月",
+    lastUpdated: "2026年12月",
     tldr: {
       readTime: "要点は約3分・詳しい説明まで約6分",
       forWho: "月々の積立額ごとに元本と仮定上の結果を比べたい家庭",
-      bullets: ["元本（自分で積み立てた合計額）は月1万円なら18年で216万円", "月3万円なら元本648万円で、未成年者枠の上限600万円を超える", "月5万円なら10年で非課税保有限度額600万円に達する"],
+      bullets: [`元本（自分で積み立てた合計額）は月1万円なら18年で${kodomoNisaPrincipal(10_000)}`, `月3万円なら元本${kodomoNisaPrincipal(30_000)}で、未成年者枠の上限${formatManEn(KODOMO_NISA_LIMITS.lifetimeTotal)}を超える`, `月5万円なら${KODOMO_NISA_LIMITS.lifetimeTotal / (50_000 * 12)}年で非課税保有限度額${formatManEn(KODOMO_NISA_LIMITS.lifetimeTotal)}に達する`],
     },
-    conclusion: ["家計から無理なく継続できる金額を先に決める", "試算結果は想定利回りで大きく変わる", "非課税保有限度額600万円を超える買付けは未成年者向け枠ではできない"],
+    conclusion: ["家計から無理なく継続できる金額を先に決める", "試算結果は想定利回りで大きく変わる", `非課税保有限度額${formatManEn(KODOMO_NISA_LIMITS.lifetimeTotal)}を超える買付けは未成年者向け枠ではできない`],
     systemCheck: [{ topic: "未成年者向けNISAの開始時期・年間投資枠・非課税保有限度額", lastConfirmed: "2026-10-30", source: "金融庁 NISA特設ウェブサイト", sourceUrl: "https://www.fsa.go.jp/policy/nisa2/know/index.html" }],
     points: [
-      { title: "月1万円", body: "0歳から18年間続ける例では元本216万円です。年3%なら約286万円、年5%なら約349万円、年7%なら約431万円という仮定上の結果ですが、途中で元本を下回る可能性があり、同じ利回りで増え続ける前提ではありません。" },
-      { title: "月3万円", body: "元本648万円。年3%なら約858万円、年5%なら約1,048万円、年7%なら約1,292万円という仮定上の結果です。未成年者向け枠だけでは元本600万円に達した時点で新規買付けが止まります。" },
-      { title: "月5万円", body: "元本1,080万円。年3%なら約1,430万円、年5%なら約1,746万円、年7%なら約2,154万円という数学上の比較です。月5万円なら10年で非課税保有限度額600万円に達します。" },
+      { title: "月1万円", body: `0歳から18年間続ける例では元本${kodomoNisaPrincipal(10_000)}です。年3%なら約${kodomoNisaHypothesis(10_000, 3)}、年5%なら約${kodomoNisaHypothesis(10_000, 5)}、年7%なら約${kodomoNisaHypothesis(10_000, 7)}という仮定上の結果ですが、途中で元本を下回る可能性があり、同じ利回りで増え続ける前提ではありません。` },
+      { title: "月3万円", body: `元本${kodomoNisaPrincipal(30_000)}。年3%なら約${kodomoNisaHypothesis(30_000, 3)}、年5%なら約${kodomoNisaHypothesis(30_000, 5)}、年7%なら約${kodomoNisaHypothesis(30_000, 7)}という仮定上の結果です。未成年者向け枠だけでは元本${formatManEn(KODOMO_NISA_LIMITS.lifetimeTotal)}に達した時点で新規買付けが止まります。` },
+      { title: "月5万円", body: `元本${kodomoNisaPrincipal(50_000)}。年3%なら約${kodomoNisaHypothesis(50_000, 3)}、年5%なら約${kodomoNisaHypothesis(50_000, 5)}、年7%なら約${kodomoNisaHypothesis(50_000, 7)}という数学上の比較です。月5万円なら${KODOMO_NISA_LIMITS.lifetimeTotal / (50_000 * 12)}年で非課税保有限度額${formatManEn(KODOMO_NISA_LIMITS.lifetimeTotal)}に達します。` },
     ],
     sections: [
-      { h2: "試算条件", body: "積立期間18年、毎月末積立、年率3%・5%・7%を月次複利として計算し、手数料・税金・物価変動は考慮していません。実際の投資信託は毎月一定の利回りでは動かず、途中で元本を下回ることがあります。" },
+      { h2: "試算条件", body: "18年間・216回の毎月末積立です。年率3%・5%・7%を実効年率とし、月率は (1+年率/100) の12乗根−1で換算します。月ごとの残高は端数を保ち、最終額を円単位で四捨五入した後、表示額を万円単位で四捨五入します。元本は月額×216回です。手数料・税金・物価変動は考慮しません。一定利回りは仮定であり、将来予測ではありません。実際には元本割れもあります。" },
       { h2: "制度上限と試算を混同しない", body: `月3万円を18年、または月5万円を18年続ける元本は、未成年者向け枠の非課税保有限度額${formatManEn(KODOMO_NISA_LIMITS.lifetimeTotal)}を超えます。上限到達後も同額を投資する試算は、課税口座や18歳以降の成人向けNISAを含む純粋な長期比較です。${NISA_SYSTEM_DISCLAIMER}`, sourceLinks: [{ label: "財務省 令和8年度税制改正の大綱", href: "https://www.mof.go.jp/tax_policy/tax_reform/outline/fy2026/08taikou_01.htm" }] },
       { h2: "積立額を決める順番", body: "生活費や緊急資金、使う時期が決まった教育費を先に分け、残った長期資金の範囲で月額を検討します。金額を増やすほど将来の評価額だけでなく、下落時の含み損も大きくなります。" },
     ],
     fundCards: [{ fundSlug: "orukan", monthlyAmount: 10000 }, { fundSlug: "sp500", monthlyAmount: 10000 }],
-    simRows: [{ label: "オルカンの過去実績で月1万円を確認", fundSlug: "orukan", year: 2020, month: 1, amount: 10000 }],
+    simRows: [{ label: "2020年から月1万円の拠出元本を確認", fundSlug: "orukan", year: 2020, month: 1, amount: 10000 }],
     faqs: [
       { q: "月5万円なら18年間ずっとこどもNISAで積み立てられますか？", a: `いいえ。月5万円は年間枠${formatManEn(KODOMO_NISA_LIMITS.annual)}に相当し、10年で非課税保有限度額${formatManEn(KODOMO_NISA_LIMITS.lifetimeTotal)}に達します。` },
       { q: "年5%で必ず増えますか？", a: "いいえ。年5%は比較用の仮定で、実際のリターンは年ごとに変動し、元本割れもあります。" },
-      { q: "月1万円では少なすぎますか？", a: "金額の適否は家計と目的で異なります。18年の元本は216万円で、継続可能性と使用時期を併せて考えます。" },
+      { q: "月1万円では少なすぎますか？", a: `金額の適否は家計と目的で異なります。18年の元本は${kodomoNisaPrincipal(10_000)}で、継続可能性と使用時期を併せて考えます。` },
     ],
     relatedGuides: ["kodomo-nisa", "kodomo-nisa-daigaku-shikin-deguchi", "kodomo-nisa-orukan-vs-sp500", "kodomo-nisa-vs-gakushi-hoken"],
     recommendFor: ["積立額別の差を数字で確認したい家庭", "制度上限と家計の積立可能額を分けて考えたい家庭"],
-    commonMistakes: [{ label: "想定利回りを確定リターンとして扱う", body: "試算は一定利回りを仮定した数学上の比較であり、実際の市場価格は上下します。" }, { label: "600万円を運用後の評価額上限と考える", body: "非課税保有限度額は買付額ベースです。運用で評価額が600万円を超えること自体は上限超過ではありません。" }],
+    commonMistakes: [{ label: "想定利回りを確定リターンとして扱う", body: "試算は一定利回りを仮定した数学上の比較であり、実際の市場価格は上下します。" }, { label: `${formatManEn(KODOMO_NISA_LIMITS.lifetimeTotal)}を運用後の評価額上限と考える`, body: `非課税保有限度額は買付額ベースです。運用で評価額が${formatManEn(KODOMO_NISA_LIMITS.lifetimeTotal)}を超えること自体は上限超過ではありません。` }],
   },
   {
     slug: "kodomo-nisa-orukan-vs-sp500",
     metaTitle: "こどもNISAはオルカンとS&P500どっち？長期積立で比較",
-    metaDescription: "こどもNISAでオルカンとS&P500のどちらを積み立てるか、分散範囲、米国集中度、コスト、過去実績、値動きの違いを事実ベースで比較します。",
+    metaDescription: "こどもNISAでオルカンとS&P500のどちらを積み立てるか、分散範囲、米国集中度、コスト、教育費を使う時期を比較します。",
     h1: "こどもNISAはオルカンとS&P500どっち？長期積立で比較",
     intro: `結論は一つではありません。世界の株式へ広く分散する範囲を重視するならオルカン、米国大型株への集中を受け入れるならS&P500という違いがあります。どちらも株式型の投資信託で元本割れがあり、子どもの口座だから値動きが小さくなるわけではありません。`,
     lastUpdated: "2026年10月",
-    tldr: { readTime: "要点は約3分・詳しい説明まで約7分", forWho: "こどもNISAの積立先として2商品を比較したい家庭", bullets: ["オルカンは全世界株式へ分散", "S&P500は米国大型株へ集中", "費用と過去実績はサイト共通の検証済みデータで比較"] },
+    tldr: { readTime: "要点は約3分・詳しい説明まで約7分", forWho: "こどもNISAの積立先として2商品を比較したい家庭", bullets: ["オルカンは全世界株式へ分散", "S&P500は米国大型株へ集中", "費用と教育費を使う時期を分けて確認"] },
     conclusion: ["オルカン：米国を含む世界の株式へ広く分散", "S&P500：米国大型株へ集中", "どちらを選んでも元本割れがあり、教育費を使う時期は別に確認"],
     systemCheck: [{ topic: "未成年者向けNISAの対象商品・制度開始時期", lastConfirmed: "2026-10-30", source: "金融庁 NISA特設ウェブサイト", sourceUrl: "https://www.fsa.go.jp/policy/nisa2/know/index.html" }],
     points: [
       { title: "分散範囲", body: `オルカンは先進国・新興国を含む全世界の${FUNDS.orcan.shareCount}、S&P500は米国の${FUNDS.sp500.shareCount}が対象です。` },
       { title: "信託報酬", body: `オルカンは${formatExpenseRatio("orcan")}、S&P500は${formatExpenseRatio("sp500")}です。いずれも保有中に継続して差し引かれます。` },
-      { title: "過去実績", body: `2022年の暦年リターンはオルカン${formatAnnualReturn("orcan", 2022)}、S&P500${formatAnnualReturn("sp500", 2022)}でした。過去実績は将来の成果を示すものではありません。` },
+      { title: "値動きの確認方法", body: "オルカンとS&P500では投資地域と米国株式への集中度が異なります。比較する場合は両運用会社が公表する同じ評価期間の円建て基準価額と費用を確認し、入金元本と運用後の評価額を混同しないでください。" },
     ],
     sections: [
       { h2: "長期積立との相性をどう見るか", body: "18年程度の期間があっても、開始直後や取り崩し直前に株価が下落する可能性はあります。商品選択と同時に、使う時期が近づいた資金を現金へ移すか、積立額を調整するかを別の判断として考えます。" },
       { h2: "NISA制度上の扱い", body: `両商品が金融庁のつみたて投資枠対象商品として利用金融機関で取り扱われる場合、未成年者向け枠の候補になります。実際の取扱商品は金融機関の正式発表を確認してください。${NISA_SYSTEM_DISCLAIMER}`, sourceLinks: [{ label: "金融庁 つみたて投資枠対象商品", href: "https://www.fsa.go.jp/policy/nisa2/products/index.html" }, { label: "金融庁 令和8年度税制改正の主要項目", href: "https://www.fsa.go.jp/news/r7/sonota/20251226-2/01.pdf" }] },
-      { h2: "既存の積立シミュレーションで差を確認", body: "このサイトのシミュレーションは過去の実データを使います。開始年月と毎月額をそろえて比較すると、同じ期間でも値動きと評価額が異なることを確認できます。" },
+      { h2: "同じ月額でも投資先と値動きを分けて確認", body: "2商品へ月1万円ずつ入金しても、入金元本は同じです。世界株式と米国大型株の違い、費用、資金を使う時期の違いが家計の判断点です。運用後の評価額はこのページでは計算しません。" },
     ],
     fundCards: [{ fundSlug: "orukan", monthlyAmount: 30000, compareSlug: "orukan-vs-sp500" }, { fundSlug: "sp500", monthlyAmount: 30000, compareSlug: "orukan-vs-sp500" }],
     simRows: [{ label: "オルカン：2020年から月3万円", fundSlug: "orukan", year: 2020, month: 1, amount: 30000 }, { label: "S&P500：2020年から月3万円", fundSlug: "sp500", year: 2020, month: 1, amount: 30000 }],
@@ -3057,7 +3254,7 @@ export const GUIDE_PAGES: GuidePage[] = [
       { h2: "契約・投資前に確認する項目", body: `こどもNISAは[制度全体の解説](/guide/kodomo-nisa)と払出し条件を確認します。学資保険は満期金、保険料総額、途中解約時の返戻金、保障・払込免除の条件を契約概要と注意喚起情報で確認します。`, sourceLinks: [{ label: "金融庁 令和8年度税制改正の主要項目", href: "https://www.fsa.go.jp/news/r7/sonota/20251226-2/01.pdf" }, { label: "生命保険文化センター 解約と解約返戻金", href: "https://jili.or.jp/knows_learns/basic/continuance/96.html" }] },
     ],
     fundCards: [],
-    simRows: [{ label: "オルカンの過去実績で価格変動を確認", fundSlug: "orukan", year: 2020, month: 1, amount: 30000 }],
+    simRows: [{ label: "2020年から月3万円の拠出元本を確認", fundSlug: "orukan", year: 2020, month: 1, amount: 30000 }],
     faqs: [
       { q: "学資保険なら元本割れしませんか？", a: "商品・契約条件によります。満期まで継続した場合の受取額だけでなく、途中解約時の解約返戻金を確認する必要があります。一般に短期間での解約では払込保険料総額を下回ることがあります。" },
       { q: "こどもNISAには親の死亡保障がありますか？", a: "ありません。こどもNISAは非課税投資制度であり、死亡保障や保険料払込免除を備えた保険契約ではありません。" },
@@ -3125,7 +3322,7 @@ export const GUIDE_PAGES: GuidePage[] = [
       { h2: "払出し条件と売却判断は分けて考える", body: `制度上は${KODOMO_NISA_LIMITS.conditionalWithdrawalAge}歳以降、一定要件で払出し可能とされています。しかし、払出し可能な年齢と、投資信託を売るのに適した価格は同じではありません。[こどもNISAの払出し条件](/guide/kodomo-nisa-hikidashi)と[月額別の積立試算](/guide/kodomo-nisa-tsumitate-ikura)を分けて確認します。`, sourceLinks: [{ label: "金融庁 令和8年度税制改正の主要項目", href: "https://www.fsa.go.jp/news/r7/sonota/20251226-2/01.pdf" }] },
     ],
     fundCards: [{ fundSlug: "orukan", monthlyAmount: 30000 }, { fundSlug: "sp500", monthlyAmount: 30000 }],
-    simRows: [{ label: "オルカン：2020年から月3万円の過去実績", fundSlug: "orukan", year: 2020, month: 1, amount: 30000 }, { label: "S&P500：2020年から月3万円の過去実績", fundSlug: "sp500", year: 2020, month: 1, amount: 30000 }],
+    simRows: [{ label: "オルカン：2020年から月3万円の拠出元本", fundSlug: "orukan", year: 2020, month: 1, amount: 30000 }, { label: "S&P500：2020年から月3万円の拠出元本", fundSlug: "sp500", year: 2020, month: 1, amount: 30000 }],
     faqs: [
       { q: "大学進学の何年前に現金化すべきですか？", a: "一律の年数は決められません。必要額、確保済みの預貯金、残り期間、価格下落時に不足を補えるかを確認し、近く使う資金の値動きをどこまで許容するかで判断します。" },
       { q: "18歳まで運用を続けても大丈夫ですか？", a: "制度上は18歳時に成人向けNISAへ自動移行しますが、進学直前の価格下落リスクは残ります。18歳という年齢だけでなく、実際の納付時期と必要額を基準に考えます。" },
@@ -3354,7 +3551,7 @@ export const GUIDE_PAGES: GuidePage[] = [
     recommendFor: ["投資へ回す金額を決めたい方", "近い時期に大きな支出がある方"],
     commonMistakes: [{ label: "余裕資金を『今口座に残っている金額』だけで決める", body: "将来の支払予定と急な支出を差し引いてから、長く使わない金額を確認します。" }],
   },
-];
+].map(enrichPhase23Content).map(enrichPhase24Content).map(enrichPhase26Content).map(enrichPhase27Content).map(enrichPhase29Content).map(enrichPhase30Content).map(enrichPhase31Content).map(enrichPhase32Content).map(enrichPhase36Content).map(enrichPhase37).map(enrichPhase40).map(enrichPhase43).map(enrichPhase77ExistingGuide).map(enrichPhase78ProductDecision).map(enrichPhase79ReturnDecision).map(enrichPhase80CalculationTransparency).map(enrichPhase81GoalBoundaries).map(enrichPhaseOPaymentCalendar).map(enrichPhaseOGoalCalendars).map(enrichPhasePLiveQuality).map(enrichPhasePDecisions).map(enrichPhasePAllocation).map(enrichPhasePFamilyDecision).map(enrichPhasePDeadlineDecision).map(enrichPhasePObligationLedgers).map(enrichPhasePVerifiedBridges).map(enrichPhaseULiveGuideDecisions);
 
 export function getGuidePage(slug: string): GuidePage | undefined {
   return GUIDE_PAGES.find((p) => p.slug === slug);

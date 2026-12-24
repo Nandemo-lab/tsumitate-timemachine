@@ -47,6 +47,44 @@ function csv(value) {
   return `"${String(value ?? "").replaceAll('"', '""')}"`;
 }
 
+const rightsSafePlans = [
+  {
+    match: (path) => /^\/(orukan|sp500|nasdaq100|vti|vt)$/.test(path),
+    evidence: ["過去実績と仮定計算の区別", "使う時期と家計予算を入力する", "外部提供元の過去月次系列を転載・加工した評価額を掲載しません", "商品の情報と家計条件を分けて確認"],
+    action: "REPLACED（本人入力・旧実績非掲載）",
+  },
+  {
+    match: (path) => path.startsWith("/fund/"),
+    evidence: ["商品情報と過去実績の境界", "購入前に家計へ当てはめる", "公式資料と比較を確認", "外部提供元の月次価格・リターンを転載した積立結果を示しません"],
+    action: "REPLACED（商品資料・本人の家計条件）",
+  },
+  {
+    match: (path) => path.startsWith("/from/"),
+    evidence: ["本人記録を入力", "口座の実際の評価損益", "一律月額の概算元本", "入力はブラウザ内で計算し、送信・保存しません", "noindex, follow"],
+    action: "NOINDEX（本人記録・拠出元本）",
+  },
+  {
+    match: (path) => path === "/ranking/nisa",
+    evidence: ["過去順位の表示について", "積立評価額の順位は、このページに表示しません", "正式商品から順に確認する", "候補を分ける二つの問い"],
+    action: "REPLACED（NISA対象枠・公式資料）",
+  },
+  {
+    match: (path) => path === "/ranking/high-return",
+    evidence: ["過去実績順位の公開を保留", "積立評価額と順位は表示しません", "商品を比べる前の現金期限", "候補の違いを公式資料で確認", "noindex, follow"],
+    action: "NOINDEX（現金期限・公式資料）",
+  },
+  {
+    match: (path) => path === "/ranking/high-dividend",
+    evidence: ["実績の比較を保留する理由", "指数と家計への受取を分ける", "生活費に充てる前の三つの検算", "Schwabの一次資料", "Vanguardの一次資料"],
+    action: "REPLACED（分配条件・生活費検算）",
+  },
+].map(plan => ({
+  ...plan, delta: 0,
+  overlap: "旧実績ページの同一URLを保全",
+  gap: "旧実績ベースの評価点は再使用しない",
+  improvement: "権利安全な代替内容の必須検査のみ。旧品質点の加点なし",
+}));
+
 const plans = [
   {
     match: (path) => path === "/fund/fangplus",
@@ -58,7 +96,7 @@ const plans = [
     action: "MERGE",
   },
   {
-    match: (path) => /^\/(orukan|sp500|nasdaq100|vti|schd|vt)$/.test(path),
+    match: (path) => /^\/(orukan|sp500|nasdaq100|vti|vt)$/.test(path),
     evidence: ["条件を変えて積立結果を確かめる入口", "検証済み月次実績"],
     delta: 4,
     overlap: "銘柄詳細と商品名が重複。Landingは条件変更と結果確認に限定",
@@ -86,16 +124,25 @@ const plans = [
   },
   {
     match: (path) => path.startsWith("/from/"),
-    evidence: ["元本割れ月数", "月末の最大乖離", "日中の最大下落率や将来の回復期間ではありません"],
+    evidence: ["元本割れ月数", "最大元本割れ率の月・最小含み益", "日中の最大下落率や将来の回復期間ではありません"],
     delta: 8,
     overlap: "開始年だけが異なる共通テンプレート",
     gap: "最終順位だけでは、その年から始めた途中経過や元本割れ期間を把握できなかった",
-    improvement: "検証済み月次系列から年・商品ごとの元本割れ月数、観測期間、最大月末差額を再計算し、日中下落率と区別",
+    improvement: "検証済み月次系列から年・商品ごとの元本割れ月数、観測期間、最大元本割れ率の月とその差額を再計算し、日中下落率と区別",
+    action: "IMPROVE",
+  },
+  {
+    match: (path) => path === "/ranking/high-dividend",
+    evidence: ["期間末評価額", "実績と商品属性の分け方", "数値順位"],
+    delta: 8,
+    overlap: "同じ商品集合を別条件で並べる共通テンプレート",
+    gap: "参考系列の商品属性と検証済み実績の順位が混在しやすかった",
+    improvement: "検証済みの同条件結果だけを数値順位に使い、原典未検証系列は商品属性として分離",
     action: "IMPROVE",
   },
   {
     match: (path) => path === "/ranking" || path.startsWith("/ranking/"),
-    evidence: ["数値順位の計算方法", "期間末評価額の高い順", "順位外の参考情報として分けます"],
+    evidence: ["期間末評価額", "計算方法とデータ品質", "数値順位"],
     delta: 8,
     overlap: "同じ商品集合を別条件で並べる共通テンプレート",
     gap: "静的な編集順位と実績順位が混在し、対象期間、算出条件、除外理由を再現しにくかった",
@@ -176,12 +223,12 @@ const plans = [
   },
   {
     match: (path) => path === "/orukan/monthly/30000",
-    evidence: ["積立を設定する前の確認事項", "生活費と近い将来に使う資金", "同じ評価額になる将来予測ではないこと"],
+    evidence: ["この月額を家計から出せるか確認", "予備費を守った支払準備不足", "積立元本だけを期間別に比較", "公式出典"],
     delta: 4,
     overlap: "他の月額ページとテンプレートを共有",
-    gap: "年齢・属性別の適性判断に寄り、読者が確認すべき条件が弱かった",
-    improvement: "流動性、元本、実績と予測の区別、制度上の取扱いという中立な確認事項へ変更",
-    action: "IMPROVE",
+    gap: "過去系列の権利境界と、本人の流動性・予定支払を反映した月額判断が不足",
+    improvement: "過去系列の表示を止め、本人の予備費・支払期限・月次余剰を入力して毎月の積立余力と拠出元本を比較",
+    action: "NOINDEX（権利確認中、URL保全）",
   },
 ];
 
@@ -199,8 +246,26 @@ const rows = [];
 for (const row of targets) {
   const url = new URL(row["URL"]);
   const path = url.pathname;
-  const plan = plans.find((candidate) => candidate.match(path));
+  const retiredDestinations = { "/fang": "/fund/fangplus", "/schd": "/fund/schd", "/ranking/beginner": "/ranking" };
+  const retiredDestination = retiredDestinations[path];
+  const replacement = rightsSafePlans.find(candidate => candidate.match(path));
+  const plan = retiredDestination ? undefined : replacement ?? plans.find(candidate => candidate.match(path));
+  if (retiredDestination) {
+    const redirect = await fetch(`${baseUrl}${path}`, { redirect: "manual" });
+    const destination = redirect.headers.get("location");
+    if (![301, 308].includes(redirect.status) || !destination ||
+      new URL(destination, baseUrl).pathname !== retiredDestination) {
+      throw new Error(`${path}: retired URL permanent redirect missing`);
+    }
+  }
   const response = await fetch(`${baseUrl}${path}`);
+  // Retired landing pages remain in the historical denominator. A live
+  // redirect resolves duplicate intent, but earns no new-content score.
+  const retiredLanding = Boolean(retiredDestination && response.redirected &&
+    new URL(response.url).pathname.replace(/\/$/, "") === retiredDestination);
+  if (!response.ok || (retiredDestination && !retiredLanding)) {
+    throw new Error(`${path}: unexpected response ${response.status} ${response.url}`);
+  }
   const html = await response.text();
   // React may insert empty comments between adjacent text nodes in streamed HTML.
   // Remove only those serialization markers so the audit checks what readers see.
@@ -222,7 +287,8 @@ for (const row of targets) {
     impressions: row["GSC表示回数"],
     links: "内部リンクはQAで検査。被リンクは利用可能なエクスポートなし（未確認）",
     improvement: plan?.improvement ?? "今回は変更せず、個別改善または構造変更の承認候補として継続",
-    structural: plan?.action ?? (["policy", "trust"].includes(row["ページ種別"]) ? "KEEP" : "MERGE / NOINDEX CANDIDATE（承認待ち）"),
+    structural: retiredLanding ? `旧URLは${retiredDestination}へ転送・サイトマップ除外` : plan?.action ?? (["policy", "trust"].includes(row["ページ種別"]) ? "KEEP" : "MERGE / NOINDEX CANDIDATE（承認待ち）"),
+    replacementVerified: Boolean(replacement && evidenceOk),
     evidence: evidenceOk ? plan.evidence.join(" / ") : "今回の表示変更なし",
     afterScore,
     afterClass,
@@ -233,6 +299,8 @@ const headers = ["URL", "変更前点", "変更前分類", "主な検索意図",
 const values = rows.map((row) => [row.url, row.beforeScore, row.beforeClass, row.intent, row.overlap, row.unique, row.gap, row.clicks, row.impressions, row.links, row.improvement, row.structural, row.evidence, row.afterScore, row.afterClass]);
 await writeFile(outputPath, `\uFEFF${[headers, ...values].map((line) => line.map(csv).join(",")).join("\n")}\n`, "utf8");
 
+if (rows.filter(row => row.replacementVerified).length !== 21) throw new Error("rights-safe replacement coverage changed");
+if (rows.filter(row => row.structural.startsWith("旧URLは")).length !== 3) throw new Error("retired URL coverage changed");
 const beforeCounts = Object.fromEntries(["A", "B", "C", "D", "E"].map((key) => [key, baseline.filter((row) => row["分類"] === key).length]));
 const afterCounts = { ...beforeCounts };
 for (const row of rows) {
@@ -246,8 +314,14 @@ const deltaTotal = rows.reduce((sum, row) => sum + row.afterScore - row.beforeSc
 const summary = {
   pages: baseline.length,
   cdPages: rows.length,
-  renderedImprovements: rows.filter((row) => row.evidence !== "今回の表示変更なし").length,
+  rightsSafeReplacementsVerified: rows.filter(row => row.replacementVerified).length,
+  renderedImprovements: rows.filter(row => !row.replacementVerified && row.evidence !== "今回の表示変更なし").length,
   unchangedCandidates: rows.filter((row) => row.evidence === "今回の表示変更なし").length,
+  // The old baseline's C/D labels still describe content value. Operational
+  // and legal pages are retained for transparency, not given invented scores.
+  retainedSupportPages: rows.filter((row) => row.evidence === "今回の表示変更なし" && row.structural === "KEEP").length,
+  resolvedDuplicateLandings: rows.filter((row) => row.evidence === "今回の表示変更なし" && row.structural.startsWith("旧URLは")).length,
+  unresolvedActionable: rows.filter((row) => row.evidence === "今回の表示変更なし" && row.structural.includes("CANDIDATE")).length,
   beforeCounts,
   afterCounts,
   beforeAverage: Math.round(baselineTotal / baseline.length),

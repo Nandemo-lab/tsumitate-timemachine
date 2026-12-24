@@ -1,5 +1,4 @@
 import { FundId } from "@/types";
-import { formatAnnualReturn } from "@/lib/funds";
 
 export interface YearPageFaq {
   q: string;
@@ -12,10 +11,10 @@ export interface YearPage {
   year: number;
   metaTitle: string;
   metaDescription: string;
-  yearContext: string; // 年の市場背景解説
+  yearContext: string; // 本人の拠出記録と商品条件の確認
   simMonth: number;
   simAmount: number;
-  faqs: YearPageFaq[]; // 年固有でないもの（数値を含むFAQは page.tsx で動的生成）
+  faqs: YearPageFaq[]; // 第三者系列の数値を含めない確認事項
   relatedCompareSlugs: string[];
   relatedFundSlugs: string[]; // → /fund/[slug]
   otherYears: number[];       // 同銘柄の他年度
@@ -67,41 +66,23 @@ const YEARS = [2020, 2021, 2022, 2023, 2024];
 
 // ── フラット配列の生成 ────────────────────────────────────────────────
 
-const YEAR_LABEL: Record<number, string> = {
-  2020: "コロナ直後",
-  2021: "コロナ回復相場",
-  2022: "暴落スタート",
-  2023: "AIブーム",
-  2024: "新NISA元年",
-};
-
-const YEAR_DESC_PREFIX: Record<number, string> = {
-  2020: "コロナショック直後の",
-  2021: "コロナ後の回復相場が続いた",
-  2022: "株価暴落が続いた",
-  2023: "生成AIブームに沸いた",
-  2024: "新NISA元年の",
-};
-
 export const YEAR_PAGES: YearPage[] = Object.entries(FUND_YEAR_CONFIG).flatMap(
   ([fundSlug, config]) =>
     YEARS.map((year) => {
       const fundName = FUND_DISPLAY_NAMES[fundSlug];
-      const label = YEAR_LABEL[year] ?? String(year);
-      const prefix = YEAR_DESC_PREFIX[year] ?? `${year}年から`;
       return {
         fundSlug,
         fundId: config.fundId,
         year,
-        metaTitle: `${year}年（${label}）から${fundName}積立→今いくら？過去実績シミュレーション`,
-        metaDescription: `${prefix}${year}年から2026年9月まで${fundName}を月3万円積み立てた場合の期間末評価額・利益・リターンを、検証済み月次データで公開。`,
-        yearContext: `${year}年1月から2026年9月まで、商品設定後の円ベース・分配金再投資込み月次系列を使って積立経過を計算します。単年の市場解説、日中最大下落率、将来の回復予測とは別の検証です。`,
+        metaTitle: `${year}年から${fundName}を積み立てた人へ｜本人の入金記録と評価額を照合`,
+        metaDescription: `${year}年開始の${fundName}の拠出元本を、本人の入金回数・追加拠出・口座評価額から計算。第三者の過去価格を読み込まず、商品条件は公式資料で確認します。`,
+        yearContext: `${year}年開始というだけでは現在の口座評価額は決まりません。実際の入金月数と保有分の評価額を本人の記録で確認します。`,
         simMonth: 1,
         simAmount: 30000,
         faqs: [
-          { q: `${year}年の${fundName}の暦年リターンは？`, a: `円ベース・分配金再投資込みの暦年リターンは${formatAnnualReturn(config.fundId, year)}です。暦年リターンは、このページの毎月積立の累積結果や最大下落率とは別の指標です。` },
-          { q: `${year}年からの積立結果は将来の成果を示しますか？`, a: "いいえ。収録済み月次データへ一定の計算条件を適用した過去結果です。購入の適否、今後の回復、将来の利益を示すものではありません。" },
-          { q: "この計算で含まれないものは？", a: "売買手数料、税金、実際の約定価格、為替スプレッドは個別計算していません。商品設定前や欠損月を別系列で補完していません。" },
+          { q: `${year}年からの${fundName}の評価額は？`, a: "開始年だけでは決まりません。同じ商品に実際に入金した月数、追加拠出と証券口座の現在評価額を本人の記録から入力して確認してください。" },
+          { q: "拠出元本と口座評価額の差は将来の成果を示しますか？", a: "いいえ。本人の現時点の数字の差で、将来の利益や購入適否を予測しません。" },
+          { q: "第三者の過去価格を使っていますか？", a: "この年別ページでは使いません。税金、取引費用、実際の受渡日、口座外の受取額も個別計算していません。" },
         ],
         relatedCompareSlugs: config.relatedCompareSlugs,
         relatedFundSlugs: config.relatedFundSlugs,

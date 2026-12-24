@@ -29,6 +29,8 @@
 import fs from "fs";
 import path from "path";
 import { execSync } from "child_process";
+import { requiresStructuredData } from "./qa-structured-data-policy.mjs";
+import { verifiedPublicImage } from "./qa-public-asset.mjs";
 
 const BASE_URL = "https://tsumitate-timemachine.com";
 
@@ -97,7 +99,10 @@ function isKnownRoute(href, known) {
   if (!href || !href.startsWith("/")) return true;
   const clean = href.split("#")[0].split("?")[0];
   if (clean === "") return true;
-  if (known.routes.has(clean)) return true;
+  // RIGHTS_SAFE_CANDIDATE emits slash-suffixed hrefs, while the static HTML
+  // inventory is recorded without the suffix. Both identify the same route.
+  const route = clean === "/" ? clean : clean.replace(/\/+$/, "");
+  if (known.routes.has(route)) return true;
   if (known.allowPrefixes.some((p) => clean.startsWith(p))) return true;
   return false;
 }
@@ -230,6 +235,8 @@ async function main() {
     // --- 3・4. canonical チェック ---
     const canonicalMatch = html.match(/rel="canonical"\s+href="([^"]+)"/);
     const canonical = canonicalMatch ? canonicalMatch[1] : null;
+    const isolatedRootAlias = process.env.RIGHTS_SAFE_CANDIDATE === "1" && url === "/" &&
+      isNoindex && canonical === `${BASE_URL}/tools/plan/`;
 
     // AdSense quality safeguard: thin programmatic simulator result pages stay
     // usable for visitors, but must not be indexable or self-canonicalized.
@@ -242,7 +249,10 @@ async function main() {
       }
     }
 
-    if (!canonical) {
+    if (isolatedRootAlias) {
+      // The rights-safe build intentionally points its noindex root at /tools/plan/.
+      // It is not a second indexable document competing for the same canonical.
+    } else if (!canonical) {
       if (!isNoindex) {
         report("WARNING", url, `canonicalが見つかりません`);
       }
@@ -276,7 +286,7 @@ async function main() {
         /* dangerouslySetInnerHTML経由でエスケープされているケースは簡易チェックのみ */
       }
     }
-    if (jsonLdBlocks.length === 0 && rawJsonLdMatches.length === 0) {
+    if (requiresStructuredData(url, isNoindex) && jsonLdBlocks.length === 0 && rawJsonLdMatches.length === 0) {
       report("WARNING", url, `ld+json ブロックが検出できません`);
     }
     for (const block of jsonLdBlocks) {
@@ -323,61 +333,21 @@ async function main() {
       }
     }
 
-    // --- /from/[year]: 元本・順位・品質の整合性 ---
+    // --- /from/[year]: rights-safe personal ledger, held from indexing ---
     if (/^\/from\/\d{4}$/.test(url)) {
-      const readNumericAttribute = (name) => {
-        const match = html.match(new RegExp(`${name}="(\\d+)"`));
-        return match ? Number(match[1]) : null;
-      };
-
-      const rankedCount = readNumericAttribute("data-ranked-count");
-      const rankedIds = [...html.matchAll(/data-ranked-fund-id="([^"]+)"/g)].map((m) => m[1]);
-      const rankedPositions = [...html.matchAll(/data-ranked-position="(\d+)"/g)].map((m) => Number(m[1]));
-      const rankedQualities = [...html.matchAll(/data-ranked-quality="([^"]+)"/g)].map((m) => m[1]);
-
-      if (rankedCount === null) {
-        report("ERROR", url, "開始年別ランキングの対象件数が出力されていません");
-      } else if (rankedCount !== rankedIds.length) {
-        report("ERROR", url, `開始年別ランキングの対象件数不一致: 表示=${rankedCount}, 行=${rankedIds.length}`);
+      if (!isNoindex || !html.includes("本人の記録から計算") ||
+          !html.includes("実際の拠出元本") || !html.includes("売却入金前に予備費")) {
+        report("ERROR", url, "本人入力型の資金判断と noindex が欠落しています");
       }
-      if (rankedPositions.some((position, index) => position !== index + 1)) {
-        report("ERROR", url, "開始年別ランキングの順位が表示順と一致しません");
+      if (/<link\s+rel="canonical"/.test(html) ||
+          !html.includes("www.fsa.go.jp/policy/nisa2/till2023/") ||
+          !html.includes("www.fsa.go.jp/policy/nisa2/know/") ||
+          !html.includes("実際の口座残高") ||
+          !html.includes("支払前に使える現金")) {
+        report("ERROR", url, "公開保留のcanonical、本人入力または金融庁の制度出典が不足しています");
       }
-      if (rankedQualities.length !== rankedIds.length || rankedQualities.some((quality) => quality !== "A")) {
-        report("ERROR", url, "開始年別ランキングにA品質以外の系列が含まれています");
-      }
-
-      const startYear = readNumericAttribute("data-start-year");
-      const startMonth = readNumericAttribute("data-start-month");
-      const endYear = readNumericAttribute("data-end-year");
-      const endMonth = readNumericAttribute("data-end-month");
-      const monthlyAmount = readNumericAttribute("data-monthly-amount");
-      const monthCount = readNumericAttribute("data-month-count");
-      const principal = readNumericAttribute("data-principal-yen");
-
-      if ([startYear, startMonth, endYear, endMonth, monthlyAmount, monthCount, principal].every(Number.isFinite)) {
-        const expectedMonths = (endYear - startYear) * 12 + (endMonth - startMonth) + 1;
-        const expectedPrincipal = expectedMonths * monthlyAmount;
-        if (monthCount !== expectedMonths || principal !== expectedPrincipal) {
-          report(
-            "ERROR",
-            url,
-            `開始年別ランキングの元本条件不一致: ${monthlyAmount}円×${expectedMonths}回=${expectedPrincipal}円（出力 ${principal}円 / ${monthCount}回）`
-          );
-        }
-
-        if (url === "/from/2020") {
-          const faqBlock = jsonLdBlocks.find((block) => block["@type"] === "FAQPage");
-          const principalFaq = faqBlock?.mainEntity?.find((item) => item.name?.includes("元本はいくら"));
-          const expectedPrincipalText = `${expectedPrincipal.toLocaleString("ja-JP")}円`;
-          if (!principalFaq?.acceptedAnswer?.text?.includes(expectedPrincipalText)) {
-            report("ERROR", url, `FAQ/JSON-LDの元本が計算条件と一致しません（期待 ${expectedPrincipalText}）`);
-          } else if (!html.includes(principalFaq.acceptedAnswer.text)) {
-            report("ERROR", url, "表示FAQとFAQ JSON-LDの回答が一致しません");
-          }
-        }
-      } else if (rankedCount > 0) {
-        report("ERROR", url, "開始年別ランキングの元本計算条件が不足しています");
+      if (/data-ranked-(?:count|fund-id|position)|data-winner-fund-id|api\/og\?fund=/.test(html)) {
+        report("ERROR", url, "第三者系列からの順位や過去評価額が残っています");
       }
     }
 
@@ -410,7 +380,7 @@ async function main() {
       if (href === "/fang") {
         report("ERROR", url, "統合済みの旧FANG+ URLへの内部リンクが残っています");
       }
-      if (!isKnownRoute(href, known)) brokenLinks.add(href);
+      if (!isKnownRoute(href, known) && !verifiedPublicImage(href)) brokenLinks.add(href);
     }
     for (const bl of brokenLinks) {
       report("ERROR", url, `内部リンク404疑い: href="${bl}" に対応するページが見つかりません`);

@@ -1,0 +1,35 @@
+name: Tsum same-domain DNS preflight (read only)
+
+on:
+  pull_request:
+    paths:
+      - scripts/tsum-domain-dns-readonly.mjs
+      - scripts/tsum-domain-dns-audit.test.mjs
+      - .github/workflows/tsum-domain-dns-readonly.yml
+      - docs/operations/phase-r-dns-evidence-20261208.md
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dns-preflight:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - name: Assert syntax and no TXT exposure in snapshot
+        run: |
+          source "$GITHUB_WORKSPACE/scripts/final-release/private-ci-log.sh"
+          node --check scripts/tsum-domain-dns-readonly.mjs
+          node scripts/tsum-domain-dns-readonly.mjs --selftest
+          node --test scripts/tsum-domain-dns-audit.test.mjs
+      - name: Compare both current authorities and recursive resolvers with approved DNS snapshot
+        run: |
+          source "$GITHUB_WORKSPACE/scripts/final-release/private-ci-log.sh"
+          node scripts/tsum-domain-dns-readonly.mjs --live

@@ -81,7 +81,8 @@ export default async function ArticlePage({ params }: Props) {
       name: "積立タイムマシン",
     },
     datePublished: meta.publishedAt,
-    dateModified: meta.publishedAt,
+    // lastUpdated is a month label, not a verified ISO date. Do not invent an
+    // exact modification day by reusing the original publication date.
     image: buildOgImageUrl(meta, BASE_URL),
     url: `${BASE_URL}/articles/${slug}`,
     inLanguage: "ja",
@@ -103,7 +104,7 @@ export default async function ArticlePage({ params }: Props) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }} />
 
       <div className="min-h-dvh bg-[#FAFAF7] text-[#263A53]">
-        <div className="tm-editorial-page mx-auto max-w-3xl px-4 pb-16 pt-5 md:pt-8">
+        <main className="tm-editorial-page mx-auto max-w-3xl px-4 pb-16 pt-5 md:pt-8">
 
           <Breadcrumbs items={[{ label: "コラム", href: "/articles" }, { label: meta.h1 }]} />
 
@@ -134,7 +135,7 @@ export default async function ArticlePage({ params }: Props) {
             sourceId={slug}
           />
 
-        </div>
+        </main>
         <SiteFooter />
       </div>
     </>

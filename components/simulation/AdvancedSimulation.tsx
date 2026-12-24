@@ -22,7 +22,7 @@ function newEvent(type: EventType, year: number, month: number): InvestmentEvent
   return {
     id: `${Date.now()}-${Math.random()}`,
     type, year, month,
-    fundId: "orcan",
+    fundId: type === "stop" ? undefined : "orcan",
     monthlyAmount: 30000,
     lumpAmount: 100000,
     bonusMonths: [6, 12],
@@ -68,7 +68,8 @@ function EventRow({
             <select
               aria-label="イベントの種類"
               value={event.type}
-              onChange={(e) => onChange({ ...event, type: e.target.value as EventType })}
+              onChange={(e) => onChange({ ...event, type: e.target.value as EventType,
+                fundId: e.target.value === "stop" ? undefined : event.fundId ?? "orcan" })}
               className="flex-1 min-w-0 bg-[#EFF5F7] border border-[#C7D6DE] rounded-lg px-2 py-1.5 text-xs font-bold text-[#263A53] appearance-none"
             >
               {Object.entries(EVENT_LABELS).map(([k, v]) => (
@@ -109,18 +110,20 @@ function EventRow({
           </div>
 
           {/* Fund selector (where applicable) */}
-          {(event.type === "start" || event.type === "add_fund" || event.type === "change_amount" || event.type === "lump_sum" || event.type === "bonus") && (
+          {(event.type === "start" || event.type === "add_fund" || event.type === "change_amount" || event.type === "lump_sum" || event.type === "bonus" || event.type === "stop") && (
             <select
-              aria-label="商品"
-              value={event.fundId ?? "orcan"}
-              onChange={(e) => onChange({ ...event, fundId: e.target.value as FundId })}
+              aria-label={event.type === "stop" ? "積立停止する商品" : "商品"}
+              value={event.fundId ?? (event.type === "stop" ? "" : "orcan")}
+              onChange={(e) => onChange({ ...event, fundId: e.target.value ? e.target.value as FundId : undefined })}
               className="w-full bg-[#EFF5F7] border border-[#C7D6DE] rounded-lg px-2 py-1.5 text-xs text-slate-700 appearance-none"
             >
+              {event.type === "stop" && <option value="">全商品の積立を停止</option>}
               {FUND_LIST.filter((f) => isVerifiedReturnSeries(f.id)).map((f) => (
-                <option key={f.id} value={f.id} className="bg-white">{f.encyclopedia.nickname}（{f.shortName}）</option>
+                <option key={f.id} value={f.id} className="bg-white">{f.encyclopedia.nickname}（{f.shortName}）{event.type === "stop" ? "のみ停止" : ""}</option>
               ))}
             </select>
           )}
+          {event.type === "add_fund" && <p className="text-xs text-slate-600">既存と異なる商品を選択してください。同じ商品の月額変更は積立額変更を使います。</p>}
 
           {/* Monthly amount */}
           {(event.type === "start" || event.type === "change_amount" || event.type === "add_fund") && (
@@ -152,36 +155,39 @@ function EventRow({
 
           {/* Bonus */}
           {event.type === "bonus" && (
-            <div className="flex gap-2">
-              <select
-                aria-label="ボーナス投資額"
-                value={event.bonusAmount ?? 50000}
-                onChange={(e) => onChange({ ...event, bonusAmount: Number(e.target.value) })}
-                className="flex-1 bg-[#EFF5F7] border border-[#C7D6DE] rounded-lg px-2 py-1.5 text-xs text-slate-700 appearance-none"
-              >
-                {[30000, 50000, 100000, 200000, 300000].map((a) => (
-                  <option key={a} value={a} className="bg-white">{a.toLocaleString()}円/回</option>
-                ))}
-              </select>
-              <div className="flex gap-1">
-                {[6, 12].map((m) => (
-                  <button
-                    key={m}
-                    aria-pressed={(event.bonusMonths ?? []).includes(m)}
-                    onClick={() => {
-                      const months = event.bonusMonths ?? [];
-                      const next = months.includes(m) ? months.filter((x) => x !== m) : [...months, m];
-                      onChange({ ...event, bonusMonths: next });
-                    }}
-                    className={`px-2 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                      (event.bonusMonths ?? []).includes(m)
-                        ? "bg-indigo-500 text-[#263A53]"
-                        : "bg-[#EFF5F7] text-slate-600"
-                    }`}
-                  >
-                    {m}月
-                  </button>
-                ))}
+            <div className="space-y-1">
+              <p className="text-xs text-slate-600">開始月以降、選択した月に毎年加算します。少なくとも1か月選択してください。</p>
+              <div className="flex gap-2">
+                <select
+                  aria-label="ボーナス投資額"
+                  value={event.bonusAmount ?? 50000}
+                  onChange={(e) => onChange({ ...event, bonusAmount: Number(e.target.value) })}
+                  className="flex-1 bg-[#EFF5F7] border border-[#C7D6DE] rounded-lg px-2 py-1.5 text-xs text-slate-700 appearance-none"
+                >
+                  {[30000, 50000, 100000, 200000, 300000].map((a) => (
+                    <option key={a} value={a} className="bg-white">{a.toLocaleString()}円/回</option>
+                  ))}
+                </select>
+                <div className="flex gap-1">
+                  {[6, 12].map((m) => (
+                    <button
+                      key={m}
+                      aria-pressed={(event.bonusMonths ?? []).includes(m)}
+                      onClick={() => {
+                        const months = event.bonusMonths ?? [];
+                        const next = months.includes(m) ? months.filter((x) => x !== m) : [...months, m];
+                        onChange({ ...event, bonusMonths: next });
+                      }}
+                      className={`px-2 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                        (event.bonusMonths ?? []).includes(m)
+                          ? "bg-indigo-500 text-[#263A53]"
+                          : "bg-[#EFF5F7] text-slate-600"
+                      }`}
+                    >
+                      {m}月
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
           )}
@@ -210,8 +216,10 @@ export default function AdvancedSimulation() {
 
   const addEvent = () => {
     const last = events[events.length - 1];
-    const year = last?.year ?? 2020;
-    const month = (last?.month ?? 12) + 1 > 12 ? 1 : (last?.month ?? 12) + 1;
+    const previousYear = last?.year ?? 2020;
+    const previousMonth = last?.month ?? 12;
+    const year = previousYear + (previousMonth === 12 ? 1 : 0);
+    const month = previousMonth === 12 ? 1 : previousMonth + 1;
     setEvents((ev) => [...ev, newEvent("change_amount", year, month)]);
   };
 

@@ -8,6 +8,8 @@ const RAW_DIR = path.join(DATA_DIR, "raw");
 const RETRIEVED_AT = "2026-10-13";
 const LAST_MONTH = "2026-09";
 const fetchMode = process.argv.includes("--fetch");
+// Safe public attributes; never copy observations into the metadata module.
+const METADATA_FIELDS = ["fundId", "formalProductName", "identifier", "manager", "sourceName", "sourceUrl", "rawDataUrl", "retrievedAt", "currency", "returnType", "sourceSeriesDefinition", "priceBasis", "dividendTreatment", "feeTreatment", "fxTreatment", "inceptionDate", "inceptionTreatment", "firstMonth", "lastMonth"];
 
 const SOURCES = {
   vt: { raw: "vt-nav.json", url: "https://advisors.vanguard.com/investments/products/api/funds/3141/performance/nav" },
@@ -80,8 +82,10 @@ async function buildLedgers() {
   }
   for (const id of ["orcan", "sp500", "nasdaq100", "fangplus"]) ledgers[id] = parseDomestic(await readRaw(SOURCES[id].raw), id);
   const manifest = { schemaVersion: 1, retrievedAt: RETRIEVED_AT, fx: { sourceName: "日本銀行", sourceUrl: SOURCES.fx.url, rawDataUrl: SOURCES.fx.url, seriesCode: "FM08'FXERM06", currency: "JPY per USD", firstMonth: "2014-12", lastMonth: LAST_MONTH, observationCount: 142, conversionFormula: "(1 + USD monthly NAV TR) * (current month-end USDJPY / previous month-end USDJPY) - 1", rawSha256: sha256(await readRaw(SOURCES.fx.raw)) }, series: {} };
-  for (const [id, points] of Object.entries(ledgers)) { validateMonths(id, points); const raw = await readRaw(SOURCES[id].raw); const doc = { schemaVersion: 1, ...META[id], rawDataUrl: SOURCES[id].url, retrievedAt: RETRIEVED_AT, observationCount: points.length, missingMonths: [], inceptionTreatment: "product observations only; no pre-inception backfill", notes: id === "nasdaq100" ? "This ledger is iFreeNEXT NASDAQ100 Index, not eMAXIS NASDAQ100." : "No interpolation or fallback.", observations: points }; await writeFile(path.join(DATA_DIR, `${id}-monthly.json`), JSON.stringify(doc, null, 2) + "\n", "utf8"); manifest.series[id] = { file: `${id}-monthly.json`, ...META[id], rawFile: path.posix.join("raw", SOURCES[id].raw), rawDataUrl: SOURCES[id].url, retrievedAt: RETRIEVED_AT, observationCount: points.length, missingMonths: [], rawSha256: sha256(raw) }; }
+  const publicMetadata = {};
+  for (const [id, points] of Object.entries(ledgers)) { validateMonths(id, points); const raw = await readRaw(SOURCES[id].raw); const doc = { schemaVersion: 1, ...META[id], rawDataUrl: SOURCES[id].url, retrievedAt: RETRIEVED_AT, observationCount: points.length, missingMonths: [], inceptionTreatment: "product observations only; no pre-inception backfill", notes: id === "nasdaq100" ? "This ledger is iFreeNEXT NASDAQ100 Index, not eMAXIS NASDAQ100." : "No interpolation or fallback.", observations: points }; await writeFile(path.join(DATA_DIR, `${id}-monthly.json`), JSON.stringify(doc, null, 2) + "\n", "utf8"); publicMetadata[id] = Object.fromEntries(METADATA_FIELDS.map(field => [field, doc[field]])); manifest.series[id] = { file: `${id}-monthly.json`, ...META[id], rawFile: path.posix.join("raw", SOURCES[id].raw), rawDataUrl: SOURCES[id].url, retrievedAt: RETRIEVED_AT, observationCount: points.length, missingMonths: [], rawSha256: sha256(raw) }; }
   await writeFile(path.join(DATA_DIR, "manifest.json"), JSON.stringify(manifest, null, 2) + "\n", "utf8");
+  await writeFile(path.join(DATA_DIR, "series-metadata.json"), JSON.stringify(publicMetadata, null, 2) + "\n", "utf8");
 }
 
 if (fetchMode) await fetchSources();

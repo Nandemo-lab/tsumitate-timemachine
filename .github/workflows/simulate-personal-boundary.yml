@@ -1,0 +1,39 @@
+name: Personal simulation rights boundary
+
+on:
+  pull_request:
+    paths:
+      - 'app/simulate/**'
+      - 'lib/simulate-personal-boundary.ts'
+      - 'scripts/simulate-personal-boundary-audit.mjs'
+      - 'scripts/g-quality-boundary-audit.mjs'
+      - '.github/workflows/simulate-personal-boundary.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  rendered-boundary:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+      - run: |
+          source "$GITHUB_WORKSPACE/scripts/final-release/private-ci-log.sh"
+          npm ci
+      - run: |
+          source "$GITHUB_WORKSPACE/scripts/final-release/private-ci-log.sh"
+          npm run build
+      - run: |
+          source "$GITHUB_WORKSPACE/scripts/final-release/private-ci-log.sh"
+          node scripts/simulate-personal-boundary-audit.mjs
+      - run: |
+          source "$GITHUB_WORKSPACE/scripts/final-release/private-ci-log.sh"
+          node scripts/g-quality-boundary-audit.mjs
+      - run: |
+          source "$GITHUB_WORKSPACE/scripts/final-release/private-ci-log.sh"
+          npm run qa
