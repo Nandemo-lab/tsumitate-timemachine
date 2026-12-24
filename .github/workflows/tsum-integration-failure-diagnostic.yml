@@ -1,0 +1,69 @@
+name: Diagnose only failed main integration checks
+on:
+  push:
+    branches: ['codex/final-integration-failure-diagnostic-20261224']
+permissions:
+  contents: read
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '20'
+          cache: npm
+      - name: Capture exact failing commands privately
+        run: |
+          umask 077
+          dir="$RUNNER_TEMP/tsum-failed-gates"
+          mkdir -p "$dir"
+          run_check() {
+            local name="$1"
+            shift
+            local status=0
+            "$@" >"$dir/$name.log" 2>&1 || status=$?
+            printf '%s %s\n' "$name" "$status" >>"$dir/status.txt"
+            return "$status"
+          }
+          run_check install npm ci || exit 1
+          run_check lint npm run lint || true
+          run_check build npm run build || exit 1
+          run_check static_qa npm run qa || true
+          run_check compare_static node scripts/compare-return-audit.mjs || true
+          ./node_modules/.bin/next start -p 4177 -H 127.0.0.1 >"$dir/server.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          ready=false
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:4177/sitemap.xml >/dev/null 2>&1; then ready=true; break; fi
+            sleep 1
+          done
+          if [[ "$ready" != true ]]; then echo 'server 1' >>"$dir/status.txt"; exit 1; fi
+          run_check compare_http node scripts/compare-return-audit.mjs --server http://127.0.0.1:4177 || true
+          run_check nisa_http node scripts/nisa-ranking-eligibility-http.mjs http://127.0.0.1:4177 || true
+          # Only command name and actual exit code are public; all content remains private.
+          cat "$dir/status.txt"
+          ! grep -Eq ' [1-9][0-9]*$' "$dir/status.txt"
+      - name: Seal failure diagnostics
+        if: always()
+        run: |
+          umask 077
+          d="$RUNNER_TEMP/tsum-failed-gates"
+          test -d "$d"
+          test "$(sha256sum scripts/final-release/transfer-recipient.pem | cut -d' ' -f1)" = "9bb322951bebea76d55e701824b565d7dddbde41ea236538eb620071f58d8fa3"
+          a="$(mktemp "$RUNNER_TEMP/diagnostic.XXXXXX")"
+          trap 'rm -f "$a"' EXIT
+          tar -C "$d" -czf "$a" .
+          openssl cms -encrypt -binary -aes-256-gcm -in "$a" -outform DER -out "$RUNNER_TEMP/tsum-failed-gates.cms" scripts/final-release/transfer-recipient.pem
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: tsum-integration-failure-diagnostics-sealed
+          path: ${{ runner.temp }}/tsum-failed-gates.cms
+          retention-days: 1
+          if-no-files-found: error
