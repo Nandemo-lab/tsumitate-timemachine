@@ -558,25 +558,28 @@ for (const file of [
 }
 console.log("PASS: targeted domestic-fund pages contain no pre-inception 10-year performance claims");
 
-// 歴史的指数のイベント下落率と、商品実績・回復期間を混同しない。
-const crashGuides = ["sp500-booraku-taisho", "lehman-kyuu-tsumitate-kensho"].map(getGuidePage);
-const crashGuideText = JSON.stringify(crashGuides);
-for (const stale of ["回復まで約7年", "回復まで約5年", "回復まで5ヶ月", "回復まで約18ヶ月", "高値からの下落率-57%", "高値から約57%下落"]) {
-  if (crashGuideText.includes(stale)) throw new Error(`unverified recovery/drawdown claim remains: ${stale}`);
-}
-for (const required of ["ITバブル-47.4%", "世界金融危機-55.3%", "コロナショック-33.8%", "2022年弱気相場-23.4%", "米ドル建て・配当込み", "回復所要期間"] ) {
-  if (!crashGuideText.includes(required)) throw new Error(`historical drawdown definition missing: ${required}`);
-}
-for (const file of [
-  ".next/server/app/guide/sp500-booraku-taisho.html",
-  ".next/server/app/guide/lehman-kyuu-tsumitate-kensho.html",
-]) {
-  const html = read(file);
-  if (!html.includes("Natural Selection: Tactics and Strategy with Equity Sectors") || !html.includes("米ドル建て・配当込み")) {
-    throw new Error(`historical drawdown source/definition missing in ${file}`);
+// 権利未確認の下落率は掲載せず、定義・一次資料への導線・本人元本計算を保つ。
+// OWNER承認済みの方針に反する旧数値の復活は必ず不合格。
+const heldDrawdownClaims = ["ITバブル-47.4%", "世界金融危機-55.3%", "コロナショック-33.8%", "2022年弱気相場-23.4%",
+  "回復まで約7年", "回復まで約5年", "回復まで5ヶ月", "回復まで約18ヶ月", "高値からの下落率-57%", "高値から約57%下落"];
+const drawdownBoundaries = ["下落率の数値を転載せず", "原資料へのリンク", "米ドル建て指数の値と円建て商品の評価額は別の指標", "回復所要期間"];
+for (const slug of ["sp500-booraku-taisho", "lehman-kyuu-tsumitate-kensho"]) {
+  const source = JSON.stringify(getGuidePage(slug));
+  const html = read(`.next/server/app/guide/${slug}.html`);
+  for (const [kind, data] of [["source", source], ["rendered", html]]) {
+    for (const stale of heldDrawdownClaims) {
+      if (data.includes(stale)) throw new Error(`held historical drawdown/recovery value restored: ${slug} ${kind}`);
+    }
+    for (const required of drawdownBoundaries) {
+      if (!data.includes(required)) throw new Error(`drawdown rights boundary missing: ${slug} ${kind} ${required}`);
+    }
+    if (!data.includes("本人") || !data.includes("元本")) throw new Error(`personal principal alternative missing: ${slug} ${kind}`);
+    if (!data.includes("research-natural-selection-tactics-and-strategy-with-equity-sectors.pdf")) {
+      throw new Error(`primary drawdown source link missing: ${slug} ${kind}`);
+    }
   }
 }
-console.log("PASS: historical drawdown definitions are sourced; unverified recovery durations 0");
+console.log("PASS: drawdown source and definitions retained; held numerical drawdowns and unsupported recovery durations absent");
 
 // 月額ページでは購入順序・万人向け配分を断定せず、確認事項を示す。
 const monthlyText = JSON.stringify(MONTHLY_PAGES);

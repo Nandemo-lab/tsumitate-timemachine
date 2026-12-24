@@ -1,27 +1,34 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import Link from "@/components/layout/HeldScopeLink";
 import { parseStrictInteger, personalCashDecision } from "@/lib/simulate-personal-boundary";
 
 const yen = (value: number) => `${new Intl.NumberFormat("ja-JP").format(value)}円`;
 
+// Keep the server and first hydration render identical. The local calendar and
+// URL are browser-owned values, not derived React state updated by an effect.
+const subscribeLocal = () => () => {};
+const serverSnapshot = () => null;
+function localSnapshot(): string {
+  const date = new Date();
+  return JSON.stringify([date.getFullYear(), date.getMonth() + 1,
+    new URLSearchParams(window.location.search).get("amount")]);
+}
+
 export default function PersonalScenarioClient({ fundName, detailHref, startYear }: {
   fundName: string; detailHref: string; startYear: number;
 }) {
-  const [today, setToday] = useState<{ year: number; month: number } | null>(null);
-  const [monthly, setMonthly] = useState("30000");
+  const snapshot = useSyncExternalStore<string | null>(subscribeLocal, localSnapshot, serverSnapshot);
+  const local = snapshot === null ? null : JSON.parse(snapshot) as [number, number, string | null];
+  const today = local === null ? null : { year: local[0], month: local[1] };
+  const [monthlyInput, setMonthly] = useState<string | null>(null);
+  const monthly = monthlyInput ?? local?.[2] ?? "30000";
   const [surplus, setSurplus] = useState("50000");
   const [reserve, setReserve] = useState("0");
   const [expense, setExpense] = useState("0");
   const [actualPaid, setActualPaid] = useState("");
   const [actualBalance, setActualBalance] = useState("");
-  useEffect(() => {
-    const date = new Date();
-    setToday({ year: date.getFullYear(), month: date.getMonth() + 1 });
-    const raw = new URLSearchParams(window.location.search).get("amount");
-    if (raw !== null) setMonthly(raw);
-  }, []);
 
   const values = [monthly, surplus, reserve, expense].map(parseStrictInteger);
   const paid = actualPaid === "" ? null : parseStrictInteger(actualPaid);
