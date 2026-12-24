@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import { auditWorkflows, checkWorkflowText } from './ci-permission-boundary.mjs';
 
 const safe = `name: Read-only audit\non:\n  pull_request:\npermissions:\n  contents: read\njobs:\n  check:\n    runs-on: ubuntu-latest\n    steps:\n      - run: npx wrangler deploy --dry-run --config config.jsonc\n`;
@@ -26,4 +27,13 @@ test('only the existing issue incident job may request write access', () => {
   assert.ok(checkWorkflowText('.github/workflows/other.yml', incident).length);
   assert.ok(checkWorkflowText('.github/workflows/public-health.yml', incident +
     "  another-job:\n    permissions:\n      issues: write\n").length);
+});
+
+test('only the byte-identical main-only Cloudflare read audit keeps its existing credentials', () => {
+  const path = '.github/workflows/cloudflare-account-readonly.yml';
+  const existing = readFileSync(path, 'utf8');
+  assert.deepEqual(checkWorkflowText(path, existing), []);
+  assert.ok(checkWorkflowText(path, existing + '\n# changed').length);
+  assert.ok(checkWorkflowText('.github/workflows/other.yml', existing).length);
+  assert.ok(checkWorkflowText(path, existing.replace('refs/heads/main', 'refs/heads/test')).length);
 });

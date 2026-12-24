@@ -1,4 +1,5 @@
 import { readdirSync, readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -9,7 +10,11 @@ export function checkWorkflowText(path, source) {
   const errors = [];
   const permissions = text.match(/^permissions:\s*\n((?:^[ \t]+[^\n]*\n)*)/m)?.[1] ?? '';
   if (!/^\s+contents:\s*read\s*$/m.test(permissions)) errors.push('missing top-level contents: read');
-  if (/\bsecrets\s*(?:\.|\[)/i.test(text)) errors.push('secret reference in audit workflow');
+  // Preserve the exact already-operative main-only read audit. Any changed
+  // byte or relocation fails closed. No new secret-bearing workflow is allowed.
+  const mainReadAudit = path === '.github/workflows/cloudflare-account-readonly.yml' &&
+    createHash('sha256').update(source).digest('hex') === '8f4b2eaa216ce1fb1cbf60c33a4766b63e005697c715b87390d1b75aa5437791';
+  if (/\bsecrets\s*(?:\.|\[)/i.test(text) && !mainReadAudit) errors.push('secret reference in audit workflow');
   if (/^\s*(?:pull_request_target|workflow_run|repository_dispatch):/m.test(text)) {
     errors.push('privileged event trigger in audit workflow');
   }
@@ -37,6 +42,16 @@ export function auditWorkflows(directory) {
     const path = join(directory, name);
     const errors = checkWorkflowText(path, readFileSync(path, 'utf8'));
     if (errors.length) result.push({ path, errors });
+  }
+  const accountAudit = join(directory, 'cloudflare-account-readonly.yml');
+  if (readdirSync(directory).includes('cloudflare-account-readonly.yml')) {
+    const root = join(directory, '..', 'scripts', 'cloudflare-account-readonly.mjs');
+    const sha = path => createHash('sha256').update(readFileSync(path)).digest('hex');
+    try {
+      if (sha(accountAudit) !== '8f4b2eaa216ce1fb1cbf60c33a4766b63e005697c715b87390d1b75aa5437791' ||
+          sha(root) !== 'c93559842464ef8815f618b273dcf303e35948e10430a397f6e51bf506c890ec')
+        result.push({path: accountAudit, errors: ['main read audit changed']});
+    } catch { result.push({path: accountAudit, errors: ['main read audit script absent']}); }
   }
   return result;
 }

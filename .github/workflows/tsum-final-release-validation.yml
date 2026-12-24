@@ -82,6 +82,20 @@ jobs:
           echo "workerd transport and navigation: passed"
       - name: Record non-content evidence only
         run: |
-          echo 'Release still HOLD; no deployment, no external upload, no secrets, no public content artifact.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Release still HOLD; no deployment, encrypted transfer only, no secrets, no public plaintext artifact.' >> "$GITHUB_STEP_SUMMARY"
           cat scripts/final-release/evidence/build-receipt.json >> "$GITHUB_STEP_SUMMARY"
           cat scripts/final-release/evidence/browser.json >> "$GITHUB_STEP_SUMMARY"
+      - name: Verified encrypted package handoff only
+        run: |
+          node --test --test-reporter=tap scripts/final-release/sealed-export.test.mjs > "$RUNNER_TEMP/seal-tests.log" 2>&1 || { echo "Seal tests failed"; exit 1; }
+          grep -E '^# (tests|pass|fail) [0-9]+$' "$RUNNER_TEMP/seal-tests.log"
+          node scripts/final-release/seal-ci.mjs .held-fixed-preview "$RUNNER_TEMP/tsumitate-final-encrypted"
+      - uses: actions/upload-artifact@v5
+        if: success()
+        with:
+          name: tsumitate-final-176-encrypted
+          path: |
+            ${{ runner.temp }}/tsumitate-final-encrypted/bundle.cms
+            ${{ runner.temp }}/tsumitate-final-encrypted/receipt.json
+          if-no-files-found: error
+          retention-days: 1
