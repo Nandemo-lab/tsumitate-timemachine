@@ -47,6 +47,44 @@ function csv(value) {
   return `"${String(value ?? "").replaceAll('"', '""')}"`;
 }
 
+const rightsSafePlans = [
+  {
+    match: (path) => /^\/(orukan|sp500|nasdaq100|vti|vt)$/.test(path),
+    evidence: ["過去実績と仮定計算の区別", "使う時期と家計予算を入力する", "外部提供元の過去月次系列を転載・加工した評価額を掲載しません", "商品の情報と家計条件を分けて確認"],
+    action: "REPLACED（本人入力・旧実績非掲載）",
+  },
+  {
+    match: (path) => path.startsWith("/fund/"),
+    evidence: ["商品情報と過去実績の境界", "購入前に家計へ当てはめる", "公式資料と比較を確認", "外部提供元の月次価格・リターンを転載した積立結果を示しません"],
+    action: "REPLACED（商品資料・本人の家計条件）",
+  },
+  {
+    match: (path) => path.startsWith("/from/"),
+    evidence: ["本人記録を入力", "口座の実際の評価損益", "一律月額の概算元本", "入力はブラウザ内で計算し、送信・保存しません", "noindex, follow"],
+    action: "NOINDEX（本人記録・拠出元本）",
+  },
+  {
+    match: (path) => path === "/ranking/nisa",
+    evidence: ["過去順位の表示について", "積立評価額の順位は、このページに表示しません", "正式商品から順に確認する", "候補を分ける二つの問い"],
+    action: "REPLACED（NISA対象枠・公式資料）",
+  },
+  {
+    match: (path) => path === "/ranking/high-return",
+    evidence: ["過去実績順位の公開を保留", "積立評価額と順位は表示しません", "商品を比べる前の現金期限", "候補の違いを公式資料で確認", "noindex, follow"],
+    action: "NOINDEX（現金期限・公式資料）",
+  },
+  {
+    match: (path) => path === "/ranking/high-dividend",
+    evidence: ["実績の比較を保留する理由", "指数と家計への受取を分ける", "生活費に充てる前の三つの検算", "Schwabの一次資料", "Vanguardの一次資料"],
+    action: "REPLACED（分配条件・生活費検算）",
+  },
+].map(plan => ({
+  ...plan, delta: 0,
+  overlap: "旧実績ページの同一URLを保全",
+  gap: "旧実績ベースの評価点は再使用しない",
+  improvement: "権利安全な代替内容の必須検査のみ。旧品質点の加点なし",
+}));
+
 const plans = [
   {
     match: (path) => path === "/fund/fangplus",
@@ -208,12 +246,21 @@ const rows = [];
 for (const row of targets) {
   const url = new URL(row["URL"]);
   const path = url.pathname;
-  const plan = plans.find((candidate) => candidate.match(path));
+  const retiredDestinations = { "/fang": "/fund/fangplus", "/schd": "/fund/schd", "/ranking/beginner": "/ranking" };
+  const retiredDestination = retiredDestinations[path];
+  const replacement = rightsSafePlans.find(candidate => candidate.match(path));
+  const plan = retiredDestination ? undefined : replacement ?? plans.find(candidate => candidate.match(path));
+  if (retiredDestination) {
+    const redirect = await fetch(`${baseUrl}${path}`, { redirect: "manual" });
+    const destination = redirect.headers.get("location");
+    if (![301, 308].includes(redirect.status) || !destination ||
+      new URL(destination, baseUrl).pathname !== retiredDestination) {
+      throw new Error(`${path}: retired URL permanent redirect missing`);
+    }
+  }
   const response = await fetch(`${baseUrl}${path}`);
   // Retired landing pages remain in the historical denominator. A live
   // redirect resolves duplicate intent, but earns no new-content score.
-  const retiredDestinations = { "/fang": "/fund/fangplus", "/schd": "/fund/schd" };
-  const retiredDestination = retiredDestinations[path];
   const retiredLanding = Boolean(retiredDestination && response.redirected &&
     new URL(response.url).pathname.replace(/\/$/, "") === retiredDestination);
   if (!response.ok || (retiredDestination && !retiredLanding)) {
@@ -241,6 +288,7 @@ for (const row of targets) {
     links: "内部リンクはQAで検査。被リンクは利用可能なエクスポートなし（未確認）",
     improvement: plan?.improvement ?? "今回は変更せず、個別改善または構造変更の承認候補として継続",
     structural: retiredLanding ? `旧URLは${retiredDestination}へ転送・サイトマップ除外` : plan?.action ?? (["policy", "trust"].includes(row["ページ種別"]) ? "KEEP" : "MERGE / NOINDEX CANDIDATE（承認待ち）"),
+    replacementVerified: Boolean(replacement && evidenceOk),
     evidence: evidenceOk ? plan.evidence.join(" / ") : "今回の表示変更なし",
     afterScore,
     afterClass,
@@ -251,6 +299,8 @@ const headers = ["URL", "変更前点", "変更前分類", "主な検索意図",
 const values = rows.map((row) => [row.url, row.beforeScore, row.beforeClass, row.intent, row.overlap, row.unique, row.gap, row.clicks, row.impressions, row.links, row.improvement, row.structural, row.evidence, row.afterScore, row.afterClass]);
 await writeFile(outputPath, `\uFEFF${[headers, ...values].map((line) => line.map(csv).join(",")).join("\n")}\n`, "utf8");
 
+if (rows.filter(row => row.replacementVerified).length !== 21) throw new Error("rights-safe replacement coverage changed");
+if (rows.filter(row => row.structural.startsWith("旧URLは")).length !== 3) throw new Error("retired URL coverage changed");
 const beforeCounts = Object.fromEntries(["A", "B", "C", "D", "E"].map((key) => [key, baseline.filter((row) => row["分類"] === key).length]));
 const afterCounts = { ...beforeCounts };
 for (const row of rows) {
@@ -264,7 +314,8 @@ const deltaTotal = rows.reduce((sum, row) => sum + row.afterScore - row.beforeSc
 const summary = {
   pages: baseline.length,
   cdPages: rows.length,
-  renderedImprovements: rows.filter((row) => row.evidence !== "今回の表示変更なし").length,
+  rightsSafeReplacementsVerified: rows.filter(row => row.replacementVerified).length,
+  renderedImprovements: rows.filter(row => !row.replacementVerified && row.evidence !== "今回の表示変更なし").length,
   unchangedCandidates: rows.filter((row) => row.evidence === "今回の表示変更なし").length,
   // The old baseline's C/D labels still describe content value. Operational
   // and legal pages are retained for transparency, not given invented scores.

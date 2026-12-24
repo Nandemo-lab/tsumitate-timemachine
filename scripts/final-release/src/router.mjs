@@ -26,7 +26,15 @@ export function createRouter(manifest,readAsset) {
   if(raw.includes('//')||/[\\]|\.\./.test(raw)||/%/.test(raw.replace(/%5[bBdD]/g,''))||(/%/.test(raw)&&!raw.startsWith('/_next/static/')))return err();
   if(raw==='/robots.txt')return reply(200,'User-agent: *\nAllow: /\nSitemap: '+origin+'/sitemap.xml\n',{'Content-Type':'text/plain; charset=utf-8'},true);
   if(raw==='/sitemap.xml')return reply(200,sitemap,{'Content-Type':'application/xml; charset=utf-8'},true);
-  const path=normal(raw),row=rows.get(path),rsc=request.headers.get('RSC')==='1'||u.searchParams.has('_rsc');
+  const path=normal(raw);
+  // Preserve the existing permanent landing/ranking redirects without adding
+  // retired URLs to the 176-page inventory or the public sitemap.
+  const legacy={'/fang':'/fund/fangplus','/schd':'/fund/schd','/ranking/beginner':'/ranking'};
+  if(Object.hasOwn(legacy,path)){
+   if(!rows.has(legacy[path]))return err(503);
+   return reply(301,null,{Location:origin+legacy[path]+u.search});
+  }
+  const row=rows.get(path),rsc=request.headers.get('RSC')==='1'||u.searchParams.has('_rsc');
   let name;
   if(row){
    const stem=path==='/'?'index':path.slice(1);

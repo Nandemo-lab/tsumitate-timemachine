@@ -43,4 +43,13 @@ test('canonical redirect preserves query, no host injection',async()=>{
  for(const p of ['http://tsumitate-timemachine.com/guide?x=1','https://www.tsumitate-timemachine.com/guide?x=1','/guide/?x=1']){
  const r=await send(p);assert.equal(r.status,308);assert.equal(r.headers.get('location'),origin+'/guide?x=1');}
 });
+test('three existing retired URLs preserve permanent redirect and remain closed before release',async()=>{
+ for(const [alias,target] of [['/fang','/fund/fangplus'],['/schd','/fund/schd'],['/ranking/beginner','/ranking']]){
+  assert.ok(manifest.routes.some(row=>row.path===target));assert.ok(!manifest.routes.some(row=>row.path===alias));
+  for(const method of ['GET','HEAD']){
+   const response=await send(alias+'?source=legacy',{},method);assert.equal(response.status,301);assert.equal(response.headers.get('location'),origin+target+'?source=legacy');
+   assert.equal((await closed(request(alias,{},method),manifest.fingerprint)).status,503);
+  }
+ }
+});
 test('storage error stays nonindex and fails 503',async()=>{const broken=createRouter(sim,async()=>{throw Error('asset unavailable');});const r=await broken(request('/'),sim.fingerprint);assert.equal(r.status,503);assert.match(r.headers.get('x-robots-tag'),/noindex/);});
